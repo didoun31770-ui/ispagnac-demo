@@ -1,0 +1,7 @@
+let mediaDB;function openMedia(){return mediaDB??=new Promise((resolve,reject)=>{let r=indexedDB.open('ispagnac-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+async function storeMedia(blob){if(!(blob instanceof Blob))throw Error('Fichier invalide');let id=crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);let db=await openMedia();await new Promise((ok,no)=>{let t=db.transaction('files','readwrite');t.objectStore('files').put(blob,id);t.oncomplete=ok;t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});return id;}
+async function loadMedia(id){let db=await openMedia();return new Promise((ok,no)=>{let r=db.transaction('files').objectStore('files').get(id);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});}
+function canvasBlob(c,q){return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('Compression impossible')),'image/jpeg',q));}
+let mediaUrls=[];async function hydrateMedia(){mediaUrls.forEach(u=>URL.revokeObjectURL(u));mediaUrls=[];for(let img of document.querySelectorAll('img[data-media]')){try{let b=await loadMedia(img.dataset.media);if(b&&img.isConnected){let u=URL.createObjectURL(b);mediaUrls.push(u);img.src=u;}else if(img.isConnected)img.alt='Image indisponible';}catch{img.alt='Image indisponible';}}}
+
+async function deleteMedia(id){let db=await openMedia();await new Promise((ok,no)=>{let t=db.transaction("files","readwrite");t.objectStore("files").delete(id);t.oncomplete=ok;t.onabort=t.onerror=()=>no(t.error)})}
