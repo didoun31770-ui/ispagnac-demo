@@ -7,3 +7,5 @@ header{position:sticky;top:0;z-index:1100;background:#f5f0e5f5;border-bottom:1px
 nav .nav-return{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#a56549;padding:4px}nav .nav-return img{width:22px;height:22px;border-radius:0}nav button{min-width:0;overflow-wrap:anywhere;padding:6px 3px}
 
 header .brand-home{display:grid;place-items:center;width:48px;height:48px;padding:4px;background:transparent;border-color:transparent}header .brand-home img{width:36px;height:40px;object-fit:contain;border-radius:0}
+
+nav .nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;font-size:11px}nav .nav-item img{width:24px;height:24px;border-radius:0}nav .nav-item[aria-current=page]{background:#e4e6d5;border-radius:12px}nav .nav-return{font-size:11px;gap:3px}nav .nav-return img{width:24px;height:24px}
