@@ -12,3 +12,5 @@ body:has(.home-featured) main{padding-inline:14px}
 .home-more{margin-top:18px;border:1px solid var(--border)}
 .home-more summary{min-height:44px;display:list-item;padding:8px 0}
 @media(max-width:350px){.essential-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.compact-tile,.nav-item{position:relative}.alert-badge{position:absolute;top:3px;right:5px;background:#b83232;color:white;border-radius:20px;min-width:22px;padding:2px 5px;font:bold 12px/18px system-ui;text-align:center}.alert-tabs{display:flex;gap:8px}.alert-tabs button{flex:1}.alert-tabs button[aria-pressed=true]{background:var(--main);color:var(--on-main)}.alert-form{padding:14px;border:1px solid var(--border);border-radius:14px;margin:12px 0}.alert-form summary{cursor:pointer;font-weight:bold}.alert-resolve{display:flex;align-items:center;gap:8px;min-height:48px}.alert-resolve input{width:22px;height:22px;flex-shrink:0}
