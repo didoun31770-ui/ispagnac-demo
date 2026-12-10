@@ -9,7 +9,7 @@ permissions:
 jobs:
   explore:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Inventaire des types existants
@@ -18,3 +18,8 @@ jobs:
         env:
           DATATOURISME_API_KEY: ${{ secrets.DATATOURISME_API_KEY }}
         run: python3 tools/datatourisme_exhaustive_probe.py
+
+      - name: Inventaire exhaustif des champs du catalogue
+        env:
+          DATATOURISME_API_KEY: ${{ secrets.DATATOURISME_API_KEY }}
+        run: python3 tools/datatourisme_catalog_audit.py
