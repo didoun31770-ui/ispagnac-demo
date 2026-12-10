@@ -144,3 +144,6 @@ Demande utilisateur : maintenir menu supérieur et sélecteur Carte/Mosaïque/Li
 
 ## DT-007 — prototype V9.3 initial
 Dossier prototype-tourisme-v93 sur main, commits 93a7546, 2a8b8e3, e202949. Prototype isolé, moteur V9.2 repris, barre fixe et contenu central, catégories multiples, raccourcis mémorisés, trois vues. Mosaïque avec placeholders seulement ; regroupement repères, ordre raccourcis, navigation inférieure et tests restent à faire. Aucun remplacement de V9.2 ni intégration portail. Reprise : vérifier syntaxe, ressources, anti-Base64, tests navigateur mobile et Pages avant validation, puis compléter les écarts DT-007 A/B/C.
+
+## Décision utilisateur — prototype touristique unique
+Ne plus créer de répertoire prototype à chaque version. Conserver prototype-tourisme-v92/ comme URL stable et faire évoluer son contenu/version. Le dossier v93 créé précédemment est un brouillon à réconcilier avec v92 après audit des écarts et tests, puis retirer du parcours actif ; ne pas écraser les acquis ni supprimer avant validation. Utiliser branches/commits Git pour sauvegarde et retour arrière. Reprise prioritaire : consolider DT-007 A/B/C dans le prototype existant, vérifier non-régression, anti-Base64, ressources et déploiement. Aucun transfert de code effectué à ce jalon.
