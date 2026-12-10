@@ -1,4 +1,4 @@
-name: Validation tourisme V9.3
+name: Validation tourisme V9.4
 on:
   workflow_dispatch:
   push:
@@ -54,6 +54,15 @@ jobs:
             await page.locator('#others input').first().click();
             await page.locator('#otherToggle').click();
             assert.equal(await page.locator('button[data-view=list]').isVisible(),true);
-            console.log('Progressive loading and mobile views passed');
+            await page.locator('#settingsToggle').click();
+            const before=await page.locator('#shortcuts button').allTextContents();
+            await page.locator('#shortcutSettings button[aria-label^="Descendre"]:enabled').first().click();
+            const after=await page.locator('#shortcuts button').allTextContents();
+            assert.notDeepEqual(before,after);
+            await page.reload();await ready();
+            assert.deepEqual(await page.locator('#shortcuts button').allTextContents(),after);
+            await page.locator('button[data-view=grid]').click();
+            assert.ok(await page.locator('.photo-placeholder').count()>0);
+            console.log('Progressive loading, views, shortcut persistence and photo containers passed');
           }finally{await browser.close()}
           JS
