@@ -59,7 +59,7 @@ def build(target):
             for key in coverage:
                 coverage[key] += bool(normalized[key])
             detail_bytes += write(target/zone/relative, {**record, "normalized":normalized})
-            index.append({"id":uid,"label":label(fiche.get("label")),"categories":record["categories"],"location":location(fiche,center),"detail":relative})
+            index.append({"id":uid,"label":label(fiche.get("label")),"categories":record["categories"],"location":location(fiche,center),"detail":relative,"periods":normalized["periods"]})
         index.sort(key=lambda r: (r["location"]["distanceKm"] if r["location"] else math.inf,r["id"]))
         size = write(target/zone/"index.json", {"source":source["source"],"generated":source["generated"],"radiusKm":source["radiusKm"],"records":index})
         for item in index:
