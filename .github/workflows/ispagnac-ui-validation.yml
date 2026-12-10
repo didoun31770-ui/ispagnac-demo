@@ -31,7 +31,7 @@ jobs:
             await page.goto('http://localhost:8765/');
             await page.waitForFunction(()=>typeof go==='function'&&document.querySelector('#app').children.length>0);
             await page.evaluate(()=>go('Anomalies'));
-            assert.equal(await page.locator('.brand-title small').textContent(),'V1.10.24');
+            assert.equal(await page.locator('.brand-title small').textContent(),'V1.10.25');
             assert.equal(await page.locator('.page-heading h2').textContent(),'Signalements et suivi');
             assert.equal(await page.getByText('DÉMONSTRATION PUBLIQUE · données locales de test',{exact:true}).count(),0);
             await page.locator('.alert-form summary').click();
@@ -53,5 +53,21 @@ jobs:
             await page.waitForFunction(()=>typeof go==='function'&&document.querySelector('#app').children.length>0);
             await page.evaluate(()=>go('Anomalies'));
             await page.getByText('Test robinet',{exact:true}).waitFor();
+            await page.evaluate(()=>{d.bookings=[{start:'2099-06-10',end:'2099-06-12',by:'Test',kind:'Famille',status:'En attente'},{start:'2000-01-01',end:'2000-01-02',by:'Ancien',kind:'Famille',status:'Confirmée'},{start:'2099-05-01',end:'2099-05-02',by:'Annulé',kind:'Famille',status:'Annulée'}];save();go('Calendrier')});
+            assert.equal(await page.getByText('Prochains séjours · 1',{exact:true}).count(),1);
+            assert.equal(await page.getByText('Historique · 2',{exact:true}).count(),1);
+            assert.equal(await page.locator('[aria-current="date"]').count(),1);
+            await page.getByText('Historique · 2',{exact:true}).click();
+            await page.getByText('Ancien · Famille · Confirmée',{exact:true}).waitFor();
+            await page.evaluate(()=>{clearBooking();pickBooking('2000-01-01')});
+            assert.equal(await page.evaluate(()=>bookingDraft.start),'');
+            await page.evaluate(()=>{pickBooking('2099-06-10');pickBooking('2099-06-12')});
+            assert.equal(await page.locator('#bookingSubmit').isDisabled(),true);
+            await page.locator('#bookingOverlap input').check();
+            assert.equal(await page.locator('#bookingSubmit').isEnabled(),true);
+            await page.locator('#bookingSubmit').click();
+            assert.equal(await page.evaluate(()=>d.bookings.at(-1).shared),true);
+            assert.equal(await page.evaluate(()=>d.bookings.at(-1).adults),null);
+            assert.equal(await page.evaluate(()=>d.bookings.at(-1).status),'En attente');
           }finally{await browser.close()}
           JS
