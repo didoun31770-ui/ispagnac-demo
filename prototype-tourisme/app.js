@@ -64,7 +64,16 @@ async function detail(r){
  const body=$("body");body.replaceChildren(el("h2",r.label),el("p","Chargement…"));$("detail").showModal();
  try{const response=await fetch(new URL(r.detail,base));if(!response.ok)throw Error();const data=await response.json();const f=data.normalized;body.replaceChildren(el("h2",r.label),el("p",f.description||f.shortDescription||"Description indisponible"));
  for(const p of f.periods||[])body.append(el("p",p.start+" – "+p.end));
- for(const phone of f.phones||[])body.append(el("p",phone));
+ const actions=el("div","");actions.className="actions";
+ const link=(title,url)=>{const a=el("a",title);a.href=url;a.className="action";return a};
+ const favorite=el("button",store.read().has(r.id)?"★ Favori":"☆ Ajouter aux favoris");
+ favorite.onclick=()=>{try{const values=store.toggle(r.id);favorite.textContent=values.has(r.id)?"★ Favori":"☆ Ajouter aux favoris";render()}catch{favorite.textContent="Enregistrement impossible"}};
+ actions.append(favorite);
+ if(r.location){const coords=r.location.lat+","+r.location.lon;actions.append(link("Itinéraire","https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(coords)),link("Localiser","https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(coords)))}
+ for(const phone of f.phones||[]){const number=phone.replace(/[^+0-9]/g,"");if(/^\+?\d{5,15}$/.test(number))actions.append(link("Appeler "+phone,"tel:"+number));else body.append(el("p",phone))}
+ body.insertBefore(actions,body.children[1]||null);
+ for(const address of f.addresses||[]){const line=[address.postalCode,address.addressLocality].filter(x=>typeof x==="string").join(" ");if(line)body.append(el("p",line))}
+
  for(const url of f.websites||[]){const a=el("a",url);a.href=url;a.target="_blank";a.rel="noopener noreferrer";body.append(el("p",""),a)}
  }catch{body.replaceChildren(el("h2",r.label),el("p","Fiche indisponible."))}
 }
