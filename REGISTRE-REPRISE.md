@@ -74,3 +74,6 @@ Conserver toutes les fiches retournées par DATAtourisme, sans exclusion pour d�
 
 ### DT-005 — Interface V9.2
 Prototype indépendant prototype-tourisme-v92/ créé, chargeur manifest/bandes, cache par session et territoire, rayon maximal inclusif, préservation des filtres disponibles. Workflow datatourisme-v92-test.yml créé : tests navigateur avec données 30 km segmentées temporairement, vérification des requêtes et cache. Tests en attente. Base data/tourisme-index-60 non publiée ; ne pas présenter V9.2 comme utilisable avant publication. Collectes restantes à vérifier, puis génération et publication distincte et tests sur données réelles 60 km.
+
+### DT-005 — Tests V9.2 réussis
+Segmentation run 48491932309 et navigateur run 48492116283 : succès sur données existantes 30 km, cache et changement de territoire. Collecte Jalberterie toujours en cours, Savignac en attente (48491312480). Ne pas publier avant résultats. Prochaine action : préparer génération distincte et vérifier volume GitHub Pages, puis tests sur données 60 km. Validation utilisateur en attente.
