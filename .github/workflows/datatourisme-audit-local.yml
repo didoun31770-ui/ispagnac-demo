@@ -33,3 +33,9 @@ jobs:
           cat index-report.json >> "$GITHUB_STEP_SUMMARY"
       - name: Tester recherche agenda et favoris
         run: node modules/tourisme/core.test.mjs
+      - name: Audit des medias et credits
+        run: python3 tools/datatourisme_media_audit.py
+      - name: Verification du prototype navigateur
+        run: |
+          node --check prototype-tourisme/app.js
+          if grep -RiE 'data:image/|;base64,' prototype-tourisme modules/tourisme; then exit 1; fi
