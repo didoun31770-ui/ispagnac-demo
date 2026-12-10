@@ -158,3 +158,6 @@ Reprendre didoun31770-ui/ispagnac-demo. Lire intégralement les deux registres e
 
 ## Jalon V9.3 consolidée — 10 décembre 2026
 PR #6 fusionnée fa041664 après CI tourisme 48517254071 et portail 48517254013 réussies sur d413cb1. URL stable prototype-tourisme-v92/. Déploiement Pages et validation utilisateur non confirmés. Reprise prioritaire : vérifier Pages, compléter mosaïque photos réelles, regroupement des repères, ordre des raccourcis et cohérence des réglages, tester sur trois territoires et petits écrans. Brouillon v93 à retirer après validation. DT-008 reste à réaliser ; autres priorités du prompt précédent conservées.
+
+## V9.4 — photos et densité cartographique
+Branche ui-tourisme-photos : miniatures à la demande via IntersectionObserver et détails existants, crédits et périodes de droits, repli si image absente, regroupement spatial par zoom (grille 48 px, seuil zoom 17 proposé), version cache actualisée. Anti-Base64 contrôlé sur fichiers modifiés. CI et tests spécifiques photos/densité à vérifier avant fusion ; tester cache mémoire, repères superposés, performances Android, réglages et ordre raccourcis encore en attente. Aucun nouveau prototype. Reprise : vérifier PR V9.4, compléter tests puis valider avant DT-008.
