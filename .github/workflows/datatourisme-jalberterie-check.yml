@@ -1,0 +1,27 @@
+name: Recherche référencement Jalberterie
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/datatourisme-jalberterie-check.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import json,unicodedata,pathlib
+          def fold(s):
+              return ''.join(c for c in unicodedata.normalize('NFD',str(s).lower()) if not unicodedata.combining(c))
+          root=pathlib.Path("data/tourisme-index-extended/jalberterie")
+          rows=json.loads((root/"index.json").read_text())["records"]
+          for r in rows:
+              d=json.loads((root/r["detail"]).read_text())
+              f=d["fiche"]
+              if any(x in fold(json.dumps(f,ensure_ascii=False)) for x in ("jalberterie","jalbertérie","lajalberterie.fr")) or "pigeonnier" in fold(r["label"]):
+                  print(json.dumps({k:r.get(k) for k in ("id","label","location","taxonomy")},ensure_ascii=False))
+          print("Checked",len(rows),"records")
+          PY
