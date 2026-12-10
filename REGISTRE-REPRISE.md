@@ -298,3 +298,5 @@ DT-016 : Sylvain valide l'ergonomie V9.9 sous réserve des corrections ciblées.
 DT-016 : développement sur tourisme-v991, cœur SVG externe actif, état accessible, téléphone dédupliqué et choix, thème système parent ardoise (CSS portail inchangé), version 9.9.1. CI adaptée ; résultat, fusion et validation Android à confirmer. Reprise : vérifier CI, tester les trois cas téléphone, publier après succès. DT-012 après validation.
 
 DT-016 : CI 90 (48632872328) réussie, PR 14 fusionnée 1b72cb986b2f82ff54bfeceddafcfc38ffd59168. Publication Pages et validation smartphone des trois corrections à confirmer. DT-012 arbitrage après validation.
+
+DT-016 : test smartphone V9.9.1 confirme cœur rouge et barre Android ardoise dans Chrome ; ancienne PWA conserve olive, cause cache/installation probable. Sylvain accepte de différer la réinstallation pour préserver favoris. Téléphone multi-numéros non confirmé explicitement sur appareil. DT-012 : arbitrage ouvert, proposition collecte commune et trois modules autonomes issus du même code, décision utilisateur attendue. Ne pas engager DT-008 avant décision.
