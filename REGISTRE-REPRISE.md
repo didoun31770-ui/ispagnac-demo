@@ -258,3 +258,7 @@ Priorité haute, à développer. Capture Android confirme V9.6 publiée, validat
 
 ### Précision DT-013 — arborescence
 Sélection mère et déploiement indépendants : cocher sélectionne tous les enfants sans ouvrir, chevron ouvre/replie à la demande, décocher mère masque et désactive les enfants, état intermédiaire si sélection partielle. Toutes les branches repliées par défaut. Auditer les types source réellement collectés à 60 km et leurs regroupements avant de figer la taxonomie ; les 14 groupes actuels sont applicatifs et non la nomenclature native. Audit à faire, ne pas prétendre exhaustivité ni supprimer de types.
+
+
+### DT-013 — Libellés validés
+Sylvain valide les 14 regroupements actuels et le remplacement du libellé Nature par Nature et paysages. Conserver la clé technique nature. Audit des types toujours prévu, sans refonte arbitraire des regroupements validés.
