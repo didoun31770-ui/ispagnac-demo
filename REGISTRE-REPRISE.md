@@ -222,3 +222,6 @@ CI 48545601786 : aucun segment chargé car libellés km sans value numérique. C
 
 ## V9.5 — environnement CI
 48545956093 interrompue avant navigateur : dépendances polices indisponibles Ubuntu 26.04. Runner tourisme fixé ubuntu-24.04, assertions inchangées. Portail 48545955967 réussi. Nouvelle CI nécessaire ; publication non effectuée.
+
+## V9.5 — fusion validée CI
+Tests tourisme 48546205447 et portail 48546205674 réussis sur 59c717c0. PR #9 fusionnée 191cf031. Validation visuelle Android et publication Pages à vérifier. DT-010 reste ouvert : cœur rapide et pagination en fin de contenu, puis DT-008 mutualisation. Reprendre en lisant les deux registres et vérifier main/Pages, conserver URL unique et communiquer liens CI.
