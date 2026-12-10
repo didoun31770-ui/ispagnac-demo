@@ -191,3 +191,6 @@ Branche ui-tourisme-95 : bandeau compact, recherche/rayon/filtres sur ligne, rac
 
 ## V9.5 — correction rayon
 CI 48545601786 : aucun segment chargé car libellés km sans value numérique. Correction 06d31c0 : valeurs explicites 5/10/20/30/40/50/60, libellés km conservés. Assertion chargement inchangée. Nouvelle CI à vérifier avant fusion.
+
+## V9.5 — environnement CI
+48545956093 interrompue avant navigateur : dépendances polices indisponibles Ubuntu 26.04. Runner tourisme fixé ubuntu-24.04, assertions inchangées. Portail 48545955967 réussi. Nouvelle CI nécessaire ; publication non effectuée.
