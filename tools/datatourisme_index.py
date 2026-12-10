@@ -1,6 +1,7 @@
 """Build a separate tourism index and detail files; never modify source JSON."""
 import json
 from datatourisme_normalize import normalize
+from datatourisme_taxonomy import classify
 import math
 import re
 import tempfile
@@ -56,10 +57,11 @@ def build(target):
             ids.add(uid)
             relative = "details/"+uid+".json"
             normalized = normalize(fiche)
+            taxonomy = classify(fiche.get("type"))
             for key in coverage:
                 coverage[key] += bool(normalized[key])
-            detail_bytes += write(target/zone/relative, {**record, "normalized":normalized})
-            index.append({"id":uid,"label":label(fiche.get("label")),"categories":record["categories"],"location":location(fiche,center),"detail":relative,"periods":normalized["periods"]})
+            detail_bytes += write(target/zone/relative, {**record, "normalized":normalized, "taxonomy":taxonomy})
+            index.append({"id":uid,"label":label(fiche.get("label")),"categories":record["categories"],"taxonomy":taxonomy,"location":location(fiche,center),"detail":relative,"periods":normalized["periods"]})
         index.sort(key=lambda r: (r["location"]["distanceKm"] if r["location"] else math.inf,r["id"]))
         size = write(target/zone/"index.json", {"source":source["source"],"generated":source["generated"],"radiusKm":source["radiusKm"],"records":index})
         for item in index:
