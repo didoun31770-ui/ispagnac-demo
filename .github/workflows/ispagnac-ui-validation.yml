@@ -38,7 +38,9 @@ jobs:
             await page.getByText('Test robinet',{exact:true}).waitFor();
             assert.equal(await page.locator('.alert-tabs button').first().textContent(),'En cours (1)');
             page.on('dialog',d=>d.accept());
-            await page.locator('.alert-resolve input').check();
+            await page.locator('.alert-resolve input').click();
+            await page.getByRole('button',{name:'En cours (0)'}).waitFor();
+            assert.equal(await page.locator('.alert-resolve input').count(),0);
             await page.getByRole('button',{name:'Historique (1)'}).click();
             await page.getByText('Test robinet',{exact:true}).waitFor();
             await page.getByRole('button',{name:'Rouvrir',exact:true}).click();
