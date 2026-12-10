@@ -1,4 +1,4 @@
-name: Validation tourisme V9.6
+name: Validation tourisme V9.7
 on:
   workflow_dispatch:
   pull_request:
@@ -18,6 +18,13 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           node --check prototype-tourisme-v92/app.js
+          python3 - <<'PY'
+          import json, pathlib, collections
+          for zone in pathlib.Path('data/tourisme-index-60').iterdir():
+              if not zone.is_dir(): continue
+              types=collections.Counter(t for f in zone.glob('band-*.json') for r in json.loads(f.read_text()) for t in r['taxonomy']['sourceTypes'])
+              print(zone.name, sorted(types.items()))
+          PY
           node --check prototype-tourisme-v92/gallery.js
           python3 tools/test_datatourisme_segment.py
           node modules/tourisme/core.test.mjs
@@ -37,7 +44,7 @@ jobs:
             const requests=[];
             page.on('request',r=>{if(/band-\d+\.json$/.test(r.url()))requests.push(r.url().split('/').pop())});
             await page.goto('http://localhost:8765/prototype-tourisme-v92/',{waitUntil:'domcontentloaded'});
-            const ready=()=>page.waitForFunction(()=>document.querySelector('#status').textContent==='Source : DATAtourisme');
+            const ready=()=>page.waitForFunction(()=>document.querySelector('#status').textContent==='');
             await ready();
             assert.equal(await page.locator('#filterPanel').isVisible(),false);
             const mapBox=await page.locator('#map').boundingBox();assert.ok(mapBox.height>=844*.65,'Map must occupy at least 65% of viewport');
@@ -47,7 +54,7 @@ jobs:
             await page.locator('#radius').selectOption('10');await ready();
             await page.locator('#radius').selectOption('60');await ready();
             assert.equal(requests.length,7);
-            await page.locator('#filterToggle').click();await page.locator('#zone').selectOption('jalberterie');await ready();await page.locator('#filterClose').click();
+            await page.locator('#headerSettings').click();await page.locator('#zone').selectOption('jalberterie');await ready();await page.locator('#filterClose').click();
             assert.equal(requests.length,14);
             await page.locator('button[data-view=list]').click();
             assert.equal(await page.locator('#results').isVisible(),true);
@@ -56,18 +63,27 @@ jobs:
             await page.locator('button[data-view=map]').click();
             assert.equal(await page.locator('#map').isVisible(),true);
             await page.locator('#otherToggle').click();
-            assert.equal(await page.locator('#others input').count(),14);
-            await page.locator('#others input').first().click();
-            await page.locator('#otherToggle').click();
-            assert.equal(await page.locator('#shortcuts button').first().getAttribute('aria-pressed'),'false');
-            assert.ok(await page.locator('#activeFilters button').count()>0);
-            await page.locator('#shortcuts button').first().click();
-            assert.equal(await page.locator('#shortcuts button').first().getAttribute('aria-pressed'),'true');
-            assert.equal(await page.locator('#activeFilters button').count(),0);
+            assert.equal(await page.locator('#others .tree-row input').count(),14);
+            assert.equal(await page.locator('.tree-children').count(),0);
+            await page.locator('.tree-actions button').last().click();
+            assert.match(await page.locator('#count').textContent(),/^0 résultat/);
+            await page.locator('#others .tree-row input').first().check();
+            assert.equal(await page.locator('.tree-children').count(),0);
+            await page.locator('.tree-row button').first().click();
+            assert.ok(await page.locator('.tree-children input').count()>0);
+            await page.locator('.tree-children input').first().uncheck();
+            assert.equal(await page.locator('.tree-row input').first().evaluate(e=>e.indeterminate),true);
+            await page.locator('.tree-actions button').first().click();
+            await page.locator('.tree-close').click();
             await page.locator('#favoriteToggle').click();
             assert.equal(await page.locator('#favoriteToggle').getAttribute('aria-pressed'),'true');
-            await page.locator('#activeFilters button').filter({hasText:'Réinitialiser'}).click();
-            assert.equal(await page.locator('#favoriteToggle').getAttribute('aria-pressed'),'false');
+            await page.locator('#favoriteToggle').click();
+            await page.locator('#searchToggle').click();
+            assert.equal(await page.locator('#query').isVisible(),true);
+            await page.locator('#query').fill('zzzzzzzzzz');
+            assert.match(await page.locator('#count').textContent(),/^0 résultat/);
+            await page.locator('#query').fill('');
+            await page.locator('#searchClose').click();
             await page.locator('button[data-view=list]').click();
             assert.equal(await page.locator('#results .item').count(),40);
             await page.locator('#more').click();
@@ -76,13 +92,11 @@ jobs:
             assert.equal(await page.locator('#resultScroll').isVisible(),false);
             assert.equal(await page.locator('button[data-view=list]').isVisible(),true);
             await page.locator('#headerSettings').click();
-            const before=await page.locator('#shortcuts button').allTextContents();
-            await page.locator('#shortcutSettings button[aria-label^="Descendre"]:enabled').first().click();
-            const after=await page.locator('#shortcuts button').allTextContents();
-            assert.notDeepEqual(before,after);
-            await page.reload();await ready();
-            await page.locator('#filterToggle').click();await page.locator('#zone').selectOption('jalberterie');await ready();await page.locator('#filterClose').click();
-            assert.deepEqual(await page.locator('#shortcuts button').allTextContents(),after);
+            assert.equal(await page.locator('#zone').isVisible(),true);
+            await page.locator('#filterClose').click();
+            for(const g of ['patrimoine','nature','sports','itineraires','baignade','loisirs','restaurants','cafes-bars','commerces','terroir','evenements','services','hebergements','autres']){
+              assert.ok((await page.request.get('http://localhost:8765/prototype-tourisme-v92/assets/icons/'+g+'.svg')).ok());
+            }
             await page.locator('button[data-view=grid]').click();
             assert.ok(await page.locator('.photo-placeholder').count()>0);
             await page.route('https://thumbnail-test.invalid/photo.svg',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="green"/></svg>'}));
