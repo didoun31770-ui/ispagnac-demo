@@ -1,0 +1,1 @@
+#explorerSources:not([hidden]){display:flex;gap:6px;margin:4px 0}#explorerSources button{flex:1;min-height:38px;padding:4px 8px;font-size:12px;line-height:1.2}#explorerSources button[aria-pressed=true]{background:var(--explorer-main,#465b6b);color:white}#explorerSources button[aria-pressed=false]{background:white;color:var(--explorer-main,#465b6b)}
