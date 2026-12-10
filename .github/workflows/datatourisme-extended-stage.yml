@@ -1,0 +1,18 @@
+name: Collecte enrichie expérimentale
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/datatourisme-extended-stage.yml'
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 tools/datatourisme_collect_extended.py --output "$RUNNER_TEMP/tourisme-extended"
+        env:
+          DATATOURISME_API_KEY: ${{ secrets.DATATOURISME_API_KEY }}
