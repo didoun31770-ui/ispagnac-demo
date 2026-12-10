@@ -1,0 +1,18 @@
+name: Audit des propriétés étendues
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/datatourisme_extended_audit.py'
+      - '.github/workflows/datatourisme-extended-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/datatourisme_extended_audit.py
+        env:
+          DATATOURISME_API_KEY: ${{ secrets.DATATOURISME_API_KEY }}
