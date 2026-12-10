@@ -123,5 +123,17 @@ jobs:
             await page.waitForFunction(()=>{const i=document.querySelector('#thumbnail-test img');return i?.complete&&i.naturalWidth>0&&!document.querySelector('#thumbnail-test small').hidden});
             assert.match(await page.locator('#thumbnail-test small').textContent(),/Test crédit/);
             console.log('Thumbnail image decoded and credit visible');
+            const remote='https://didoun31770-ui.github.io/tourisme-mutualise/';
+            assert.ok(requests.length>=14);
+            const fallback=await browser.newPage({viewport:{width:390,height:844}});
+            const localRequests=[];
+            fallback.on('request',r=>{if(r.url().startsWith('http://localhost:8765/data/'))localRequests.push(r.url())});
+            await fallback.route(remote+'**',route=>route.abort());
+            await fallback.goto('http://localhost:8765/prototype-tourisme-v92/');
+            await fallback.waitForFunction(()=>document.querySelector('#status').textContent===''&&document.querySelector('#count').textContent.match(/[1-9]/));
+            assert.ok(localRequests.some(u=>u.endsWith('manifest.json')));
+            await fallback.locator('button[data-view=list]').click();
+            assert.ok(await fallback.locator('#results .item').count()>0);
+            await fallback.close();
           }finally{await browser.close()}
           JS
