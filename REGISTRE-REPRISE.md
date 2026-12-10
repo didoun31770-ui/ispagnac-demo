@@ -270,3 +270,7 @@ Sylvain valide les pictogrammes des 14 catégories mères et souhaite les retrou
 
 ### DT-013 — développement V9.7
 Branche tourisme-v97 : HTML ca270a6, JS 95cc281 puis pictogrammes, CSS 9571674 puis styles carte, 14 SVG externes. Code en cours, non testé. Restent audit des types, vérification multi-appartenance, réglages/attribution, adaptation CI, contrôle intégrité et anti-Base64 global, publication et validation smartphone. Main V9.6 préservée. Reprendre sur tourisme-v97, lire les deux registres et vérifier état réel, ne pas engager DT-008 avant arbitrage DT-012.
+
+
+### DT-013 — livraison V9.7
+CI 48623639620 réussie, audit types exécuté (nombreux libellés natifs anglais, traduction et hiérarchie à affiner), PR 11 fusionnée d300610272dad43c63be6e8df460b178bf081c9c. Publication Pages à vérifier, validation smartphone attendue. DT-012 : demander arbitrage mutualisation après validation utilisateur, actualisation quotidienne à réaliser. Reprise : lire registres, vérifier main et Pages, recueillir retour smartphone, corriger anomalies et traductions sans modifier arbitrairement les 14 groupes. V9.6 préservée dans historique.
