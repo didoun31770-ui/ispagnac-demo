@@ -89,3 +89,5 @@ Badge nombre d’alertes ouvertes sur raccourcis et navigation, onglets en cours
 
 ## UI-003 — Unification décidée par Sylvain
 Une seule URL principale et une seule version utilisateur. Branche reference-v1.10.22 créée pour retour arrière. Intégration V1.10.23 préparée sur branche integration-accueil, PR #1, cache PWA actualisé, suppression photo réintégrée. Workflow ispagnac-ui-validation.yml : syntaxe, ressources, anti-Base64, cycle alerte et persistance. Attendre succès avant fusion et vérifier Pages. Après fusion rediriger accueil-essai.html vers index, supprimer script d’essai devenu inutile. Les branches techniques ne sont pas des versions utilisateur. Ne pas oublier UI-002 et DT-005.
+
+UI-003 : run 48495082565 échec navigateur : locator.check attend une case cochée persistante alors que résolution retire la fiche. Syntaxe, anti-Base64 et liens HTML réussis. Test corrigé en clic puis assertion compteur zéro et disparition de la case ; relance automatique. Fusion toujours bloquée jusqu’au succès.
