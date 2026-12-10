@@ -274,3 +274,7 @@ Branche tourisme-v97 : HTML ca270a6, JS 95cc281 puis pictogrammes, CSS 9571674 p
 
 ### DT-013 — livraison V9.7
 CI 48623639620 réussie, audit types exécuté (nombreux libellés natifs anglais, traduction et hiérarchie à affiner), PR 11 fusionnée d300610272dad43c63be6e8df460b178bf081c9c. Publication Pages à vérifier, validation smartphone attendue. DT-012 : demander arbitrage mutualisation après validation utilisateur, actualisation quotidienne à réaliser. Reprise : lire registres, vérifier main et Pages, recueillir retour smartphone, corriger anomalies et traductions sans modifier arbitrairement les 14 groupes. V9.6 préservée dans historique.
+
+
+## DT-014 — V9.8
+Réglages limités au territoire et crédit DATAtourisme, filtres avancés conservés mais masqués. Recentrage zoom 14, marqueur permanent indépendant des filtres, SVG externes. Coordonnées reprises du moteur existant, approximatives : vérifier coordonnées exactes des propriétés avant validation finale. Développement et tests adaptés sur tourisme-v98 ; CI, fusion et publication à confirmer. DT-012 reste en attente. Préserver V9.7. Reprise : lire registres, vérifier PR et CI, publier après succès, notifier Sylvain.
