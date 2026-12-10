@@ -39,7 +39,7 @@ function filterRecords(records, options = {}) {
     if (!r.taxonomy.groups.some(g=>activeGroups.has(g)&&(!excludedTypes.has(g)||!recordTypes(r).length||recordTypes(r).some(t=>!excludedTypes.get(g).has(t))))) return false;
     
     if ($("sub").value && !r.taxonomy.sourceTypes.includes($("sub").value)) return false;
-    if (!r.location || (radius < 60 && r.location.distanceKm > radius)) return false;
+    if (!r.location && !r.family || r.location && radius < 60 && r.location.distanceKm > radius) return false;
     if (favoritesOnly && !favorites.has(r.id)) return false;
     if (from || to) {
       if (!r.categories.includes("evenements")) return false;
@@ -82,6 +82,14 @@ function configure(){try{const saved=JSON.parse(localStorage.getItem(key()));ena
 $("settingsToggle").onclick=()=>{const p=$("settings");p.hidden=!p.hidden;$("settingsToggle").setAttribute("aria-expanded",String(!p.hidden))};
 $("category").onchange=()=>{subtypes();limit=40;render()};
 let records=[],limit=40,store,epoch=0,base;
+// Explorer: read existing family places without mutating portal storage.
+const explorerMode=new URLSearchParams(location.search).get("explorer")==="1";
+let explorerSource="tour",tourRecords=[];
+const familyTaxonomy={"Via ferrata":["sports","ViaFerrata"],"Coin secret":["nature","NaturalHeritage"],"Baignade":["baignade","Beach"],"Point de vue":["nature","PointOfView"],"Balade":["itineraires","WalkingTour"],"Restaurant":["restaurants","Restaurant"],"Patrimoine":["patrimoine","CulturalSite"],"Pique-nique":["nature","NaturalHeritage"],"Marché":["commerces","Market"],"Activité":["loisirs","SportsAndLeisurePlace"]};
+function familyRecords(){let d;try{d=JSON.parse(localStorage.getItem("ispagnac")||"{}")}catch{return []}return list(d.places).filter(p=>p&&typeof p.name==="string").map((p,i)=>{const [g,t]=familyTaxonomy[p.cat]||["autres","PlaceOfInterest"];const rad=Math.PI/180,dy=(p.lat-44.37)*rad,dx=(p.lng-3.535)*rad,a=Math.sin(dy/2)**2+Math.cos(44.37*rad)*Math.cos(p.lat*rad)*Math.sin(dx/2)**2;return {id:"family:"+i,label:String(p.name||"Lieu familial"),family:true,notes:list(p.notes),taxonomy:{groups:[g],sourceTypes:[t]},categories:[g],location:Number.isFinite(p.lat)&&Number.isFinite(p.lng)?{lat:p.lat,lon:p.lng,distanceKm:Math.round(6371*2*Math.asin(Math.sqrt(Math.min(1,a))))}:null}})}
+function applyExplorerSource(){records=explorerSource==="family"?familyRecords().filter(r=>!r.location||r.location.distanceKm<=Number($("radius").value)):tourRecords;enabled=new Set(records.flatMap(r=>r.taxonomy.groups));activeGroups=new Set(enabled);excludedTypes.clear();expandedGroups.clear();for(const id of ["sub","theme","audience","pets","internet"])$(id).value="";$("favorites").checked=false;categories();refreshFacets();paintShortcuts();limit=40;render()}
+function selectExplorerSource(source){explorerSource=source;$("favoriteToggle").hidden=source==="family";$("sourceTour").setAttribute("aria-pressed",String(source==="tour"));$("sourceFamily").setAttribute("aria-pressed",String(source==="family"));applyExplorerSource();if(source==="tour")expand()}
+
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 let originMarker, originZone, map,markers,visibleRecords=[],mapZone="";let photoObserver,photoCache=new Map();
 function observePhoto(box,r){if(!photoObserver)photoObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){photoObserver.unobserve(e.target);e.target.loadPhoto()}},{rootMargin:"100px"});const root=base;box.loadPhoto=async()=>{try{const url=new URL(r.detail,root).href;let p=photoCache.get(url);if(!p){p=getJSON(url);photoCache.set(url,p)}const data=await p;if(!box.isConnected)return;window.TourismGallery.mountThumbnail(box,data.normalized,r.label)}catch{box.textContent="Photo indisponible"}};photoObserver.observe(box)}
@@ -94,7 +102,7 @@ function drawMap(){
  markers.clearLayers();
  const fav=store?.read()||new Set(),bounds=[];
  const colors={restaurants:"#b45309",lieux:"#2563eb",itineraires:"#15803d",evenements:"#9333ea"};
- const buckets=new Map();const zoom=map.getZoom()||10;for(const r of visibleRecords){const p=[r.location.lat,r.location.lon];bounds.push(p);const xy=map.project(p,zoom),key=zoom>=17?r.id:Math.floor(xy.x/48)+":"+Math.floor(xy.y/48);const group=buckets.get(key)||[];group.push(r);buckets.set(key,group)}
+ const buckets=new Map();const zoom=map.getZoom()||10;for(const r of visibleRecords){if(!r.location)continue;const p=[r.location.lat,r.location.lon];bounds.push(p);const xy=map.project(p,zoom),key=zoom>=17?r.id:Math.floor(xy.x/48)+":"+Math.floor(xy.y/48);const group=buckets.get(key)||[];group.push(r);buckets.set(key,group)}
  for(const group of buckets.values()){const r=group[0];const p=[r.location.lat,r.location.lon];if(group.length>1){const center=[group.reduce((s,x)=>s+x.location.lat,0)/group.length,group.reduce((s,x)=>s+x.location.lon,0)/group.length];const marker=L.marker(center,{icon:L.divIcon({className:"tourism-cluster",html:String(group.length),iconSize:[36,36]})}).addTo(markers);marker.on("click",()=>map.setView(center,Math.min(17,zoom+2)));continue;}
  const g=groupOf(r),pin=el("span","");pin.className="category-pin"+(fav.has(r.id)?" is-favorite":"");pin.style.backgroundColor=groupColors[g];pin.append(pictogram(g));
  const marker=L.marker(p,{icon:L.divIcon({className:"category-marker",html:pin,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(markers);
@@ -117,11 +125,11 @@ function render(){
   const row=el("div","");row.className="item";
   const name=el("button",r.label);name.className="name";
   const tag=el("span",r.taxonomy.groups.map(c=>labels[c]||c).join(" · "));tag.className="category-tag";tag.prepend(pictogram(groupOf(r)));name.append(tag);
-  const dist=el("span",r.location.distanceKm+" km à vol d’oiseau");dist.className="distance";name.append(dist);
+  const dist=el("span",r.location?r.location.distanceKm+" km à vol d’oiseau":"Lieu non géolocalisé");dist.className="distance";name.append(dist);
   name.onclick=()=>detail(r);
   const star=el("button",fav.has(r.id)?"♥":"♡");star.className="star";star.setAttribute("aria-label","Basculer le favori "+r.label);star.setAttribute("aria-pressed",String(fav.has(r.id)));
   star.onclick=()=>{try{store.toggle(r.id);render()}catch{$("status").textContent="Impossible d’enregistrer le favori."}};
-  if(view==="grid"){const placeholder=el("div","Photo en attente");placeholder.className="photo-placeholder";row.append(placeholder);observePhoto(placeholder,r)}row.onclick=()=>detail(r);name.onclick=e=>{e.stopPropagation();detail(r)};star.addEventListener("click",e=>e.stopPropagation());row.append(name,star);$("results").append(row);
+  if(view==="grid"){const placeholder=el("div","Photo en attente");placeholder.className="photo-placeholder";row.append(placeholder);if(r.family)placeholder.textContent="Lieu familial";else observePhoto(placeholder,r)}row.onclick=()=>detail(r);name.onclick=e=>{e.stopPropagation();detail(r)};star.addEventListener("click",e=>e.stopPropagation());row.append(name);if(!r.family)row.append(star);$("results").append(row);
  }
  $("more").hidden=list.length<=limit; $("resultScroll").hidden=view==="map"; paintActiveFilters();
 }
@@ -142,7 +150,8 @@ async function expand(){
    }
   }
   if(token!==epoch||request!==requestId)return;
-  records=wanted.flatMap(b=>bandCache.get(b.maxKm));
+  tourRecords=wanted.flatMap(b=>bandCache.get(b.maxKm));records=explorerSource==="family"?familyRecords().filter(r=>!r.location||r.location.distanceKm<=radius):tourRecords;if(explorerSource==="family"){applyExplorerSource();$("status").textContent="";return;}
+  if(explorerMode){const available=new Set(records.flatMap(r=>r.taxonomy.groups));for(const g of available)if(!enabled.has(g))activeGroups.add(g);enabled=available;activeGroups=new Set([...activeGroups].filter(g=>available.has(g)))}
   const oldSub=$("sub").value,oldTheme=$("theme").value,oldAudience=$("audience").value,oldPets=$("pets").value,oldInternet=$("internet").value;
   categories();refreshFacets();paintShortcuts();
   for(const [id,value] of [["theme",oldTheme],["audience",oldAudience],["pets",oldPets],["internet",oldInternet]])if(!$(id).disabled&&[...$(id).options].some(o=>o.value===value))$(id).value=value;
@@ -156,6 +165,7 @@ async function load(forceLocal=false){
  try{const data=await getJSON(new URL("manifest.json",base));if(token!==epoch)return;if(!Array.isArray(data.bands)||data.bands.length!==7)throw Error("Manifest invalide");manifest=data;configure();refreshFacets();paintShortcuts();await expand()}catch(e){if(token===epoch){if(base.href!==localRoot.href){await load(true);return}$("status").textContent="Erreur de chargement : "+e.message}}
 }
 async function detail(r){
+ if(r.family){const body=$("body");body.replaceChildren(el("h2",r.label),el("p","Recommandations familiales locales"));for(const n of r.notes)body.append(el("p",String(n.by||"Membre")+" : "+String(n.text||"")));if(!$("detail").open)$("detail").showModal();return;}
  const body=$("body");body.replaceChildren(el("h2",r.label),el("p","Chargement…"));if(!$("detail").open)$("detail").showModal();$("detail").scrollTop=0;
  try{let data;try{data=await getJSON(new URL(r.detail,base))}catch(e){if(base.href===localRoot.href)throw e;await load(true);const local=records.find(x=>x.id===r.id);if(!local)throw Error("Fiche absente de la sauvegarde locale");return detail(local)}const f=data.normalized;body.replaceChildren(el("h2",r.label),el("p",f.description||f.shortDescription||"Description indisponible"));
  for(const p of f.periods||[])body.append(el("p",p.start+" – "+p.end));
@@ -191,7 +201,7 @@ async function detail(r){
  }catch(e){body.append(el("p","Chargement incomplet : "+e.message))}
 }
 for(const id of ["query","favorites","from","to","sub"])$(id).addEventListener("input",()=>{limit=40;render()});
-$("radius").onchange=expand;$("zone").onchange=load;$("more").onclick=()=>{limit+=40;render()};$("close").onclick=()=>$("detail").close();
+$("radius").onchange=()=>{if(explorerSource==="family")applyExplorerSource();else expand()};$("zone").onchange=load;$("more").onclick=()=>{limit+=40;render()};$("close").onclick=()=>$("detail").close();
 function refreshFacets(){for(const [id,key] of [["theme","themes"],["audience","audiences"]]){const s=$(id),previous=s.value;s.replaceChildren(new Option("Toutes",""));for(const t of facets(records.filter(r=>r.taxonomy.groups.some(g=>activeGroups.has(g))),key))s.add(new Option(t.label+" ("+t.count+")",t.key));s.value=[...s.options].some(o=>o.value===previous)?previous:""}}
 for(const id of ["pets","internet","theme","audience"])$(id).onchange=()=>{limit=40;render()};
 
@@ -228,6 +238,7 @@ function paintShortcuts(){
  const actions=el("div","");actions.className="tree-actions";
  for(const [name,on] of [["Tout cocher",true],["Tout décocher",false]]){const b=el("button",name);b.onclick=()=>{activeGroups=new Set(on?enabled:[]);excludedTypes.clear();expandedGroups.clear();update()};actions.append(b)}panel.append(actions);
  for(const [g,name] of Object.entries(labels)){
+ if(explorerMode&&!records.some(r=>r.taxonomy.groups.includes(g)))continue;
  const types=[...new Set(records.filter(r=>r.taxonomy.groups.includes(g)).flatMap(recordTypes))].sort((a,b)=>(typeLabels[a]||a).localeCompare(typeLabels[b]||b,"fr"));
  const off=excludedTypes.get(g)||new Set(),row=el("div",""),l=el("label",""),c=document.createElement("input");row.className="tree-row";c.type="checkbox";c.checked=activeGroups.has(g);c.indeterminate=c.checked&&types.some(t=>off.has(t));c.onchange=()=>{if(c.checked)activeGroups.add(g);else{activeGroups.delete(g);expandedGroups.delete(g)}excludedTypes.delete(g);update()};l.append(c,pictogram(g),document.createTextNode(name));row.append(l);
  if(activeGroups.has(g)&&types.length){const toggle=el("button",expandedGroups.has(g)?"⌃":"⌄");toggle.setAttribute("aria-label","Sous-catégories "+name);toggle.setAttribute("aria-expanded",String(expandedGroups.has(g)));toggle.onclick=()=>{if(expandedGroups.has(g))expandedGroups.delete(g);else expandedGroups.add(g);paintShortcuts()};row.append(toggle)}panel.append(row);
@@ -247,3 +258,19 @@ $("favoriteToggle").onclick=()=>{$("favorites").checked=!$("favorites").checked;
 function paintActiveFilters(){const bar=$("activeFilters");bar.replaceChildren();const f=$("favoriteToggle");f.textContent=$("favorites").checked?"♥":"♡";f.setAttribute("aria-pressed",String($("favorites").checked));const chip=(label,clear)=>{const b=el("button",label+" ×");b.type="button";b.onclick=()=>{clear();limit=40;render()};bar.append(b)};if(activeGroups.size!==enabled.size)for(const g of activeGroups)chip(labels[g],()=>{activeGroups.delete(g);if(!activeGroups.size)activeGroups=new Set(enabled);paintShortcuts();refreshFacets()});for(const id of ["sub","theme","audience","pets","internet","from","to","query"]){const n=$(id);if(n.value&&(!["from","to"].includes(id)||!$("dates").hidden))chip(n.selectedOptions?.[0]?.textContent||n.value,()=>n.value="")}if($("favorites").checked)chip("Favoris",()=>$("favorites").checked=false);if(bar.children.length){const b=el("button","Réinitialiser");b.onclick=()=>{activeGroups=new Set(enabled);for(const id of ["sub","theme","audience","pets","internet","from","to","query"])$(id).value="";$("favorites").checked=false;paintShortcuts();refreshFacets();limit=40;render()};bar.append(b)}}
 
 $("searchToggle").onclick=()=>{const show=$("searchPanel").hidden;showFilterPanel(false);$("others").hidden=true;$("otherToggle").setAttribute("aria-expanded","false");$("searchPanel").hidden=!show;$("searchToggle").setAttribute("aria-expanded",String(show));if(show)$("query").focus()};$("searchClose").onclick=()=>{$("searchPanel").hidden=true;$("searchToggle").setAttribute("aria-expanded","false");if(map)requestAnimationFrame(()=>map.invalidateSize())};$("query").addEventListener("input",()=>$("searchToggle").setAttribute("aria-pressed",String(!!$("query").value)));
+
+if(explorerMode){document.body.classList.add("embedded-explorer");try{const p=parent.document.documentElement;const cs=parent.getComputedStyle(p);for(const [a,b] of [["--explorer-main","--main"],["--explorer-bg","--bg"],["--explorer-surface","--surface"],["--explorer-ink","--ink"],["--explorer-on-main","--on-main"]]){const v=cs.getPropertyValue(b).trim();if(v)document.documentElement.style.setProperty(a,v)}}catch{}$("explorerSources").hidden=false;$("sourceTour").onclick=()=>selectExplorerSource("tour");$("sourceFamily").onclick=()=>selectExplorerSource("family");if(new URLSearchParams(location.search).get("source")==="family")selectExplorerSource("family");}
+
+function addExplorerPlace(){
+ const dialog=document.createElement("dialog");const form=document.createElement("form");form.method="dialog";
+ const name=document.createElement("input");name.required=true;name.placeholder="Nom du lieu";name.setAttribute("aria-label","Nom du lieu");
+ const cat=document.createElement("select");for(const c of Object.keys(familyTaxonomy))cat.add(new Option(c,c));
+ const note=document.createElement("textarea");note.required=true;note.placeholder="Votre recommandation";note.setAttribute("aria-label","Votre recommandation");
+ const position=el("p","Sans coordonnées pour le moment");let coords=null;
+ const gps=el("button","Utiliser ma position");gps.type="button";gps.onclick=()=>{if(!navigator.geolocation){position.textContent="GPS indisponible";return}navigator.geolocation.getCurrentPosition(p=>{coords={lat:p.coords.latitude,lng:p.coords.longitude};position.textContent="Position enregistrée"},()=>position.textContent="Position indisponible")};
+ const center=el("button","Utiliser le centre de la carte");center.type="button";center.onclick=()=>{if(!map)return;const p=map.getCenter();coords={lat:p.lat,lng:p.lng};position.textContent="Centre de la carte sélectionné"};
+ const save=el("button","Enregistrer");save.type="submit";const cancel=el("button","Annuler");cancel.type="button";cancel.onclick=()=>dialog.close();
+ form.append(el("h2","Ajouter un lieu"),name,cat,note,gps,center,position,save,cancel);dialog.append(form);document.body.append(dialog);
+ dialog.addEventListener("close",()=>dialog.remove());form.onsubmit=e=>{e.preventDefault();try{const d=JSON.parse(localStorage.getItem("ispagnac")||"null");if(!d||!Array.isArray(d.places))throw Error("Ouvrez d’abord le portail");if(!name.value.trim()||!note.value.trim())throw Error("Nom et recommandation requis");if(d.places.some(p=>String(p.name).toLowerCase()===name.value.trim().toLowerCase()))throw Error("Ce lieu existe déjà");d.places.push({...coords,name:name.value.trim(),cat:cat.value,notes:[{by:d.name||"Membre",text:note.value.trim(),date:new Date().toLocaleDateString("fr")}]});localStorage.setItem("ispagnac",JSON.stringify(d));parent.postMessage({type:"ispagnac-places-updated"},location.origin);selectExplorerSource("family");dialog.close()}catch(err){position.textContent=err.message}};dialog.showModal();
+}
+if(explorerMode){const add=el("button","＋ Ajouter un lieu");add.id="explorerAdd";add.onclick=addExplorerPlace;$("explorerSources").after(add)}
