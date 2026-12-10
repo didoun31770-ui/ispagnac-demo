@@ -31,7 +31,7 @@ jobs:
             await page.goto('http://localhost:8765/');
             await page.waitForFunction(()=>typeof go==='function'&&document.querySelector('#app').children.length>0);
             await page.evaluate(()=>go('Anomalies'));
-            assert.equal(await page.locator('.brand-title small').textContent(),'V1.10.26');
+            assert.equal(await page.locator('.brand-title small').textContent(),'V1.10.27');
             assert.equal(await page.locator('.page-heading h2').textContent(),'Signalements et suivi');
             assert.equal(await page.getByText('DÉMONSTRATION PUBLIQUE · données locales de test',{exact:true}).count(),0);
             await page.locator('.alert-form summary').click();
@@ -69,11 +69,16 @@ jobs:
             assert.equal(await page.evaluate(()=>d.bookings.at(-1).shared),true);
             assert.equal(await page.evaluate(()=>d.bookings.at(-1).adults),null);
             assert.equal(await page.evaluate(()=>d.bookings.at(-1).status),'En attente');
-            await page.evaluate(()=>{d.places=[{name:'Lieu Harry',cat:'Balade',notes:[{by:'Harry',text:'Test'}]},{name:'Lieu Maggy',cat:'Restaurant',notes:[{by:'Magui',text:'Test'}]}];go('Carte');setDiscoveryView('list');discoveryAuthors=['Harry'];refreshDiscoveryAuthors()});
+            await page.evaluate(()=>{d.places=[{name:'Lieu Harry',cat:'Balade',notes:[{by:'Harry',text:'Test'}]},{name:'Lieu Maggy',cat:'Restaurant',notes:[{by:'Magui',text:'Test'}]}];go('Découvertes');setDiscoveryView('list');discoveryAuthors=['Harry'];refreshDiscoveryAuthors()});
             assert.equal(await page.locator('#placelist section').count(),1);
             await page.getByRole('button',{name:'Mosaïque',exact:true}).click();
             assert.equal(await page.locator('#placelist.discovery-grid section').count(),1);
             await page.evaluate(()=>{discoveryAuthors=['Harry','Maggy'];refreshDiscoveryAuthors()});
             assert.equal(await page.locator('#placelist section').count(),2);
+            await page.evaluate(()=>go('Carte'));
+            assert.equal(await page.locator('.discovery-controls').count(),0);
+            assert.equal(await page.locator('a[href="prototype-tourisme-v92/"]').count(),1);
+            await page.evaluate(()=>go('Découvertes'));
+            assert.equal(await page.locator('.discovery-controls').count(),1);
           }finally{await browser.close()}
           JS
