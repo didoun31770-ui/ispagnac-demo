@@ -136,3 +136,6 @@ Demande utilisateur validée : rubrique Nos petits coins de paradis avec sélect
 
 ## Jalon V1.10.25 — 10 décembre 2026
 PR #3 fusionnée sur main b70a79d après succès du contrôle 48499921444 sur 763b2bf. Séjours : tests automatisés réussis, publication Pages et validation utilisateur à confirmer. Édition des séjours partagés et effectifs, référents et synchronisation restent à faire. Orthographe permanente Maggy. Reprise : vérifier Pages V1.10.25, poursuivre CARTE-002 trois vues et recommandations attribuées, Alertes et DT-005/006 selon dépendances ; préserver acquis et données.
+
+## V1.10.26 — première étape CARTE-002
+Branche ui-decouvertes-1126, dernier commit dae7e64 : réutilisation Carte locale, filtres multi-auteurs, couleurs/initiales, vues carte/mosaïque de fiches sans photos/liste, mémorisation vue, normalisation Maggy dans filtres. Tests ajoutés, résultats à vérifier avant fusion. Reste liaison DATAtourisme, photos, recommandation réelle privée, synchronisation, accès dédié et validation utilisateur. Reprise : contrôler CI, corriger anomalies, vérifier DT-005 et Pages 1.10.25 ; ne pas présenter cette étape comme fonctionnalité collaborative achevée.
