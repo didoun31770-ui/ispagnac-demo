@@ -185,3 +185,6 @@ CI tourisme 48544496169 et portail 48544496243 réussies sur 651b71f ; PR #8 fus
 
 ## V9.5 — DT-010 proposition validée utilisateur
 Branche ui-tourisme-95 : bandeau compact, recherche/rayon/filtres sur ligne, raccourcis et Autres, panneau escamotable pour territoire/sous-catégorie/favoris/avancés/réglages, modes permanents, pied supprimé. Test navigateur adapté et seuil carte 65% viewport 390×844 (objectif 70–80% à mesurer). Restent à finaliser cœur rapide, pagination en fin de contenu (actuellement bouton compact fixe), tests ressources/anti-Base64/CI et validation Android avant fusion. Reprendre PR V9.5 puis DT-008. URL unique conservée.
+
+## Règle permanente de suivi CI
+À chaque lancement de contrôles GitHub Actions, communiquer spontanément à Sylvain les liens directs des exécutions, avec leur état et la version concernée, pour permettre le suivi autonome. Règle applicable à tous les projets.
