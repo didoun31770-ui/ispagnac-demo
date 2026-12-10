@@ -1,0 +1,93 @@
+name: Publication contrôlée tourisme 60 km
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/datatourisme-60-publish.yml'
+permissions:
+  contents: write
+concurrency:
+  group: tourisme-collecte
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate existing code
+        run: |
+          node --check prototype-tourisme-v92/app.js
+          node --check prototype-tourisme-v92/gallery.js
+          python3 tools/test_datatourisme_segment.py
+          node modules/tourisme/core.test.mjs
+          node modules/tourisme/advanced.test.mjs
+          node prototype-tourisme-v88/gallery.test.cjs
+          ! grep -RiE 'data:image/|;base64,' prototype-tourisme-v92
+      - name: Collect sequentially
+        env:
+          DATATOURISME_API_KEY: ${{ secrets.DATATOURISME_API_KEY }}
+        run: |
+          for zone in ispagnac jalberterie savignac; do
+            python3 tools/datatourisme_collect_radius.py --zone "$zone" --radius 60 --output "$RUNNER_TEMP/radius60"
+          done
+          test ! -e data/tourisme-index-60
+          python3 tools/datatourisme_index_extended.py --source "$RUNNER_TEMP/radius60" --output data/tourisme-index-60
+      - name: Verify and segment
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          root=pathlib.Path("data/tourisme-index-60")
+          for zone in ("ispagnac","jalberterie","savignac"):
+              d=json.loads((root/zone/"index.json").read_text())
+              rows=d["records"]
+              ids={r["id"] for r in rows}
+              old=json.loads((pathlib.Path("data/tourisme-index-extended")/zone/"index.json").read_text())
+              previous={r["id"] for r in old["records"]}
+              assert d["radiusKm"]==60 and len(ids)==len(rows) and previous<=ids
+              assert all(r["label"] and r["location"] and "filters" in r for r in rows)
+              print(zone,len(ids),len(previous),len(ids-previous))
+          PY
+          for zone in ispagnac jalberterie savignac; do
+            python3 tools/datatourisme_segment.py data/tourisme-index-60/$zone
+          done
+          du -sh data/tourisme-index-60
+          test "$(du -sb data | cut -f1)" -lt 800000000
+      - name: Browser validation on real data
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 >/tmp/tourisme-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch();
+          try{
+            const page=await browser.newPage({viewport:{width:390,height:844}});
+            const requests=[];
+            page.on('request',r=>{if(/band-\d+\.json$/.test(r.url()))requests.push(r.url().split('/').pop())});
+            await page.goto('http://localhost:8765/prototype-tourisme-v92/',{waitUntil:'domcontentloaded'});
+            const ready=()=>page.waitForFunction(()=>document.querySelector('#status').textContent==='Source : DATAtourisme');
+            await ready();
+            assert.deepEqual(requests,['band-5.json','band-10.json','band-20.json','band-30.json']);
+            await page.locator('#radius').selectOption('60');await ready();
+            assert.deepEqual(requests.slice(4),['band-40.json','band-50.json','band-60.json']);
+            await page.locator('#radius').selectOption('10');await ready();
+            await page.locator('#radius').selectOption('60');await ready();
+            assert.equal(requests.length,7);
+            await page.locator('#zone').selectOption('jalberterie');await ready();
+            assert.equal(requests.length,14);
+            await page.locator('#zone').selectOption('savignac');await ready();
+            assert.equal(requests.length,21);
+            console.log('Progressive loading and session cache passed');
+          }finally{await browser.close()}
+          JS
+
+      - name: Publish only after successful checks
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tourisme-index-60
+          git commit -m "Publish validated 60 km tourism data"
+          git pull --rebase
+          git push
