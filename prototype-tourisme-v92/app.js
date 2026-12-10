@@ -73,26 +73,27 @@ let enabled=new Set(Object.keys(labels));let activeGroups=new Set(["patrimoine",
 const key=()=> "tourisme:categories:v1:"+$("zone").value;
 function categories(){const c=$("category"),old=c.value;c.replaceChildren(new Option("Toutes les catégories",""));for(const g of enabled)c.add(new Option(labels[g],g));c.value=enabled.has(old)?old:"";subtypes()}
 function subtypes(){const c=$("category").value,s=$("sub");s.replaceChildren(new Option("Toutes",""));const types=new Set(records.filter(r=>r.taxonomy&&(c?r.taxonomy.groups.includes(c):r.taxonomy.groups.some(g=>enabled.has(g)))).flatMap(r=>r.taxonomy.sourceTypes));for(const t of [...types].sort((a,b)=>(typeLabels[a]||a).localeCompare(typeLabels[b]||b,"fr")))if(!["PointOfInterest","PlaceOfInterest","OrderedList"].includes(t))s.add(new Option(typeLabels[t]||t,t))}
-function configure(){try{const saved=JSON.parse(localStorage.getItem(key()));enabled=new Set(Array.isArray(saved)?saved.filter(g=>Object.hasOwn(labels,g)):Object.keys(labels))}catch{enabled=new Set(Object.keys(labels))}const panel=$("settings");panel.replaceChildren();for(const [g,name] of Object.entries(labels)){const label=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.checked=enabled.has(g);check.onchange=()=>{if(check.checked)enabled.add(g);else enabled.delete(g);try{localStorage.setItem(key(),JSON.stringify([...enabled]))}catch{$("status").textContent="Paramètres non enregistrés"}categories();limit=40;render()};label.append(check,document.createTextNode(name));panel.append(label)}categories();configureAdvanced()}
+function configure(){try{const saved=JSON.parse(localStorage.getItem(key()));enabled=new Set(Array.isArray(saved)?saved.filter(g=>Object.hasOwn(labels,g)):Object.keys(labels))}catch{enabled=new Set(Object.keys(labels))}const panel=$("settings");panel.replaceChildren();for(const [g,name] of []){const label=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.checked=enabled.has(g);check.onchange=()=>{if(check.checked)enabled.add(g);else enabled.delete(g);try{localStorage.setItem(key(),JSON.stringify([...enabled]))}catch{$("status").textContent="Paramètres non enregistrés"}categories();limit=40;render()};label.append(check,document.createTextNode(name));panel.append(label)}categories();configureAdvanced()}
 $("settingsToggle").onclick=()=>{const p=$("settings");p.hidden=!p.hidden;$("settingsToggle").setAttribute("aria-expanded",String(!p.hidden))};
 $("category").onchange=()=>{subtypes();limit=40;render()};
 let records=[],limit=40,store,epoch=0,base;
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
-let map,markers,visibleRecords=[],mapZone="";
+let map,markers,visibleRecords=[],mapZone="";let photoObserver,photoCache=new Map();
+function observePhoto(box,r){if(!photoObserver)photoObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){photoObserver.unobserve(e.target);e.target.loadPhoto()}},{rootMargin:"100px"});const root=base;box.loadPhoto=async()=>{try{const url=new URL(r.detail,root).href;let p=photoCache.get(url);if(!p){p=getJSON(url);photoCache.set(url,p)}const data=await p;if(!box.isConnected)return;window.TourismGallery.mountThumbnail(box,data.normalized,r.label)}catch{box.textContent="Photo indisponible"}};photoObserver.observe(box)}
 function drawMap(){
  if($("map").hidden||!window.L)return;
- if(!map){map=L.map("map",{preferCanvas:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);markers=L.layerGroup().addTo(map)}
+ if(!map){map=L.map("map",{preferCanvas:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);markers=L.layerGroup().addTo(map);map.on("zoomend",drawMap)}
  markers.clearLayers();
  const fav=store?.read()||new Set(),bounds=[];
  const colors={restaurants:"#b45309",lieux:"#2563eb",itineraires:"#15803d",evenements:"#9333ea"};
- for(const r of visibleRecords){
- const p=[r.location.lat,r.location.lon];bounds.push(p);
+ const buckets=new Map();const zoom=map.getZoom()||10;for(const r of visibleRecords){const p=[r.location.lat,r.location.lon];bounds.push(p);const xy=map.project(p,zoom),key=zoom>=17?r.id:Math.floor(xy.x/48)+":"+Math.floor(xy.y/48);const group=buckets.get(key)||[];group.push(r);buckets.set(key,group)}
+ for(const group of buckets.values()){const r=group[0];const p=[r.location.lat,r.location.lon];if(group.length>1){const center=[group.reduce((s,x)=>s+x.location.lat,0)/group.length,group.reduce((s,x)=>s+x.location.lon,0)/group.length];const marker=L.marker(center,{icon:L.divIcon({className:"tourism-cluster",html:String(group.length),iconSize:[36,36]})}).addTo(markers);marker.on("click",()=>map.setView(center,Math.min(17,zoom+2)));continue;}
  const color=fav.has(r.id)?"#d4a017":colors[$("category").value]||colors[r.categories[0]]||"#475569";
  const marker=L.circleMarker(p,{radius:fav.has(r.id)?8:5,color,fillColor:color,fillOpacity:.85,weight:2}).addTo(markers);
  marker.bindTooltip(el("span",r.label));marker.on("click",()=>detail(r));
  }
  map.invalidateSize();
- if(bounds.length&&!mapInitialized){map.fitBounds(bounds,{padding:[20,20],maxZoom:15});mapInitialized=true;}
+ if(bounds.length&&!mapInitialized){mapInitialized=true;map.fitBounds(bounds,{padding:[20,20],maxZoom:15});}
  else if(!mapInitialized)map.setView(({ispagnac:[44.37,3.535],savignac:[43.52,.98],jalberterie:[44.16,1.89]})[$("zone").value],10);
 }
 $("mapToggle").onclick=()=>{if(!window.L){$("status").textContent="Carte indisponible : bibliothèque non chargée.";return}const show=$("map").hidden;$("map").hidden=!show;$("mapToggle").textContent=show?"Masquer la carte":"Afficher la carte";$("mapToggle").setAttribute("aria-expanded",String(show));if(show)drawMap()};
@@ -103,7 +104,7 @@ function render(){
  if(!$("dates").hidden){options.from=$("from").value;options.to=$("to").value}
  const list=filterRecords(records,options);visibleRecords=list;drawMap();
  $("count").textContent=list.length+" résultat(s)";
- $("results").replaceChildren();
+ photoObserver?.disconnect();$("results").replaceChildren();
  for(const r of list.slice(0,limit)){
   const row=el("div","");row.className="item";
   const name=el("button",r.label);name.className="name";
@@ -112,7 +113,7 @@ function render(){
   name.onclick=()=>detail(r);
   const star=el("button",fav.has(r.id)?"★":"☆");star.className="star";star.setAttribute("aria-label","Basculer le favori "+r.label);star.setAttribute("aria-pressed",String(fav.has(r.id)));
   star.onclick=()=>{try{store.toggle(r.id);render()}catch{$("status").textContent="Impossible d’enregistrer le favori."}};
-  if(view==="grid"){const placeholder=el("div","Photo à consulter dans la fiche");placeholder.className="photo-placeholder";row.append(placeholder)}row.append(name,star);$("results").append(row);
+  if(view==="grid"){const placeholder=el("div","Photo en attente");placeholder.className="photo-placeholder";row.append(placeholder);observePhoto(placeholder,r)}row.append(name,star);$("results").append(row);
  }
  $("more").hidden=list.length<=limit;
 }
@@ -188,7 +189,7 @@ function configureAdvanced(){
  const key="tourisme:advanced:v1:"+$("zone").value;
  let hidden=[];try{const v=JSON.parse(localStorage.getItem(key));if(Array.isArray(v))hidden=v.filter(x=>Object.hasOwn(advancedLabels,x))}catch{}
  const panel=$("settings");
- panel.prepend(el("h3","Catégories"));
+ 
  panel.append(el("h3","Filtres avancés"));
  const checks=[];
  function apply(){
@@ -206,11 +207,11 @@ function configureAdvanced(){
   check.onchange=()=>{hidden=hidden.filter(x=>x!==id);if(!check.checked)hidden.push(id);save()};
   label.append(check,document.createTextNode(name));panel.append(label);
  }
- const reset=el("button","Réactiver tous les filtres");reset.type="button";reset.onclick=()=>{hidden=[];for(const c of checks)c.checked=true;enabled=new Set(Object.keys(labels));try{localStorage.setItem("tourisme:categories:v1:"+$("zone").value,JSON.stringify([...enabled]))}catch{}save();configure();render()};panel.append(reset);apply();
+ const reset=el("button","Réactiver tous les filtres");reset.type="button";reset.onclick=()=>{hidden=[];for(const c of checks)c.checked=true;enabled=new Set(Object.keys(labels));try{localStorage.setItem("tourisme:categories:v1:"+$("zone").value,JSON.stringify([...enabled]))}catch{}save();configure();setupShortcuts();render()};panel.append(reset);apply();
 }
 
-function setupShortcuts(){try{const s=JSON.parse(localStorage.getItem("tourisme:shortcuts:v93:"+$("zone").value));if(Array.isArray(s))shortcuts=s.filter(g=>Object.hasOwn(labels,g))}catch{};paintShortcuts();const panel=$("settings");const title=el("h3","Raccourcis permanents");panel.append(title);for(const [g,n] of Object.entries(labels)){const l=el("label",""),c=document.createElement("input");c.type="checkbox";c.checked=shortcuts.includes(g);c.onchange=()=>{shortcuts=c.checked?[...shortcuts,g]:shortcuts.filter(x=>x!==g);try{localStorage.setItem("tourisme:shortcuts:v93:"+$("zone").value,JSON.stringify(shortcuts))}catch{}paintShortcuts()};l.append(c,document.createTextNode(n));panel.append(l)}}
-function paintShortcuts(){const bar=$("shortcuts"),other=$("others");bar.replaceChildren();other.replaceChildren();const update=()=>{paintShortcuts();limit=40;render()};const all=el("button","Tout");all.onclick=()=>{activeGroups=new Set(activeGroups.size===Object.keys(labels).length?[]:Object.keys(labels));update()};bar.append(all);for(const g of shortcuts){const b=el("button",labels[g]);b.setAttribute("aria-pressed",String(activeGroups.has(g)));b.onclick=()=>{activeGroups.has(g)?activeGroups.delete(g):activeGroups.add(g);update()};bar.append(b)}for(const [g,n] of Object.entries(labels)){const l=el("label",""),c=document.createElement("input");c.type="checkbox";c.checked=activeGroups.has(g);c.onchange=()=>{c.checked?activeGroups.add(g):activeGroups.delete(g);update()};l.append(c,document.createTextNode(n));other.append(l)}}
+function setupShortcuts(){shortcuts=["patrimoine","sports","restaurants"];try{const s=JSON.parse(localStorage.getItem("tourisme:shortcuts:v93:"+$("zone").value));if(Array.isArray(s))shortcuts=[...new Set(s.filter(g=>Object.hasOwn(labels,g)))]}catch{};paintShortcuts();const panel=$("settings");const section=el("section","");section.id="shortcutSettings";panel.append(section);function save(){try{localStorage.setItem("tourisme:shortcuts:v93:"+$("zone").value,JSON.stringify(shortcuts))}catch{}paintShortcuts();draw()}function draw(){section.replaceChildren(el("h3","Raccourcis permanents"));for(const g of [...shortcuts,...Object.keys(labels).filter(g=>!shortcuts.includes(g))]){const row=el("div",""),l=el("label",""),c=document.createElement("input");row.className="shortcut-setting";c.type="checkbox";c.checked=shortcuts.includes(g);c.onchange=()=>{shortcuts=c.checked?[...shortcuts,g]:shortcuts.filter(x=>x!==g);save()};l.append(c,document.createTextNode(labels[g]));row.append(l);if(c.checked){for(const [delta,label] of [[-1,"Monter"],[1,"Descendre"]]){const b=el("button",delta<0?"↑":"↓");b.type="button";b.setAttribute("aria-label",label+" "+labels[g]);const i=shortcuts.indexOf(g);b.disabled=i+delta<0||i+delta>=shortcuts.length;b.onclick=()=>{[shortcuts[i],shortcuts[i+delta]]=[shortcuts[i+delta],shortcuts[i]];save()};row.append(b)}}section.append(row)}}draw()}
+function paintShortcuts(){const bar=$("shortcuts"),other=$("others");bar.replaceChildren();other.replaceChildren();const update=()=>{paintShortcuts();limit=40;render()};const all=el("button","Tout");all.setAttribute("aria-pressed",String(activeGroups.size===Object.keys(labels).length));all.onclick=()=>{activeGroups=new Set(activeGroups.size===Object.keys(labels).length?[]:Object.keys(labels));update()};bar.append(all);for(const g of shortcuts){const b=el("button",labels[g]);b.setAttribute("aria-pressed",String(activeGroups.has(g)));b.onclick=()=>{activeGroups.has(g)?activeGroups.delete(g):activeGroups.add(g);update()};bar.append(b)}for(const [g,n] of Object.entries(labels)){const l=el("label",""),c=document.createElement("input");c.type="checkbox";c.checked=activeGroups.has(g);c.onchange=()=>{c.checked?activeGroups.add(g):activeGroups.delete(g);update()};l.append(c,document.createTextNode(n));other.append(l)}$("otherToggle").textContent="Autres ("+[...activeGroups].filter(g=>!shortcuts.includes(g)).length+")";subtypes()}
 $("otherToggle").onclick=()=>{$("others").hidden=!$("others").hidden};
 function setView(v){view=v;document.body.dataset.view=v;$("map").hidden=v!=="map";$("results").hidden=v==="map";document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===v)));render()}
 document.querySelectorAll("button[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));document.body.dataset.view="map";$("results").hidden=true;const requestedZone=new URLSearchParams(location.search).get("zone");if(["ispagnac","savignac","jalberterie"].includes(requestedZone)){$("zone").value=requestedZone;$("zone").closest("label").hidden=true}load();
