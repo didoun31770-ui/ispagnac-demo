@@ -245,3 +245,5 @@ CI 48623639620 réussie, audit types exécuté (nombreux libellés natifs anglai
 Réglages limités au territoire et crédit DATAtourisme, filtres avancés conservés mais masqués. Recentrage zoom 14, marqueur permanent indépendant des filtres, SVG externes. Coordonnées reprises du moteur existant, approximatives : vérifier coordonnées exactes des propriétés avant validation finale. Développement et tests adaptés sur tourisme-v98 ; CI, fusion et publication à confirmer. DT-012 reste en attente. Préserver V9.7. Reprise : lire registres, vérifier PR et CI, publier après succès, notifier Sylvain.
 
 DT-014 : CI 65 timeout initialisation Leaflet corrigé ; CI 68 chargement OK mais doublon tooltip au recentrage. Correction : marqueur conservé par territoire, tooltip détaché au changement. Nouveau test requis. Surveillance automatique abandonnée à la demande de Sylvain.
+
+DT-014 : CI 70 (48626771194) réussie ; PR 12 fusionnée acdb96430924b73f894121f8b28c5ae473afc430. Publication Pages et validation smartphone à confirmer. Coordonnées exactes à vérifier. DT-012 arbitrage après validation.
