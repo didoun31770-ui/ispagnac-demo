@@ -262,3 +262,7 @@ Sélection mère et déploiement indépendants : cocher sélectionne tous les en
 
 ### DT-013 — Libellés validés
 Sylvain valide les 14 regroupements actuels et le remplacement du libellé Nature par Nature et paysages. Conserver la clé technique nature. Audit des types toujours prévu, sans refonte arbitraire des regroupements validés.
+
+
+### DT-013 — Pictogrammes
+Sylvain valide les pictogrammes des 14 catégories mères et souhaite les retrouver sur la carte. Prévoir SVG externes dans assets/icons, chemins relatifs, aucun Base64/data URI. Proposition de conception : pictogrammes bleu ardoise dans menus, couleurs distinctives sur marqueurs individuels, clusters numériques au dézoom, contour doré pour favoris, réutilisation dans liste/mosaïque/fiches. Pour multi-appartenance définir une priorité stable et conserver toutes les catégories en fiche. Tester lisibilité et performance à 60 km. Intégration à réaliser, palette cartographique proposée non encore testée.
