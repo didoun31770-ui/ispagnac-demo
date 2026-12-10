@@ -126,3 +126,6 @@ Demande utilisateur validée : bouton aide dépliable près du champ localisatio
 
 ## V1.10.27 — correction CARTE-003 en validation
 PR #5, branche ui-carte-1127, c0d0316 : séparation Carte/Découvertes, accès accueil et navigation configurable, lien prototype DATAtourisme V9.2 (solution transitoire, pas intégration native), filtres auteurs isolés, boutons compacts, tests navigation ajoutés. CI et publication à vérifier. CARTE-004/A restent à développer. Reprise : vérifier syntaxe et CI, vérifier DT-005 et intégration native, corriger avant fusion, validation utilisateur puis création de fiches et aide GPS.
+
+## Jalon V1.10.27 et DT-005 — 10 décembre 2026
+PR #5 fusionnée 350345a après CI 48515051412 réussie. Pages et validation utilisateur à confirmer. DT-005 workflow 48497455180 réussi ; manifestes data/tourisme-index-60/{ispagnac,jalberterie,savignac}/manifest.json vérifiés sur main : 6781, 9225, 5628 fiches, total 21634, sept bandes par territoire. Publication dépôt confirmée ; accès HTTP Pages, intégration native, contrôle utilisateur et actualisation quotidienne restent à vérifier/mettre en place. Reprise : vérifier Pages V1.10.27, intégrer moteur DT existant à Carte générale, CARTE-004/A création privée géolocalisée et aide, photos et synchronisation ensuite. Ne pas charger bases massives dans chat.
