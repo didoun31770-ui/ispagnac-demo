@@ -44,3 +44,6 @@ Mettre à jour la date, version, décisions, derniers commits/runs utiles, tests
 
 ## Jalon V9.1 — 10 décembre 2026
 Prototype indépendant prototype-tourisme-v91/ : catégories et quatre filtres avancés configurables par territoire, stockage local, neutralisation des filtres masqués, réactivation globale. V9 et V8.8 conservées. Workflow datatourisme-v91-validation.yml créé avec tests Chromium mobile, persistance, changement de territoire et ouverture fiche. Résultats à vérifier avant validation. Prochaine action immédiate : vérifier workflow et Pages, corriger les éventuels échecs, puis test utilisateur. URL https://didoun31770-ui.github.io/ispagnac-demo/prototype-tourisme-v91/.
+
+## Extension de couverture demandée
+DT-005 : passer à 60 km pour les trois territoires sans charger les données brutes dans ChatGPT. Préserver les versions 30 km, tester pagination et volumes en staging, puis adapter index et interface. Rayon initial proposé 30 km. Aucun changement de collecte effectué à ce stade.
