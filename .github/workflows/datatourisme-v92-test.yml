@@ -64,6 +64,10 @@ jobs:
             assert.deepEqual(await page.locator('#shortcuts button').allTextContents(),after);
             await page.locator('button[data-view=grid]').click();
             assert.ok(await page.locator('.photo-placeholder').count()>0);
-            console.log('Progressive loading, views, shortcut persistence and photo containers passed');
+            await page.route('https://thumbnail-test.invalid/photo.svg',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="green"/></svg>'}));
+            await page.evaluate(()=>{const box=document.createElement('div');box.id='thumbnail-test';document.body.append(box);TourismGallery.mountThumbnail(box,{mediaCandidates:[{url:'https://thumbnail-test.invalid/photo.svg',credits:['Test crédit']}]},'Test photo')});
+            await page.waitForFunction(()=>{const i=document.querySelector('#thumbnail-test img');return i?.complete&&i.naturalWidth>0&&!document.querySelector('#thumbnail-test small').hidden});
+            assert.match(await page.locator('#thumbnail-test small').textContent(),/Test crédit/);
+            console.log('Thumbnail image decoded and credit visible');
           }finally{await browser.close()}
           JS
