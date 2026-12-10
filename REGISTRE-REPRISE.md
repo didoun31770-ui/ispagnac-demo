@@ -316,3 +316,5 @@ DT-017 — V9.9.2 publiée Ispagnac : CI après fusion 48654788390 réussie ; ca
 DT-016-B — Haute / En cours : capture V9.9.2 barre Android olive. Manifeste et meta déjà #34495e. V9.9.3 branche tourisme-v993-system : référence manifeste versionnée commune, cache SW renouvelé, aucun effacement localStorage. Correction expérimentale, Android/WebAPK peut conserver ancienne couleur. Vérifier CI et smartphone avant clôture ; ne pas désinstaller ni effacer données. Reprise : vérifier branche et CI, fusion si succès, tester appareil ; préserver V9.9.2.
 
 DT-016-B : CI 48655751414 réussie, PR 16 fusionnée cc86ce78. Publication et couleur Android à vérifier sur appareil. Aucun effacement de données ; correctif expérimental.
+
+DT-016-B : capture utilisateur V9.9.3 confirme barre Android toujours olive. Correctif manifeste/cache inefficace sur appareil installé. Anomalie ouverte ; diagnostic comparatif Chrome/PWA avant autre modification. Ne pas effacer données ni désinstaller sans sauvegarde vérifiée.
