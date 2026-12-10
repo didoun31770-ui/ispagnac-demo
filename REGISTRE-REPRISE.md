@@ -192,3 +192,6 @@ Branche ui-tourisme-photos : miniatures à la demande via IntersectionObserver e
 
 ## V9.4 — réglages raccourcis
 CI tourisme 48542862054 réussie sur d228c99 avant nouveaux changements. Branche ui-tourisme-photos : ordre des raccourcis modifiable par flèches, mémorisation par territoire, compteur Autres, suppression interface redondante des anciens réglages catégories. Tests ajoutés ordre/persistance et présence conteneurs photos ; résultats nouveaux commits non vérifiés. Vérifier sous-catégories, rendu réel des photos, regroupement et CI portail avant fusion PR #7. Aucun nouveau prototype.
+
+## Diagnostic V9.4
+CI 48543057068 échouée sur persistance ordre : test modifiait Jalberterie puis rechargeait Ispagnac (territoire par défaut). Correction du scénario : sélectionner à nouveau Jalberterie avant comparaison, sans affaiblir assertion. CI portail 48543057268 réussie. Nouvelle CI à vérifier avant fusion ; pas de publication.
