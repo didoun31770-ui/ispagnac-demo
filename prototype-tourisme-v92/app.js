@@ -87,8 +87,8 @@ const explorerMode=new URLSearchParams(location.search).get("explorer")==="1";
 let explorerSource="tour",tourRecords=[];
 const familyTaxonomy={"Via ferrata":["sports","ViaFerrata"],"Coin secret":["nature","NaturalHeritage"],"Baignade":["baignade","Beach"],"Point de vue":["nature","PointOfView"],"Balade":["itineraires","WalkingTour"],"Restaurant":["restaurants","Restaurant"],"Patrimoine":["patrimoine","CulturalSite"],"Pique-nique":["nature","NaturalHeritage"],"Marché":["commerces","Market"],"Activité":["loisirs","SportsAndLeisurePlace"]};
 function familyRecords(){let d;try{d=JSON.parse(localStorage.getItem("ispagnac")||"{}")}catch{return []}return list(d.places).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)).map((p,i)=>{const [g,t]=familyTaxonomy[p.cat]||["autres","PlaceOfInterest"];const rad=Math.PI/180,dy=(p.lat-44.37)*rad,dx=(p.lng-3.535)*rad,a=Math.sin(dy/2)**2+Math.cos(44.37*rad)*Math.cos(p.lat*rad)*Math.sin(dx/2)**2;return {id:"family:"+i,label:String(p.name||"Lieu familial"),family:true,notes:list(p.notes),taxonomy:{groups:[g],sourceTypes:[t]},categories:[g],location:{lat:p.lat,lon:p.lng,distanceKm:Math.round(6371*2*Math.asin(Math.sqrt(Math.min(1,a))))}}})}
-function applyExplorerSource(){records=explorerSource==="family"?familyRecords():tourRecords;activeGroups=new Set(explorerSource==="family"?records.flatMap(r=>r.taxonomy.groups):Object.keys(labels));excludedTypes.clear();expandedGroups.clear();for(const id of ["sub","theme","audience","pets","internet"])$(id).value="";$("favorites").checked=false;categories();refreshFacets();paintShortcuts();limit=40;render()}
-function selectExplorerSource(source){explorerSource=source;$("sourceTour").setAttribute("aria-pressed",String(source==="tour"));$("sourceFamily").setAttribute("aria-pressed",String(source==="family"));applyExplorerSource()}
+function applyExplorerSource(){records=explorerSource==="family"?familyRecords().filter(r=>r.location.distanceKm<=Number($("radius").value)):tourRecords;enabled=new Set(explorerSource==="family"?records.flatMap(r=>r.taxonomy.groups):Object.keys(labels));activeGroups=new Set(enabled);excludedTypes.clear();expandedGroups.clear();for(const id of ["sub","theme","audience","pets","internet"])$(id).value="";$("favorites").checked=false;categories();refreshFacets();paintShortcuts();limit=40;render()}
+function selectExplorerSource(source){explorerSource=source;$("favoriteToggle").hidden=source==="family";$("sourceTour").setAttribute("aria-pressed",String(source==="tour"));$("sourceFamily").setAttribute("aria-pressed",String(source==="family"));applyExplorerSource()}
 
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 let originMarker, originZone, map,markers,visibleRecords=[],mapZone="";let photoObserver,photoCache=new Map();
@@ -150,7 +150,7 @@ async function expand(){
    }
   }
   if(token!==epoch||request!==requestId)return;
-  tourRecords=wanted.flatMap(b=>bandCache.get(b.maxKm));records=explorerSource==="family"?familyRecords():tourRecords;
+  tourRecords=wanted.flatMap(b=>bandCache.get(b.maxKm));records=explorerSource==="family"?familyRecords().filter(r=>r.location.distanceKm<=radius):tourRecords;if(explorerSource==="family"){applyExplorerSource();$("status").textContent="";return;}
   const oldSub=$("sub").value,oldTheme=$("theme").value,oldAudience=$("audience").value,oldPets=$("pets").value,oldInternet=$("internet").value;
   categories();refreshFacets();paintShortcuts();
   for(const [id,value] of [["theme",oldTheme],["audience",oldAudience],["pets",oldPets],["internet",oldInternet]])if(!$(id).disabled&&[...$(id).options].some(o=>o.value===value))$(id).value=value;
@@ -200,7 +200,7 @@ async function detail(r){
  }catch(e){body.append(el("p","Chargement incomplet : "+e.message))}
 }
 for(const id of ["query","favorites","from","to","sub"])$(id).addEventListener("input",()=>{limit=40;render()});
-$("radius").onchange=expand;$("zone").onchange=load;$("more").onclick=()=>{limit+=40;render()};$("close").onclick=()=>$("detail").close();
+$("radius").onchange=()=>{if(explorerSource==="family")applyExplorerSource();else expand()};$("zone").onchange=load;$("more").onclick=()=>{limit+=40;render()};$("close").onclick=()=>$("detail").close();
 function refreshFacets(){for(const [id,key] of [["theme","themes"],["audience","audiences"]]){const s=$(id),previous=s.value;s.replaceChildren(new Option("Toutes",""));for(const t of facets(records.filter(r=>r.taxonomy.groups.some(g=>activeGroups.has(g))),key))s.add(new Option(t.label+" ("+t.count+")",t.key));s.value=[...s.options].some(o=>o.value===previous)?previous:""}}
 for(const id of ["pets","internet","theme","audience"])$(id).onchange=()=>{limit=40;render()};
 
