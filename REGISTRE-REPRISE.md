@@ -337,3 +337,5 @@ UI-REV-001-A — développement initial sur ui-refonte-accueil, PR #17 : quatre 
 
 ## Méthode de prototypage ergonomique validée
 Contrôles proportionnés : CSS/textes/disposition = contrôle ciblé et visuel ; interaction/navigation = tests fonctionnels ciblés ; stockage/données/architecture = CI complète. Publication sur URL habituelle après contrôles ciblés, validation smartphone, puis page suivante. Campagne complète en fin des dix rubriques. Anti-Base64, intégrité des ressources, non-régression adaptée, registres et retour arrière restent obligatoires. Accord utilisateur du 10 décembre 2026.
+
+UI-REV-001-A — PR 17 fusionnée a7eace4b5844a2a0f0efde063d10c705c60bed7c. Syntaxe JS valide, trois SVG présents, absence data:image Base64 contrôlée, météo et ancre rubrique vérifiées statiquement. Déploiement Pages et validation smartphone à confirmer ; tests navigateur et CI complète non réalisés. Reprise : vérifier publication, tester accueil puis navigation.
