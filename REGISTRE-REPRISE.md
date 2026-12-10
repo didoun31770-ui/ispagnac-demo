@@ -233,3 +233,6 @@ Reprendre le projet didoun31770-ui/ispagnac-demo. Lire intégralement REGISTRE-R
 
 ## DT-011 — V9.6 simplification des filtres
 Priorité haute, ergonomie approuvée par Sylvain le 10 décembre 2026. Branche technique tourisme-v96 créée depuis main ; V9.5 préservée. À développer : Tout sans ambiguïté, catégories multiples, sous-types et facettes contextuels, récapitulatif supprimable, favoris directs, dates contextuelles, réglages séparés, pagination dans le contenu. Préserver stockage et raccourcis, URL unique, données 60 km. Tests anti-Base64, intégrité et navigateur avant fusion. Mutualisation DT-008 et actualisation DT-005 restent à faire. Reprise : lire les deux registres, vérifier branche tourisme-v96 et main, terminer développement et tests ; aucune validation utilisateur V9.6 ni publication à ce stade.
+
+### DT-011 — avancement technique V9.6
+HTML 5b0cf44, JavaScript 2899752, CSS 721cee4 enregistrés sur tourisme-v96. Contrôles locaux syntaxe JS et absence de ressources encodées sur fichiers modifiés réussis. Vérification fonctionnelle, cohérence des sélections et conservation des facettes, intégrité des liens et CI restent à réaliser avant fusion. V9.5 main inchangée. Aucun test utilisateur V9.6.
