@@ -169,3 +169,6 @@ Demande utilisateur : bouton Autres ouvrant menu déroulant à cases à cocher p
 
 ### DT-007-C — Commandes persistantes et navigation tactile
 Demande utilisateur : maintenir menu supérieur et sélecteur Carte/Mosaïque/Liste visibles lors du défilement et manipulation de la carte, éviter capture tactile empêchant sortie. Proposition : shell mobile à zones supérieure/inférieure fixes, contenu central seul défilant ou carte manipulable, hauteur dynamique viewport et safe areas, conserver recherche/rayon/catégories/filtres et position/zoom carte entre vues. Tester petits écrans Android, gestes, retour, clavier, orientation et absence de chevauchement. Prévoir accès permanent à la sortie du plein écran si proposé. À développer avec DT-007 ; maquette uniquement, aucun code applicatif modifié.
+
+## DT-007 — prototype V9.3 initial
+Dossier prototype-tourisme-v93 sur main, commits 93a7546, 2a8b8e3, e202949. Prototype isolé, moteur V9.2 repris, barre fixe et contenu central, catégories multiples, raccourcis mémorisés, trois vues. Mosaïque avec placeholders seulement ; regroupement repères, ordre raccourcis, navigation inférieure et tests restent à faire. Aucun remplacement de V9.2 ni intégration portail. Reprise : vérifier syntaxe, ressources, anti-Base64, tests navigateur mobile et Pages avant validation, puis compléter les écarts DT-007 A/B/C.
