@@ -1,0 +1,20 @@
+name: Exploration catalogue exhaustif
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/datatourisme-exhaustive-probe.yml'
+permissions:
+  contents: read
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inventaire des types existants
+        run: python3 tools/datatourisme_types_audit.py
+      - name: Exploration des champs sans projection
+        env:
+          DATATOURISME_API_KEY: ${{ secrets.DATATOURISME_API_KEY }}
+        run: python3 tools/datatourisme_exhaustive_probe.py
