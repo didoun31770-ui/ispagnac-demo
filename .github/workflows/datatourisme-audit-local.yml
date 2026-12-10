@@ -17,3 +17,10 @@ jobs:
           set -o pipefail
           python3 tools/datatourisme_audit_local.py | tee audit-report.json
           cat audit-report.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Structure et couverture des fiches
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -m py_compile tools/datatourisme_schema.py
+          python3 tools/datatourisme_schema.py | tee schema-report.json
+          cat schema-report.json >> "$GITHUB_STEP_SUMMARY"
