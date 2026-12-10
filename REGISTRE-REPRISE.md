@@ -393,3 +393,5 @@ UI-REV-004-F — V1.10.33 fusionnée PR24 ef4f27d3cfb23ab0f01f1d6143ee5b4135a7fb
 
 UI-REV-004-F — V1.10.33 : intégration validée par utilisateur sur smartphone ; ergonomie boutons à reprendre ultérieurement (priorité normale, ouverte).
 UI-REV-005-S — Priorité haute : agenda Sorties exclusivement DATAtourisme, événements ponctuels futurs ou en cours avec périodes exploitables, filtres dates libres et séjour, aucun ajout manuel dans interface ; conserver anciennes données locales sans suppression. Réutiliser moteur commun, rayon 60 km, vues liste/mosaïque/carte. Développement à engager ; auditer périodes et récurrences réelles.
+
+UI-REV-005-S — Précision utilisateur : ouverture Sorties en mosaïque photographique par défaut (remplace liste par défaut), trois modes carte géographique/mosaïque/liste, conserver période et filtres au basculement. Tri chronologique mosaïque et liste ; vignette date, photo, nom, commune, distance. Développement en attente.
