@@ -24,3 +24,10 @@ jobs:
           python3 -m py_compile tools/datatourisme_schema.py
           python3 tools/datatourisme_schema.py | tee schema-report.json
           cat schema-report.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Tester index et fiches sans publication
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -m py_compile tools/datatourisme_index.py
+          python3 tools/datatourisme_index.py | tee index-report.json
+          cat index-report.json >> "$GITHUB_STEP_SUMMARY"
