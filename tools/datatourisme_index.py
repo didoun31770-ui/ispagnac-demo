@@ -1,5 +1,6 @@
 """Build a separate tourism index and detail files; never modify source JSON."""
 import json
+from datatourisme_normalize import normalize
 import math
 import re
 import tempfile
@@ -46,6 +47,7 @@ def build(target):
         source = json.loads((ROOT / (zone+".json")).read_text(encoding="utf-8"))
         index, ids = [], set()
         detail_bytes = 0
+        coverage = dict(description=0, phones=0, websites=0, periods=0, mediaCandidates=0, openingHoursRaw=0, offersRaw=0)
         for record in source["records"]:
             fiche = record["fiche"]
             uid = fiche["uuid"]
@@ -53,7 +55,10 @@ def build(target):
                 raise ValueError("Invalid or duplicate identifier")
             ids.add(uid)
             relative = "details/"+uid+".json"
-            detail_bytes += write(target/zone/relative, record)
+            normalized = normalize(fiche)
+            for key in coverage:
+                coverage[key] += bool(normalized[key])
+            detail_bytes += write(target/zone/relative, {**record, "normalized":normalized})
             index.append({"id":uid,"label":label(fiche.get("label")),"categories":record["categories"],"location":location(fiche,center),"detail":relative})
         index.sort(key=lambda r: (r["location"]["distanceKm"] if r["location"] else math.inf,r["id"]))
         size = write(target/zone/"index.json", {"source":source["source"],"generated":source["generated"],"radiusKm":source["radiusKm"],"records":index})
@@ -61,7 +66,7 @@ def build(target):
             detail = json.loads((target/zone/item["detail"]).read_text(encoding="utf-8"))
             if detail["fiche"]["uuid"] != item["id"]:
                 raise ValueError("Broken detail link")
-        report[zone] = {"records":len(index),"indexBytes":size,"detailBytes":detail_bytes,"missingLabel":sum(not r["label"] for r in index),"missingCoordinates":sum(r["location"] is None for r in index)}
+        report[zone] = {"records":len(index),"indexBytes":size,"detailBytes":detail_bytes,"normalizedCoverage":coverage,"missingLabel":sum(not r["label"] for r in index),"missingCoordinates":sum(r["location"] is None for r in index)}
     return report
 
 if __name__ == "__main__":
