@@ -1,6 +1,9 @@
 name: Publication des index touristiques
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/datatourisme-publish.yml'
 permissions:
   contents: write
 concurrency:
@@ -17,6 +20,8 @@ jobs:
           node modules/tourisme/core.test.mjs
           node --check prototype-tourisme/app.mjs
           node --check prototype-tourisme/app.js
+          node --check prototype-tourisme-v83/app.js
+          python3 tools/datatourisme_taxonomy_test.py
           python3 tools/datatourisme_media_audit.py
           python3 tools/datatourisme_publish.py
       - name: Controle des ressources
@@ -24,7 +29,7 @@ jobs:
           test -f prototype-tourisme/index.html
           test -f prototype-tourisme/style.css
           test -f modules/tourisme/core.mjs
-          if grep -RiE 'data:image/|;base64,' prototype-tourisme modules/tourisme; then exit 1; fi
+          if grep -RiE 'data:image/|;base64,' prototype-tourisme prototype-tourisme-v83 modules/tourisme; then exit 1; fi
       - name: Publication
         run: |
           git config user.name "github-actions[bot]"
