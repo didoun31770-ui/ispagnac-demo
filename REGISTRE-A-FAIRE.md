@@ -176,3 +176,6 @@ Utilisateur confirme photos visibles en fiche mais absentes mosaïque. Cause pro
 
 ## Version visible DATAtourisme
 Demande utilisateur : version permanente sous nom propriété pour diagnostiquer cache. Ajout DATAtourisme · V9.4.1 dans bandeau existant sur branche ui-tourisme-photo-fix, PR #8. Validation CI et publication encore nécessaires. Maintenir cohérence version visible, titre et ressources à chaque livraison.
+
+## Jalon V9.4.1
+CI tourisme 48544496169 et portail 48544496243 réussies sur 651b71f ; PR #8 fusionnée. Version visible dans bandeau. DT-009 reste ouvert jusqu'à confirmation des photos réelles sur smartphone ; test image contrôlée réussi. Vérifier Pages, puis validation utilisateur avant mutualisation DT-008. URL stable.
