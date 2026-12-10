@@ -1,4 +1,4 @@
-name: Validation tourisme V9.4
+name: Validation tourisme V9.5
 on:
   workflow_dispatch:
   push:
@@ -35,13 +35,15 @@ jobs:
             await page.goto('http://localhost:8765/prototype-tourisme-v92/',{waitUntil:'domcontentloaded'});
             const ready=()=>page.waitForFunction(()=>document.querySelector('#status').textContent==='Source : DATAtourisme');
             await ready();
+            assert.equal(await page.locator('#filterPanel').isVisible(),false);
+            const mapBox=await page.locator('#map').boundingBox();assert.ok(mapBox.height>=844*.65,'Map must occupy at least 65% of viewport');
             assert.deepEqual(requests,['band-5.json','band-10.json','band-20.json','band-30.json']);
             await page.locator('#radius').selectOption('60');await ready();
             assert.deepEqual(requests.slice(4),['band-40.json','band-50.json','band-60.json']);
             await page.locator('#radius').selectOption('10');await ready();
             await page.locator('#radius').selectOption('60');await ready();
             assert.equal(requests.length,7);
-            await page.locator('#zone').selectOption('jalberterie');await ready();
+            await page.locator('#filterToggle').click();await page.locator('#zone').selectOption('jalberterie');await ready();await page.locator('#filterClose').click();
             assert.equal(requests.length,14);
             await page.locator('button[data-view=list]').click();
             assert.equal(await page.locator('#results').isVisible(),true);
@@ -54,13 +56,13 @@ jobs:
             await page.locator('#others input').first().click();
             await page.locator('#otherToggle').click();
             assert.equal(await page.locator('button[data-view=list]').isVisible(),true);
-            await page.locator('#settingsToggle').click();
+            await page.locator('#headerSettings').click();
             const before=await page.locator('#shortcuts button').allTextContents();
             await page.locator('#shortcutSettings button[aria-label^="Descendre"]:enabled').first().click();
             const after=await page.locator('#shortcuts button').allTextContents();
             assert.notDeepEqual(before,after);
             await page.reload();await ready();
-            await page.locator('#zone').selectOption('jalberterie');await ready();
+            await page.locator('#filterToggle').click();await page.locator('#zone').selectOption('jalberterie');await ready();await page.locator('#filterClose').click();
             assert.deepEqual(await page.locator('#shortcuts button').allTextContents(),after);
             await page.locator('button[data-view=grid]').click();
             assert.ok(await page.locator('.photo-placeholder').count()>0);
