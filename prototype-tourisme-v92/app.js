@@ -176,11 +176,13 @@ async function detail(r){
  const categoryLine=el("p",r.taxonomy.groups.map(g=>labels[g]||g).join(" · "));categoryLine.prepend(pictogram(groupOf(r)));body.append(categoryLine);
  const actions=el("div","");actions.className="actions detail-actions";
  const actionIcon=(node,key,label)=>{node.replaceChildren();const img=document.createElement("img");img.src="assets/icons/"+key+".svg";img.alt="";node.append(img,el("span",label));node.setAttribute("aria-label",label);return node};const link=(title,url,key)=>{const a=el("a","");a.href=url;a.className="action";return actionIcon(a,key,title)};
- const favorite=el("button",store.read().has(r.id)?"♥ Favori":"♡ Ajouter aux favoris");
- favorite.onclick=()=>{try{const values=store.toggle(r.id);actionIcon(favorite,"heart",values.has(r.id)?"Favori ✓":"Favori");render()}catch{favorite.textContent="Enregistrement impossible"}};
- actionIcon(favorite,"heart",store.read().has(r.id)?"Favori ✓":"Favori");actions.append(favorite);
+ const favorite=el("button","");const updateFavorite=active=>{actionIcon(favorite,active?"heart-filled":"heart","Favori");favorite.setAttribute("aria-pressed",String(active));favorite.setAttribute("aria-label",active?"Retirer des favoris":"Ajouter aux favoris")};
+ favorite.onclick=()=>{try{const values=store.toggle(r.id);updateFavorite(values.has(r.id));render()}catch{favorite.textContent="Enregistrement impossible"}};
+ updateFavorite(store.read().has(r.id));actions.append(favorite);
  if(r.location){const coords=r.location.lat+","+r.location.lon;actions.append(link("Itinéraire","https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(coords),"navigation"),link("Carte","https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(coords),"recenter"))}
- for(const phone of f.phones||[]){const number=phone.replace(/[^+0-9]/g,"");if(/^\+?\d{5,15}$/.test(number))actions.append(link("Appeler","tel:"+number,"phone"));else body.append(el("p",phone))}
+ const phones=new Map();for(const phone of f.phones||[]){if(typeof phone!=="string")continue;const number=phone.replace(/[^+0-9]/g,"");if(/^\+?\d{5,15}$/.test(number))phones.set(number,phone);else body.append(el("p",phone))}
+ if(phones.size===1)actions.append(link("Appeler","tel:"+phones.keys().next().value,"phone"));
+ if(phones.size>1){const call=actionIcon(el("button",""),"phone","Appeler"),choices=el("section","");choices.className="phone-choices";choices.hidden=true;choices.append(el("h3","Choisir un numéro"));for(const [number,label] of phones){const a=el("a",label);a.href="tel:"+number;choices.append(a)}call.setAttribute("aria-expanded","false");call.onclick=()=>{choices.hidden=!choices.hidden;call.setAttribute("aria-expanded",String(!choices.hidden))};actions.append(call);body.insertBefore(choices,body.children[1]||null)}
  body.insertBefore(actions,body.children[1]||null);
  for(const address of f.addresses||[]){const line=[address.postalCode,address.addressLocality].filter(x=>typeof x==="string").join(" ");if(line)body.append(el("p",line))}
 
