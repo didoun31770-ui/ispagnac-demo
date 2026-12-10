@@ -1,3 +1,5 @@
 #explorerSources:not([hidden]){display:flex;gap:6px;margin:4px 0}#explorerSources button{flex:1;min-height:38px;padding:4px 8px;font-size:12px;line-height:1.2}#explorerSources button[aria-pressed=true]{background:var(--explorer-main,#465b6b);color:white}#explorerSources button[aria-pressed=false]{background:white;color:var(--explorer-main,#465b6b)}
 
 .embedded-explorer .hero{display:none!important}.embedded-explorer .toolbar{padding-top:2px}.embedded-explorer main{height:100dvh!important}
+
+body.embedded-explorer, .embedded-explorer .toolbar,.embedded-explorer .views{background:var(--explorer-bg,#f4f1eb);color:var(--explorer-ink,#2f414f)}.embedded-explorer #explorerSources button[aria-pressed=true],.embedded-explorer .views button[aria-pressed=true]{background:var(--explorer-main,#465b6b);color:var(--explorer-on-main,white)}.embedded-explorer #explorerSources button[aria-pressed=false],.embedded-explorer .views button[aria-pressed=false],.embedded-explorer #others,.embedded-explorer #results .item{background:var(--explorer-surface,white);color:var(--explorer-ink,#2f414f)}
