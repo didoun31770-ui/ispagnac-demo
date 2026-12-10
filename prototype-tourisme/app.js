@@ -66,7 +66,8 @@ function render(){
  for(const r of list.slice(0,limit)){
   const row=el("div","");row.className="item";
   const name=el("button",r.label);name.className="name";
-  const dist=el("span",r.location.distanceKm+" km");dist.className="distance";name.append(dist);
+  const tag=el("span",r.categories.map(c=>({restaurants:"Restaurant",lieux:"Site et visite",itineraires:"Itinéraire",evenements:"Agenda"})[c]||c).join(" · "));tag.className="category-tag";name.append(tag);
+  const dist=el("span",r.location.distanceKm+" km à vol d’oiseau");dist.className="distance";name.append(dist);
   name.onclick=()=>detail(r);
   const star=el("button",fav.has(r.id)?"★":"☆");star.className="star";star.setAttribute("aria-label","Basculer le favori "+r.label);star.setAttribute("aria-pressed",String(fav.has(r.id)));
   star.onclick=()=>{try{store.toggle(r.id);render()}catch{$("status").textContent="Impossible d’enregistrer le favori."}};
@@ -75,11 +76,11 @@ function render(){
  $("more").hidden=list.length<=limit;
 }
 async function load(){
- const token=++epoch,zone=$("zone").value;records=[];limit=40;let storage;try{storage=window.localStorage}catch{storage={getItem:()=>null,setItem:()=>{throw Error('Stockage indisponible')}}}store=favoritesStore(storage,zone);base=new URL("../data/tourisme-index/"+zone+"/",document.baseURI);render();$("status").textContent="Chargement…";
+ const token=++epoch,zone=$("zone").value;records=[];limit=40;document.body.dataset.zone=zone;let storage;try{storage=window.localStorage}catch{storage={getItem:()=>null,setItem:()=>{throw Error('Stockage indisponible')}}}store=favoritesStore(storage,zone);base=new URL("../data/tourisme-index/"+zone+"/",document.baseURI);render();$("status").textContent="Chargement…";
  try{const response=await fetch(new URL("index.json",base),{cache:"no-cache"});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(token!==epoch)return;records=data.records;$("status").textContent="Source : DATAtourisme";render()}catch(e){if(token===epoch)$("status").textContent="Erreur de chargement : "+e.message}
 }
 async function detail(r){
- const body=$("body");body.replaceChildren(el("h2",r.label),el("p","Chargement…"));$("detail").showModal();
+ const body=$("body");body.replaceChildren(el("h2",r.label),el("p","Chargement…"));if(!$("detail").open)$("detail").showModal();
  try{const response=await fetch(new URL(r.detail,base));if(!response.ok)throw Error();const data=await response.json();const f=data.normalized;body.replaceChildren(el("h2",r.label),el("p",f.description||f.shortDescription||"Description indisponible"));
  const today=new Date().toISOString().slice(0,10);
  const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v));
