@@ -47,3 +47,6 @@ Prototype indépendant prototype-tourisme-v91/ : catégories et quatre filtres a
 
 ## Extension de couverture demandée
 DT-005 : passer à 60 km pour les trois territoires sans charger les données brutes dans ChatGPT. Préserver les versions 30 km, tester pagination et volumes en staging, puis adapter index et interface. Rayon initial proposé 30 km. Aucun changement de collecte effectué à ce stade.
+
+### DT-005 — Jalon pilote 60 km
+Collecteur isolé tools/datatourisme_collect_radius.py et workflow .github/workflows/datatourisme-radius-pilot.yml créés. Pilote Ispagnac en stockage temporaire, lecture seule, limite 500 pages, rapport agrégé et comparaison UUID 30 km. Résultat à vérifier avant généralisation. Les données temporaires ne sont pas conservées après le job ; prévoir publication séparée après validation. Versions 30 km intactes.
