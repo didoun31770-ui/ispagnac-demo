@@ -36,8 +36,8 @@ function filterRecords(records, options = {}) {
   return records.filter(r => {
     if (!advancedMatch(r,{petsAllowed:$("pets").value,internetAccess:$("internet").value,themes:[$("theme").value].filter(Boolean),audiences:[$("audience").value].filter(Boolean)})) return false;
     if (!terms.every(t => fold(r.label).includes(t))) return false;
-    if (category && !r.taxonomy.groups.includes(category)) return false;
-    if (!r.taxonomy.groups.some(g=>enabled.has(g))) return false;
+    if (!r.taxonomy.groups.some(g=>activeGroups.has(g))) return false;
+    
     if ($("sub").value && !r.taxonomy.sourceTypes.includes($("sub").value)) return false;
     if (!r.location || (radius < 60 && r.location.distanceKm > radius)) return false;
     if (favoritesOnly && !favorites.has(r.id)) return false;
@@ -69,7 +69,7 @@ function favoritesStore(storage, zone) {
 const $=id=>document.getElementById(id);
 const labels={restaurants:"Restauration","cafes-bars":"Cafés et bars",patrimoine:"Patrimoine et culture",nature:"Nature",itineraires:"Itinéraires",sports:"Sports et aventures",baignade:"Baignade et détente",loisirs:"Loisirs",commerces:"Commerces et marchés",terroir:"Terroir",evenements:"Agenda",services:"Services pratiques",hebergements:"Hébergements",autres:"Autres"};
 const typeLabels={"Castle":"Châteaux","Museum":"Musées","Church":"Églises","Chapel":"Chapelles","Abbey":"Abbayes","WalkingTour":"Randonnées pédestres","CyclingTour":"Circuits cyclistes","HorseTour":"Circuits équestres","RoadTour":"Circuits routiers","FluvialTour":"Circuits fluviaux","ViaFerrata":"Via ferrata","ClimbingWall":"Escalade","Restaurant":"Restaurants","GourmetRestaurant":"Restaurants gastronomiques","FastFoodRestaurant":"Restauration rapide","HotelRestaurant":"Hôtels-restaurants","SelfCateringAccommodation":"Gîtes et meublés","BedAndBreakfast":"Chambres d’hôtes","Hotel":"Hôtels","Camping":"Campings","SwimmingPool":"Piscines","Beach":"Plages","Market":"Marchés","Winery":"Domaines viticoles","Producer":"Producteurs","Farm":"Fermes","PointOfView":"Belvédères","Waterfall":"Cascades","Forest":"Forêts","Gorge":"Gorges","CaveSinkholeOrAven":"Grottes et avens","Cinema":"Cinémas","Theater":"Théâtres","Concert":"Concerts","Festival":"Festivals","PublicLavatories":"Toilettes publiques","ElectricVehicleChargingPoint":"Bornes de recharge","TouristInformationCenter":"Information touristique","LocalTouristOffice":"Offices de tourisme","BarOrPub":"Bars et pubs","CafeOrCoffeeShop":"Cafés","CafeOrTeahouse":"Salons de thé","Guinguette":"Guinguettes","EquestrianCenter":"Centres équestres","GolfCourse":"Golfs","PlayArea":"Aires de jeux","Zoo":"Parcs animaliers","ThemePark":"Parcs à thème","AmusementPark":"Parcs d’attractions","CulturalSite":"Sites culturels","NaturalHeritage":"Patrimoine naturel","Accommodation":"Hébergements","FoodEstablishment":"Établissements de restauration","Event":"Événements","Tour":"Itinéraires","Store":"Commerces","CraftsmanShop":"Artisans","TastingProvider":"Dégustations","SportsAndLeisurePlace":"Sites sportifs et de loisirs","ReligiousSite":"Sites religieux","CityHeritage":"Patrimoine urbain","RemarkableBuilding":"Bâtiments remarquables","TechnicalHeritage":"Patrimoine technique","Bastide":"Bastides","ArcheologicalSite":"Sites archéologiques","DefenceSite":"Sites défensifs","CulturalActivityProvider":"Activités culturelles","LeisureSportActivityProvider":"Prestataires sportifs","Transporter":"Transporteurs","ServiceProvider":"Prestataires de services"};
-let enabled=new Set(Object.keys(labels));
+let enabled=new Set(Object.keys(labels));let activeGroups=new Set(["patrimoine","nature","sports","loisirs","restaurants"]);let shortcuts=["patrimoine","sports","restaurants"];let view="map",mapInitialized=false;
 const key=()=> "tourisme:categories:v1:"+$("zone").value;
 function categories(){const c=$("category"),old=c.value;c.replaceChildren(new Option("Toutes les catégories",""));for(const g of enabled)c.add(new Option(labels[g],g));c.value=enabled.has(old)?old:"";subtypes()}
 function subtypes(){const c=$("category").value,s=$("sub");s.replaceChildren(new Option("Toutes",""));const types=new Set(records.filter(r=>r.taxonomy&&(c?r.taxonomy.groups.includes(c):r.taxonomy.groups.some(g=>enabled.has(g)))).flatMap(r=>r.taxonomy.sourceTypes));for(const t of [...types].sort((a,b)=>(typeLabels[a]||a).localeCompare(typeLabels[b]||b,"fr")))if(!["PointOfInterest","PlaceOfInterest","OrderedList"].includes(t))s.add(new Option(typeLabels[t]||t,t))}
@@ -81,7 +81,7 @@ const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;ret
 let map,markers,visibleRecords=[],mapZone="";
 function drawMap(){
  if($("map").hidden||!window.L)return;
- if(!map){map=L.map("map");L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);markers=L.layerGroup().addTo(map)}
+ if(!map){map=L.map("map",{preferCanvas:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);markers=L.layerGroup().addTo(map)}
  markers.clearLayers();
  const fav=store?.read()||new Set(),bounds=[];
  const colors={restaurants:"#b45309",lieux:"#2563eb",itineraires:"#15803d",evenements:"#9333ea"};
@@ -92,13 +92,13 @@ function drawMap(){
  marker.bindTooltip(el("span",r.label));marker.on("click",()=>detail(r));
  }
  map.invalidateSize();
- if(bounds.length)map.fitBounds(bounds,{padding:[20,20],maxZoom:15});
- else map.setView(({ispagnac:[44.37,3.535],savignac:[43.52,.98],jalberterie:[44.16,1.89]})[$("zone").value],10);
+ if(bounds.length&&!mapInitialized){map.fitBounds(bounds,{padding:[20,20],maxZoom:15});mapInitialized=true;}
+ else if(!mapInitialized)map.setView(({ispagnac:[44.37,3.535],savignac:[43.52,.98],jalberterie:[44.16,1.89]})[$("zone").value],10);
 }
 $("mapToggle").onclick=()=>{if(!window.L){$("status").textContent="Carte indisponible : bibliothèque non chargée.";return}const show=$("map").hidden;$("map").hidden=!show;$("mapToggle").textContent=show?"Masquer la carte":"Afficher la carte";$("mapToggle").setAttribute("aria-expanded",String(show));if(show)drawMap()};
 function render(){
  const fav=store?.read()||new Set();
- $("dates").hidden=$("category").value!=="evenements";
+ $("dates").hidden=!activeGroups.has("evenements");
  const options={query:$("query").value,category:$("category").value,radius:Number($("radius").value),favoritesOnly:$("favorites").checked,favorites:fav};
  if(!$("dates").hidden){options.from=$("from").value;options.to=$("to").value}
  const list=filterRecords(records,options);visibleRecords=list;drawMap();
@@ -112,7 +112,7 @@ function render(){
   name.onclick=()=>detail(r);
   const star=el("button",fav.has(r.id)?"★":"☆");star.className="star";star.setAttribute("aria-label","Basculer le favori "+r.label);star.setAttribute("aria-pressed",String(fav.has(r.id)));
   star.onclick=()=>{try{store.toggle(r.id);render()}catch{$("status").textContent="Impossible d’enregistrer le favori."}};
-  row.append(name,star);$("results").append(row);
+  if(view==="grid"){const placeholder=el("div","Photo à consulter dans la fiche");placeholder.className="photo-placeholder";row.append(placeholder)}row.append(name,star);$("results").append(row);
  }
  $("more").hidden=list.length<=limit;
 }
@@ -141,10 +141,10 @@ async function expand(){
  }catch(e){if(token===epoch&&request===requestId)$("status").textContent="Erreur de chargement : "+e.message}
 }
 async function load(){
- const token=++epoch,zone=$("zone").value;records=[];limit=40;manifest=null;bandCache=new Map();document.body.dataset.zone=zone;
+ mapInitialized=false;const token=++epoch,zone=$("zone").value;records=[];limit=40;manifest=null;bandCache=new Map();document.body.dataset.zone=zone;
  let storage;try{storage=window.localStorage}catch{storage={getItem:()=>null,setItem:()=>{throw Error("Stockage indisponible")}}}
  store=favoritesStore(storage,zone);base=new URL("../data/tourisme-index-60/"+zone+"/",document.baseURI);render();$("status").textContent="Chargement…";
- try{const data=await getJSON(new URL("manifest.json",base));if(token!==epoch)return;if(!Array.isArray(data.bands)||data.bands.length!==7)throw Error("Manifest invalide");manifest=data;configure();refreshFacets();await expand()}catch(e){if(token===epoch)$("status").textContent="Erreur de chargement : "+e.message}
+ try{const data=await getJSON(new URL("manifest.json",base));if(token!==epoch)return;if(!Array.isArray(data.bands)||data.bands.length!==7)throw Error("Manifest invalide");manifest=data;configure();refreshFacets();setupShortcuts();await expand()}catch(e){if(token===epoch)$("status").textContent="Erreur de chargement : "+e.message}
 }
 async function detail(r){
  const body=$("body");body.replaceChildren(el("h2",r.label),el("p","Chargement…"));if(!$("detail").open)$("detail").showModal();
@@ -209,4 +209,8 @@ function configureAdvanced(){
  const reset=el("button","Réactiver tous les filtres");reset.type="button";reset.onclick=()=>{hidden=[];for(const c of checks)c.checked=true;enabled=new Set(Object.keys(labels));try{localStorage.setItem("tourisme:categories:v1:"+$("zone").value,JSON.stringify([...enabled]))}catch{}save();configure();render()};panel.append(reset);apply();
 }
 
-load();
+function setupShortcuts(){try{const s=JSON.parse(localStorage.getItem("tourisme:shortcuts:v93:"+$("zone").value));if(Array.isArray(s))shortcuts=s.filter(g=>Object.hasOwn(labels,g))}catch{};paintShortcuts();const panel=$("settings");const title=el("h3","Raccourcis permanents");panel.append(title);for(const [g,n] of Object.entries(labels)){const l=el("label",""),c=document.createElement("input");c.type="checkbox";c.checked=shortcuts.includes(g);c.onchange=()=>{shortcuts=c.checked?[...shortcuts,g]:shortcuts.filter(x=>x!==g);try{localStorage.setItem("tourisme:shortcuts:v93:"+$("zone").value,JSON.stringify(shortcuts))}catch{}paintShortcuts()};l.append(c,document.createTextNode(n));panel.append(l)}}
+function paintShortcuts(){const bar=$("shortcuts"),other=$("others");bar.replaceChildren();other.replaceChildren();const update=()=>{paintShortcuts();limit=40;render()};const all=el("button","Tout");all.onclick=()=>{activeGroups=new Set(activeGroups.size===Object.keys(labels).length?[]:Object.keys(labels));update()};bar.append(all);for(const g of shortcuts){const b=el("button",labels[g]);b.setAttribute("aria-pressed",String(activeGroups.has(g)));b.onclick=()=>{activeGroups.has(g)?activeGroups.delete(g):activeGroups.add(g);update()};bar.append(b)}for(const [g,n] of Object.entries(labels)){const l=el("label",""),c=document.createElement("input");c.type="checkbox";c.checked=activeGroups.has(g);c.onchange=()=>{c.checked?activeGroups.add(g):activeGroups.delete(g);update()};l.append(c,document.createTextNode(n));other.append(l)}}
+$("otherToggle").onclick=()=>{$("others").hidden=!$("others").hidden};
+function setView(v){view=v;document.body.dataset.view=v;$("map").hidden=v!=="map";$("results").hidden=v==="map";document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===v)));render()}
+document.querySelectorAll("button[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));document.body.dataset.view="map";$("results").hidden=true;const requestedZone=new URLSearchParams(location.search).get("zone");if(["ispagnac","savignac","jalberterie"].includes(requestedZone)){$("zone").value=requestedZone;$("zone").closest("label").hidden=true}load();
