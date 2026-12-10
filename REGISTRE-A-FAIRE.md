@@ -26,3 +26,8 @@ Créé le 10 décembre 2026. Commun aux projets Ispagnac, Savignac-Mona et Jalbe
 - Priorité : haute
 - Statut : à faire
 - Vérifier coordonnées exactes, automatiser V9 après validation, intégrer aux trois applications, prévoir traductions.
+
+## DT-005 — Étendre la couverture à 60 km
+- Priorité : haute
+- Statut : demandé, à développer et tester
+- Collecte 60 km pour les trois territoires, conserver les données 30 km de secours. Vérifier pagination et limites API, tester un territoire puis généraliser. Rapports agrégés uniquement dans ChatGPT. Index légers segmentés par rayon/catégorie si nécessaire, détails à la demande, carte limitée à la zone visible ou regroupée. Sélecteur 5/10/20/30/40/50/60 km, défaut 30 km proposé. Mesurer volumes et performances avant publication, contrôler intégrité et anti-Base64.
