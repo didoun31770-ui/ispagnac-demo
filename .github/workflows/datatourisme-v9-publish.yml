@@ -1,0 +1,53 @@
+name: Publication expérimentale V9
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/datatourisme-v9-publish.yml'
+permissions:
+  contents: write
+concurrency:
+  group: tourisme-collecte
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate code
+        run: |
+          node --check prototype-tourisme-v9/app.js
+          node --check prototype-tourisme-v9/gallery.js
+          node modules/tourisme/advanced.test.mjs
+          node modules/tourisme/core.test.mjs
+          node prototype-tourisme-v88/gallery.test.cjs
+          python3 tools/datatourisme_extended_normalize.py
+          if grep -RiE 'data:image/|;base64,' prototype-tourisme-v9; then exit 1; fi
+          test -f prototype-tourisme/style.css
+      - name: Collect and build
+        env:
+          DATATOURISME_API_KEY: ${{ secrets.DATATOURISME_API_KEY }}
+        run: |
+          python3 tools/datatourisme_collect_extended.py --output "$RUNNER_TEMP/tourisme-extended"
+          python3 tools/datatourisme_index_extended.py --source "$RUNNER_TEMP/tourisme-extended" --output "$RUNNER_TEMP/tourisme-index-extended"
+      - name: Verify and publish isolated data
+        run: |
+          python3 - <<'PY'
+          import json,os,pathlib
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"tourisme-index-extended"
+          for zone in ("ispagnac","jalberterie","savignac"):
+              rows=json.loads((root/zone/"index.json").read_text())["records"]
+              assert rows and all(r["label"] and r["location"] and "filters" in r for r in rows)
+              assert all((root/zone/r["detail"]).is_file() for r in rows)
+          PY
+          rm -rf data/tourisme-index-extended
+          mv "$RUNNER_TEMP/tourisme-index-extended" data/tourisme-index-extended
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tourisme-index-extended
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish validated experimental V9 index"
+            git pull --rebase
+            git push
+          fi
