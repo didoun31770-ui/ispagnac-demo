@@ -1,0 +1,37 @@
+import os,json,time,urllib.request,urllib.parse,datetime,pathlib
+KEY=os.environ["DATATOURISME_API_KEY"]
+ZONES={"ispagnac":(44.37,3.535),"jalberterie":(44.16,1.89),"savignac":(43.52,.98)}
+FIELDS="uuid,label,type,isLocatedAt,hasDescription,hasMainRepresentation,hasRepresentation,hasContact,hasBeenCreatedBy,lastUpdate,offers,takesPlaceAt"
+def collect(endpoint,lat,lon,extra):
+    result={}
+    for page in range(1,51):
+        q=dict(geo_distance=f"{lat},{lon},30km",lang="fr",fields=FIELDS,page_size=100,page=page,**extra)
+        req=urllib.request.Request("https://api.datatourisme.fr/v1/"+endpoint+"?"+urllib.parse.urlencode(q),headers={"X-API-Key":KEY})
+        with urllib.request.urlopen(req,timeout=45) as r: data=json.load(r)
+        for o in data["objects"]:
+            if not o.get("uuid"): raise ValueError("UUID absent")
+            result[o["uuid"]]=o
+        time.sleep(.65)
+        if not data["meta"].get("next"):
+            if len(result)!=data["meta"]["total"]: raise ValueError("Collecte incomplete")
+            return result
+    raise ValueError("Limite de pagination")
+def main():
+    output={}
+    for zone,(lat,lon) in ZONES.items():
+        records={}
+        for category,endpoint,extra in [("lieux","placeOfInterest",{}),("restaurants","catalog",{"filters":"type=Restaurant"}),("itineraires","tour",{}),("evenements","entertainmentAndEvent",{})]:
+            for uid,o in collect(endpoint,lat,lon,extra).items():
+                if uid not in records: records[uid]={"categories":[],"fiche":o}
+                records[uid]["categories"].append(category)
+        if not records: raise ValueError("Collecte vide")
+        output[zone]={"source":"DATAtourisme","generated":datetime.datetime.now(datetime.timezone.utc).isoformat(),"radiusKm":30,"records":list(records.values())}
+        print(zone,len(records))
+    target=pathlib.Path("data/tourisme")
+    target.mkdir(parents=True,exist_ok=True)
+    for zone,data in output.items():
+        # Photos retained as metadata only pending rights verification.
+        content=json.dumps(data,ensure_ascii=False,separators=(",",":"))
+        if "data:image/" in content.lower() or ";base64," in content.lower(): raise ValueError("Ressource encodee interdite")
+        (target/(zone+".json")).write_text(content,encoding="utf-8")
+if __name__=="__main__": main()
