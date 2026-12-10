@@ -189,3 +189,6 @@ PR #6 fusionnée fa041664 après CI tourisme 48517254071 et portail 48517254013 
 
 ## V9.4 — photos et densité cartographique
 Branche ui-tourisme-photos : miniatures à la demande via IntersectionObserver et détails existants, crédits et périodes de droits, repli si image absente, regroupement spatial par zoom (grille 48 px, seuil zoom 17 proposé), version cache actualisée. Anti-Base64 contrôlé sur fichiers modifiés. CI et tests spécifiques photos/densité à vérifier avant fusion ; tester cache mémoire, repères superposés, performances Android, réglages et ordre raccourcis encore en attente. Aucun nouveau prototype. Reprise : vérifier PR V9.4, compléter tests puis valider avant DT-008.
+
+## V9.4 — réglages raccourcis
+CI tourisme 48542862054 réussie sur d228c99 avant nouveaux changements. Branche ui-tourisme-photos : ordre des raccourcis modifiable par flèches, mémorisation par territoire, compteur Autres, suppression interface redondante des anciens réglages catégories. Tests ajoutés ordre/persistance et présence conteneurs photos ; résultats nouveaux commits non vérifiés. Vérifier sous-catégories, rendu réel des photos, regroupement et CI portail avant fusion PR #7. Aucun nouveau prototype.
