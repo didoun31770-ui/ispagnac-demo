@@ -55,3 +55,6 @@ Priorité haute. Essai isolé accueil-essai.html et css/accueil-essai.css, basé
 
 ### UI-001 — Libellés validés
 Séjours et Alertes approuvés par Sylvain ; titre Signalements et suivi. Essai isolé js/app-accueil-essai.js et accueil-essai.html, balises anti-traduction automatique (cause probable des libellés Profession/Échangeur). Index principal inchangé. Tests navigateur et confirmation utilisateur après déploiement en attente.
+
+## UI-002 — Alertes familiales Ispagnac uniquement
+Badge nombre d’alertes ouvertes sur raccourcis et navigation, onglets en cours/historique, résolution confirmée avec auteur/date, réouverture conservant ancienne résolution. Développé dans essai v3. Stockage local uniquement. À tester : syntaxe, création/résolution/réouverture, persistance, affichage mobile, photos. À faire : priorité, prise en charge, notifications WhatsApp facultatives, contributions, synchronisation familiale sécurisée. Vérifier maintien de la suppression photo (retirée du nouveau rendu, à réintégrer). Ne pas transposer à Savignac-Mona ou Jalberterie. Index principal inchangé.
