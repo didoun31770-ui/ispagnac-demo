@@ -390,3 +390,6 @@ UI-REV-004-F — Contrôle ciblé filterRecords réussi (lieu familial sans GPS 
 UI-REV-004-F — PR #24 : workflow 48673950112 réussi sur commit d7165e2. Audit complémentaire a détecté champs placeSearch/catfilter absents de la gestion historique ; corrigés avec retour Explorer. Nouveau contrôle CI requis sur dernier commit ; pas de fusion avant vérification.
 
 UI-REV-004-F — V1.10.33 fusionnée PR24 ef4f27d3cfb23ab0f01f1d6143ee5b4135a7fbb4 ; CI 48674582553 succès. Déploiement Pages et validation smartphone non confirmés. Gestion historique transitoire conservée ; photos, collaboration, retrait définitif et validation ergonomique restent à faire. Retour possible V1.10.32.
+
+UI-REV-004-F — V1.10.33 : intégration validée par utilisateur sur smartphone ; ergonomie boutons à reprendre ultérieurement (priorité normale, ouverte).
+UI-REV-005-S — Priorité haute : agenda Sorties exclusivement DATAtourisme, événements ponctuels futurs ou en cours avec périodes exploitables, filtres dates libres et séjour, aucun ajout manuel dans interface ; conserver anciennes données locales sans suppression. Réutiliser moteur commun, rayon 60 km, vues liste/mosaïque/carte. Développement à engager ; auditer périodes et récurrences réelles.
