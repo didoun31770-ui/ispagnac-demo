@@ -198,3 +198,6 @@ CI 48543057068 échouée sur persistance ordre : test modifiait Jalberterie puis
 
 ## Jalon V9.4 — validation automatisée et fusion
 CI tourisme 48543317274 et portail 48543317144 réussies sur bdd0ed5. PR #7 fusionnée. URL stable inchangée. Tests ordre/persistance et présence conteneurs photos réussis ; affichage effectif des images, densité et gestes Android, troisième territoire en navigateur et Pages restent à confirmer. Reprise : vérifier publication et validation visuelle, corriger écarts, puis DT-008 module central configurable. Ne pas supprimer ancien brouillon avant validation.
+
+## DT-009 — anomalie mosaïque V9.4
+Utilisateur confirme photos visibles en fiche mais absentes mosaïque. Cause probable : image lazy détachée du DOM jusqu'à onload, double différé. V9.4.1 branche ui-tourisme-photo-fix : attacher image avant src, eager après IntersectionObserver, conserver crédits et droits ; test navigateur avec image SVG servie par route HTTP simulée, décodage et crédit exigés. CI et test réel utilisateur à confirmer avant clôture. Priorité bloquante avant mutualisation. URL stable.
