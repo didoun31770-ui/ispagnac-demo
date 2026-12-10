@@ -1,4 +1,4 @@
-name: Validation tourisme V9.2
+name: Validation tourisme V9.3
 on:
   workflow_dispatch:
   push:
@@ -21,13 +21,6 @@ jobs:
           node prototype-tourisme-v88/gallery.test.cjs
           ! grep -RiE 'data:image/|;base64,' prototype-tourisme-v92
       - run: |
-          mkdir -p data/tourisme-index-60
-          for zone in ispagnac jalberterie savignac; do
-            mkdir -p data/tourisme-index-60/$zone
-            cp data/tourisme-index-extended/$zone/index.json data/tourisme-index-60/$zone/
-            ln -s "$(pwd)/data/tourisme-index-extended/$zone/details" data/tourisme-index-60/$zone/details
-            python3 tools/datatourisme_segment.py data/tourisme-index-60/$zone
-          done
           npm install --no-save playwright
           npx playwright install --with-deps chromium
           python3 -m http.server 8765 >/tmp/tourisme-http.log 2>&1 &
@@ -50,6 +43,17 @@ jobs:
             assert.equal(requests.length,7);
             await page.locator('#zone').selectOption('jalberterie');await ready();
             assert.equal(requests.length,14);
-            console.log('Progressive loading and session cache passed');
+            await page.locator('button[data-view=list]').click();
+            assert.equal(await page.locator('#results').isVisible(),true);
+            await page.locator('button[data-view=grid]').click();
+            assert.equal(await page.locator('body').getAttribute('data-view'),'grid');
+            await page.locator('button[data-view=map]').click();
+            assert.equal(await page.locator('#map').isVisible(),true);
+            await page.locator('#otherToggle').click();
+            assert.equal(await page.locator('#others input').count(),14);
+            await page.locator('#others input').first().click();
+            await page.locator('#otherToggle').click();
+            assert.equal(await page.locator('button[data-view=list]').isVisible(),true);
+            console.log('Progressive loading and mobile views passed');
           }finally{await browser.close()}
           JS
