@@ -40,3 +40,6 @@ Run 48490408522 : 6781 fiches, 39398021 octets, 1473/1473 anciennes conservées,
 
 ### DT-005 — Segmentation V9.2
 Composant tools/datatourisme_segment.py créé (7 bandes disjointes). Tests tools/test_datatourisme_segment.py et workflow datatourisme-segment-test.yml créés : données 30 km existantes, limites synthétiques jusqu’à 60 km, doublons et intégrité. Résultats en attente. Le chargement progressif navigateur et la publication distincte restent à développer. Run 48491312480 : Jalberterie en cours, Savignac en attente au dernier contrôle. Prochaine action : vérifier les deux workflows, traiter les éventuelles distances hors couverture sans perte silencieuse, puis intégrer le chargeur V9.2.
+
+### DT-005 — Décision utilisateur : couverture souple
+Conserver toutes les fiches retournées par DATAtourisme, sans exclusion pour dépassement du rayon calculé. Dernier segment 60 km inclusif des dépassements ; le filtre maximal devra afficher toutes les fiches collectées. Conserver les contrôles d’intégrité et UUID. Segmentation et tests adaptés ; validation en attente.
