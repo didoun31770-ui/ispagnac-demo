@@ -73,7 +73,7 @@ let enabled=new Set(Object.keys(labels));let activeGroups=new Set(Object.keys(la
 const key=()=> "tourisme:categories:v1:"+$("zone").value;
 function categories(){const c=$("category"),old=c.value;c.replaceChildren(new Option("Toutes les catégories",""));for(const g of enabled)c.add(new Option(labels[g],g));c.value=enabled.has(old)?old:"";subtypes()}
 function subtypes(){const c=$("category").value,s=$("sub");const previous=s.value;s.replaceChildren(new Option("Tous les types",""));const types=new Set(records.filter(r=>r.taxonomy&&(r.taxonomy.groups.some(g=>activeGroups.has(g)))).flatMap(r=>r.taxonomy.sourceTypes));for(const t of [...types].sort((a,b)=>(typeLabels[a]||a).localeCompare(typeLabels[b]||b,"fr")))if(!["PointOfInterest","PlaceOfInterest","OrderedList"].includes(t))s.add(new Option(typeLabels[t]||t,t));s.value=[...s.options].some(o=>o.value===previous)?previous:""}
-function configure(){try{const saved=JSON.parse(localStorage.getItem(key()));enabled=new Set(Array.isArray(saved)?saved.filter(g=>Object.hasOwn(labels,g)):Object.keys(labels))}catch{enabled=new Set(Object.keys(labels))}const panel=$("settings");panel.replaceChildren();for(const [g,name] of []){const label=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.checked=enabled.has(g);check.onchange=()=>{if(check.checked)enabled.add(g);else enabled.delete(g);try{localStorage.setItem(key(),JSON.stringify([...enabled]))}catch{$("status").textContent="Paramètres non enregistrés"}categories();limit=40;render()};label.append(check,document.createTextNode(name));panel.append(label)}categories();configureAdvanced()}
+function configure(){try{const saved=JSON.parse(localStorage.getItem(key()));enabled=new Set(Object.keys(labels))}catch{enabled=new Set(Object.keys(labels))}const panel=$("settings");panel.replaceChildren();for(const [g,name] of []){const label=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.checked=enabled.has(g);check.onchange=()=>{if(check.checked)enabled.add(g);else enabled.delete(g);try{localStorage.setItem(key(),JSON.stringify([...enabled]))}catch{$("status").textContent="Paramètres non enregistrés"}categories();limit=40;render()};label.append(check,document.createTextNode(name));panel.append(label)}categories();configureAdvanced()}
 $("settingsToggle").onclick=()=>{const p=$("settings");p.hidden=!p.hidden;$("settingsToggle").setAttribute("aria-expanded",String(!p.hidden))};
 $("category").onchange=()=>{subtypes();limit=40;render()};
 let records=[],limit=40,store,epoch=0,base;
@@ -99,7 +99,7 @@ function drawMap(){
 $("mapToggle").onclick=()=>{if(!window.L){$("status").textContent="Carte indisponible : bibliothèque non chargée.";return}const show=$("map").hidden;$("map").hidden=!show;$("mapToggle").textContent=show?"Masquer la carte":"Afficher la carte";$("mapToggle").setAttribute("aria-expanded",String(show));if(show)drawMap()};
 function render(){
  const fav=store?.read()||new Set();
- $("dates").hidden=activeGroups.size===enabled.size||!activeGroups.has("evenements");
+ $("dates").hidden=activeGroups.size===enabled.size||!activeGroups.has("evenements");if($("dates").hidden){$("from").value="";$("to").value="";}
  const options={query:$("query").value,category:$("category").value,radius:Number($("radius").value),favoritesOnly:$("favorites").checked,favorites:fav};
  if(!$("dates").hidden){options.from=$("from").value;options.to=$("to").value}
  const list=filterRecords(records,options);visibleRecords=list;drawMap();
@@ -136,13 +136,13 @@ async function expand(){
   if(token!==epoch||request!==requestId)return;
   records=wanted.flatMap(b=>bandCache.get(b.maxKm));
   const oldSub=$("sub").value,oldTheme=$("theme").value,oldAudience=$("audience").value,oldPets=$("pets").value,oldInternet=$("internet").value;
-  categories();$("sub").value=oldSub;refreshFacets();
-  for(const [id,value] of [["theme",oldTheme],["audience",oldAudience],["pets",oldPets],["internet",oldInternet]])if(!$(id).disabled)$(id).value=value;
+  categories();refreshFacets();
+  for(const [id,value] of [["theme",oldTheme],["audience",oldAudience],["pets",oldPets],["internet",oldInternet]])if(!$(id).disabled&&[...$(id).options].some(o=>o.value===value))$(id).value=value;
   $("status").textContent="Source : DATAtourisme";limit=40;render();
  }catch(e){if(token===epoch&&request===requestId)$("status").textContent="Erreur de chargement : "+e.message}
 }
 async function load(){
- mapInitialized=false;const token=++epoch,zone=$("zone").value;records=[];limit=40;manifest=null;bandCache=new Map();document.body.dataset.zone=zone;
+ mapInitialized=false;const token=++epoch,zone=$("zone").value;records=[];activeGroups=new Set(Object.keys(labels));for(const id of ["sub","theme","audience","pets","internet","from","to"])$(id).value="";limit=40;manifest=null;bandCache=new Map();document.body.dataset.zone=zone;
  let storage;try{storage=window.localStorage}catch{storage={getItem:()=>null,setItem:()=>{throw Error("Stockage indisponible")}}}
  store=favoritesStore(storage,zone);base=new URL("../data/tourisme-index-60/"+zone+"/",document.baseURI);render();$("status").textContent="Chargement…";
  try{const data=await getJSON(new URL("manifest.json",base));if(token!==epoch)return;if(!Array.isArray(data.bands)||data.bands.length!==7)throw Error("Manifest invalide");manifest=data;configure();refreshFacets();setupShortcuts();await expand()}catch(e){if(token===epoch)$("status").textContent="Erreur de chargement : "+e.message}
@@ -216,8 +216,8 @@ $("otherToggle").onclick=()=>{$("others").hidden=!$("others").hidden};
 function setView(v){view=v;document.body.dataset.view=v;$("map").hidden=v!=="map";$("results").hidden=v==="map";document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===v)));render()}
 document.querySelectorAll("button[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));document.body.dataset.view="map";$("results").hidden=true;const requestedZone=new URLSearchParams(location.search).get("zone");if(["ispagnac","savignac","jalberterie"].includes(requestedZone)){$("zone").value=requestedZone;$("zone").closest("label").hidden=true}load();
 
-function showFilterPanel(show){$("filterPanel").hidden=!show;$("filterToggle").setAttribute("aria-expanded",String(show));if(show){$("others").hidden=true;$("settings").hidden=true;}if(map&&!$("map").hidden)requestAnimationFrame(()=>map.invalidateSize())}
-$("filterToggle").onclick=()=>showFilterPanel($("filterPanel").hidden);$("filterClose").onclick=()=>showFilterPanel(false);$("headerSettings").onclick=()=>{showFilterPanel(false);$("others").hidden=true;$("settings").hidden=!$("settings").hidden};$("otherToggle").onclick=()=>{const show=$("others").hidden;showFilterPanel(false);$("others").hidden=!show;$("otherToggle").setAttribute("aria-expanded",String(show));if(map&&!$("map").hidden)requestAnimationFrame(()=>map.invalidateSize())};
+function showFilterPanel(show){$("filterPanel").hidden=!show;$("filterToggle").setAttribute("aria-expanded",String(show));if(show){$("others").hidden=true;$("otherToggle").setAttribute("aria-expanded","false");$("settings").hidden=true;}if(map&&!$("map").hidden)requestAnimationFrame(()=>map.invalidateSize())}
+$("filterToggle").onclick=()=>showFilterPanel($("filterPanel").hidden);$("filterClose").onclick=()=>showFilterPanel(false);$("headerSettings").onclick=()=>{showFilterPanel(false);$("others").hidden=true;$("settings").hidden=!$("settings").hidden};$("otherToggle").onclick=()=>{const show=$("others").hidden;showFilterPanel(false);$("others").hidden=!show;$("settings").hidden=true;$("otherToggle").setAttribute("aria-expanded",String(show));if(map&&!$("map").hidden)requestAnimationFrame(()=>map.invalidateSize())};
 
 $("favoriteToggle").onclick=()=>{$("favorites").checked=!$("favorites").checked;limit=40;render()};
 function paintActiveFilters(){const bar=$("activeFilters");bar.replaceChildren();const f=$("favoriteToggle");f.textContent=$("favorites").checked?"♥":"♡";f.setAttribute("aria-pressed",String($("favorites").checked));const chip=(label,clear)=>{const b=el("button",label+" ×");b.type="button";b.onclick=()=>{clear();limit=40;render()};bar.append(b)};if(activeGroups.size!==enabled.size)for(const g of activeGroups)chip(labels[g],()=>{activeGroups.delete(g);if(!activeGroups.size)activeGroups=new Set(enabled);paintShortcuts();refreshFacets()});for(const id of ["sub","theme","audience","pets","internet","from","to","query"]){const n=$(id);if(n.value&&(!["from","to"].includes(id)||!$("dates").hidden))chip(n.selectedOptions?.[0]?.textContent||n.value,()=>n.value="")}if($("favorites").checked)chip("Favoris",()=>$("favorites").checked=false);if(bar.children.length){const b=el("button","Réinitialiser");b.onclick=()=>{activeGroups=new Set(enabled);for(const id of ["sub","theme","audience","pets","internet","from","to","query"])$(id).value="";$("favorites").checked=false;paintShortcuts();refreshFacets();limit=40;render()};bar.append(b)}}
