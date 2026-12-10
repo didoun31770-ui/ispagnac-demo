@@ -95,12 +95,12 @@ async function detail(r){
  try{const response=await fetch(new URL(r.detail,base));if(!response.ok)throw Error();const data=await response.json();const f=data.normalized;body.replaceChildren(el("h2",r.label),el("p",f.description||f.shortDescription||"Description indisponible"));
  const today=new Date().toISOString().slice(0,10);
  const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(v)&&!Number.isNaN(Date.parse(v));
- const photos=(f.mediaCandidates||[]).filter(m=>typeof m.url==="string"&&m.url.startsWith("https://")&&m.credits?.length&&/\.(jpe?g|png|webp|gif|avif)(?:[?#]|$)/i.test(m.url)&&(m.rightsPeriods||[]).every(p=>(!p.start||(validDate(p.start)&&p.start.slice(0,10)<=today))&&(!p.end||(validDate(p.end)&&p.end.slice(0,10)>=today))));
+ const photos=(f.mediaCandidates||[]).filter(m=>typeof m.url==="string"&&/^https?:\/\//i.test(m.url)&&(m.rightsPeriods||[]).every(p=>(!p.start||(validDate(p.start)&&p.start.slice(0,10)<=today))&&(!p.end||(validDate(p.end)&&p.end.slice(0,10)>=today))));
  if(photos.length){
- const gallery=el("figure","");gallery.className="gallery";const img=document.createElement("img");img.alt=r.label;img.referrerPolicy="no-referrer";const credit=el("figcaption","");const controls=el("div","");controls.className="actions";let i=0;
+ const gallery=el("figure","");gallery.className="gallery";const img=document.createElement("img");img.alt=r.label;const credit=el("figcaption","");const controls=el("div","");controls.className="actions";let i=0;
  const prev=el("button","Précédente"),next=el("button","Suivante");
- function show(){img.hidden=false;img.src=photos[i].url;credit.textContent="© "+photos[i].credits.join(" / ")+" · DATAtourisme · "+(i+1)+"/"+photos.length}
- img.onerror=()=>{img.hidden=true;credit.textContent="Photographie indisponible"};
+ function show(){img.hidden=false;img.src=photos[i].url;credit.textContent="© "+(photos[i].credits||[]).join(" / ")+" · DATAtourisme · "+(i+1)+"/"+photos.length}
+ img.onerror=()=>{img.hidden=true;credit.textContent="Ressource indisponible ou format non reconnu · "+(i+1)+"/"+photos.length};
  prev.onclick=()=>{i=(i+photos.length-1)%photos.length;show()};next.onclick=()=>{i=(i+1)%photos.length;show()};
  controls.append(prev,next);gallery.append(img,credit);if(photos.length>1)gallery.append(controls);body.insertBefore(gallery,body.children[1]||null);show();
  }
