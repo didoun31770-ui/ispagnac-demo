@@ -1,0 +1,21 @@
+name: Validation V8.8
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'prototype-tourisme-v88/**'
+      - '.github/workflows/datatourisme-v88-validation.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --check prototype-tourisme-v88/app.js
+          node --check prototype-tourisme-v88/gallery.js
+          node prototype-tourisme-v88/gallery.test.cjs
+          node modules/tourisme/core.test.mjs
+          test -f prototype-tourisme/style.css
+          if grep -RiE 'data:image/|;base64,' prototype-tourisme-v88; then exit 1; fi
