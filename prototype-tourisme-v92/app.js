@@ -125,8 +125,8 @@ function render(){
  }
  $("more").hidden=list.length<=limit; $("resultScroll").hidden=view==="map"; paintActiveFilters();
 }
-let bandCache=new Map(),manifest=null,requestId=0;
-async function getJSON(url){const response=await fetch(url,{cache:"no-cache"});if(!response.ok)throw Error("HTTP "+response.status);return response.json()}
+let bandCache=new Map(),manifest=null,requestId=0,localRoot=null;
+async function getJSON(url){const response=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error("HTTP "+response.status);return response.json()}
 async function expand(){
  const token=epoch,request=++requestId,radius=Number($("radius").value),root=base;
  if(!manifest)return;
@@ -147,13 +147,13 @@ async function expand(){
   categories();refreshFacets();paintShortcuts();
   for(const [id,value] of [["theme",oldTheme],["audience",oldAudience],["pets",oldPets],["internet",oldInternet]])if(!$(id).disabled&&[...$(id).options].some(o=>o.value===value))$(id).value=value;
   limit=40;render();$("status").textContent="";
- }catch(e){if(token===epoch&&request===requestId)$("status").textContent="Erreur de chargement : "+e.message}
+ }catch(e){if(token===epoch&&request===requestId){if(root.href!==localRoot.href){await load(true);return}$("status").textContent="Erreur de chargement : "+e.message}}
 }
-async function load(){
+async function load(forceLocal=false){
  mapInitialized=false;const token=++epoch,zone=$("zone").value;records=[];excludedTypes.clear();expandedGroups.clear();activeGroups=new Set(Object.keys(labels));for(const id of ["sub","theme","audience","pets","internet","from","to"])$(id).value="";limit=40;manifest=null;bandCache=new Map();document.body.dataset.zone=zone;
  let storage;try{storage=window.localStorage}catch{storage={getItem:()=>null,setItem:()=>{throw Error("Stockage indisponible")}}}
- store=favoritesStore(storage,zone);base=new URL("../data/tourisme-index-60/"+zone+"/",document.baseURI);render();$("status").textContent="Chargement…";
- try{const data=await getJSON(new URL("manifest.json",base));if(token!==epoch)return;if(!Array.isArray(data.bands)||data.bands.length!==7)throw Error("Manifest invalide");manifest=data;configure();refreshFacets();paintShortcuts();await expand()}catch(e){if(token===epoch)$("status").textContent="Erreur de chargement : "+e.message}
+ store=favoritesStore(storage,zone);localRoot=new URL("../data/tourisme-index-60/"+zone+"/",document.baseURI);base=forceLocal===true?localRoot:new URL("https://didoun31770-ui.github.io/tourisme-mutualise/data/tourisme-index-60/"+zone+"/");render();$("status").textContent="Chargement…";
+ try{const data=await getJSON(new URL("manifest.json",base));if(token!==epoch)return;if(!Array.isArray(data.bands)||data.bands.length!==7)throw Error("Manifest invalide");manifest=data;configure();refreshFacets();paintShortcuts();await expand()}catch(e){if(token===epoch){if(base.href!==localRoot.href){await load(true);return}$("status").textContent="Erreur de chargement : "+e.message}}
 }
 async function detail(r){
  const body=$("body");body.replaceChildren(el("h2",r.label),el("p","Chargement…"));if(!$("detail").open)$("detail").showModal();$("detail").scrollTop=0;
