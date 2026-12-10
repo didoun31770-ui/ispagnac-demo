@@ -308,3 +308,5 @@ DT-017 raccordement : branche tourisme-mutualise-integration, app.js 75635cb, CI
 DT-017 : CI 48653877500 réussie, régression navigateur et panne initiale du serveur mutualisé validées. Panne sur fiche après chargement, version/cache et fusion restent à traiter. Main préservé.
 
 DT-017 V9.9.2 : repli fiche détaillée d99cd3e, version/cache script 80d9bd1, test panne tardive 42813a8. Fiche nouvelle absente du secours non récupérable ; repli réinitialise filtres. CI à vérifier avant fusion, validation smartphone distincte. Main intact.
+
+DT-017 : V9.9.2 CI 48654340715 réussie, panne tardive incluse ; PR 15 fusionnée 15c6bb2278d1196709a568b05ec59a5b1d9355b6. Publication Pages et validation smartphone à confirmer. Reprise prioritaire : vérifier publication, puis clôturer sécurisation avec registre tourisme-mutualise ; photothèque reportée.
