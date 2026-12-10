@@ -1,0 +1,16 @@
+name: Validation segmentation tourisme
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/datatourisme_segment.py'
+      - 'tools/test_datatourisme_segment.py'
+      - '.github/workflows/datatourisme-segment-test.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/test_datatourisme_segment.py
