@@ -13,6 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
+          python3 tools/datatourisme_extended_normalize.py
           python3 tools/datatourisme_collect_extended.py --output "$RUNNER_TEMP/tourisme-extended"
         env:
           DATATOURISME_API_KEY: ${{ secrets.DATATOURISME_API_KEY }}
