@@ -99,3 +99,6 @@ Priorité haute, demande utilisateur : préserver les découvertes et recommanda
 
 ### CARTE-002 — Recommandations sur lieux DATAtourisme
 Demande utilisateur : un lieu déjà présent dans DATAtourisme doit pouvoir être recommandé par plusieurs membres, avec attribution visible par auteur. Proposition : fiche et marqueur uniques, recommandations privées séparées reliées à l'identifiant stable DATAtourisme, commentaires/photos facultatifs, filtres par auteur et source, distinction lieu inédit/lieu touristique recommandé. Recherche de correspondance avant création, rapprochement manuel si ambigu, conserver les recommandations si la source disparaît. Aucun code livré ; intégrer à la reprise CARTE-002/DT-006 après audit des acquis et validation ergonomique. Synchronisation privée requise.
+
+### CARTE-002 — Validation ergonomique
+Utilisateur valide la fiche unique et les recommandations attribuées, les filtres par auteur et la distinction des sources. Première contribution familiale à importer depuis la conversation de validation à rattacher à la fiche DATAtourisme correspondante après vérification de son identifiant et mise en place du stockage familial privé. Ne pas publier cette contribution nominative dans les données publiques de l’application ; inscription effective en attente.
