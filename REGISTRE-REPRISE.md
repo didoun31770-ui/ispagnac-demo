@@ -216,3 +216,6 @@ Branche ui-tourisme-95 : bandeau compact, recherche/rayon/filtres sur ligne, rac
 
 ## Règle permanente de suivi CI
 À chaque lancement de contrôles GitHub Actions, communiquer spontanément à Sylvain les liens directs des exécutions, avec leur état et la version concernée, pour permettre le suivi autonome. Règle applicable à tous les projets.
+
+## V9.5 — correction rayon
+CI 48545601786 : aucun segment chargé car libellés km sans value numérique. Correction 06d31c0 : valeurs explicites 5/10/20/30/40/50/60, libellés km conservés. Assertion chargement inchangée. Nouvelle CI à vérifier avant fusion.
