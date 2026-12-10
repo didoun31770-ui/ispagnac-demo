@@ -239,3 +239,10 @@ HTML 5b0cf44, JavaScript 2899752, CSS 721cee4 enregistrés sur tourisme-v96. Con
 
 ## Méthode de prototypage validée le 10 décembre 2026
 Pas de brouillon systématique ni de validation intermédiaire technique. Grouper développement, contrôles et publication ; validation utilisateur sur smartphone après publication. Conserver contrôles anti-Base64, intégrité, non-régression, historique, registres et URL stable. Branches spécifiques pour évolutions risquées. V9.6 : correction d618c29, tests navigateur et publication encore en attente.
+
+
+## 10 décembre 2026 — V9.6 : validation automatisée
+- Correctifs filtres et territoires : `d396a0b` ; tests navigateur : `1f0ed37`.
+- GitHub Actions nº 33 : succès (https://github.com/didoun31770-ui/ispagnac-demo/actions/runs/48555766245).
+- DT-011 : développement et CI réussis ; fusion, publication et validation smartphone encore à confirmer.
+- Reprise : lire les deux registres, vérifier PR #10 et Pages, puis faire tester la V9.6 sur smartphone. Après validation utilisateur, reprendre DT-008 (moteur mutualisé) et actualisation quotidienne DATAtourisme 60 km. Préserver V9.5, ressources séparées, contrôle anti-Base64 et non-régression.
