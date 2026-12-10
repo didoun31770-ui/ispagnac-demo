@@ -86,7 +86,7 @@ let records=[],limit=40,store,epoch=0,base;
 const explorerMode=new URLSearchParams(location.search).get("explorer")==="1";
 const agendaMode=new URLSearchParams(location.search).get("agenda")==="1";
 const localDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-function eventDate(r,from,to){if(!r.categories?.includes("evenements"))return null;return (r.periods||[]).filter(p=>/^\d{4}-\d{2}-\d{2}$/.test(p.start)&&/^\d{4}-\d{2}-\d{2}$/.test(p.end)&&p.start<=p.end&&p.end>=from&&p.start<=to).map(p=>p.start<from?from:p.start).sort()[0]||null}
+function eventDate(r,from,to){if(!r.categories?.includes("evenements")||!r.taxonomy?.sourceTypes?.includes("Event"))return null;return (r.periods||[]).filter(p=>/^\d{4}-\d{2}-\d{2}$/.test(p.start)&&/^\d{4}-\d{2}-\d{2}$/.test(p.end)&&p.start<=p.end&&p.end>=localDay(new Date())&&p.end>=from&&p.start<=to).map(p=>p.start<from?from:p.start).sort()[0]||null}
 let agendaFrom=localDay(new Date()),agendaTo=localDay(new Date(Date.now()+6*86400000));
 let explorerSource="tour",tourRecords=[];
 const familyTaxonomy={"Via ferrata":["sports","ViaFerrata"],"Coin secret":["nature","NaturalHeritage"],"Baignade":["baignade","Beach"],"Point de vue":["nature","PointOfView"],"Balade":["itineraires","WalkingTour"],"Restaurant":["restaurants","Restaurant"],"Patrimoine":["patrimoine","CulturalSite"],"Pique-nique":["nature","NaturalHeritage"],"Marché":["commerces","Market"],"Activité":["loisirs","SportsAndLeisurePlace"]};
@@ -242,8 +242,9 @@ function paintShortcuts(){
  const actions=el("div","");actions.className="tree-actions";
  for(const [name,on] of [["Tout cocher",true],["Tout décocher",false]]){const b=el("button",name);b.onclick=()=>{activeGroups=new Set(on?enabled:[]);excludedTypes.clear();expandedGroups.clear();update()};actions.append(b)}panel.append(actions);
  for(const [g,name] of Object.entries(labels)){
+ if(agendaMode&&g!=="evenements")continue;
  if(explorerMode&&!records.some(r=>r.taxonomy.groups.includes(g)))continue;
- const types=[...new Set(records.filter(r=>r.taxonomy.groups.includes(g)).flatMap(recordTypes))].sort((a,b)=>(typeLabels[a]||a).localeCompare(typeLabels[b]||b,"fr"));
+ const types=[...new Set(records.filter(r=>r.taxonomy.groups.includes(g)&&(!agendaMode||eventDate(r,agendaFrom,agendaTo))).flatMap(recordTypes))].sort((a,b)=>(typeLabels[a]||a).localeCompare(typeLabels[b]||b,"fr"));
  const off=excludedTypes.get(g)||new Set(),row=el("div",""),l=el("label",""),c=document.createElement("input");row.className="tree-row";c.type="checkbox";c.checked=activeGroups.has(g);c.indeterminate=c.checked&&types.some(t=>off.has(t));c.onchange=()=>{if(c.checked)activeGroups.add(g);else{activeGroups.delete(g);expandedGroups.delete(g)}excludedTypes.delete(g);update()};l.append(c,pictogram(g),document.createTextNode(name));row.append(l);
  if(activeGroups.has(g)&&types.length){const toggle=el("button",expandedGroups.has(g)?"⌃":"⌄");toggle.setAttribute("aria-label","Sous-catégories "+name);toggle.setAttribute("aria-expanded",String(expandedGroups.has(g)));toggle.onclick=()=>{if(expandedGroups.has(g))expandedGroups.delete(g);else expandedGroups.add(g);paintShortcuts()};row.append(toggle)}panel.append(row);
  if(activeGroups.has(g)&&expandedGroups.has(g)){const children=el("div","");children.className="tree-children";for(const t of types){const l=el("label",""),c=document.createElement("input");c.type="checkbox";c.checked=!off.has(t);c.onchange=()=>{if(c.checked)off.delete(t);else off.add(t);excludedTypes.set(g,off);update()};l.append(c,document.createTextNode(typeLabels[t]||t));children.append(l)}panel.append(children)}
