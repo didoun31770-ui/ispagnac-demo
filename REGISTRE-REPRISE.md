@@ -1,0 +1,43 @@
+# Registre de reprise — moteur touristique générique
+Version 1.0 — 10 décembre 2026
+
+## Prompt à transmettre dans un nouveau fil
+Reprends le développement du moteur touristique générique DATAtourisme pour Sylvain, destiné à Ispagnac, Savignac-Mona et Domaine de la Jalberterie. Consulte intégralement ce registre et REGISTRE-A-FAIRE.md dans le dépôt didoun31770-ui/ispagnac-demo. Vérifie les derniers commits et résultats GitHub Actions avant de reprendre. Ne redéveloppe pas les acquis. Continue depuis la prochaine action indiquée ci-dessous. Effectue les modifications directement sur GitHub lorsque possible, par petits lots, et distingue les tests réussis des tests restant à effectuer. Actualise ce registre aux jalons et avant changement de fil.
+
+## Règles impératives
+Aucune image Base64 ni Data URI dans le code. Ressources graphiques séparées, chemins relatifs pour ressources locales, données utilisateurs distinctes. Contrôles automatisés anti-Base64, intégrité des liens et non-régression avant livraison. Ne jamais charger les gros JSON complets dans la conversation : diagnostics synthétiques uniquement. Conserver les versions de secours. Ne pas exposer la clé API DATATOURISME_API_KEY.
+
+## État validé
+- V8.8 : prototype-tourisme-v88/ ; galerie indépendante gallery.js, affichage confirmé sur smartphone par Sylvain. Favoris par UUID et territoire, carte Leaflet, catégories configurables, recherche et rayon à vol d’oiseau.
+- V9 : prototype-tourisme-v9/ ; publication réussie run 48487708793, commit de données 19a84d2. Déploiement Pages réussi. Tests unitaires filtres, galerie et normalisation réussis. Validation navigateur mobile complète encore nécessaire.
+- Données V8.8 : data/tourisme-index/ ; données V9 : data/tourisme-index-extended/. Ne pas écraser V8.8.
+- 4 401 fiches cumulées V9 : Ispagnac 1473, Jalberterie 1805, Savignac 1123. Index respectifs 825872, 959171, 547957 octets. Aucun nom ni coordonnées manquants.
+- Collecte quotidienne historique validée ; automatisation quotidienne V9 non intégrée.
+- V9 : 22 propriétés demandées, filtres thèmes, clientèle, animaux, Internet ; oui/non/inconnu distincts. Structures complexes conservées dans les détails. Ne pas prétendre que toutes les propriétés de l’API sont connues.
+- Photos : URLs externes, crédits, exclusion des formats non photographiques connus et dates de droits explicitement incompatibles. Droits non renseignés ne constituent pas une vérification juridique.
+- Coordonnées de départ approximatives à vérifier : Ispagnac 44.37,3.535 ; Jalberterie 44.16,1.89 ; Savignac 43.52,0.98.
+
+## Fichiers et workflows
+- tools/datatourisme_collect_extended.py
+- tools/datatourisme_extended_normalize.py
+- tools/datatourisme_index_extended.py
+- modules/tourisme/advanced.mjs et advanced.test.mjs
+- .github/workflows/datatourisme-v9-publish.yml
+- .github/workflows/datatourisme-v88-validation.yml
+- REGISTRE-A-FAIRE.md : DT-001, anomalie référencement Jalberterie.
+
+## Prochaines actions
+1. Poursuivre les essais V9 sur smartphone : filtres combinés, fiches, galerie, favoris et changement de territoire. Le premier retour utilisateur concerne l’absence du gîte Jalberterie, enregistrée DT-001, à traiter séparément.
+2. Ajouter le paramétrage individuel des filtres avancés par territoire via roue crantée.
+3. Mettre en place les tests navigateur réels (les tests actuels sont surtout unitaires).
+4. Normaliser équipements, labels, conditions de pratique, types d’itinéraires et contacts de réservation selon les structures observées.
+5. Exploiter les GPX dans un module distinct.
+6. Automatiser l’actualisation V9 après validation, puis intégrer le moteur aux trois applications. Traductions à prévoir.
+
+## Liens
+- V9 : https://didoun31770-ui.github.io/ispagnac-demo/prototype-tourisme-v9/?v=9
+- V8.8 : https://didoun31770-ui.github.io/ispagnac-demo/prototype-tourisme-v88/
+- Laboratoire photo : https://didoun31770-ui.github.io/ispagnac-demo/prototype-media/?v=2
+
+## Maintenance du registre
+Mettre à jour la date, version, décisions, derniers commits/runs utiles, tests, anomalies, prochaine action et prompt de reprise. Conserver l’historique Git. Ne pas déclarer une tâche validée sans preuve. Ce registre est une passation vivante, non une sauvegarde des données utilisateurs.
