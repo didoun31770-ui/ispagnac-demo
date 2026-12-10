@@ -78,16 +78,19 @@ let enabled=new Set(Object.keys(labels));let activeGroups=new Set(Object.keys(la
 const key=()=> "tourisme:categories:v1:"+$("zone").value;
 function categories(){const c=$("category"),old=c.value;c.replaceChildren(new Option("Toutes les catégories",""));for(const g of enabled)c.add(new Option(labels[g],g));c.value=enabled.has(old)?old:"";subtypes()}
 function subtypes(){const c=$("category").value,s=$("sub");const previous=s.value;s.replaceChildren(new Option("Tous les types",""));const types=new Set(records.filter(r=>r.taxonomy&&(r.taxonomy.groups.some(g=>activeGroups.has(g)))).flatMap(r=>r.taxonomy.sourceTypes));for(const t of [...types].sort((a,b)=>(typeLabels[a]||a).localeCompare(typeLabels[b]||b,"fr")))if(!["PointOfInterest","PlaceOfInterest","OrderedList"].includes(t))s.add(new Option(typeLabels[t]||t,t));s.value=[...s.options].some(o=>o.value===previous)?previous:""}
-function configure(){try{const saved=JSON.parse(localStorage.getItem(key()));enabled=new Set(Object.keys(labels))}catch{enabled=new Set(Object.keys(labels))}const panel=$("settings");panel.replaceChildren(el("p","Source : DATAtourisme"));for(const [g,name] of []){const label=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.checked=enabled.has(g);check.onchange=()=>{if(check.checked)enabled.add(g);else enabled.delete(g);try{localStorage.setItem(key(),JSON.stringify([...enabled]))}catch{$("status").textContent="Paramètres non enregistrés"}categories();limit=40;render()};label.append(check,document.createTextNode(name));panel.append(label)}categories();configureAdvanced()}
+function configure(){try{const saved=JSON.parse(localStorage.getItem(key()));enabled=new Set(Object.keys(labels))}catch{enabled=new Set(Object.keys(labels))}const panel=$("settings");panel.replaceChildren(el("p","Source : DATAtourisme"));for(const [g,name] of []){const label=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.checked=enabled.has(g);check.onchange=()=>{if(check.checked)enabled.add(g);else enabled.delete(g);try{localStorage.setItem(key(),JSON.stringify([...enabled]))}catch{$("status").textContent="Paramètres non enregistrés"}categories();limit=40;render()};label.append(check,document.createTextNode(name));panel.append(label)}categories();configureAdvanced();$("advancedPanel").hidden=true}
 $("settingsToggle").onclick=()=>{const p=$("settings");p.hidden=!p.hidden;$("settingsToggle").setAttribute("aria-expanded",String(!p.hidden))};
 $("category").onchange=()=>{subtypes();limit=40;render()};
 let records=[],limit=40,store,epoch=0,base;
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
-let map,markers,visibleRecords=[],mapZone="";let photoObserver,photoCache=new Map();
+let originMarker, map,markers,visibleRecords=[],mapZone="";let photoObserver,photoCache=new Map();
 function observePhoto(box,r){if(!photoObserver)photoObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){photoObserver.unobserve(e.target);e.target.loadPhoto()}},{rootMargin:"100px"});const root=base;box.loadPhoto=async()=>{try{const url=new URL(r.detail,root).href;let p=photoCache.get(url);if(!p){p=getJSON(url);photoCache.set(url,p)}const data=await p;if(!box.isConnected)return;window.TourismGallery.mountThumbnail(box,data.normalized,r.label)}catch{box.textContent="Photo indisponible"}};photoObserver.observe(box)}
+const origins={ispagnac:{coords:[44.37,3.535],name:"Ispagnac"},savignac:{coords:[43.52,.98],name:"Savignac-Mona"},jalberterie:{coords:[44.16,1.89],name:"Varen — Jalberterie"}};
+function recenterOrigin(){const o=origins[$("zone").value];if(map&&o){map.setView(o.coords,14);originMarker?.openTooltip()}}
 function drawMap(){
  if($("map").hidden||!window.L)return;
- if(!map){map=L.map("map",{preferCanvas:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);markers=L.layerGroup().addTo(map);map.on("zoomend",drawMap)}
+ if(!map){map=L.map("map",{preferCanvas:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);markers=L.layerGroup().addTo(map);map.on("zoomend",drawMap);const control=L.control({position:"bottomright"});control.onAdd=()=>{const b=el("button","");b.id="recenterOrigin";b.className="origin-recenter";b.title="Recentrer sur le territoire";b.setAttribute("aria-label",b.title);const img=document.createElement("img");img.src="assets/icons/recenter.svg";img.alt="";b.append(img);L.DomEvent.disableClickPropagation(b);b.onclick=recenterOrigin;return b};control.addTo(map)}
+ const o=origins[$("zone").value];if(originMarker)originMarker.remove();const pin=el("span","");pin.className="origin-pin";const img=document.createElement("img");img.src="assets/icons/origin.svg";img.alt="";pin.append(img);originMarker=L.marker(o.coords,{icon:L.divIcon({className:"origin-marker",html:pin,iconSize:[40,40],iconAnchor:[20,40]}),zIndexOffset:1000}).addTo(map).bindTooltip(o.name,{permanent:true,direction:"top",className:"origin-label",offset:[0,-35]});
  markers.clearLayers();
  const fav=store?.read()||new Set(),bounds=[];
  const colors={restaurants:"#b45309",lieux:"#2563eb",itineraires:"#15803d",evenements:"#9333ea"};
@@ -98,13 +101,13 @@ function drawMap(){
  marker.bindTooltip(el("span",r.label));marker.on("click",()=>detail(r));
  }
  map.invalidateSize();
- if(bounds.length&&!mapInitialized){mapInitialized=true;map.fitBounds(bounds,{padding:[20,20],maxZoom:15});}
- else if(!mapInitialized)map.setView(({ispagnac:[44.37,3.535],savignac:[43.52,.98],jalberterie:[44.16,1.89]})[$("zone").value],10);
+ if(bounds.length&&!mapInitialized){mapInitialized=true;map.fitBounds([...bounds,o.coords],{padding:[20,20],maxZoom:15});}
+ else if(!mapInitialized){mapInitialized=true;map.setView(o.coords,10)}
 }
 $("mapToggle").onclick=()=>{if(!window.L){$("status").textContent="Carte indisponible : bibliothèque non chargée.";return}const show=$("map").hidden;$("map").hidden=!show;$("mapToggle").textContent=show?"Masquer la carte":"Afficher la carte";$("mapToggle").setAttribute("aria-expanded",String(show));if(show)drawMap()};
 function render(){
  const fav=store?.read()||new Set();
- $("dates").hidden=activeGroups.size===enabled.size||!activeGroups.has("evenements");if($("dates").hidden){$("from").value="";$("to").value="";}
+ $("dates").hidden=true;if($("dates").hidden){$("from").value="";$("to").value="";}
  const options={query:$("query").value,category:$("category").value,radius:Number($("radius").value),favoritesOnly:$("favorites").checked,favorites:fav};
  if(!$("dates").hidden){options.from=$("from").value;options.to=$("to").value}
  const list=filterRecords(records,options);visibleRecords=list;drawMap();
