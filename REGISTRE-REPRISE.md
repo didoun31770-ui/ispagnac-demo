@@ -80,3 +80,6 @@ Segmentation run 48491932309 et navigateur run 48492116283 : succès sur donnée
 
 ## UI-001 — Ergonomie portail Ispagnac
 Priorité haute. Essai isolé accueil-essai.html et css/accueil-essai.css, basé sur V1.10.22, mêmes scripts et ressources, données locales partagées avec la démo. Accès principaux renforcés, raccourcis plus lisibles, cible tactile et adaptation petits écrans. Aucun changement de l’index principal. Tests navigateur, publication Pages et validation utilisateur à vérifier avant promotion. Reprendre en parallèle de DT-005.
+
+### UI-001 — Libellés validés
+Séjours et Alertes approuvés par Sylvain ; titre Signalements et suivi. Essai isolé js/app-accueil-essai.js et accueil-essai.html, balises anti-traduction automatique (cause probable des libellés Profession/Échangeur). Index principal inchangé. Tests navigateur et confirmation utilisateur après déploiement en attente.
