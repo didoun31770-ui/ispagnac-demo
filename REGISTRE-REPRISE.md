@@ -65,3 +65,6 @@ Run 48490408522 : 6781 fiches, 39398021 octets, 1473/1473 anciennes conservées,
 8. Actualisation quotidienne : n’activer la collecte 60 km en production qu’après validation des trois territoires et de l’interface ; éviter les collectes redondantes, protéger la dernière base fonctionnelle en cas d’échec.
 
 Ce protocole est obligatoire pour les prochaines extensions et actualisations. Les étapes de segmentation, performance mobile à 60 km et publication restent à valider (DT-005).
+
+### DT-005 — Segmentation V9.2
+Composant tools/datatourisme_segment.py créé (7 bandes disjointes). Tests tools/test_datatourisme_segment.py et workflow datatourisme-segment-test.yml créés : données 30 km existantes, limites synthétiques jusqu’à 60 km, doublons et intégrité. Résultats en attente. Le chargement progressif navigateur et la publication distincte restent à développer. Run 48491312480 : Jalberterie en cours, Savignac en attente au dernier contrôle. Prochaine action : vérifier les deux workflows, traiter les éventuelles distances hors couverture sans perte silencieuse, puis intégrer le chargeur V9.2.
