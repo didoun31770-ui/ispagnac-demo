@@ -78,21 +78,22 @@ $("settingsToggle").onclick=()=>{const p=$("settings");p.hidden=!p.hidden;$("set
 $("category").onchange=()=>{subtypes();limit=40;render()};
 let records=[],limit=40,store,epoch=0,base;
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
-let map,markers,visibleRecords=[],mapZone="";
+let map,markers,visibleRecords=[],mapZone="";let photoObserver,photoCache=new Map();
+function observePhoto(box,r){if(!photoObserver)photoObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){photoObserver.unobserve(e.target);e.target.loadPhoto()}},{rootMargin:"100px"});const root=base;box.loadPhoto=async()=>{try{const url=new URL(r.detail,root).href;let p=photoCache.get(url);if(!p){p=getJSON(url);photoCache.set(url,p)}const data=await p;if(!box.isConnected)return;window.TourismGallery.mountThumbnail(box,data.normalized,r.label)}catch{box.textContent="Photo indisponible"}};photoObserver.observe(box)}
 function drawMap(){
  if($("map").hidden||!window.L)return;
- if(!map){map=L.map("map",{preferCanvas:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);markers=L.layerGroup().addTo(map)}
+ if(!map){map=L.map("map",{preferCanvas:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);markers=L.layerGroup().addTo(map);map.on("zoomend",drawMap)}
  markers.clearLayers();
  const fav=store?.read()||new Set(),bounds=[];
  const colors={restaurants:"#b45309",lieux:"#2563eb",itineraires:"#15803d",evenements:"#9333ea"};
- for(const r of visibleRecords){
- const p=[r.location.lat,r.location.lon];bounds.push(p);
+ const buckets=new Map();const zoom=map.getZoom()||10;for(const r of visibleRecords){const p=[r.location.lat,r.location.lon];bounds.push(p);const xy=map.project(p,zoom),key=zoom>=17?r.id:Math.floor(xy.x/48)+":"+Math.floor(xy.y/48);const group=buckets.get(key)||[];group.push(r);buckets.set(key,group)}
+ for(const group of buckets.values()){const r=group[0];const p=[r.location.lat,r.location.lon];if(group.length>1){const center=[group.reduce((s,x)=>s+x.location.lat,0)/group.length,group.reduce((s,x)=>s+x.location.lon,0)/group.length];const marker=L.marker(center,{icon:L.divIcon({className:"tourism-cluster",html:String(group.length),iconSize:[36,36]})}).addTo(markers);marker.on("click",()=>map.setView(center,Math.min(17,zoom+2)));continue;}
  const color=fav.has(r.id)?"#d4a017":colors[$("category").value]||colors[r.categories[0]]||"#475569";
  const marker=L.circleMarker(p,{radius:fav.has(r.id)?8:5,color,fillColor:color,fillOpacity:.85,weight:2}).addTo(markers);
  marker.bindTooltip(el("span",r.label));marker.on("click",()=>detail(r));
  }
  map.invalidateSize();
- if(bounds.length&&!mapInitialized){map.fitBounds(bounds,{padding:[20,20],maxZoom:15});mapInitialized=true;}
+ if(bounds.length&&!mapInitialized){mapInitialized=true;map.fitBounds(bounds,{padding:[20,20],maxZoom:15});}
  else if(!mapInitialized)map.setView(({ispagnac:[44.37,3.535],savignac:[43.52,.98],jalberterie:[44.16,1.89]})[$("zone").value],10);
 }
 $("mapToggle").onclick=()=>{if(!window.L){$("status").textContent="Carte indisponible : bibliothèque non chargée.";return}const show=$("map").hidden;$("map").hidden=!show;$("mapToggle").textContent=show?"Masquer la carte":"Afficher la carte";$("mapToggle").setAttribute("aria-expanded",String(show));if(show)drawMap()};
@@ -103,7 +104,7 @@ function render(){
  if(!$("dates").hidden){options.from=$("from").value;options.to=$("to").value}
  const list=filterRecords(records,options);visibleRecords=list;drawMap();
  $("count").textContent=list.length+" résultat(s)";
- $("results").replaceChildren();
+ photoObserver?.disconnect();$("results").replaceChildren();
  for(const r of list.slice(0,limit)){
   const row=el("div","");row.className="item";
   const name=el("button",r.label);name.className="name";
@@ -112,7 +113,7 @@ function render(){
   name.onclick=()=>detail(r);
   const star=el("button",fav.has(r.id)?"★":"☆");star.className="star";star.setAttribute("aria-label","Basculer le favori "+r.label);star.setAttribute("aria-pressed",String(fav.has(r.id)));
   star.onclick=()=>{try{store.toggle(r.id);render()}catch{$("status").textContent="Impossible d’enregistrer le favori."}};
-  if(view==="grid"){const placeholder=el("div","Photo à consulter dans la fiche");placeholder.className="photo-placeholder";row.append(placeholder)}row.append(name,star);$("results").append(row);
+  if(view==="grid"){const placeholder=el("div","Photo en attente");placeholder.className="photo-placeholder";row.append(placeholder);observePhoto(placeholder,r)}row.append(name,star);$("results").append(row);
  }
  $("more").hidden=list.length<=limit;
 }
