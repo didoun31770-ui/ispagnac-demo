@@ -271,3 +271,5 @@ DT-012 / DT-017 — pérennité des données (priorité haute, conception à val
 DT-017 raccordement : branche tourisme-mutualise-integration, app.js 75635cb, CI 17e3e79. Source mutualisée Pages validée CI 48652992633 ; repli local complet sur erreur manifeste/bande, délai 12 s. Test navigateur historique et panne simulée ajoutés. Reste à vérifier détails en panne, version/cache, CI et fusion ; main inchangé. Reprise : lire registres des deux dépôts, vérifier branche et CI, terminer tests et publier sans modifier favoris.
 
 DT-017 : CI 48653877500 réussie, régression navigateur et panne initiale du serveur mutualisé validées. Panne sur fiche après chargement, version/cache et fusion restent à traiter. Main préservé.
+
+DT-017 V9.9.2 : repli fiche détaillée d99cd3e, version/cache script 80d9bd1, test panne tardive 42813a8. Fiche nouvelle absente du secours non récupérable ; repli réinitialise filtres. CI à vérifier avant fusion, validation smartphone distincte. Main intact.
