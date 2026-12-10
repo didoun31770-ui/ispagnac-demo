@@ -44,11 +44,13 @@ def normalize(f):
     media=[]
     for key in ("hasMainRepresentation","hasRepresentation"):
         for m in objects(f.get(key)):
-            credits=list(dict.fromkeys(s for a in objects(m.get("hasAnnotation")) for s in strings(a.get("credits"))))
+            annotations=objects(m.get("hasAnnotation"))
+            credits=list(dict.fromkeys(s for a in annotations for s in strings(a.get("credits"))))
+            rights=[{"start":a.get("rightsStartDate"),"end":a.get("rightsEndDate")} for a in annotations if a.get("rightsStartDate") or a.get("rightsEndDate")]
             for resource in objects(m.get("hasRelatedResource")):
                 for url in urls(resource.get("locator")):
                     if not any(x["url"]==url for x in media):
-                        media.append({"url":url,"credits":credits,"rightsVerified":False})
+                        media.append({"url":url,"credits":credits,"rightsVerified":False,"rightsPeriods":rights})
     places=objects(f.get("isLocatedAt"))
     return {
         "id":f["uuid"],
