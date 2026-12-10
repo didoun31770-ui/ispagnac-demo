@@ -397,3 +397,5 @@ UI-REV-005-S — Priorité haute : agenda Sorties exclusivement DATAtourisme, é
 UI-REV-005-S — Précision utilisateur : ouverture Sorties en mosaïque photographique par défaut (remplace liste par défaut), trois modes carte géographique/mosaïque/liste, conserver période et filtres au basculement. Tri chronologique mosaïque et liste ; vignette date, photo, nom, commune, distance. Développement en attente.
 
 UI-REV-005-S — Branche ui-sorties-agenda : mode agenda dans moteur commun, mosaïque initiale, périodes prédéfinies et libres, filtre chevauchement dates et tri, ancienne interface manuelle remplacée sans suppression données. Test unitaire chevauchement/expiration réussi. Restent audit données réelles et ponctualité, dates séjour, ergonomie, cache/version, tests complets et publication.
+
+UI-REV-005-S — Sélecteur Pendant mon séjour ajouté en lecture seule sur réservations locales du profil courant, hors annulées/refusées/terminées ; dates en cours bornées à aujourd’hui. Validation intervalle et CSS compact. Syntaxe OK, tests navigateur et données réelles encore nécessaires. Non publié.
