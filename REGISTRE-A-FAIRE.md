@@ -31,3 +31,6 @@ Créé le 10 décembre 2026. Commun aux projets Ispagnac, Savignac-Mona et Jalbe
 - Priorité : haute
 - Statut : demandé, à développer et tester
 - Collecte 60 km pour les trois territoires, conserver les données 30 km de secours. Vérifier pagination et limites API, tester un territoire puis généraliser. Rapports agrégés uniquement dans ChatGPT. Index légers segmentés par rayon/catégorie si nécessaire, détails à la demande, carte limitée à la zone visible ou regroupée. Sélecteur 5/10/20/30/40/50/60 km, défaut 30 km proposé. Mesurer volumes et performances avant publication, contrôler intégrité et anti-Base64.
+
+### DT-005 — Jalon pilote 60 km
+Collecteur isolé tools/datatourisme_collect_radius.py et workflow .github/workflows/datatourisme-radius-pilot.yml créés. Pilote Ispagnac en stockage temporaire, lecture seule, limite 500 pages, rapport agrégé et comparaison UUID 30 km. Résultat à vérifier avant généralisation. Les données temporaires ne sont pas conservées après le job ; prévoir publication séparée après validation. Versions 30 km intactes.
