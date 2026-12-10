@@ -2,7 +2,7 @@
 GROUPS = {
     "restaurants": {"Restaurant","FoodEstablishment","FastFoodRestaurant","GourmetRestaurant","HotelRestaurant","FarmhouseInn","BrasserieOrTavern","StreetFood","SelfServiceCafeteria"},
     "cafes-bars": {"BarOrPub","CafeOrCoffeeShop","CafeOrTeahouse","BistroOrWineBar","Guinguette"},
-    "patrimoine": {"CulturalSite","ReligiousSite","RemarkableBuilding","CityHeritage","TechnicalHeritage","Castle","Museum","Church","Chapel","Abbey","ArcheologicalSite","DefenceSite","Bastide"},
+    "patrimoine": {"CulturalActivityProvider","CulturalSite","ReligiousSite","RemarkableBuilding","CityHeritage","TechnicalHeritage","Castle","Museum","Church","Chapel","Abbey","ArcheologicalSite","DefenceSite","Bastide"},
     "nature": {"NaturalHeritage","Landform","PointOfView","Forest","Gorge","Waterfall","CaveSinkholeOrAven","ParkAndGarden"},
     "itineraires": {"Tour","WalkingTour","CyclingTour","HorseTour","RoadTour","FluvialTour","Rambling"},
     "sports": {"ViaFerrata","ClimbingWall","EquestrianCenter","LeisureSportActivityProvider","GolfCourse","AdventurePark","TennisComplex"},
@@ -11,7 +11,7 @@ GROUPS = {
     "commerces": {"Store","LocalBusiness","CraftsmanShop","LocalProductsShop","Market"},
     "terroir": {"Producer","Farmer","Farm","Winery","Brewery","TastingProvider"},
     "evenements": {"Event","EntertainmentAndEvent"},
-    "services": {"ConvenientService","TouristInformationCenter","LocalTouristOffice","PublicLavatories","ElectricVehicleChargingPoint","MedicalPlace","EquipmentRental"},
+    "services": {"Transporter","Transport","ConvenientService","TouristInformationCenter","LocalTouristOffice","PublicLavatories","ElectricVehicleChargingPoint","MedicalPlace","EquipmentRental"},
     "hebergements": {"Accommodation","LodgingBusiness","RentalAccommodation","SelfCateringAccommodation","Hotel","Camping","BedAndBreakfast","Guesthouse","GroupLodging"}
 }
 def classify(types):
