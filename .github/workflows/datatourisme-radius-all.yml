@@ -1,0 +1,37 @@
+name: Validation trois territoires 60 km
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/datatourisme-radius-all.yml'
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        zone: [jalberterie, savignac]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m py_compile tools/datatourisme_collect_radius.py
+      - run: python3 tools/datatourisme_collect_radius.py --zone ${{ matrix.zone }} --radius 60 --output "$RUNNER_TEMP/radius60"
+        env:
+          DATATOURISME_API_KEY: ${{ secrets.DATATOURISME_API_KEY }}
+      - run: |
+          python3 - <<'PY'
+          import json,os,pathlib,collections
+          zone="${{ matrix.zone }}"
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"radius60"/(zone+".json")
+          d=json.loads(p.read_text())
+          rows=d["records"]
+          ids={r["fiche"]["uuid"] for r in rows}
+          assert len(ids)==len(rows) and d["radiusKm"]==60
+          old=json.loads((pathlib.Path("data/tourisme-index-extended")/zone/"index.json").read_text())
+          previous={r["id"] for r in old["records"]}
+          report=dict(records=len(rows),bytes=p.stat().st_size,previous=len(previous),retained=len(ids&previous),new=len(ids-previous),missingPrevious=len(previous-ids),categories=dict(collections.Counter(c for r in rows for c in r["categories"])))
+          print(json.dumps(report))
+          PY
