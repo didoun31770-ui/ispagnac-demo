@@ -318,3 +318,5 @@ DT-016-B — Haute / En cours : capture V9.9.2 barre Android olive. Manifeste et
 DT-016-B : CI 48655751414 réussie, PR 16 fusionnée cc86ce78. Publication et couleur Android à vérifier sur appareil. Aucun effacement de données ; correctif expérimental.
 
 DT-016-B : capture utilisateur V9.9.3 confirme barre Android toujours olive. Correctif manifeste/cache inefficace sur appareil installé. Anomalie ouverte ; diagnostic comparatif Chrome/PWA avant autre modification. Ne pas effacer données ni désinstaller sans sauvegarde vérifiée.
+
+DT-016-B : comparaison utilisateur V9.9.3 Chrome bleu ardoise / PWA installée olive confirmée par captures. Métadonnées Android anciennes suspectées, non prouvées. Pas de nouvelle version pour cette seule anomalie ; test installation neuve sur autre appareil ou sauvegarde vérifiée avant réinstallation. Statut ouvert, non bloquant pour sécurisation DATAtourisme.
