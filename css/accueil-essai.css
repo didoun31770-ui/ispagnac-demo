@@ -14,3 +14,13 @@ body:has(.home-featured) main{padding-inline:14px}
 @media(max-width:350px){.essential-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .compact-tile,.nav-item{position:relative}.alert-badge{position:absolute;top:3px;right:5px;background:#b83232;color:white;border-radius:20px;min-width:22px;padding:2px 5px;font:bold 12px/18px system-ui;text-align:center}.alert-tabs{display:flex;gap:8px}.alert-tabs button{flex:1}.alert-tabs button[aria-pressed=true]{background:var(--main);color:var(--on-main)}.alert-form{padding:14px;border:1px solid var(--border);border-radius:14px;margin:12px 0}.alert-form summary{cursor:pointer;font-weight:bold}.alert-resolve{display:flex;align-items:center;gap:8px;min-height:48px}.alert-resolve input{width:22px;height:22px;flex-shrink:0}
+
+/* UI-REV-001-A: accueil uniquement */
+body:has(.home-featured) header{padding:3px 14px;gap:4px}
+body:has(.home-featured) .brand-title small{font-size:.625rem;line-height:1}
+body:has(.home-featured) .brand-home{height:44px;width:44px}
+.home-featured{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.home-featured button{min-width:0;min-height:100px;padding:8px;overflow-wrap:anywhere}
+.home-featured strong{font-size:1rem}
+.home-featured small{font-size:.75rem}
+#homeLife{scroll-margin-top:65px}
