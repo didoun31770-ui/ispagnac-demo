@@ -83,14 +83,14 @@ $("settingsToggle").onclick=()=>{const p=$("settings");p.hidden=!p.hidden;$("set
 $("category").onchange=()=>{subtypes();limit=40;render()};
 let records=[],limit=40,store,epoch=0,base;
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
-let originMarker, map,markers,visibleRecords=[],mapZone="";let photoObserver,photoCache=new Map();
+let originMarker, originZone, map,markers,visibleRecords=[],mapZone="";let photoObserver,photoCache=new Map();
 function observePhoto(box,r){if(!photoObserver)photoObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){photoObserver.unobserve(e.target);e.target.loadPhoto()}},{rootMargin:"100px"});const root=base;box.loadPhoto=async()=>{try{const url=new URL(r.detail,root).href;let p=photoCache.get(url);if(!p){p=getJSON(url);photoCache.set(url,p)}const data=await p;if(!box.isConnected)return;window.TourismGallery.mountThumbnail(box,data.normalized,r.label)}catch{box.textContent="Photo indisponible"}};photoObserver.observe(box)}
 const origins={ispagnac:{coords:[44.37,3.535],name:"Ispagnac"},savignac:{coords:[43.52,.98],name:"Savignac-Mona"},jalberterie:{coords:[44.16,1.89],name:"Varen — Jalberterie"}};
-function recenterOrigin(){const o=origins[$("zone").value];if(map&&o){map.setView(o.coords,14);originMarker?.openTooltip()}}
+function recenterOrigin(){const o=origins[$("zone").value];if(map&&o){map.setView(o.coords,14)}}
 function drawMap(){
  if($("map").hidden||!window.L)return;
  if(!map){map=L.map("map",{preferCanvas:true}).setView(origins[$("zone").value].coords,10);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);markers=L.layerGroup().addTo(map);map.on("zoomend",drawMap);const control=L.control({position:"bottomright"});control.onAdd=()=>{const b=el("button","");b.id="recenterOrigin";b.className="origin-recenter";b.title="Recentrer sur le territoire";b.setAttribute("aria-label",b.title);const img=document.createElement("img");img.src="assets/icons/recenter.svg";img.alt="";b.append(img);L.DomEvent.disableClickPropagation(b);b.onclick=recenterOrigin;return b};control.addTo(map)}
- const o=origins[$("zone").value];if(originMarker)originMarker.remove();const pin=el("span","");pin.className="origin-pin";const img=document.createElement("img");img.src="assets/icons/origin.svg";img.alt="";pin.append(img);originMarker=L.marker(o.coords,{icon:L.divIcon({className:"origin-marker",html:pin,iconSize:[40,40],iconAnchor:[20,40]}),zIndexOffset:1000}).addTo(map).bindTooltip(o.name,{permanent:true,direction:"top",className:"origin-label",offset:[0,-35]});
+ const o=origins[$("zone").value];if(!originMarker||originZone!==$("zone").value){if(originMarker){originMarker.unbindTooltip();originMarker.remove()}originZone=$("zone").value;const pin=el("span","");pin.className="origin-pin";const img=document.createElement("img");img.src="assets/icons/origin.svg";img.alt="";pin.append(img);originMarker=L.marker(o.coords,{icon:L.divIcon({className:"origin-marker",html:pin,iconSize:[40,40],iconAnchor:[20,40]}),zIndexOffset:1000}).addTo(map).bindTooltip(o.name,{permanent:true,direction:"top",className:"origin-label",offset:[0,-35]});}
  markers.clearLayers();
  const fav=store?.read()||new Set(),bounds=[];
  const colors={restaurants:"#b45309",lieux:"#2563eb",itineraires:"#15803d",evenements:"#9333ea"};
