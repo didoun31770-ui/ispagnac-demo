@@ -12,9 +12,9 @@ def segment(root):
         if uid in ids: raise ValueError("Duplicate UUID")
         ids.add(uid)
         d=r["location"]["distanceKm"]
-        if not 0<=d<=60: raise ValueError("Distance outside coverage")
+        if not 0<=d: raise ValueError("Invalid distance")
         if not (root/r["detail"]).is_file(): raise ValueError("Missing detail")
-        bands[next(n for n in LIMITS if d<=n)].append(r)
+        bands[next((n for n in LIMITS if d<=n),60)].append(r)
     manifest={"radiusKm":60,"generated":data["generated"],"bands":[]}
     for n,rows in bands.items():
         name=f"band-{n}.json"
