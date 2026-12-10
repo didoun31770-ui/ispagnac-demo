@@ -142,3 +142,6 @@ Branche ui-decouvertes-1126, dernier commit dae7e64 : réutilisation Carte local
 
 ## Publication V1.10.26
 PR #4 fusionnée c5e3bfc, CI 48503509705 réussie sur dae7e64. Pages et validation utilisateur à confirmer. Première étape locale uniquement : photos, liaison DATAtourisme, accès dédié, contribution privée et synchronisation restent à faire. Reprise : vérifier déploiement, tester trois vues et filtres sur téléphone, poursuivre CARTE-002 et DT-005 sans redévelopper les acquis.
+
+## CARTE-003 — Régression ergonomique V1.10.26, constat utilisateur 10 décembre 2026
+Priorité bloquante. Capture utilisateur confirme V1.10.26 publiée mais page Carte remplacée visuellement par Nos petits coins de paradis. Correction V1.10.27 : page indépendante accessible depuis accueil/navigation configurable ; restaurer Carte générale et filtres, vérifier intégration réelle DATAtourisme (prototype distinct, DT-005 à contrôler), ne pas prétendre que la base 60 km est déjà intégrée. Réutiliser moteur et références, recommandations privées distinctes, conserver données locales. Ajouter tests navigation distincte, filtres généraux et familiaux, retour, persistance. Validation utilisateur V1.10.26 refusée sur séparation des pages. Reprise prioritaire CARTE-003 avant autres évolutions.
