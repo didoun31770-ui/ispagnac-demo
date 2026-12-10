@@ -16,7 +16,7 @@ class Segmentation(unittest.TestCase):
                 for b in m["bands"]:
                     part=json.loads((root/b["file"]).read_text())
                     self.assertEqual(len(part),b["count"])
-                    self.assertTrue(all(lower<r["location"]["distanceKm"]<=b["maxKm"] for r in part))
+                    self.assertTrue(all(lower<r["location"]["distanceKm"] and (b["maxKm"]==60 or r["location"]["distanceKm"]<=b["maxKm"]) for r in part))
                     result.extend(part)
                     lower=b["maxKm"]
                 self.assertEqual(sorted(r["id"] for r in rows),sorted(r["id"] for r in result))
@@ -24,10 +24,10 @@ class Segmentation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
             (root/"detail.json").write_text("{}")
-            rows=[dict(id=str(i),location=dict(distanceKm=d),detail="detail.json") for i,d in enumerate((0,5,5.01,10,20,30,40,50,60))]
+            rows=[dict(id=str(i),location=dict(distanceKm=d),detail="detail.json") for i,d in enumerate((0,5,5.01,10,20,30,40,50,60,61.2))]
             (root/"index.json").write_text(json.dumps(dict(generated="test",records=rows)))
             m=segment(root)
-            self.assertEqual([b["count"] for b in m["bands"]],[2,2,1,1,1,1,1])
+            self.assertEqual([b["count"] for b in m["bands"]],[2,2,1,1,1,1,2])
             rows.append(rows[0])
             (root/"index.json").write_text(json.dumps(dict(generated="test",records=rows)))
             with self.assertRaises(ValueError): segment(root)
