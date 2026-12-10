@@ -366,3 +366,5 @@ UI-REV-005-S — Branche ui-sorties-agenda : mode agenda dans moteur commun, mos
 UI-REV-005-S — Sélecteur Pendant mon séjour ajouté en lecture seule sur réservations locales du profil courant, hors annulées/refusées/terminées ; dates en cours bornées à aujourd’hui. Validation intervalle et CSS compact. Syntaxe OK, tests navigateur et données réelles encore nécessaires. Non publié.
 
 UI-REV-005-S — Candidate V1.10.34, cache v1135. Audit sauvegarde 10/12 : 235 fiches événementielles jusqu’à 30 km ; filtre Event et périodes valides non expirées : 76 résultats du 11 au 17/12, 131 du 11/12 au 09/01. Syntaxe JS et absence data:image base64 contrôlées sur six fichiers modifiés. Récurrences, ergonomie et intégration navigateur à valider ; CI avant fusion. Anciennes données manuelles conservées.
+
+UI-REV-005-S — V1.10.34 fusionnée PR25, SHA 64a4ba6801051105fd2e87bdf2c1ff665a4dfbc7 ; CI 123 (48676677183) success. Déploiement Pages et validation smartphone non confirmés. Vérifier mosaïque initiale, trois vues, dates, séjour, récurrences, ergonomie et Explorer. Secours V1.10.33.
