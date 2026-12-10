@@ -1,4 +1,4 @@
-name: Validation tourisme V9.7
+name: Validation tourisme V9.8
 on:
   workflow_dispatch:
   pull_request:
@@ -93,8 +93,17 @@ jobs:
             assert.equal(await page.locator('button[data-view=list]').isVisible(),true);
             await page.locator('#headerSettings').click();
             assert.equal(await page.locator('#zone').isVisible(),true);
+            assert.equal(await page.locator('#advancedPanel').isVisible(),false);
+            assert.equal(await page.locator('#sub').isVisible(),false);
+            assert.equal(await page.locator('#dates').isVisible(),false);
+            assert.match(await page.locator('.data-credit').textContent(),/DATAtourisme/);
             await page.locator('#filterClose').click();
-            for(const g of ['patrimoine','nature','sports','itineraires','baignade','loisirs','restaurants','cafes-bars','commerces','terroir','evenements','services','hebergements','autres']){
+            const radiusBefore=await page.locator('#radius').inputValue();
+            await page.locator('#recenterOrigin').click();
+            assert.equal(await page.locator('.origin-marker').count(),1);
+            assert.match(await page.locator('.origin-label').textContent(),/Varen/);
+            assert.equal(await page.locator('#radius').inputValue(),radiusBefore);
+            for(const g of ['origin','recenter','patrimoine','nature','sports','itineraires','baignade','loisirs','restaurants','cafes-bars','commerces','terroir','evenements','services','hebergements','autres']){
               assert.ok((await page.request.get('http://localhost:8765/prototype-tourisme-v92/assets/icons/'+g+'.svg')).ok());
             }
             await page.locator('button[data-view=grid]').click();
