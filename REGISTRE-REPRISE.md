@@ -229,3 +229,20 @@ Tests tourisme 48546205447 et portail 48546205674 réussis sur 59c717c0. PR #9 f
 ## Reprise de conversation — prompt de référence
 Reprendre le projet didoun31770-ui/ispagnac-demo. Lire intégralement REGISTRE-REPRISE.md et REGISTRE-A-FAIRE.md, vérifier main et GitHub Pages. V9.5 fusionnée PR #9, CI branche réussie ; vérifier déploiement et validation Android. URL unique https://didoun31770-ui.github.io/ispagnac-demo/prototype-tourisme-v92/. Finaliser DT-010 favoris rapides et pagination en fin de contenu selon retour utilisateur. Puis DT-008 module central configurable partagé Ispagnac/Jalberterie/Savignac-Mona, DT-005 actualisation quotidienne après validation des trois territoires (6781/9225/5628 fiches), DT-006 agenda sorties distinct des séjours, CARTE-003 séparation carte/découvertes, CARTE-002/004/A recommandations et fiches privées, SEJ-002/003 collaboration séjours, UI-002-COLLAB alertes. Préserver acquis, données privées hors dépôt public, orthographe Maggy, ressources séparées sans Base64/data URI, ne pas charger bases massives, tests et retour arrière, registres actualisés à chaque jalon, distinguer code/tests/validation utilisateur. Communiquer systématiquement liens directs GitHub Actions et publication. Ne pas multiplier prototypes.
 État CI observé : [{"id":48551387831,"name":"pages build and deployment","status":"completed","conclusion":"success"},{"id":48551377142,"name":"pages build and deployment","status":"completed","conclusion":"cancelled"},{"id":48551348956,"name":"Validation tourisme V9.5","status":"completed","conclusion":"success"},{"id":48551346666,"name":"pages build and deployment","status":"completed","conclusion":"cancelled"},{"id":48546222795,"name":"pages build and deployment","status":"completed","conclusion":"success"}]
+
+
+## DT-011 — V9.6 simplification des filtres
+Priorité haute, ergonomie approuvée par Sylvain le 10 décembre 2026. Branche technique tourisme-v96 créée depuis main ; V9.5 préservée. À développer : Tout sans ambiguïté, catégories multiples, sous-types et facettes contextuels, récapitulatif supprimable, favoris directs, dates contextuelles, réglages séparés, pagination dans le contenu. Préserver stockage et raccourcis, URL unique, données 60 km. Tests anti-Base64, intégrité et navigateur avant fusion. Mutualisation DT-008 et actualisation DT-005 restent à faire. Reprise : lire les deux registres, vérifier branche tourisme-v96 et main, terminer développement et tests ; aucune validation utilisateur V9.6 ni publication à ce stade.
+
+### DT-011 — avancement technique V9.6
+HTML 5b0cf44, JavaScript 2899752, CSS 721cee4 enregistrés sur tourisme-v96. Contrôles locaux syntaxe JS et absence de ressources encodées sur fichiers modifiés réussis. Vérification fonctionnelle, cohérence des sélections et conservation des facettes, intégrité des liens et CI restent à réaliser avant fusion. V9.5 main inchangée. Aucun test utilisateur V9.6.
+
+## Méthode de prototypage validée le 10 décembre 2026
+Pas de brouillon systématique ni de validation intermédiaire technique. Grouper développement, contrôles et publication ; validation utilisateur sur smartphone après publication. Conserver contrôles anti-Base64, intégrité, non-régression, historique, registres et URL stable. Branches spécifiques pour évolutions risquées. V9.6 : correction d618c29, tests navigateur et publication encore en attente.
+
+
+## 10 décembre 2026 — V9.6 : validation automatisée
+- Correctifs filtres et territoires : `d396a0b` ; tests navigateur : `1f0ed37`.
+- GitHub Actions nº 33 : succès (https://github.com/didoun31770-ui/ispagnac-demo/actions/runs/48555766245).
+- DT-011 : développement et CI réussis ; fusion, publication et validation smartphone encore à confirmer.
+- Reprise : lire les deux registres, vérifier PR #10 et Pages, puis faire tester la V9.6 sur smartphone. Après validation utilisateur, reprendre DT-008 (moteur mutualisé) et actualisation quotidienne DATAtourisme 60 km. Préserver V9.5, ressources séparées, contrôle anti-Base64 et non-régression.

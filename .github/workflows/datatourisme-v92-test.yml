@@ -1,6 +1,10 @@
-name: Validation tourisme V9.5
+name: Validation tourisme V9.6
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'prototype-tourisme-v92/**'
+      - '.github/workflows/datatourisme-v92-test.yml'
   push:
     paths:
       - 'prototype-tourisme-v92/**'
@@ -55,6 +59,21 @@ jobs:
             assert.equal(await page.locator('#others input').count(),14);
             await page.locator('#others input').first().click();
             await page.locator('#otherToggle').click();
+            assert.equal(await page.locator('#shortcuts button').first().getAttribute('aria-pressed'),'false');
+            assert.ok(await page.locator('#activeFilters button').count()>0);
+            await page.locator('#shortcuts button').first().click();
+            assert.equal(await page.locator('#shortcuts button').first().getAttribute('aria-pressed'),'true');
+            assert.equal(await page.locator('#activeFilters button').count(),0);
+            await page.locator('#favoriteToggle').click();
+            assert.equal(await page.locator('#favoriteToggle').getAttribute('aria-pressed'),'true');
+            await page.locator('#activeFilters button').filter({hasText:'Réinitialiser'}).click();
+            assert.equal(await page.locator('#favoriteToggle').getAttribute('aria-pressed'),'false');
+            await page.locator('button[data-view=list]').click();
+            assert.equal(await page.locator('#results .item').count(),40);
+            await page.locator('#more').click();
+            assert.equal(await page.locator('#results .item').count(),80);
+            await page.locator('button[data-view=map]').click();
+            assert.equal(await page.locator('#resultScroll').isVisible(),false);
             assert.equal(await page.locator('button[data-view=list]').isVisible(),true);
             await page.locator('#headerSettings').click();
             const before=await page.locator('#shortcuts button').allTextContents();

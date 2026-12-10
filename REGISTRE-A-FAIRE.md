@@ -197,3 +197,17 @@ CI 48545601786 : aucun segment chargé car libellés km sans value numérique. C
 
 ## V9.5 — fusion validée CI
 Tests tourisme 48546205447 et portail 48546205674 réussis sur 59c717c0. PR #9 fusionnée 191cf031. Validation visuelle Android et publication Pages à vérifier. DT-010 reste ouvert : cœur rapide et pagination en fin de contenu, puis DT-008 mutualisation. Reprendre en lisant les deux registres et vérifier main/Pages, conserver URL unique et communiquer liens CI.
+
+
+## DT-011 — V9.6 simplification des filtres
+Priorité haute, ergonomie approuvée par Sylvain le 10 décembre 2026. Branche technique tourisme-v96 créée depuis main ; V9.5 préservée. À développer : Tout sans ambiguïté, catégories multiples, sous-types et facettes contextuels, récapitulatif supprimable, favoris directs, dates contextuelles, réglages séparés, pagination dans le contenu. Préserver stockage et raccourcis, URL unique, données 60 km. Tests anti-Base64, intégrité et navigateur avant fusion. Mutualisation DT-008 et actualisation DT-005 restent à faire. Reprise : lire les deux registres, vérifier branche tourisme-v96 et main, terminer développement et tests ; aucune validation utilisateur V9.6 ni publication à ce stade.
+
+### DT-011 — avancement technique V9.6
+HTML 5b0cf44, JavaScript 2899752, CSS 721cee4 enregistrés sur tourisme-v96. Contrôles locaux syntaxe JS et absence de ressources encodées sur fichiers modifiés réussis. Vérification fonctionnelle, cohérence des sélections et conservation des facettes, intégrité des liens et CI restent à réaliser avant fusion. V9.5 main inchangée. Aucun test utilisateur V9.6.
+
+
+## 10 décembre 2026 — V9.6 : validation automatisée
+- Correctifs filtres et territoires : `d396a0b` ; tests navigateur : `1f0ed37`.
+- GitHub Actions nº 33 : succès (https://github.com/didoun31770-ui/ispagnac-demo/actions/runs/48555766245).
+- DT-011 : développement et CI réussis ; fusion, publication et validation smartphone encore à confirmer.
+- Reprise : lire les deux registres, vérifier PR #10 et Pages, puis faire tester la V9.6 sur smartphone. Après validation utilisateur, reprendre DT-008 (moteur mutualisé) et actualisation quotidienne DATAtourisme 60 km. Préserver V9.5, ressources séparées, contrôle anti-Base64 et non-régression.
