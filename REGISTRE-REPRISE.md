@@ -386,3 +386,5 @@ UI-REV-004-F — Palette du portail transmise à iframe même origine (surfaces 
 UI-REV-004-F — Ajout local dans Explorer : formulaire nom/catégorie/recommandation, GPS ou centre carte ou sans coordonnées, contrôle doublon, écriture stockage existant et notification hôte même origine. Lieux sans GPS repris en liste/mosaïque. Syntaxe contrôlée ; test navigateur et persistance réelle à faire. Photos, édition, recommandations partagées et synchronisation distante non réalisées. Ancienne gestion conservée. Non fusionné.
 
 UI-REV-004-F — Contrôle ciblé filterRecords réussi (lieu familial sans GPS conservé, lieu hors rayon exclu). Correction rechargement source touristique et catégories disponibles. Ouvrir PR de contrôle sans fusion ; tests navigateur, ajout réel et retrait ancien écran encore requis.
+
+UI-REV-004-F — PR #24 : workflow 48673950112 réussi sur commit d7165e2. Audit complémentaire a détecté champs placeSearch/catfilter absents de la gestion historique ; corrigés avec retour Explorer. Nouveau contrôle CI requis sur dernier commit ; pas de fusion avant vérification.
