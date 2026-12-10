@@ -58,3 +58,6 @@ Séjours et Alertes approuvés par Sylvain ; titre Signalements et suivi. Essai 
 
 ## UI-002 — Alertes familiales Ispagnac uniquement
 Badge nombre d’alertes ouvertes sur raccourcis et navigation, onglets en cours/historique, résolution confirmée avec auteur/date, réouverture conservant ancienne résolution. Développé dans essai v3. Stockage local uniquement. À tester : syntaxe, création/résolution/réouverture, persistance, affichage mobile, photos. À faire : priorité, prise en charge, notifications WhatsApp facultatives, contributions, synchronisation familiale sécurisée. Vérifier maintien de la suppression photo (retirée du nouveau rendu, à réintégrer). Ne pas transposer à Savignac-Mona ou Jalberterie. Index principal inchangé.
+
+## UI-003 — Unification décidée par Sylvain
+Une seule URL principale et une seule version utilisateur. Branche reference-v1.10.22 créée pour retour arrière. Intégration V1.10.23 préparée sur branche integration-accueil, PR #1, cache PWA actualisé, suppression photo réintégrée. Workflow ispagnac-ui-validation.yml : syntaxe, ressources, anti-Base64, cycle alerte et persistance. Attendre succès avant fusion et vérifier Pages. Après fusion rediriger accueil-essai.html vers index, supprimer script d’essai devenu inutile. Les branches techniques ne sont pas des versions utilisateur. Ne pas oublier UI-002 et DT-005.
