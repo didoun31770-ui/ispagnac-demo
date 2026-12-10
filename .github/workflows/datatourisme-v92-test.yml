@@ -60,6 +60,7 @@ jobs:
             const after=await page.locator('#shortcuts button').allTextContents();
             assert.notDeepEqual(before,after);
             await page.reload();await ready();
+            await page.locator('#zone').selectOption('jalberterie');await ready();
             assert.deepEqual(await page.locator('#shortcuts button').allTextContents(),after);
             await page.locator('button[data-view=grid]').click();
             assert.ok(await page.locator('.photo-placeholder').count()>0);
