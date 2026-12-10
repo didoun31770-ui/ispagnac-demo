@@ -151,3 +151,6 @@ Priorité haute, demande utilisateur : créer une fiche privée indépendante po
 
 ### CARTE-004-A — Aide contextuelle géolocalisation
 Demande utilisateur validée : bouton aide dépliable près du champ localisation, tutoriel illustré Google Maps (ouvrir, appui long, repère, copier coordonnées, retour Ispagnac). Prévoir GPS direct avec permission, placement carte, saisie manuelle et proposition de collage automatique des deux coordonnées, validation des plages et aperçu du repère avant sauvegarde. Tester Android et refus GPS. À développer avec CARTE-004 ; CARTE-003 reste prioritaire. Aucun code livré.
+
+## V1.10.27 — correction CARTE-003 en validation
+PR #5, branche ui-carte-1127, c0d0316 : séparation Carte/Découvertes, accès accueil et navigation configurable, lien prototype DATAtourisme V9.2 (solution transitoire, pas intégration native), filtres auteurs isolés, boutons compacts, tests navigation ajoutés. CI et publication à vérifier. CARTE-004/A restent à développer. Reprise : vérifier syntaxe et CI, vérifier DT-005 et intégration native, corriger avant fusion, validation utilisateur puis création de fiches et aide GPS.
