@@ -384,3 +384,5 @@ UI-REV-004-F — Intégration transitoire iframe même origine dans portail, Car
 UI-REV-004-F — Palette du portail transmise à iframe même origine (surfaces principales et sélecteurs), version candidate V1.10.33, cache v1134. Validation visuelle huit palettes et contrôles navigateur/CI restent requis. Ancienne gestion des lieux conservée ; lieux non géolocalisés, historique et migration ajout/édition encore à traiter. Non publié.
 
 UI-REV-004-F — Ajout local dans Explorer : formulaire nom/catégorie/recommandation, GPS ou centre carte ou sans coordonnées, contrôle doublon, écriture stockage existant et notification hôte même origine. Lieux sans GPS repris en liste/mosaïque. Syntaxe contrôlée ; test navigateur et persistance réelle à faire. Photos, édition, recommandations partagées et synchronisation distante non réalisées. Ancienne gestion conservée. Non fusionné.
+
+UI-REV-004-F — Contrôle ciblé filterRecords réussi (lieu familial sans GPS conservé, lieu hors rayon exclu). Correction rechargement source touristique et catégories disponibles. Ouvrir PR de contrôle sans fusion ; tests navigateur, ajout réel et retrait ancien écran encore requis.
