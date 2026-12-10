@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {advancedMatch,facets} from "./advanced.mjs";
+const a={filters:{petsAllowed:true,themes:[{key:"nature",label:"Nature"}]}};
+const b={filters:{petsAllowed:false,themes:[{key:"nature",label:"Nature"}]}};
+const c={};
+assert(advancedMatch(a,{petsAllowed:"yes"}));
+assert(!advancedMatch(c,{petsAllowed:"no"}));
+assert(advancedMatch(b,{petsAllowed:"no"}));
+assert(advancedMatch(c,{petsAllowed:"unknown"}));
+assert(!advancedMatch(a,{petsAllowed:"unknown"}));
+assert(advancedMatch(a,{themes:["nature"]}));
+assert(!advancedMatch(a,{themes:["culture"]}));
+assert(!advancedMatch(a,{themes:["nature"],petsAllowed:"no"}));
+assert.equal(facets([a,b,c],"themes")[0].count,2);
+console.log("Advanced filter tests passed");
