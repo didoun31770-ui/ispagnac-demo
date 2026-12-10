@@ -204,3 +204,10 @@ Priorité haute, ergonomie approuvée par Sylvain le 10 décembre 2026. Branche 
 
 ### DT-011 — avancement technique V9.6
 HTML 5b0cf44, JavaScript 2899752, CSS 721cee4 enregistrés sur tourisme-v96. Contrôles locaux syntaxe JS et absence de ressources encodées sur fichiers modifiés réussis. Vérification fonctionnelle, cohérence des sélections et conservation des facettes, intégrité des liens et CI restent à réaliser avant fusion. V9.5 main inchangée. Aucun test utilisateur V9.6.
+
+
+## 10 décembre 2026 — V9.6 : validation automatisée
+- Correctifs filtres et territoires : `d396a0b` ; tests navigateur : `1f0ed37`.
+- GitHub Actions nº 33 : succès (https://github.com/didoun31770-ui/ispagnac-demo/actions/runs/48555766245).
+- DT-011 : développement et CI réussis ; fusion, publication et validation smartphone encore à confirmer.
+- Reprise : lire les deux registres, vérifier PR #10 et Pages, puis faire tester la V9.6 sur smartphone. Après validation utilisateur, reprendre DT-008 (moteur mutualisé) et actualisation quotidienne DATAtourisme 60 km. Préserver V9.5, ressources séparées, contrôle anti-Base64 et non-régression.
