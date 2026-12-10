@@ -3,3 +3,5 @@
 .embedded-explorer .hero{display:none!important}.embedded-explorer .toolbar{padding-top:2px}.embedded-explorer main{height:100dvh!important}
 
 body.embedded-explorer, .embedded-explorer .toolbar,.embedded-explorer .views{background:var(--explorer-bg,#f4f1eb);color:var(--explorer-ink,#2f414f)}.embedded-explorer #explorerSources button[aria-pressed=true],.embedded-explorer .views button[aria-pressed=true]{background:var(--explorer-main,#465b6b);color:var(--explorer-on-main,white)}.embedded-explorer #explorerSources button[aria-pressed=false],.embedded-explorer .views button[aria-pressed=false],.embedded-explorer #others,.embedded-explorer #results .item{background:var(--explorer-surface,white);color:var(--explorer-ink,#2f414f)}
+
+#agendaPeriods{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px}#agendaPeriods select{grid-column:1/-1}#agendaPeriods input,#agendaPeriods select{min-width:0;width:100%;margin:0;font-size:13px}.event-date{display:block;font-weight:bold;font-size:13px;color:var(--explorer-ink,#465b6b)}
