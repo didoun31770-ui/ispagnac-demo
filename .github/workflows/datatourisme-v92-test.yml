@@ -1,4 +1,4 @@
-name: Validation tourisme V9.9
+name: Validation tourisme V9.9.1
 on:
   workflow_dispatch:
   pull_request:
@@ -105,13 +105,17 @@ jobs:
             assert.equal(await page.locator('.origin-marker').count(),1);
             assert.match(await page.locator('.origin-label').textContent(),/Varen/);
             assert.equal(await page.locator('#radius').inputValue(),radiusBefore);
-            for(const g of ['heart','phone','navigation','globe','origin','recenter','patrimoine','nature','sports','itineraires','baignade','loisirs','restaurants','cafes-bars','commerces','terroir','evenements','services','hebergements','autres']){
+            for(const g of ['heart-filled','heart','phone','navigation','globe','origin','recenter','patrimoine','nature','sports','itineraires','baignade','loisirs','restaurants','cafes-bars','commerces','terroir','evenements','services','hebergements','autres']){
               assert.ok((await page.request.get('http://localhost:8765/prototype-tourisme-v92/assets/icons/'+g+'.svg')).ok());
             }
             await page.locator('button[data-view=grid]').click();
             assert.ok(await page.locator('.photo-placeholder').count()>0);
             await page.locator('.photo-placeholder').first().click();
             assert.equal(await page.locator('#detail').isVisible(),true);
+            await page.locator('#detail .detail-actions button[aria-pressed]').waitFor();
+            const fav=page.locator('#detail .detail-actions button[aria-pressed]');
+            const before=await fav.getAttribute('aria-pressed');await fav.click();assert.notEqual(await fav.getAttribute('aria-pressed'),before);await fav.click();
+            assert.ok(await page.locator('#detail .detail-actions [aria-label="Appeler"]').count()<=1);
             const detailBox=await page.locator('#detail').boundingBox();assert.ok(detailBox.width>=389&&detailBox.height>=843);
             await page.locator('#close').click();assert.equal(await page.locator('#detail').isVisible(),false);
             await page.route('https://thumbnail-test.invalid/photo.svg',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="green"/></svg>'}));
