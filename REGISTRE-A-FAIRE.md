@@ -37,3 +37,6 @@ Collecteur isolé tools/datatourisme_collect_radius.py et workflow .github/workf
 
 ### DT-005 — Pilote Ispagnac réussi
 Run 48490408522 : 6781 fiches, 39398021 octets, 1473/1473 anciennes conservées, 5308 nouvelles. Workflow datatourisme-radius-all.yml créé pour Jalberterie et Savignac séquentiellement, résultats en attente. Aucun changement de données publiées. Prochaine étape : contrôler les deux résultats, préparer index segmentés et publication 60 km distincte.
+
+### DT-005 — Segmentation V9.2
+Composant tools/datatourisme_segment.py créé (7 bandes disjointes). Tests tools/test_datatourisme_segment.py et workflow datatourisme-segment-test.yml créés : données 30 km existantes, limites synthétiques jusqu’à 60 km, doublons et intégrité. Résultats en attente. Le chargement progressif navigateur et la publication distincte restent à développer. Run 48491312480 : Jalberterie en cours, Savignac en attente au dernier contrôle. Prochaine action : vérifier les deux workflows, traiter les éventuelles distances hors couverture sans perte silencieuse, puis intégrer le chargeur V9.2.
