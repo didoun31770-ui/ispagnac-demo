@@ -50,3 +50,6 @@ DT-005 : passer à 60 km pour les trois territoires sans charger les données br
 
 ### DT-005 — Jalon pilote 60 km
 Collecteur isolé tools/datatourisme_collect_radius.py et workflow .github/workflows/datatourisme-radius-pilot.yml créés. Pilote Ispagnac en stockage temporaire, lecture seule, limite 500 pages, rapport agrégé et comparaison UUID 30 km. Résultat à vérifier avant généralisation. Les données temporaires ne sont pas conservées après le job ; prévoir publication séparée après validation. Versions 30 km intactes.
+
+### DT-005 — Pilote Ispagnac réussi
+Run 48490408522 : 6781 fiches, 39398021 octets, 1473/1473 anciennes conservées, 5308 nouvelles. Workflow datatourisme-radius-all.yml créé pour Jalberterie et Savignac séquentiellement, résultats en attente. Aucun changement de données publiées. Prochaine étape : contrôler les deux résultats, préparer index segmentés et publication 60 km distincte.
