@@ -71,3 +71,6 @@ header{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-
 :root[data-palette="6"]{--bg:#F3EFE8;--surface:#FFFCF7;--main:#807365;--accent:#51483E;--ink:#51483E;--muted:#51483E;--border:#D5C9B9;--soft:#D5C9B9;--on-main:#FFFFFF}
 :root[data-palette="7"]{--bg:#F6EFE8;--surface:#FFFCF7;--main:#783F4B;--accent:#B49A70;--ink:#513039;--muted:#513039;--border:#DCC4C7;--soft:#DCC4C7;--on-main:#FFFFFF}
 .palette-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.palette-grid .palette-choice{min-width:0;margin:0;padding:8px;overflow-wrap:anywhere}.palette-grid .palette-swatches{gap:2px}.palette-grid .palette-swatches span{min-width:0;height:20px}
+
+/* Logo du splash : masque SVG externe, couleur de la charte */
+#startup .startup-logo{background:var(--main);mask:url("../images/logos/maison.svg") center/contain no-repeat;-webkit-mask:url("../images/logos/maison.svg") center/contain no-repeat;object-position:999px 999px}
