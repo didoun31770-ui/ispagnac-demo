@@ -81,6 +81,17 @@ async function load(){
 async function detail(r){
  const body=$("body");body.replaceChildren(el("h2",r.label),el("p","Chargement…"));$("detail").showModal();
  try{const response=await fetch(new URL(r.detail,base));if(!response.ok)throw Error();const data=await response.json();const f=data.normalized;body.replaceChildren(el("h2",r.label),el("p",f.description||f.shortDescription||"Description indisponible"));
+ const today=new Date().toISOString().slice(0,10);
+ const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v));
+ const photos=(f.mediaCandidates||[]).filter(m=>typeof m.url==="string"&&m.url.startsWith("https://")&&m.credits?.length&&m.rightsPeriods?.length&&m.rightsPeriods.every(p=>(!p.start||(validDate(p.start)&&p.start<=today))&&(!p.end||(validDate(p.end)&&p.end>=today))));
+ if(photos.length){
+ const gallery=el("figure","");gallery.className="gallery";const img=document.createElement("img");img.alt=r.label;img.referrerPolicy="no-referrer";const credit=el("figcaption","");const controls=el("div","");controls.className="actions";let i=0;
+ const prev=el("button","Précédente"),next=el("button","Suivante");
+ function show(){img.hidden=false;img.src=photos[i].url;credit.textContent="© "+photos[i].credits.join(" / ")+" · DATAtourisme · "+(i+1)+"/"+photos.length}
+ img.onerror=()=>{img.hidden=true;credit.textContent="Photographie indisponible"};
+ prev.onclick=()=>{i=(i+photos.length-1)%photos.length;show()};next.onclick=()=>{i=(i+1)%photos.length;show()};
+ controls.append(prev,next);gallery.append(img,credit);if(photos.length>1)gallery.append(controls);body.insertBefore(gallery,body.children[1]||null);show();
+ }
  for(const p of f.periods||[])body.append(el("p",p.start+" – "+p.end));
  const actions=el("div","");actions.className="actions";
  const link=(title,url)=>{const a=el("a",title);a.href=url;a.className="action";return a};
