@@ -16,6 +16,8 @@ jobs:
         run: |
           node modules/tourisme/core.test.mjs
           node --check prototype-tourisme/app.mjs
+          node --check prototype-tourisme/app.js
+          python3 tools/datatourisme_media_audit.py
           python3 tools/datatourisme_publish.py
       - name: Controle des ressources
         run: |
