@@ -11,7 +11,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - name: Collecte et validation
@@ -20,10 +20,17 @@ jobs:
         run: |
           python3 -m py_compile tools/datatourisme_collect.py
           python3 tools/datatourisme_collect.py
+      - name: Tests et generation des index
+        run: |
+          node modules/tourisme/core.test.mjs
+          node --check prototype-tourisme/app.js
+          python3 tools/datatourisme_audit_local.py
+          python3 tools/datatourisme_publish.py
+          if grep -RiE 'data:image/|;base64,' prototype-tourisme modules/tourisme; then exit 1; fi
       - name: Publier les donnees
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/tourisme
+          git add data/tourisme data/tourisme-index
           git diff --cached --quiet || git commit -m "Actualisation touristique"
           git push
