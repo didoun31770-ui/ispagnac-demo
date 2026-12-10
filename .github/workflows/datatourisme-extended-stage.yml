@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - '.github/workflows/datatourisme-extended-stage.yml'
+concurrency:
+  group: tourisme-extended-stage
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -15,5 +18,6 @@ jobs:
       - run: |
           python3 tools/datatourisme_extended_normalize.py
           python3 tools/datatourisme_collect_extended.py --output "$RUNNER_TEMP/tourisme-extended"
+          python3 tools/datatourisme_index_extended.py --source "$RUNNER_TEMP/tourisme-extended" --output "$RUNNER_TEMP/tourisme-index-extended"
         env:
           DATATOURISME_API_KEY: ${{ secrets.DATATOURISME_API_KEY }}
