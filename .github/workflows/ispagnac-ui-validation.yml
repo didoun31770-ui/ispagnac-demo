@@ -31,7 +31,7 @@ jobs:
             await page.goto('http://localhost:8765/');
             await page.waitForFunction(()=>typeof go==='function'&&document.querySelector('#app').children.length>0);
             await page.evaluate(()=>go('Anomalies'));
-            assert.equal(await page.locator('.brand-title small').textContent(),'V1.10.24');
+            assert.equal(await page.locator('.brand-title small').textContent(),'V1.10.25');
             assert.equal(await page.locator('.page-heading h2').textContent(),'Signalements et suivi');
             assert.equal(await page.getByText('DÉMONSTRATION PUBLIQUE · données locales de test',{exact:true}).count(),0);
             await page.locator('.alert-form summary').click();
