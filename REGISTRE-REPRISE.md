@@ -201,3 +201,6 @@ CI tourisme 48543317274 et portail 48543317144 réussies sur bdd0ed5. PR #7 fusi
 
 ## DT-009 — anomalie mosaïque V9.4
 Utilisateur confirme photos visibles en fiche mais absentes mosaïque. Cause probable : image lazy détachée du DOM jusqu'à onload, double différé. V9.4.1 branche ui-tourisme-photo-fix : attacher image avant src, eager après IntersectionObserver, conserver crédits et droits ; test navigateur avec image SVG servie par route HTTP simulée, décodage et crédit exigés. CI et test réel utilisateur à confirmer avant clôture. Priorité bloquante avant mutualisation. URL stable.
+
+## Version visible DATAtourisme
+Demande utilisateur : version permanente sous nom propriété pour diagnostiquer cache. Ajout DATAtourisme · V9.4.1 dans bandeau existant sur branche ui-tourisme-photo-fix, PR #8. Validation CI et publication encore nécessaires. Maintenir cohérence version visible, titre et ressources à chaque livraison.
