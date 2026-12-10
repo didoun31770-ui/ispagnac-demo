@@ -179,3 +179,6 @@ Demande utilisateur : version permanente sous nom propriété pour diagnostiquer
 
 ## Jalon V9.4.1
 CI tourisme 48544496169 et portail 48544496243 réussies sur 651b71f ; PR #8 fusionnée. Version visible dans bandeau. DT-009 reste ouvert jusqu'à confirmation des photos réelles sur smartphone ; test image contrôlée réussi. Vérifier Pages, puis validation utilisateur avant mutualisation DT-008. URL stable.
+
+## Validation utilisateur V9.4.1 et DT-010 — ergonomie compacte
+10/12/2026 : capture Android V9.4.1 et confirmation utilisateur : photos mosaïque et fiches OK, commandes accessibles pendant manipulation carte. DT-009 validé utilisateur. Nouvelle anomalie ergonomique : filtres permanents trop imposants, surface exploration insuffisante. Priorité avant DT-008 : refonte compacte V9.5 dans même URL, proposition à valider : recherche/rayon/filtres sur ligne compacte, raccourcis horizontaux, modes permanents, paramètres et sous-catégories dans panneau escamotable, territoire fixé depuis portail, suppression doublons pied/header, pagination en fin de contenu, objectif 70–80% surface utile exploration selon écran. Préserver toutes fonctions et tester petits écrans, gestes carte, photos, filtres, trois territoires. Aucun code V9.5 encore modifié.
