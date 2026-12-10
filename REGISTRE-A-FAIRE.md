@@ -211,3 +211,7 @@ HTML 5b0cf44, JavaScript 2899752, CSS 721cee4 enregistrés sur tourisme-v96. Con
 - GitHub Actions nº 33 : succès (https://github.com/didoun31770-ui/ispagnac-demo/actions/runs/48555766245).
 - DT-011 : développement et CI réussis ; fusion, publication et validation smartphone encore à confirmer.
 - Reprise : lire les deux registres, vérifier PR #10 et Pages, puis faire tester la V9.6 sur smartphone. Après validation utilisateur, reprendre DT-008 (moteur mutualisé) et actualisation quotidienne DATAtourisme 60 km. Préserver V9.5, ressources séparées, contrôle anti-Base64 et non-régression.
+
+
+## DT-012 — Arbitrage architecture touristique reporté
+Priorité haute, statut EN ATTENTE de validation utilisateur du module Ispagnac. Décision Sylvain du 10/12/2026 : terminer DATAtourisme Ispagnac et le présenter sur smartphone avant de choisir entre moteur mutualisé et modules autonomes par propriété (éventuellement collecte commune). Ne pas engager DT-008 avant cet arbitrage. Dès validation du module, demander explicitement à Sylvain de trancher ; examiner charte graphique, cartographie, autonomie, volumes territoriaux et maintenance. Conserver l'objectif d'actualisation quotidienne des données à 60 km. Cette décision doit figurer dans tout prompt de reprise jusqu'à arbitrage.
