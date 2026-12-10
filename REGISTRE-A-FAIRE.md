@@ -231,3 +231,7 @@ Sylvain valide les 14 regroupements actuels et le remplacement du libellé Natur
 
 ### DT-013 — Pictogrammes
 Sylvain valide les pictogrammes des 14 catégories mères et souhaite les retrouver sur la carte. Prévoir SVG externes dans assets/icons, chemins relatifs, aucun Base64/data URI. Proposition de conception : pictogrammes bleu ardoise dans menus, couleurs distinctives sur marqueurs individuels, clusters numériques au dézoom, contour doré pour favoris, réutilisation dans liste/mosaïque/fiches. Pour multi-appartenance définir une priorité stable et conserver toutes les catégories en fiche. Tester lisibilité et performance à 60 km. Intégration à réaliser, palette cartographique proposée non encore testée.
+
+
+### DT-013 — développement V9.7
+Branche tourisme-v97 : HTML ca270a6, JS 95cc281 puis pictogrammes, CSS 9571674 puis styles carte, 14 SVG externes. Code en cours, non testé. Restent audit des types, vérification multi-appartenance, réglages/attribution, adaptation CI, contrôle intégrité et anti-Base64 global, publication et validation smartphone. Main V9.6 préservée. Reprendre sur tourisme-v97, lire les deux registres et vérifier état réel, ne pas engager DT-008 avant arbitrage DT-012.
