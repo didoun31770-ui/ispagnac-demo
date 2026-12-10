@@ -1,0 +1,16 @@
+name: Validation classification touristique
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/datatourisme_taxonomy*.py'
+      - '.github/workflows/datatourisme-taxonomy.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/datatourisme_taxonomy_test.py
+      - run: python3 tools/datatourisme_taxonomy_audit.py
