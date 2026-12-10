@@ -93,6 +93,20 @@ async function detail(r){
  controls.append(prev,next);gallery.append(img,credit);if(photos.length>1)gallery.append(controls);body.insertBefore(gallery,body.children[1]||null);show();
  }
  for(const p of f.periods||[])body.append(el("p",p.start+" – "+p.end));
+ const dateText=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v.split("-").reverse().join("/"): "";
+ const periods=(f.openingHoursRaw||[]).map(h=>[dateText(h.validFrom),dateText(h.validThrough)]).filter(p=>p.some(Boolean));
+ if(periods.length){body.append(el("h3","Périodes d’ouverture"));for(const [start,end] of periods)body.append(el("p",[start?"Du "+start:"",end?"au "+end:""].filter(Boolean).join(" ")));body.append(el("small","Les heures quotidiennes restent à confirmer auprès de l’établissement."))}
+ const values=v=>Array.isArray(v)?v.flatMap(values):typeof v==="number"||typeof v==="string"?[String(v)]:[];
+ const prices=[];
+ for(const offer of f.offersRaw||[])for(const p of offer.priceSpecification||[]){
+ const min=values(p.minPrice).filter(x=>/^\d+(?:[.,]\d+)?$/.test(x)),max=values(p.maxPrice).filter(x=>/^\d+(?:[.,]\d+)?$/.test(x));
+ if(!min.length&&!max.length)continue;
+ const currency=p.priceCurrency==="EUR"?"€":typeof p.priceCurrency==="string"?p.priceCurrency:"";
+ const name=typeof p.name?.["@fr"]==="string"?p.name["@fr"]:"Tarif indicatif";
+ prices.push(name+" : "+[min.length?"minimum "+min.join(" / "):"",max.length?"maximum "+max.join(" / "):""].filter(Boolean).join(" – ")+" "+currency);
+ }
+ if(prices.length){body.append(el("h3","Tarifs communiqués"));for(const price of new Set(prices))body.append(el("p",price));body.append(el("small","Tarifs indicatifs, à confirmer auprès du prestataire."))}
+
  const actions=el("div","");actions.className="actions";
  const link=(title,url)=>{const a=el("a",title);a.href=url;a.className="action";return a};
  const favorite=el("button",store.read().has(r.id)?"★ Favori":"☆ Ajouter aux favoris");
