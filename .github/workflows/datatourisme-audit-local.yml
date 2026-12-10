@@ -1,0 +1,19 @@
+name: Audit local des donnees touristiques
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifier le script
+        run: python3 -m py_compile tools/datatourisme_audit_local.py
+      - name: Rapport synthetique
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/datatourisme_audit_local.py | tee audit-report.json
+          cat audit-report.json >> "$GITHUB_STEP_SUMMARY"
