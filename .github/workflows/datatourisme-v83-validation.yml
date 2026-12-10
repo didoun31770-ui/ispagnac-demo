@@ -1,0 +1,28 @@
+name: Validation moteur V8.3
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'prototype-tourisme-v83/**'
+      - 'tools/datatourisme_index.py'
+      - '.github/workflows/datatourisme-v83-validation.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests de regression
+        run: |
+          node modules/tourisme/core.test.mjs
+          node --check prototype-tourisme-v83/app.js
+          python3 tools/datatourisme_taxonomy_test.py
+          python3 tools/datatourisme_index.py
+      - name: Controle des ressources
+        run: |
+          test -f prototype-tourisme-v83/index.html
+          test -f prototype-tourisme-v83/app.js
+          test -f prototype-tourisme/style.css
+          if grep -RiE 'data:image/|;base64,' prototype-tourisme-v83; then exit 1; fi
