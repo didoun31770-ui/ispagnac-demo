@@ -71,3 +71,6 @@ Composant tools/datatourisme_segment.py créé (7 bandes disjointes). Tests tool
 
 ### DT-005 — Décision utilisateur : couverture souple
 Conserver toutes les fiches retournées par DATAtourisme, sans exclusion pour dépassement du rayon calculé. Dernier segment 60 km inclusif des dépassements ; le filtre maximal devra afficher toutes les fiches collectées. Conserver les contrôles d’intégrité et UUID. Segmentation et tests adaptés ; validation en attente.
+
+### DT-005 — Interface V9.2
+Prototype indépendant prototype-tourisme-v92/ créé, chargeur manifest/bandes, cache par session et territoire, rayon maximal inclusif, préservation des filtres disponibles. Workflow datatourisme-v92-test.yml créé : tests navigateur avec données 30 km segmentées temporairement, vérification des requêtes et cache. Tests en attente. Base data/tourisme-index-60 non publiée ; ne pas présenter V9.2 comme utilisable avant publication. Collectes restantes à vérifier, puis génération et publication distincte et tests sur données réelles 60 km.
