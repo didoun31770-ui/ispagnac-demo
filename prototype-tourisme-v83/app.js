@@ -94,8 +94,8 @@ async function detail(r){
  const body=$("body");body.replaceChildren(el("h2",r.label),el("p","Chargement…"));if(!$("detail").open)$("detail").showModal();
  try{const response=await fetch(new URL(r.detail,base));if(!response.ok)throw Error();const data=await response.json();const f=data.normalized;body.replaceChildren(el("h2",r.label),el("p",f.description||f.shortDescription||"Description indisponible"));
  const today=new Date().toISOString().slice(0,10);
- const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v));
- const photos=(f.mediaCandidates||[]).filter(m=>typeof m.url==="string"&&m.url.startsWith("https://")&&m.credits?.length&&m.rightsPeriods?.length&&m.rightsPeriods.every(p=>(!p.start||(validDate(p.start)&&p.start<=today))&&(!p.end||(validDate(p.end)&&p.end>=today))));
+ const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(v)&&!Number.isNaN(Date.parse(v));
+ const photos=(f.mediaCandidates||[]).filter(m=>typeof m.url==="string"&&m.url.startsWith("https://")&&m.credits?.length&&/\.(jpe?g|png|webp|gif|avif)(?:[?#]|$)/i.test(m.url)&&(m.rightsPeriods||[]).every(p=>(!p.start||(validDate(p.start)&&p.start.slice(0,10)<=today))&&(!p.end||(validDate(p.end)&&p.end.slice(0,10)>=today))));
  if(photos.length){
  const gallery=el("figure","");gallery.className="gallery";const img=document.createElement("img");img.alt=r.label;img.referrerPolicy="no-referrer";const credit=el("figcaption","");const controls=el("div","");controls.className="actions";let i=0;
  const prev=el("button","Précédente"),next=el("button","Suivante");
@@ -129,6 +129,7 @@ async function detail(r){
  body.insertBefore(actions,body.children[1]||null);
  for(const address of f.addresses||[]){const line=[address.postalCode,address.addressLocality].filter(x=>typeof x==="string").join(" ");if(line)body.append(el("p",line))}
 
+ const contributors=(f.contributorsRaw||[]).flatMap(a=>[a.legalName,a.name,a.label?.["@fr"]].filter(x=>typeof x==="string"));body.append(el("small","Source : DATAtourisme"+(contributors.length?" · "+[...new Set(contributors)].join(" / "):"")+(f.lastUpdate?" · Mise à jour : "+String(f.lastUpdate):"")));
  for(const url of f.websites||[]){const a=el("a",url);a.href=url;a.target="_blank";a.rel="noopener noreferrer";body.append(el("p",""),a)}
  }catch{body.replaceChildren(el("h2",r.label),el("p","Fiche indisponible."))}
 }
