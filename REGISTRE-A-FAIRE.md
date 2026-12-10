@@ -167,3 +167,6 @@ CI tourisme 48542862054 réussie sur d228c99 avant nouveaux changements. Branche
 
 ## Diagnostic V9.4
 CI 48543057068 échouée sur persistance ordre : test modifiait Jalberterie puis rechargeait Ispagnac (territoire par défaut). Correction du scénario : sélectionner à nouveau Jalberterie avant comparaison, sans affaiblir assertion. CI portail 48543057268 réussie. Nouvelle CI à vérifier avant fusion ; pas de publication.
+
+## Jalon V9.4 — validation automatisée et fusion
+CI tourisme 48543317274 et portail 48543317144 réussies sur bdd0ed5. PR #7 fusionnée. URL stable inchangée. Tests ordre/persistance et présence conteneurs photos réussis ; affichage effectif des images, densité et gestes Android, troisième territoire en navigateur et Pages restent à confirmer. Reprise : vérifier publication et validation visuelle, corriger écarts, puis DT-008 module central configurable. Ne pas supprimer ancien brouillon avant validation.
