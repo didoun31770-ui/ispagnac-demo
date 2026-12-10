@@ -59,5 +59,15 @@ jobs:
             assert.equal(await page.locator('[aria-current="date"]').count(),1);
             await page.getByText('Historique · 2',{exact:true}).click();
             await page.getByText('Ancien · Famille · Confirmée',{exact:true}).waitFor();
+            await page.evaluate(()=>{clearBooking();pickBooking('2000-01-01')});
+            assert.equal(await page.evaluate(()=>bookingDraft.start),'');
+            await page.evaluate(()=>{pickBooking('2099-06-10');pickBooking('2099-06-12')});
+            assert.equal(await page.locator('#bookingSubmit').isDisabled(),true);
+            await page.locator('#bookingOverlap input').check();
+            assert.equal(await page.locator('#bookingSubmit').isEnabled(),true);
+            await page.locator('#bookingSubmit').click();
+            assert.equal(await page.evaluate(()=>d.bookings.at(-1).shared),true);
+            assert.equal(await page.evaluate(()=>d.bookings.at(-1).adults),null);
+            assert.equal(await page.evaluate(()=>d.bookings.at(-1).status),'En attente');
           }finally{await browser.close()}
           JS
