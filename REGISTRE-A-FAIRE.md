@@ -111,3 +111,6 @@ PR #3 fusionnée sur main b70a79d après succès du contrôle 48499921444 sur 76
 
 ## V1.10.26 — première étape CARTE-002
 Branche ui-decouvertes-1126, dernier commit dae7e64 : réutilisation Carte locale, filtres multi-auteurs, couleurs/initiales, vues carte/mosaïque de fiches sans photos/liste, mémorisation vue, normalisation Maggy dans filtres. Tests ajoutés, résultats à vérifier avant fusion. Reste liaison DATAtourisme, photos, recommandation réelle privée, synchronisation, accès dédié et validation utilisateur. Reprise : contrôler CI, corriger anomalies, vérifier DT-005 et Pages 1.10.25 ; ne pas présenter cette étape comme fonctionnalité collaborative achevée.
+
+## Publication V1.10.26
+PR #4 fusionnée c5e3bfc, CI 48503509705 réussie sur dae7e64. Pages et validation utilisateur à confirmer. Première étape locale uniquement : photos, liaison DATAtourisme, accès dédié, contribution privée et synchronisation restent à faire. Reprise : vérifier déploiement, tester trois vues et filtres sur téléphone, poursuivre CARTE-002 et DT-005 sans redévelopper les acquis.
