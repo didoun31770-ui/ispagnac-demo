@@ -37,12 +37,30 @@ function favoritesStore(storage, zone) {
 const $=id=>document.getElementById(id);
 let records=[],limit=40,store,epoch=0,base;
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
+let map,markers,visibleRecords=[],mapZone="";
+function drawMap(){
+ if($("map").hidden||!window.L)return;
+ if(!map){map=L.map("map");L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);markers=L.layerGroup().addTo(map)}
+ markers.clearLayers();
+ const fav=store?.read()||new Set(),bounds=[];
+ const colors={restaurants:"#b45309",lieux:"#2563eb",itineraires:"#15803d",evenements:"#9333ea"};
+ for(const r of visibleRecords){
+ const p=[r.location.lat,r.location.lon];bounds.push(p);
+ const color=fav.has(r.id)?"#d4a017":colors[$("category").value]||colors[r.categories[0]]||"#475569";
+ const marker=L.circleMarker(p,{radius:fav.has(r.id)?8:5,color,fillColor:color,fillOpacity:.85,weight:2}).addTo(markers);
+ marker.bindTooltip(el("span",r.label));marker.on("click",()=>detail(r));
+ }
+ map.invalidateSize();
+ if(bounds.length)map.fitBounds(bounds,{padding:[20,20],maxZoom:15});
+ else map.setView(({ispagnac:[44.37,3.535],savignac:[43.52,.98],jalberterie:[44.16,1.89]})[$("zone").value],10);
+}
+$("mapToggle").onclick=()=>{if(!window.L){$("status").textContent="Carte indisponible : bibliothèque non chargée.";return}const show=$("map").hidden;$("map").hidden=!show;$("mapToggle").textContent=show?"Masquer la carte":"Afficher la carte";$("mapToggle").setAttribute("aria-expanded",String(show));if(show)drawMap()};
 function render(){
  const fav=store?.read()||new Set();
  $("dates").hidden=$("category").value!=="evenements";
  const options={query:$("query").value,category:$("category").value,radius:Number($("radius").value),favoritesOnly:$("favorites").checked,favorites:fav};
  if(!$("dates").hidden){options.from=$("from").value;options.to=$("to").value}
- const list=filterRecords(records,options);
+ const list=filterRecords(records,options);visibleRecords=list;drawMap();
  $("count").textContent=list.length+" résultat(s)";
  $("results").replaceChildren();
  for(const r of list.slice(0,limit)){
