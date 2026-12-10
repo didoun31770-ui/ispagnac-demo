@@ -53,3 +53,15 @@ Collecteur isolé tools/datatourisme_collect_radius.py et workflow .github/workf
 
 ### DT-005 — Pilote Ispagnac réussi
 Run 48490408522 : 6781 fiches, 39398021 octets, 1473/1473 anciennes conservées, 5308 nouvelles. Workflow datatourisme-radius-all.yml créé pour Jalberterie et Savignac séquentiellement, résultats en attente. Aucun changement de données publiées. Prochaine étape : contrôler les deux résultats, préparer index segmentés et publication 60 km distincte.
+
+## Protocole permanent de sécurité d’exécution — DATAtourisme
+1. Avant modification : lire les deux registres, vérifier commits et workflows, identifier la dernière version validée et préserver son code et ses données.
+2. Collecte : exécuter sur GitHub Actions, un territoire à la fois pour les essais, secret API uniquement dans l’environnement, pagination contrôlée (total API, UUID uniques, limite explicite, échec si collecte incomplète). Ne jamais remplacer la base active par une collecte partielle.
+3. Protection ChatGPT : ne jamais récupérer les JSON bruts, les gros index, les milliers de fiches ni les journaux complets dans la conversation. Extraire uniquement statistiques agrégées, erreurs ciblées et petits échantillons bornés (objectif 10 Ko maximum par rapport). Ne pas confondre mémoire ChatGPT et stockage GitHub.
+4. Staging : stocker les essais séparément, comparer UUID et volumes à la version précédente, expliquer les disparitions, vérifier coordonnées, catégories et liens vers détails. Les fichiers temporaires des pilotes ne sont pas conservés après le job.
+5. Publication : préparer une version indépendante, index segmentés par distance si nécessaire, détails chargés à la demande, ressources graphiques séparées, aucune image Base64/Data URI. Vérifier intégrité, syntaxe, tests unitaires et navigateur mobile avant promotion. Mesurer les performances et contrôler la carte à grande densité.
+6. Validation : distinguer collecte réussie, tests automatisés réussis, publication effective et validation utilisateur. Ne pas promouvoir une version en échec ; conserver le retour arrière.
+7. Continuité : consigner résultats, identifiants de runs, anomalies, décisions et prochaine action dans les deux registres. Actualiser le prompt de reprise avant changement de fil.
+8. Actualisation quotidienne : n’activer la collecte 60 km en production qu’après validation des trois territoires et de l’interface ; éviter les collectes redondantes, protéger la dernière base fonctionnelle en cas d’échec.
+
+Ce protocole est obligatoire pour les prochaines extensions et actualisations. Les étapes de segmentation, performance mobile à 60 km et publication restent à valider (DT-005).
