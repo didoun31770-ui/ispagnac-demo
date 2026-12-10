@@ -53,5 +53,11 @@ jobs:
             await page.waitForFunction(()=>typeof go==='function'&&document.querySelector('#app').children.length>0);
             await page.evaluate(()=>go('Anomalies'));
             await page.getByText('Test robinet',{exact:true}).waitFor();
+            await page.evaluate(()=>{d.bookings=[{start:'2099-06-10',end:'2099-06-12',by:'Test',kind:'Famille',status:'En attente'},{start:'2000-01-01',end:'2000-01-02',by:'Ancien',kind:'Famille',status:'Confirmée'},{start:'2099-05-01',end:'2099-05-02',by:'Annulé',kind:'Famille',status:'Annulée'}];save();go('Calendrier')});
+            assert.equal(await page.getByText('Prochains séjours · 1',{exact:true}).count(),1);
+            assert.equal(await page.getByText('Historique · 2',{exact:true}).count(),1);
+            assert.equal(await page.locator('[aria-current="date"]').count(),1);
+            await page.getByText('Historique · 2',{exact:true}).click();
+            await page.getByText('Ancien · Famille · Confirmée',{exact:true}).waitFor();
           }finally{await browser.close()}
           JS
