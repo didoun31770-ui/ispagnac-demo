@@ -1,0 +1,72 @@
+// Shared tourism search and favorites. No framework or embedded resources.
+const fold = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr");
+function filterRecords(records, options = {}) {
+  const {query="", category="", radius=30, favoritesOnly=false, favorites=new Set(), from="", to=""} = options;
+  if (!Number.isFinite(radius) || radius < 0 || (from && to && from > to)) return [];
+  const terms = fold(query).trim().split(/\s+/).filter(Boolean);
+  return records.filter(r => {
+    if (!terms.every(t => fold(r.label).includes(t))) return false;
+    if (category && !r.categories.includes(category)) return false;
+    if (!r.location || r.location.distanceKm > radius) return false;
+    if (favoritesOnly && !favorites.has(r.id)) return false;
+    if (from || to) {
+      if (!r.categories.includes("evenements")) return false;
+      if (!(r.periods || []).some(p => (!from || p.end >= from) && (!to || p.start <= to))) return false;
+    }
+    return true;
+  });
+}
+function favoritesStore(storage, zone) {
+  const key = "tourisme:favorites:v1:" + zone;
+  function read() {
+    try {
+      const value = JSON.parse(storage.getItem(key) || "[]");
+      return new Set(Array.isArray(value) ? value.filter(v => typeof v === "string") : []);
+    } catch { return new Set(); }
+  }
+  function toggle(id) {
+    if (typeof id !== "string" || !id) throw new TypeError("Invalid identifier");
+    const values = read();
+    if (values.has(id)) values.delete(id); else values.add(id);
+    storage.setItem(key, JSON.stringify([...values]));
+    return values;
+  }
+  return {read,toggle};
+}
+
+const $=id=>document.getElementById(id);
+let records=[],limit=40,store,epoch=0,base;
+const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
+function render(){
+ const fav=store?.read()||new Set();
+ $("dates").hidden=$("category").value!=="evenements";
+ const options={query:$("query").value,category:$("category").value,radius:Number($("radius").value),favoritesOnly:$("favorites").checked,favorites:fav};
+ if(!$("dates").hidden){options.from=$("from").value;options.to=$("to").value}
+ const list=filterRecords(records,options);
+ $("count").textContent=list.length+" résultat(s)";
+ $("results").replaceChildren();
+ for(const r of list.slice(0,limit)){
+  const row=el("div","");row.className="item";
+  const name=el("button",r.label);name.className="name";
+  const dist=el("span",r.location.distanceKm+" km");dist.className="distance";name.append(dist);
+  name.onclick=()=>detail(r);
+  const star=el("button",fav.has(r.id)?"★":"☆");star.className="star";star.setAttribute("aria-label","Basculer le favori "+r.label);star.setAttribute("aria-pressed",String(fav.has(r.id)));
+  star.onclick=()=>{try{store.toggle(r.id);render()}catch{$("status").textContent="Impossible d’enregistrer le favori."}};
+  row.append(name,star);$("results").append(row);
+ }
+ $("more").hidden=list.length<=limit;
+}
+async function load(){
+ const token=++epoch,zone=$("zone").value;records=[];limit=40;let storage;try{storage=window.localStorage}catch{storage={getItem:()=>null,setItem:()=>{throw Error('Stockage indisponible')}}}store=favoritesStore(storage,zone);base=new URL("../data/tourisme-index/"+zone+"/",document.baseURI);render();$("status").textContent="Chargement…";
+ try{const response=await fetch(new URL("index.json",base),{cache:"no-cache"});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(token!==epoch)return;records=data.records;$("status").textContent="Source : DATAtourisme";render()}catch(e){if(token===epoch)$("status").textContent="Erreur de chargement : "+e.message}
+}
+async function detail(r){
+ const body=$("body");body.replaceChildren(el("h2",r.label),el("p","Chargement…"));$("detail").showModal();
+ try{const response=await fetch(new URL(r.detail,base));if(!response.ok)throw Error();const data=await response.json();const f=data.normalized;body.replaceChildren(el("h2",r.label),el("p",f.description||f.shortDescription||"Description indisponible"));
+ for(const p of f.periods||[])body.append(el("p",p.start+" – "+p.end));
+ for(const phone of f.phones||[])body.append(el("p",phone));
+ for(const url of f.websites||[]){const a=el("a",url);a.href=url;a.target="_blank";a.rel="noopener noreferrer";body.append(el("p",""),a)}
+ }catch{body.replaceChildren(el("h2",r.label),el("p","Fiche indisponible."))}
+}
+for(const id of ["query","category","radius","favorites","from","to"])$(id).addEventListener("input",()=>{limit=40;render()});
+$("zone").onchange=load;$("more").onclick=()=>{limit+=40;render()};$("close").onclick=()=>$("detail").close();load();
