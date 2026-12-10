@@ -1,4 +1,4 @@
-name: Validation tourisme V9.8
+name: Validation tourisme V9.9
 on:
   workflow_dispatch:
   pull_request:
@@ -55,7 +55,9 @@ jobs:
             await page.locator('#radius').selectOption('10');await ready();
             await page.locator('#radius').selectOption('60');await ready();
             assert.equal(requests.length,7);
-            await page.locator('#headerSettings').click();await page.locator('#zone').selectOption('jalberterie');await ready();await page.locator('#filterClose').click();
+            assert.equal(await page.locator('#headerSettings').isVisible(),false);
+            await page.goto('http://localhost:8765/prototype-tourisme-v92/?zone=jalberterie');await ready();await page.locator('#radius').selectOption('60');await ready();
+            assert.match(await page.locator('.hero h1').textContent(),/JALBERTERIE/);
             assert.equal(requests.length,14);
             await page.locator('button[data-view=list]').click();
             assert.equal(await page.locator('#results').isVisible(),true);
@@ -92,23 +94,26 @@ jobs:
             await page.locator('button[data-view=map]').click();
             assert.equal(await page.locator('#resultScroll').isVisible(),false);
             assert.equal(await page.locator('button[data-view=list]').isVisible(),true);
-            await page.locator('#headerSettings').click();
-            assert.equal(await page.locator('#zone').isVisible(),true);
+            assert.equal(await page.locator('#headerSettings').isVisible(),false);
+            assert.equal(await page.locator('#zone').isVisible(),false);
             assert.equal(await page.locator('#advancedPanel').isVisible(),false);
             assert.equal(await page.locator('#sub').isVisible(),false);
             assert.equal(await page.locator('#dates').isVisible(),false);
-            assert.match(await page.locator('.data-credit').textContent(),/DATAtourisme/);
-            await page.locator('#filterClose').click();
+            assert.match(await page.locator('.source-credit').textContent(),/DATAtourisme/);
             const radiusBefore=await page.locator('#radius').inputValue();
             await page.locator('#recenterOrigin').click();
             assert.equal(await page.locator('.origin-marker').count(),1);
             assert.match(await page.locator('.origin-label').textContent(),/Varen/);
             assert.equal(await page.locator('#radius').inputValue(),radiusBefore);
-            for(const g of ['origin','recenter','patrimoine','nature','sports','itineraires','baignade','loisirs','restaurants','cafes-bars','commerces','terroir','evenements','services','hebergements','autres']){
+            for(const g of ['heart','phone','navigation','globe','origin','recenter','patrimoine','nature','sports','itineraires','baignade','loisirs','restaurants','cafes-bars','commerces','terroir','evenements','services','hebergements','autres']){
               assert.ok((await page.request.get('http://localhost:8765/prototype-tourisme-v92/assets/icons/'+g+'.svg')).ok());
             }
             await page.locator('button[data-view=grid]').click();
             assert.ok(await page.locator('.photo-placeholder').count()>0);
+            await page.locator('.photo-placeholder').first().click();
+            assert.equal(await page.locator('#detail').isVisible(),true);
+            const detailBox=await page.locator('#detail').boundingBox();assert.ok(detailBox.width>=389&&detailBox.height>=843);
+            await page.locator('#close').click();assert.equal(await page.locator('#detail').isVisible(),false);
             await page.route('https://thumbnail-test.invalid/photo.svg',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="green"/></svg>'}));
             await page.evaluate(()=>{const box=document.createElement('div');box.id='thumbnail-test';document.body.append(box);TourismGallery.mountThumbnail(box,{mediaCandidates:[{url:'https://thumbnail-test.invalid/photo.svg',credits:['Test crédit']}]},'Test photo')});
             await page.waitForFunction(()=>{const i=document.querySelector('#thumbnail-test img');return i?.complete&&i.naturalWidth>0&&!document.querySelector('#thumbnail-test small').hidden});

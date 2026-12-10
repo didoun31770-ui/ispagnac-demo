@@ -121,7 +121,7 @@ function render(){
   name.onclick=()=>detail(r);
   const star=el("button",fav.has(r.id)?"♥":"♡");star.className="star";star.setAttribute("aria-label","Basculer le favori "+r.label);star.setAttribute("aria-pressed",String(fav.has(r.id)));
   star.onclick=()=>{try{store.toggle(r.id);render()}catch{$("status").textContent="Impossible d’enregistrer le favori."}};
-  if(view==="grid"){const placeholder=el("div","Photo en attente");placeholder.className="photo-placeholder";row.append(placeholder);observePhoto(placeholder,r)}row.append(name,star);$("results").append(row);
+  if(view==="grid"){const placeholder=el("div","Photo en attente");placeholder.className="photo-placeholder";row.append(placeholder);observePhoto(placeholder,r)}row.onclick=()=>detail(r);name.onclick=e=>{e.stopPropagation();detail(r)};star.addEventListener("click",e=>e.stopPropagation());row.append(name,star);$("results").append(row);
  }
  $("more").hidden=list.length<=limit; $("resultScroll").hidden=view==="map"; paintActiveFilters();
 }
@@ -156,7 +156,7 @@ async function load(){
  try{const data=await getJSON(new URL("manifest.json",base));if(token!==epoch)return;if(!Array.isArray(data.bands)||data.bands.length!==7)throw Error("Manifest invalide");manifest=data;configure();refreshFacets();paintShortcuts();await expand()}catch(e){if(token===epoch)$("status").textContent="Erreur de chargement : "+e.message}
 }
 async function detail(r){
- const body=$("body");body.replaceChildren(el("h2",r.label),el("p","Chargement…"));if(!$("detail").open)$("detail").showModal();
+ const body=$("body");body.replaceChildren(el("h2",r.label),el("p","Chargement…"));if(!$("detail").open)$("detail").showModal();$("detail").scrollTop=0;
  try{const response=await fetch(new URL(r.detail,base));if(!response.ok)throw Error();const data=await response.json();const f=data.normalized;body.replaceChildren(el("h2",r.label),el("p",f.description||f.shortDescription||"Description indisponible"));
  for(const p of f.periods||[])body.append(el("p",p.start+" – "+p.end));
  const dateText=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v.split("-").reverse().join("/"): "";
@@ -169,22 +169,22 @@ async function detail(r){
  if(!min.length&&!max.length)continue;
  const currency=p.priceCurrency==="EUR"?"€":typeof p.priceCurrency==="string"?p.priceCurrency:"";
  const name=typeof p.name?.["@fr"]==="string"?p.name["@fr"]:"Tarif indicatif";
- prices.push(name+" : "+[min.length?"minimum "+min.join(" / "):"",max.length?"maximum "+max.join(" / "):""].filter(Boolean).join(" – ")+" "+currency);
+ const fmt=x=>x.replace(".",",");prices.push([name,(min.length&&max.length&&min.join()===max.join()?min.map(fmt).join(" / "):[min.length?(max.length?"":"Dès ")+min.map(fmt).join(" / "):"",max.length?(min.length?"":"Jusqu’à ")+max.map(fmt).join(" / "):""].filter(Boolean).join(" – "))+" "+currency]);
  }
- if(prices.length){body.append(el("h3","Tarifs communiqués"));for(const price of new Set(prices))body.append(el("p",price));body.append(el("small","Tarifs indicatifs, à confirmer auprès du prestataire."))}
+ if(prices.length){body.append(el("h3","Tarifs communiqués"));for(const [name,value] of new Map(prices.map(p=>[p.join("|"),p])).values()){const line=el("div","");line.className="price-line";line.append(el("span",name),el("strong",value));body.append(line)}body.append(el("small","Tarifs indicatifs, à confirmer auprès du prestataire."))}
 
  const categoryLine=el("p",r.taxonomy.groups.map(g=>labels[g]||g).join(" · "));categoryLine.prepend(pictogram(groupOf(r)));body.append(categoryLine);
- const actions=el("div","");actions.className="actions";
- const link=(title,url)=>{const a=el("a",title);a.href=url;a.className="action";return a};
+ const actions=el("div","");actions.className="actions detail-actions";
+ const actionIcon=(node,key,label)=>{node.replaceChildren();const img=document.createElement("img");img.src="assets/icons/"+key+".svg";img.alt="";node.append(img,el("span",label));node.setAttribute("aria-label",label);return node};const link=(title,url,key)=>{const a=el("a","");a.href=url;a.className="action";return actionIcon(a,key,title)};
  const favorite=el("button",store.read().has(r.id)?"♥ Favori":"♡ Ajouter aux favoris");
- favorite.onclick=()=>{try{const values=store.toggle(r.id);favorite.textContent=values.has(r.id)?"♥ Favori":"♡ Ajouter aux favoris";render()}catch{favorite.textContent="Enregistrement impossible"}};
- actions.append(favorite);
- if(r.location){const coords=r.location.lat+","+r.location.lon;actions.append(link("Itinéraire","https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(coords)),link("Localiser","https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(coords)))}
- for(const phone of f.phones||[]){const number=phone.replace(/[^+0-9]/g,"");if(/^\+?\d{5,15}$/.test(number))actions.append(link("Appeler "+phone,"tel:"+number));else body.append(el("p",phone))}
+ favorite.onclick=()=>{try{const values=store.toggle(r.id);actionIcon(favorite,"heart",values.has(r.id)?"Favori ✓":"Favori");render()}catch{favorite.textContent="Enregistrement impossible"}};
+ actionIcon(favorite,"heart",store.read().has(r.id)?"Favori ✓":"Favori");actions.append(favorite);
+ if(r.location){const coords=r.location.lat+","+r.location.lon;actions.append(link("Itinéraire","https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(coords),"navigation"),link("Carte","https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(coords),"recenter"))}
+ for(const phone of f.phones||[]){const number=phone.replace(/[^+0-9]/g,"");if(/^\+?\d{5,15}$/.test(number))actions.append(link("Appeler","tel:"+number,"phone"));else body.append(el("p",phone))}
  body.insertBefore(actions,body.children[1]||null);
  for(const address of f.addresses||[]){const line=[address.postalCode,address.addressLocality].filter(x=>typeof x==="string").join(" ");if(line)body.append(el("p",line))}
 
- for(const url of f.websites||[]){const a=el("a",url);a.href=url;a.target="_blank";a.rel="noopener noreferrer";body.append(el("p",""),a)}
+ for(const url of f.websites||[]){if(!/^https?:\/\//i.test(url))continue;actions.append(link("Site web",url,"globe"));const a=el("a",url);a.href=url;a.target="_blank";a.rel="noopener noreferrer";body.append(el("p",""),a)}
  try{window.TourismGallery?.mount(body,f,r.label)}catch(e){console.warn("Galerie",e)}
  }catch(e){body.append(el("p","Chargement incomplet : "+e.message))}
 }
@@ -236,7 +236,7 @@ function paintShortcuts(){
 }
 $("otherToggle").onclick=()=>{$("others").hidden=!$("others").hidden};
 function setView(v){view=v;document.body.dataset.view=v;$("map").hidden=v!=="map";$("results").hidden=v==="map";document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===v)));render()}
-document.querySelectorAll("button[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));document.body.dataset.view="map";$("results").hidden=true;const requestedZone=new URLSearchParams(location.search).get("zone");if(["ispagnac","savignac","jalberterie"].includes(requestedZone)){$("zone").value=requestedZone;$("zone").closest("label").hidden=true}load();
+document.querySelectorAll("button[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));document.body.dataset.view="map";$("results").hidden=true;const requestedZone=new URLSearchParams(location.search).get("zone");if(["ispagnac","savignac","jalberterie"].includes(requestedZone))$("zone").value=requestedZone;$("zone").closest("label").hidden=true;const siteTitle={ispagnac:"ISPAGNAC",savignac:"CHÂTEAU DE SAVIGNAC-MONA",jalberterie:"DOMAINE DE LA JALBERTERIE"}[$("zone").value];document.querySelector(".hero h1").textContent=siteTitle;document.title=siteTitle+" — Découvrir les environs";load();
 
 function showFilterPanel(show){$("filterPanel").hidden=!show;$("filterToggle").setAttribute("aria-expanded",String(show));if(show){$("others").hidden=true;$("otherToggle").setAttribute("aria-expanded","false");$("settings").hidden=true;}if(map&&!$("map").hidden)requestAnimationFrame(()=>map.invalidateSize())}
 $("filterToggle").onclick=()=>showFilterPanel($("filterPanel").hidden);$("filterClose").onclick=()=>showFilterPanel(false);$("headerSettings").onclick=()=>{const show=$("filterPanel").hidden;showFilterPanel(show);$("others").hidden=true;$("searchPanel").hidden=true;$("otherToggle").setAttribute("aria-expanded","false");$("searchToggle").setAttribute("aria-expanded","false")};$("otherToggle").onclick=()=>{const show=$("others").hidden;$("searchPanel").hidden=true;showFilterPanel(false);$("others").hidden=!show;$("settings").hidden=true;$("otherToggle").setAttribute("aria-expanded",String(show));if(map&&!$("map").hidden)requestAnimationFrame(()=>map.invalidateSize())};
