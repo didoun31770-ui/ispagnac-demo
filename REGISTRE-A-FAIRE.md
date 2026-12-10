@@ -49,3 +49,6 @@ Prototype indépendant prototype-tourisme-v92/ créé, chargeur manifest/bandes,
 
 ### DT-005 — Tests V9.2 réussis
 Segmentation run 48491932309 et navigateur run 48492116283 : succès sur données existantes 30 km, cache et changement de territoire. Collecte Jalberterie toujours en cours, Savignac en attente (48491312480). Ne pas publier avant résultats. Prochaine action : préparer génération distincte et vérifier volume GitHub Pages, puis tests sur données 60 km. Validation utilisateur en attente.
+
+## UI-001 — Ergonomie portail Ispagnac
+Priorité haute. Essai isolé accueil-essai.html et css/accueil-essai.css, basé sur V1.10.22, mêmes scripts et ressources, données locales partagées avec la démo. Accès principaux renforcés, raccourcis plus lisibles, cible tactile et adaptation petits écrans. Aucun changement de l’index principal. Tests navigateur, publication Pages et validation utilisateur à vérifier avant promotion. Reprendre en parallèle de DT-005.
