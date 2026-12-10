@@ -236,3 +236,6 @@ Priorité haute, ergonomie approuvée par Sylvain le 10 décembre 2026. Branche 
 
 ### DT-011 — avancement technique V9.6
 HTML 5b0cf44, JavaScript 2899752, CSS 721cee4 enregistrés sur tourisme-v96. Contrôles locaux syntaxe JS et absence de ressources encodées sur fichiers modifiés réussis. Vérification fonctionnelle, cohérence des sélections et conservation des facettes, intégrité des liens et CI restent à réaliser avant fusion. V9.5 main inchangée. Aucun test utilisateur V9.6.
+
+## Méthode de prototypage validée le 10 décembre 2026
+Pas de brouillon systématique ni de validation intermédiaire technique. Grouper développement, contrôles et publication ; validation utilisateur sur smartphone après publication. Conserver contrôles anti-Base64, intégrité, non-régression, historique, registres et URL stable. Branches spécifiques pour évolutions risquées. V9.6 : correction d618c29, tests navigateur et publication encore en attente.
