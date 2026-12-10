@@ -1,4 +1,4 @@
-name: Validation tourisme V9.9.1
+name: Validation tourisme V9.9.2
 on:
   workflow_dispatch:
   pull_request:
@@ -135,5 +135,13 @@ jobs:
             await fallback.locator('button[data-view=list]').click();
             assert.ok(await fallback.locator('#results .item').count()>0);
             await fallback.close();
+            const late=await browser.newPage({viewport:{width:390,height:844}});
+            await late.goto('http://localhost:8765/prototype-tourisme-v92/');
+            await late.waitForFunction(()=>document.querySelector('#status').textContent===''&&document.querySelector('#count').textContent.match(/[1-9]/));
+            await late.route(remote+'**',route=>route.abort());
+            await late.locator('button[data-view=list]').click();
+            await late.locator('#results .item').first().click();
+            await late.locator('#detail .detail-actions button[aria-pressed]').waitFor();
+            await late.close();
           }finally{await browser.close()}
           JS
