@@ -710,3 +710,7 @@ Règles intégrales communiquées par utilisateur, archive backups/firestore-bef
 
 ### UX-FAM-024 — publication Firebase
 Publication manuelle par utilisateur le 11/12/2026 vers 22h31, capture montrant disparition du bandeau modifications non publiées, aucune erreur visible. Vérification fonctionnelle production encore à effectuer via profil-famille.html puis sejours-famille.html. Anciennes règles archivées UX-FAM-023. Portail principal non basculé.
+
+
+### UX-FAM-025 — premier profil en production
+Captures utilisateur 11/12/2026 22h36 : profil rouvert affichant Sylvain et Framboise sélectionnée, thème Pierre naturelle cohérent. Persistance observée lors de la réouverture selon parcours utilisateur ; pas de vérification indépendante Firestore ni inter-appareils. Ancienne gestion locale V1.10.36 toujours présente, à remplacer lors de la bascule. Prochain test : calendrier nominatif indépendant.
