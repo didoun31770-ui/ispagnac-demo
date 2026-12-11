@@ -531,3 +531,7 @@ CI 48851358528 terminée success : contrôles statiques écran et 91 scénarios 
 
 ### 11/12/2026 20:41 — publication Firebase
 Sylvain a publié manuellement les règles candidates dans la console ispagnac-famille ; capture montrant disparition du bandeau modifications non publiées et règles candidates actives. Validation visuelle, pas de vérification API indépendante. Premier essai réel de lecture calendrier à effectuer. firestore.rules historique conservé pour retour arrière ; candidat firestore.calendar-proposed.rules référence publiée.
+
+
+### 11/12/2026 20:44 — premier accès réel
+Capture Android du calendrier candidat dans Chrome : « Calendrier familial actualisé », occupation du 11 au 16 décembre inclus. Lecture Firestore et habilitation validées visuellement. PWA installée ouvre encore ancien calendrier local ; accès direct Chrome fonctionnel. Écriture réelle et partage restent à tester. Prévoir nettoyage des séjours de test via console (suppression client interdite).
