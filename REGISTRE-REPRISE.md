@@ -483,3 +483,6 @@ Workflow firebase-security.yml et suite émulateur isolée demo-ispagnac ajouté
 
 ### Validation CI — 11/12/2026
 Capture utilisateur : Firebase security candidate #1, main, succès en 43 secondes, commit 7ba2eb27c3170047f8f28d17a994245aca103f5c. Workflow initial dates et sécurité émulateur réussi selon statut GitHub affiché ; logs détaillés non consultés. Dates civiles serveur, concurrence et partage restent à traiter. Production inchangée.
+
+### Demandes de partage — moteur candidat
+Module firebase-sharing.js et règles candidates : demande liée à un séjour existant chevauchant, identité demandeur imposée, destinataire propriétaire du séjour, lecture limitée aux deux parties, réponse uniquement du destinataire, statut initial pending puis accepted/declined. Acceptation ne crée pas encore de séjour. Tests spécifiques, liste des demandes, agrégation multi-membres, dates civiles serveur et concurrence à traiter avant activation. Production inchangée.

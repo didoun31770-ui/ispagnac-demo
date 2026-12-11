@@ -25,6 +25,30 @@ service cloud.firestore {
     && request.resource.data.createdAt == request.time;
    allow update, delete: if false;
   }
+  match /sharingRequests/{id} {
+   allow read: if member() && (resource.data.requesterUid == request.auth.uid || resource.data.recipientUid == request.auth.uid);
+   allow create: if member()
+    && request.resource.data.keys().hasOnly(['requesterUid','recipientUid','stayId','start','end','status','createdAt'])
+    && request.resource.data.keys().hasAll(['requesterUid','recipientUid','stayId','start','end','status','createdAt'])
+    && request.resource.data.requesterUid == request.auth.uid
+    && request.resource.data.recipientUid != request.auth.uid
+    && request.resource.data.stayId is string
+    && get(/databases/$(database)/documents/stays/$(request.resource.data.stayId)).data.ownerUid == request.resource.data.recipientUid
+    && request.resource.data.start is string && request.resource.data.end is string
+    && request.resource.data.start.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+    && request.resource.data.end.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+    && request.resource.data.start < request.resource.data.end
+    && request.resource.data.start < get(/databases/$(database)/documents/stays/$(request.resource.data.stayId)).data.end
+    && get(/databases/$(database)/documents/stays/$(request.resource.data.stayId)).data.start < request.resource.data.end
+    && request.resource.data.status == 'pending'
+    && request.resource.data.createdAt == request.time;
+   allow update: if member() && resource.data.recipientUid == request.auth.uid
+    && resource.data.status == 'pending'
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','respondedAt'])
+    && request.resource.data.status in ['accepted','declined']
+    && request.resource.data.respondedAt == request.time;
+   allow delete: if false;
+  }
   match /{document=**} { allow read, write: if false; }
  }
 }
