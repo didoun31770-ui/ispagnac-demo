@@ -57,3 +57,6 @@ Capture utilisateur : Firebase security candidate #4, commit 4b8100e6eb6a46a0fbc
 
 ### Confirmation multi-membres — préparation
 Moteur pur sharingDecision : accord explicite pour chaque séjour tiers chevauchant, mêmes dates et identités, refus prioritaire en cas de réponses contradictoires (choix conservateur provisoire). 9 tests ajoutés au workflow. Aucun enregistrement définitif autorisé par ce module seul : transaction et règles serveur restent à développer. CI à confirmer. Production inchangée.
+
+### COLLAB-001 — règle de partage validée utilisateur 11/12/2026
+Remplace la proposition d'accord individuel unanime : un seul accord favorable d'un participant à un séjour familial commun suffit pour ce séjour. Ne pas attendre tous les participants. Pour plusieurs séjours distincts concernés, accord par séjour (interprétation à confirmer si nécessaire). Afficher la période effectivement partagée. Adapter modèle participants, habilitation de réponse, moteur sharingDecision et tests avant activation. Gestion des refus contradictoires à préciser ; ne pas assimiler silence à accord. Moteur candidat précédent non activé, production inchangée.
