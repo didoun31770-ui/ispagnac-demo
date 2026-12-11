@@ -742,3 +742,7 @@ Utilisateur valide fenêtre personnalisée sur Android (capture 22h57), CI 48883
 
 ### UX-FAM-032 — grille compacte approuvée et implémentée
 Utilisateur valide maquette. Commits a7c886b, 0a25262, f64420e : cellules 44px avec prénom ou nombre de personnes distinctes, gris confirmé, ambre pointillé projet, mixte dégradé et pointillé, détail au toucher (sélection simultanée), actions contextuelles, deux accordéons fermés avec compteurs, ressources v5. Ancien moteur de bandes conservé pour retour arrière. Contrôle absence images encodées effectué ; CI et validation mobile à vérifier, détail tactile et lisibilité des noms longs à contrôler. Aucune modification Firebase ni bascule principale.
+
+
+### UX-FAM-033 — fusion visuelle des cellules
+Utilisateur valide principe après capture V5 compacte (CI 48884965878 réussie). JS 7c1e06f : fusion par semaine uniquement lorsque occupants et statuts identiques, pour ne pas masquer les chevauchements partiels ; libellé centré sur groupe, boutons dates indépendants. CSS jointures et ressources v6. Aucun changement Firebase. Contrôle anti-images encodées effectué ; CI et validation mobile à vérifier, notamment bordures mixtes et noms longs. Ancienne version récupérable par historique Git.
