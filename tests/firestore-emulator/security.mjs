@@ -88,5 +88,24 @@ try{
  await assertFails(getDocs(collection(env.unauthenticatedContext().firestore(),"familyProfiles")));
  await assertFails(setDoc(doc(alice,"familyProfiles","alice"),{firstName:"Bob"}));
  await assertFails(deleteDoc(doc(bob,"familyProfiles","alice")));
- console.log("67 assertions sécurité exécutées");
+ const choose=(d,uid,color,old=null)=>{
+  const batch=writeBatch(d);
+  batch.set(doc(d,"familyProfiles",uid),{firstName:uid,color});
+  batch.set(doc(d,"familyColors",color),{ownerUid:uid});
+  if(old)batch.delete(doc(d,"familyColors",old));
+  return batch.commit();
+ };
+ await assertSucceeds(choose(alice,"alice","red"));
+ await assertFails(choose(bob,"bob","red"));
+ await assertFails(choose(bob,"bob","invalid"));
+ await assertFails(choose(bob,"alice","blue"));
+ await assertFails(setDoc(doc(bob,"familyProfiles","bob"),{firstName:"Bob",color:"blue"}));
+ await assertFails(setDoc(doc(bob,"familyColors","blue"),{ownerUid:"bob"}));
+ await assertFails(deleteDoc(doc(alice,"familyColors","red")));
+ await assertFails(choose(alice,"alice","green"));
+ await assertSucceeds(choose(alice,"alice","green","red"));
+ await assertSucceeds(choose(bob,"bob","red"));
+ await assertSucceeds(updateDoc(doc(bob,"familyProfiles","bob"),{firstName:"Bobby"}));
+ await assertFails(updateDoc(doc(bob,"familyProfiles","bob"),{firstName:""}));
+ console.log("79 assertions sécurité exécutées");
 }finally{await env.cleanup();}
