@@ -441,3 +441,6 @@ Déploiement automatique des sous-critères Sorties : CI portail 48734022212 et 
 
 ### DEV-001 — Limitation des branches (règle validée)
 Une seule branche de développement active lorsque nécessaire ; petites corrections contrôlées directement sur main. Préserver les versions par historique Git, éviter les branches redondantes. PR27 : réconciliation documentaire, fusion et CI encore à vérifier.
+
+### 11/12/2026 — Clôture PR27 et reprise Firebase
+V1.10.36 récupérée directement sur main (6839d1eeff25809392583fc58e09c2c4619b17cb), six fichiers identiques vérifiés, contrôle anti-Base64 ciblé réussi. Utilisateur confirme fonctionnement et capture main 4/4 contrôles verts ; PR27 clôturée sans fusion, branche ui-agenda-deploiement supprimée par utilisateur. DEV-001 : minimiser les branches, privilégier main pour changements contrôlés et réversibles. COLLAB-002 / DOC-001 : prochaine priorité Firebase Firestore Spark, calendrier familial privé ; configuration et tests multi-utilisateurs encore à réaliser. Prompt de reprise : lire les deux registres, vérifier main V1.10.36, poursuivre Firebase et dossier architecture sans récupérer les gros JSON touristiques.
