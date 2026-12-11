@@ -694,3 +694,7 @@ Commits 9f1c2a3, b341b18, d13f3e6, 0b9e700 : moteur de bandes hebdomadaires et l
 
 ### UX-FAM-020 — audit de robustesse calendrier
 CI connexion 48876742146 réussie. Commits 0cef973, 0d3c0f2, 4e8d2a0 : garde de révision session sur actions asynchrones, vérification fraîche des chevauchements personnels avant écriture, accès au nom complet et dates par clic/clavier sur bande. Contrôle anti-images encodées sur modifications applicatives. Les lectures préalables ne garantissent pas l'absence de doublons lors de créations simultanées depuis deux appareils ; à traiter avant validation ou documenter explicitement. CI calendrier 48877068066 et dernières modifications à vérifier. Pas de publication Firebase ni bascule portail ; tests navigateur et huit thèmes à faire.
+
+
+### UX-FAM-021 — économie lectures et doublons identiques
+CI 48877232861 et 48877253474 réussies. Commits f65d5bf et 9c4cb61 : requêtes Firestore filtrées end > date Paris, identifiant déterministe UID+arrivée+départ par collection et transaction création sans écrasement, actualisation au retour au premier plan si dernière lecture >60s, sans polling. Préserve anciens documents. Limites : protège doublons identiques dans même collection via nouveau client, pas chevauchements distincts ni création projet/confirmé simultanée entre collections ; règles historiques restent compatibles. Tests ciblés concurrence et requêtes, CI récente, validation navigateur, publication et bascule restent à faire. Anti-images encodées vérifié sur modifications. Ne pas supprimer historique.
