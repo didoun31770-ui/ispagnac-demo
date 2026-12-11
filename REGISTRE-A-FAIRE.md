@@ -479,3 +479,7 @@ Règles autorisent demande ciblée vers participant enregistré d'un séjour com
 
 ### 11/12/2026 — COLLAB-001 : raccordement participants
 CI 48841622708 success sur d322d45 (64 contrôles programmés, logs détaillés non consultés). Commit 57a2e37 : firebase-sharing.js accepte destinataire participant, refuse demandeur déjà participant et borne la demande à l'intersection des dates. Compatibilité propriétaire par défaut. Contrôle ciblé anti-Base64 réussi ; tests spécifiques du module, intégrité et CI à confirmer. Confirmation définitive, dates serveur et concurrence restent ouvertes. Production inchangée.
+
+
+### COLLAB-001 — couverture CI des adaptateurs
+Commit 42530b5 : déclenchement CI sur js/firebase-*.js, contrôle syntaxe et anti-Base64 ciblé. Le commit 57a2e37 n'avait déclenché aucun run. Nouvelle CI à vérifier ; tests fonctionnels spécifiques adaptateur et confirmation serveur restent à réaliser. Production inchangée.
