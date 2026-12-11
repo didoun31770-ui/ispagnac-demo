@@ -695,3 +695,7 @@ Utilisateur valide proposition : un seul intitulé Confirmer mon séjour, confir
 
 ### UX-FAM-028 — contrôle ressources versionnées
 CI confirmation directe 48882275190 réussie ; CI 48882306998 et 48882317549 échouées, contrôle de chemin incompatible avec suffixe ?v=2 identifié dans workflow. Correctifs 267f7f3 puis b0fbc35 (regex Python corrigée), vérification des références dynamiques images ajoutée, existence alert-trash.svg vérifiée. CI finale à confirmer. Test mobile confirmation directe du projet 20–24 décembre et suppression restent ouverts. Aucun changement de données ou règles.
+
+
+### UX-FAM-029 — validation visuelle confirmation
+CI 48882569408 réussie. Capture Android 22h52 : séjour Sylvain 20–24 décembre confirmé, une seule entrée visible dans chaque liste, cartes personnelles compactes et corbeilles affichées. Conversion observée par comparaison avec capture projet précédente ; nombre de clics non observé. Suppression du séjour test et vérification calendrier restant à effectuer. Aucun changement applicatif ni données effectué par assistant.
