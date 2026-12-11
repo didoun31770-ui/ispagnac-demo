@@ -626,3 +626,7 @@ Décisions utilisateur : rubrique Mes séjours listant projets et séjours confi
 
 ### UX-FAM-006 — validation définitive du parcours simplifié
 Sylvain valide UX-FAM-003 à 005 et confirme que les demandes de validation internes ne sont plus nécessaires. Retirer ce parcours de l'interface familiale ; conserver le code historique et les tests utiles pour retour arrière, sans imposer leur usage. Firebase reste le référentiel partagé des identités, projets non bloquants et séjours confirmés, avec suppression réservée à l'auteur. WhatsApp assure les discussions et accords. Prochaine étape : adaptation progressive du moteur et des règles, puis intégration graphique et tests ciblés. Aucun changement applicatif effectué par cette inscription.
+
+
+### MEDIA-FAM — stockage des souvenirs photographiques
+À étudier avant développement : Cloud Storage for Firebase exige Blaze depuis février 2026 (documentation officielle https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024). Préserver Spark pour Auth/Firestore ; comparer stockage privé séparé R2/OVH ou Blaze uniquement après accord explicite. Compression locale WebP, proposition 1600 px et 150–300 Ko, fichiers indépendants, métadonnées et références Firestore, accès familial authentifié, suppression par auteur, sauvegarde et export. Aucun service activé, aucun changement de facturation. Priorité à planifier.
