@@ -12,6 +12,20 @@ let lastRefresh=0;
 let month=new Date(today()+"T12:00:00Z");month.setUTCDate(1);
 const name=uid=>names[uid]||"Membre de la famille";
 const status=s=>$("status").textContent=s;
+function askConfirmation(title,message,detail,action){
+ return new Promise(resolve=>{
+  const dialog=document.createElement("dialog");dialog.className="family-dialog";
+  const heading=document.createElement("h2");heading.textContent=title;
+  const p=document.createElement("p");p.textContent=message;
+  const dates=document.createElement("strong");dates.textContent=detail;
+  const actions=document.createElement("div");actions.className="dialog-actions";
+  const cancel=button("Annuler",()=>dialog.close("cancel"));
+  const accept=button(action,()=>dialog.close("accept"));accept.className="dialog-accept";
+  actions.append(cancel,accept);dialog.append(heading,p,dates,actions);dialog.setAttribute("aria-label",title);
+  dialog.addEventListener("close",()=>{const ok=dialog.returnValue==="accept";dialog.remove();resolve(ok)},{once:true});
+  document.body.append(dialog);dialog.showModal();cancel.focus();
+ });
+}
 function button(label,fn){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;return b}
 function render(){
  $("month").textContent=month.toLocaleDateString("fr-FR",{month:"long",year:"numeric",timeZone:"UTC"});
@@ -36,11 +50,11 @@ function render(){
  $("stays").replaceChildren();$("mine").replaceChildren();
  for(const e of entries){const a=document.createElement("article");a.textContent=name(e.ownerUid)+" · "+fmt(e.start)+" — "+fmt(e.end)+" · "+(e.status==="project"?"En discussion":"Confirmé");$("stays").append(a);
  if(e.ownerUid===user.uid){const m=document.createElement("article");m.className="my-stay";const dates=document.createElement("strong");dates.textContent=fmt(e.start)+" — "+fmt(e.end);m.append(dates);const state=document.createElement("span");state.className="stay-state "+e.status;state.textContent=e.status==="project"?"En discussion":"Confirmé";m.append(state);if(e.status==="project"&&e.start>=today()){const b=button("Confirmer mon séjour",()=>run(()=>confirmProject(e)));b.className="confirm-project";b.disabled=busy||!ready;m.append(b)}
- if(e.status==="project"||e.start>=today()){const b=button("Supprimer",()=>{if(confirm("Supprimer ce séjour ?"))run(async()=>{const rev=revision;await cancelStay(user,e);if(rev!==revision)return;await refresh();status("Séjour supprimé.")})});b.disabled=busy;b.className="delete-stay";b.textContent="";const icon=document.createElement("img");icon.src="images/icones/alert-trash.svg";icon.alt="";b.append(icon);b.setAttribute("aria-label","Supprimer le séjour du "+fmt(e.start)+" au "+fmt(e.end));m.append(b)}$("mine").append(m)}}
+ if(e.status==="project"||e.start>=today()){const b=button("Supprimer",async()=>{const rev=revision;if(await askConfirmation("Supprimer ce séjour ?","Es-tu sûr de vouloir supprimer ce séjour ?",fmt(e.start)+" — "+fmt(e.end),"Supprimer")&&rev===revision)run(async()=>{const rev=revision;await cancelStay(user,e);if(rev!==revision)return;await refresh();status("Séjour supprimé.")})});b.disabled=busy;b.className="delete-stay";b.textContent="";const icon=document.createElement("img");icon.src="images/icones/alert-trash.svg";icon.alt="";b.append(icon);b.setAttribute("aria-label","Supprimer le séjour du "+fmt(e.start)+" au "+fmt(e.end));m.append(b)}$("mine").append(m)}}
  if(!$("stays").children.length)$("stays").textContent="Aucun séjour prévu.";
  if(!$("mine").children.length)$("mine").textContent="Aucun séjour personnel prévu.";
 }
-async function confirmProject(e){const identity=user,rev=revision;let result=await confirmStay(identity,e.start,e.end,{projectId:e.id});if(rev!==revision)return;if(!result.created){const people=[...new Set(result.conflicts.map(c=>name(c.ownerUid)))].join(", ");if(!confirm("Séjour partagé avec "+people+". Les membres concernés sont-ils au courant et êtes-vous d’accord ?"))return;result=await confirmStay(identity,e.start,e.end,{projectId:e.id,agreed:true});if(rev!==revision)return;}if(!result.created)throw Error("Le séjour n’a pas été confirmé.");clear();$("whatsapp").hidden=true;await refresh();status("Ton séjour est confirmé !");}
+async function confirmProject(e){const identity=user,rev=revision;let result=await confirmStay(identity,e.start,e.end,{projectId:e.id});if(rev!==revision)return;if(!result.created){const people=[...new Set(result.conflicts.map(c=>name(c.ownerUid)))].join(", ");if(!await askConfirmation("Confirmer mon séjour","Les membres concernés sont-ils au courant et êtes-vous d’accord ?",people,"Confirmer")||rev!==revision)return;result=await confirmStay(identity,e.start,e.end,{projectId:e.id,agreed:true});if(rev!==revision)return;}if(!result.created)throw Error("Le séjour n’a pas été confirmé.");clear();$("whatsapp").hidden=true;await refresh();status("Ton séjour est confirmé !");}
 async function refresh(){const identity=user,rev=revision;const [data,profiles]=await Promise.all([readCalendar(identity),readFamilyProfiles(identity)]);if(rev!==revision)throw Error("Session modifiée");lastRefresh=Date.now();entries=data;names=Object.create(null);for(const p of profiles.profiles)names[p.uid]=p.firstName;const own=profiles.profiles.find(p=>p.uid===identity.uid);ready=!!own?.firstName&&Object.hasOwn(palette,own.color);$("profileRequired").hidden=ready;render()}
 async function run(action){if(busy||!user)return;busy=true;const rev=revision;render();try{await action()}catch(e){if(rev===revision)status("Action impossible : "+(e.message||"réessaie."))}finally{busy=false;if(user&&!$("family").hidden)render()}}
 function clear(){start=end="";projectId=null;$("agreed").checked=false;render()}
