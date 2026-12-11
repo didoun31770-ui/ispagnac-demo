@@ -18,13 +18,15 @@ export function findConflicts(entries,uid,start,end){
  return entries.filter(s=>s.ownerUid!==uid&&overlaps(s.start,s.end,start,end));
 }
 export async function createProject(user,start,end){
- await requireMember(user);checkDates(start,end);
+ checkDates(start,end);const entries=await readCalendar(user);
+ if(entries.some(s=>s.ownerUid===user.uid&&overlaps(s.start,s.end,start,end)))throw new Error("Tu as déjà un séjour sur cette période");
  const ref=await addDoc(collection(db,"stayProjects"),{ownerUid:user.uid,start,end,createdAt:serverTimestamp()});
  return ref.id;
 }
 export async function confirmStay(user,start,end,{agreed=false,projectId=null}={}){
  checkDates(start,end);
  const entries=await readCalendar(user);
+ if(entries.some(s=>s.ownerUid===user.uid&&!(s.status==="project"&&s.id===projectId)&&overlaps(s.start,s.end,start,end)))throw new Error("Tu as déjà un séjour sur cette période");
  const conflicts=findConflicts(entries,user.uid,start,end);
  if(conflicts.length&&!agreed)return {created:false,conflicts};
  if(projectId){
