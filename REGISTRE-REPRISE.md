@@ -714,3 +714,7 @@ Publication manuelle par utilisateur le 11/12/2026 vers 22h31, capture montrant 
 
 ### UX-FAM-025 — premier profil en production
 Captures utilisateur 11/12/2026 22h36 : profil rouvert affichant Sylvain et Framboise sélectionnée, thème Pierre naturelle cohérent. Persistance observée lors de la réouverture selon parcours utilisateur ; pas de vérification indépendante Firestore ni inter-appareils. Ancienne gestion locale V1.10.36 toujours présente, à remplacer lors de la bascule. Prochain test : calendrier nominatif indépendant.
+
+
+### UX-FAM-026 — premier affichage calendrier nominatif production
+Capture Android utilisateur 11/12/2026 22h39 après accès sejours-famille.html?v=20261211 : séjours existants visibles, Sylvain nommé, bandes grises empilées et réparties sur semaines, légende ambre pointillée, thème Pierre naturelle. Autres profils non résolus affichés Membre de la famille. Nom tronqué sur bande courte ; détail tactile à tester. En-tête trop volumineux à compacter avant intégration. Accès initial avait affiché anciennes interfaces, cause non établie. Création projet, WhatsApp, confirmation et suppression nouvelle UI restent à valider. Aucun changement de code ni données dans cette étape.
