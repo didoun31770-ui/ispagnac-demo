@@ -45,7 +45,23 @@ service cloud.firestore {
     && dateStamp(request.resource.data.start) >= parisToday()
     && request.resource.data.start < request.resource.data.end
     && request.resource.data.createdAt == request.time;
-   allow update, delete: if false;
+   allow update: if false;
+   allow delete: if member() && resource.data.ownerUid == request.auth.uid
+    && dateStamp(resource.data.start) >= parisToday();
+  }
+  match /stayProjects/{id} {
+   allow read: if member();
+   allow create: if member()
+    && request.resource.data.keys().hasAll(['ownerUid','start','end','createdAt'])
+    && request.resource.data.keys().hasOnly(['ownerUid','start','end','createdAt'])
+    && request.resource.data.ownerUid == request.auth.uid
+    && civilDate(request.resource.data.start)
+    && civilDate(request.resource.data.end)
+    && dateStamp(request.resource.data.start) >= parisToday()
+    && request.resource.data.start < request.resource.data.end
+    && request.resource.data.createdAt == request.time;
+   allow update: if false;
+   allow delete: if member() && resource.data.ownerUid == request.auth.uid;
   }
   match /sharingRequests/{id} {
    allow read: if member() && (resource.data.requesterUid == request.auth.uid || resource.data.recipientUid == request.auth.uid);
