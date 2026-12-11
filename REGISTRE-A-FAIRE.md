@@ -571,3 +571,7 @@ Capture second compte : demandes 14–16 et 12–13 acceptées, séjours corresp
 
 ### 11/12/2026 — clôture des essais de partage
 Sylvain confirme avoir refait le scénario de refus après une erreur de manipulation et valide le résultat. Il demande explicitement de ne pas répéter le test. Clôture de la campagne nominale à deux comptes sur validation utilisateur ; blocage après refus non observé indépendamment par l'assistant. Priorité suivante : intégration du calendrier collaboratif dans l'interface principale, simplicité familiale, prénoms et liaison Sorties. Nettoyage des données de test à prévoir. Aucun changement de code ni de règles.
+
+
+### UX-FAM-001 — Simplification du parcours familial
+Priorité haute — à concevoir et valider. Sylvain juge le prototype technique peu pratique et craint une faible adoption familiale. Propositions non encore validées : session persistante, calendrier avec prénoms, déclaration en deux dates et une action, partage simple, confirmation automatique après accord requis (faisabilité et sécurité à étudier, sans supposer un backend payant). Préserver le moteur validé et les règles de sécurité. Aucun changement applicatif.
