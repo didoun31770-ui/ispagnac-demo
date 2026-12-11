@@ -615,3 +615,7 @@ Commit 57f6642 : collection stayProjects séparée, lecture membres actifs, cré
 
 ### UX-FAM-008 — moteur simplifié indépendant
 CI 48873173103 verte pour règles candidates et 16 assertions ajoutées. Commit fec8baf : js/firebase-family-stays.js, lecture projets/confirmés, filtrage périodes terminées, conflits autres auteurs, création projet, confirmation directe avec accord client si conflit, transaction de conversion vérifiant auteur et dates, annulation propriétaire. Ancien moteur intact. Contrôle anti-Base64 du nouveau fichier effectué ; CI et tests unitaires ciblés à vérifier/ajouter. Limites : accord déclaratif client, concurrence entre lectures et créations possible (convention familiale), double clic création directe/projet à protéger dans UI ; pas de déploiement règles ni intégration UI. Prochaine étape prénoms, messages WhatsApp et interface.
+
+
+### UX-FAM-009 — messages WhatsApp contextuels
+CI 48873389531 verte pour moteur simplifié (suite existante). Commits a42dfd5, 27f5cd0, 9055b33 : js/family-whatsapp.js, 9 assertions et intégration CI. Génération prénom(s), dates, intersection, statut projet/confirmé, repli si prénom inconnu, lien wa.me texte encodé. Tests nouveaux à vérifier. Pas d'envoi automatique ni ciblage groupe. Contrôle anti-images encodées du module effectué ; test Node utilise data:text/javascript uniquement pour importer du code de test, aucune ressource graphique. Prénoms Firestore et interface restent à intégrer. Aucun déploiement Firebase.
