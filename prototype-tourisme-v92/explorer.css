@@ -5,3 +5,18 @@
 body.embedded-explorer, .embedded-explorer .toolbar,.embedded-explorer .views{background:var(--explorer-bg,#f4f1eb);color:var(--explorer-ink,#2f414f)}.embedded-explorer #explorerSources button[aria-pressed=true],.embedded-explorer .views button[aria-pressed=true]{background:var(--explorer-main,#465b6b);color:var(--explorer-on-main,white)}.embedded-explorer #explorerSources button[aria-pressed=false],.embedded-explorer .views button[aria-pressed=false],.embedded-explorer #others,.embedded-explorer #results .item{background:var(--explorer-surface,white);color:var(--explorer-ink,#2f414f)}
 
 #agendaPeriods{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px}#agendaPeriods select{grid-column:1/-1}#agendaPeriods input,#agendaPeriods select{min-width:0;width:100%;margin:0;font-size:13px}.event-date{display:block;font-weight:bold;font-size:13px;color:var(--explorer-ink,#465b6b)}
+
+/* Host palette: semantic map and member colors remain independent. */
+html:has(body.embedded-explorer){background:var(--explorer-bg)}
+body.embedded-explorer{--host-main:var(--explorer-main,#465b6b);--host-surface:var(--explorer-surface,#fff);--host-ink:var(--explorer-ink,#2f414f)}
+.embedded-explorer :is(.toolbar,.views,#agendaPeriods,#filterPanel,#searchPanel,#others,#settings,#detail,#results .item){background:var(--host-surface)!important;color:var(--host-ink)!important}
+.embedded-explorer :is(.toolbar,.views,#explorerSources,#agendaPeriods,#filterPanel,#searchPanel,#others) :is(button,select,input:not([type=checkbox])){background:var(--host-surface)!important;color:var(--host-ink)!important;border-color:var(--host-main)!important}
+.embedded-explorer :is(.toolbar,.views,#explorerSources,#filterPanel,#others) button:is([aria-pressed=true],[aria-expanded=true]){background:var(--host-main)!important;color:var(--explorer-on-main,#fff)!important}
+.embedded-explorer #favoriteToggle[aria-pressed=true]{color:#b83242!important;background:#f9e5e5!important}
+.embedded-explorer #detail .detail-header{background:var(--host-main)!important;color:var(--explorer-on-main,#fff)!important}
+.embedded-explorer #detail :is(.detail-actions>*,a){color:var(--host-ink)!important}
+.embedded-explorer #results .star[aria-pressed=false]{color:var(--host-main)!important}
+.embedded-explorer #agendaPeriods{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:3px}
+.embedded-explorer #agendaPeriods select{grid-column:auto;grid-row:1}
+.embedded-explorer #agendaPeriods input{grid-row:2}
+.embedded-explorer #agendaPeriods :is(select,input){min-height:36px;padding:4px}
