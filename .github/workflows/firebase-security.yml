@@ -5,6 +5,7 @@ on:
       - 'firestore.calendar-proposed.rules'
       - 'js/calendar-dates.js'
       - 'js/sharing-confirmation.js'
+      - 'js/firebase-*.js'
       - 'tests/*.test.mjs'
       - 'tests/firestore-emulator/**'
       - '.github/workflows/firebase-security.yml'
@@ -23,6 +24,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Check collaborative modules
+        run: |
+          for f in js/firebase-*.js js/calendar-dates.js js/sharing-confirmation.js; do
+            node --input-type=module --check < "$f"
+            if grep -Ei 'data:image/|base64,' "$f"; then exit 1; fi
+          done
       - run: node tests/calendar-dates.test.mjs
       - run: node tests/sharing-confirmation.test.mjs
       - working-directory: tests/firestore-emulator
