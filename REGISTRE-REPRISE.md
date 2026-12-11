@@ -698,3 +698,7 @@ CI connexion 48876742146 réussie. Commits 0cef973, 0d3c0f2, 4e8d2a0 : garde de 
 
 ### UX-FAM-021 — économie lectures et doublons identiques
 CI 48877232861 et 48877253474 réussies. Commits f65d5bf et 9c4cb61 : requêtes Firestore filtrées end > date Paris, identifiant déterministe UID+arrivée+départ par collection et transaction création sans écrasement, actualisation au retour au premier plan si dernière lecture >60s, sans polling. Préserve anciens documents. Limites : protège doublons identiques dans même collection via nouveau client, pas chevauchements distincts ni création projet/confirmé simultanée entre collections ; règles historiques restent compatibles. Tests ciblés concurrence et requêtes, CI récente, validation navigateur, publication et bascule restent à faire. Anti-images encodées vérifié sur modifications. Ne pas supprimer historique.
+
+
+### UX-FAM-022 — feu vert CI avant publication candidate
+CI 48877280175, 48877462017, 48877485774 terminées avec succès. Règles candidates firestore.calendar-proposed.rules blob b0bdbfb5d6a97ac303afb75619baff9502966bc7 à publier manuellement dans Firebase ispagnac-famille après sauvegarde des règles actuellement actives. Aucun déploiement effectué. Tester profil et calendrier via pages indépendantes avant bascule principale ; tests concurrence ciblés et validation mobile restent ouverts. Ne pas remplacer par firestore.rules initial.
