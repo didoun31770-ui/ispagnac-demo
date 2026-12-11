@@ -1,0 +1,50 @@
+import {observeIdentity} from "./firebase-auth.js";
+import {readFamilyProfiles,palette} from "./firebase-family-profiles.js";
+import {readCalendar,findConflicts,createProject,confirmStay,cancelStay} from "./firebase-family-stays.js";
+import {buildStayMessage,whatsappLink} from "./family-whatsapp.js";
+import {monthWeeks,weekBands,selectDate,ownOverlap} from "./family-calendar-layout.js";
+import {validInterval} from "./calendar-dates.js";
+const $=id=>document.getElementById(id);
+const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const fmt=d=>new Date(d+"T12:00:00Z").toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+let user=null,entries=[],names=Object.create(null),start="",end="",projectId=null,busy=false,revision=0,ready=false;
+let month=new Date(today()+"T12:00:00Z");month.setUTCDate(1);
+const name=uid=>names[uid]||"Membre de la famille";
+const status=s=>$("status").textContent=s;
+function button(label,fn){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;return b}
+function render(){
+ $("month").textContent=month.toLocaleDateString("fr-FR",{month:"long",year:"numeric",timeZone:"UTC"});
+ const root=$("days");root.replaceChildren();
+ const headings=document.createElement("div");headings.className="week";
+ for(const day of ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"]){const x=document.createElement("span");x.textContent=day;headings.append(x)}root.append(headings);
+ for(const week of monthWeeks(month.getUTCFullYear(),month.getUTCMonth())){
+  const row=document.createElement("div");row.className="week";
+  week.forEach((d,i)=>{const b=button(String(d.day),()=>{({start,end}=selectDate(start,end,d.date));projectId=null;$("agreed").checked=false;render()});b.style.gridColumn=String(i+1);b.style.gridRow="1";b.disabled=!d.inMonth||d.date<today()||busy;b.className="date";if(d.date===start||d.date===end||(start&&end&&d.date>start&&d.date<end))b.classList.add("selected");b.setAttribute("aria-label",fmt(d.date));row.append(b)});
+  for(const band of weekBands(week,entries)){const e=band.entry,b=document.createElement("span");b.className="stay-band "+e.status;b.style.gridColumn=(band.first+1)+" / "+(band.last+2);b.style.gridRow=String(band.lane+2);b.textContent=name(e.ownerUid);b.title=name(e.ownerUid)+" : "+fmt(e.start)+" — "+fmt(e.end)+(e.status==="project"?" (en discussion)":" (confirmé)");row.append(b)}
+  root.append(row);
+ }
+ const valid=validInterval(start,end),conflicts=valid?findConflicts(entries,user.uid,start,end):[],own=valid&&ownOverlap(entries,user.uid,start,end,projectId);
+ $("selection").textContent=start?"Arrivée : "+fmt(start)+(end?" · Départ : "+fmt(end):" · Choisis ton départ"):"Choisis ton arrivée.";
+ $("conflicts").replaceChildren();
+ for(const e of conflicts){const p=document.createElement("p");p.textContent=name(e.ownerUid)+" : "+fmt(e.start)+" — "+fmt(e.end)+(e.status==="project"?" (en discussion)":" (confirmé)");$("conflicts").append(p)}
+ if(own){const p=document.createElement("p");p.textContent="Tu as déjà un séjour sur cette période. Retrouve-le dans Mes séjours."; $("conflicts").append(p)}
+ $("agreement").hidden=!conflicts.length;
+ $("submit").disabled=!ready||busy||!valid||own||(conflicts.length>0&&!$("agreed").checked);
+ $("share").disabled=!ready||busy||!valid||own;
+ for(const id of ["prev","next","clear","refresh"])$(id).disabled=busy;
+ $("stays").replaceChildren();$("mine").replaceChildren();
+ for(const e of entries){const a=document.createElement("article");a.textContent=name(e.ownerUid)+" · "+fmt(e.start)+" — "+fmt(e.end)+" · "+(e.status==="project"?"En discussion":"Confirmé");$("stays").append(a);
+ if(e.ownerUid===user.uid){const m=a.cloneNode(true);if(e.status==="project"&&e.start>=today()){const b=button("Confirmer ce projet",()=>{start=e.start;end=e.end;projectId=e.id;$("agreed").checked=false;month=new Date(start+"T12:00:00Z");month.setUTCDate(1);render();$("selection").scrollIntoView({block:"center"})});b.disabled=busy;m.append(b)}
+ if(e.status==="project"||e.start>=today()){const b=button("Supprimer",()=>{if(confirm("Supprimer ce séjour ?"))run(async()=>{await cancelStay(user,e);await refresh();status("Séjour supprimé.")})});b.disabled=busy;m.append(b)}$("mine").append(m)}}
+ if(!$("stays").children.length)$("stays").textContent="Aucun séjour prévu.";
+ if(!$("mine").children.length)$("mine").textContent="Aucun séjour personnel prévu.";
+}
+async function refresh(){const identity=user,rev=revision;const [data,profiles]=await Promise.all([readCalendar(identity),readFamilyProfiles(identity)]);if(rev!==revision)return;entries=data;names=Object.create(null);for(const p of profiles.profiles)names[p.uid]=p.firstName;const own=profiles.profiles.find(p=>p.uid===identity.uid);ready=!!own?.firstName&&Object.hasOwn(palette,own.color);$("profileRequired").hidden=ready;render()}
+async function run(action){if(busy||!user)return;busy=true;const rev=revision;render();try{await action()}catch(e){if(rev===revision)status("Action impossible : "+(e.message||"réessaie."))}finally{busy=false;if(user&&rev===revision)render()}}
+function clear(){start=end="";projectId=null;$("agreed").checked=false;render()}
+$("prev").onclick=()=>{month.setUTCMonth(month.getUTCMonth()-1);render()};
+$("next").onclick=()=>{month.setUTCMonth(month.getUTCMonth()+1);render()};
+$("clear").onclick=clear;$("agreed").onchange=render;$("refresh").onclick=()=>run(refresh);
+$("submit").onclick=()=>run(async()=>{const result=await confirmStay(user,start,end,{agreed:$("agreed").checked,projectId});if(!result.created){await refresh();$("agreed").checked=false;status("Des séjours se chevauchent. Vérifie les accords.");return}clear();await refresh();status("Ton séjour est confirmé !")});
+$("share").onclick=()=>run(async()=>{await refresh();if(!ready||ownOverlap(entries,user.uid,start,end,projectId))throw Error("Vérifie ton profil et tes séjours.");const message=buildStayMessage({name:name(user.uid),uid:user.uid,start,end,entries,names});if(!projectId)projectId=await createProject(user,start,end);$("whatsapp").href=whatsappLink(message);$("whatsapp").hidden=false;clear();await refresh();status("Projet enregistré. Ouvre WhatsApp, choisis le groupe familial et envoie ton message.")});
+observeIdentity(async identity=>{const rev=++revision;user=identity;ready=false;entries=[];start=end="";projectId=null;$("family").hidden=true;$("login").hidden=!!identity;$("whatsapp").hidden=true;if(!identity){status("Connecte-toi pour accéder aux séjours.");return}try{await refresh();if(rev!==revision)return;$("family").hidden=false;status("")}catch{if(rev===revision)status("Calendrier indisponible. Vérifie ton accès familial.")}});
