@@ -746,3 +746,7 @@ Utilisateur valide maquette. Commits a7c886b, 0a25262, f64420e : cellules 44px a
 
 ### UX-FAM-033 — fusion visuelle des cellules
 Utilisateur valide principe après capture V5 compacte (CI 48884965878 réussie). JS 7c1e06f : fusion par semaine uniquement lorsque occupants et statuts identiques, pour ne pas masquer les chevauchements partiels ; libellé centré sur groupe, boutons dates indépendants. CSS jointures et ressources v6. Aucun changement Firebase. Contrôle anti-images encodées effectué ; CI et validation mobile à vérifier, notamment bordures mixtes et noms longs. Ancienne version récupérable par historique Git.
+
+
+### UX-FAM-034 — observation mobile V6
+Capture Android 23h09 : cellules fusionnées 14–15 décembre (deux occupants) et 23–26 décembre (projet Sylvain, départ présumé 27), bordure ambre et prénom centré, accordéon ouvert. Rendu visuel constaté, sélection individuelle et envoi WhatsApp non encore validés. Optimisation future : message de succès temporaire, accès WhatsApp compact et libellés des profils manquants. Aucun changement applicatif ni données.
