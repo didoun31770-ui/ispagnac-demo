@@ -462,3 +462,6 @@ Captures utilisateur à 13:21–13:22 : sélection compte Google puis retour à 
 
 ### 11/12/2026 — validation Firestore et première habilitation
 Captures utilisateur : règles restrictives publiées, résultat sans habilitation à 13:33, création manuelle members/{uid} avec active boolean true, puis écran « Membre familial habilité » à 17:54. Lecture serveur Firestore et habilitation du premier compte validées. Région europe-west9 confirmée par console. Aucun UID ni e-mail enregistré dans GitHub. Tests négatifs multi-comptes, écritures interdites, calendrier partagé et sauvegarde restent à réaliser. Prochaine étape : modèle séjours, règles et tests avant activation, conserver V1.10.36 et données locales.
+
+### Calendrier — socle de lecture isolé
+js/firebase-calendar.js : lecture serveur des séjours après contrôle d'habilitation ; js/calendar-dates.js : dates civiles ISO, départ strictement après arrivée, intervalles semi-ouverts (départ et arrivée le même jour ne se chevauchent pas, convention technique à confirmer pour l'affichage familial). Collections stays et sharingRequests prévues. Aucun accès distant activé, règles actuellement fermées, aucune écriture ni modification du calendrier local. Tests unitaires et intégration à réaliser.
