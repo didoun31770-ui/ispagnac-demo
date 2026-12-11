@@ -400,3 +400,9 @@ Firebase Firestore Spark retenu pour le registre familial ; Supabase écarté po
 ### COLLAB-002 / DOC-001 — 11/12/2026 — décisions validées, réalisation en attente
 Firebase Firestore Spark retenu par Sylvain ; Supabase écarté pour mise en veille. Aucun projet Firebase créé ou connecté confirmé. Calendrier partagé prioritaire COLLAB-001, dates occupées grisées mais sélectionnables, demandes de partage simples, aucune heure ni verrouillage hôtelier. Sélecteur Sorties : tous les séjours familiaux. DOC-001 : créer et maintenir un dossier technique permanent, puis livrer un PDF final illustré : architecture, GitHub Pages, DATAtourisme mutualisé, Firebase, droits, stockage, coûts, sauvegardes, restauration, migration, maintenance et liens. Vérifier PR27 V1.10.36 (conflit documentaire traité sur branche, commit 1158d146d4a5548f8b6294f9be06f1335105ffa0), CI et fusion avant modifications. Vérifier aussi consommation effective du snapshot touristique distant. 
 Prompt de reprise : Reprendre didoun31770-ui/ispagnac-demo, lire intégralement les deux registres et vérifier le dépôt et PR27. Priorité Firebase Spark et calendrier familial partagé selon COLLAB-001/002 ; créer dossier technique DOC-001. Préserver données locales, versions, ressources séparées, tests et liens CI. Aucun abonnement payant sans autorisation.
+
+### UI-REV-005-W — V1.10.36
+Déploiement automatique des sous-critères Sorties : CI portail 48734022212 et tourisme 48734028635 réussies sur la PR27 initiale. Conflit documentaire résolu en conservant COLLAB-001 ; nouvelle validation en attente.
+
+### DEV-001 — Limitation des branches (règle validée)
+Une seule branche de développement active lorsque nécessaire ; petites corrections contrôlées directement sur main. Préserver les versions par historique Git, éviter les branches redondantes. PR27 : réconciliation documentaire, fusion et CI encore à vérifier.
