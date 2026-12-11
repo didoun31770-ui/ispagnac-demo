@@ -55,6 +55,8 @@ jobs:
               js = Path(f'js/{page}.js').read_text()
               css = Path(f'css/{page}.css').read_text()
               for asset in re.findall(r'(?:src|href)="([^"]+)"', html):
+                  assert Path(asset.split('?')[0].split('#')[0]).is_file(), asset
+              for asset in re.findall(r'\.src="(images/[^"\n]+)"', js):
                   assert Path(asset).is_file(), asset
               ids = re.findall(r'id="([^"]+)"', html)
               assert len(ids) == len(set(ids))
