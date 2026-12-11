@@ -1,6 +1,8 @@
 import { app } from "./firebase-config.js";
 import { checkMembership } from "./firebase-members.js";
 import { getFirestore, collection, getDocsFromServer, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import { readMySharingRequests } from "./firebase-sharing.js";
+import { confirmationEvidence } from "./sharing-confirmation.js";
 import { validInterval, overlaps } from "./calendar-dates.js";
 const db=getFirestore(app);
 export async function readFamilyStays(user){
@@ -20,7 +22,12 @@ export async function prepareStay(user,start,end){
 }
 export async function createFamilyStay(user,start,end){
  const conflicts=await prepareStay(user,start,end);
- if(conflicts.length)return {created:false,conflicts};
+ if(conflicts.length){
+  const {sent}=await readMySharingRequests(user);
+  const decision=confirmationEvidence(conflicts,sent,user.uid,start,end);
+  if(!decision.ready)return {created:false,conflicts,decisions:decision.decisions};
+ }
+ // Family convention checked by the client; not a server authorization boundary.
  const ref=await addDoc(collection(db,"stays"),{ownerUid:user.uid,start,end,createdAt:serverTimestamp()});
  return {created:true,id:ref.id};
 }
