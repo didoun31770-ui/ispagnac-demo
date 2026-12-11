@@ -34,8 +34,10 @@ function render(){
  for(const day of ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"]){const x=document.createElement("span");x.textContent=day;headings.append(x)}root.append(headings);
  for(const week of monthWeeks(month.getUTCFullYear(),month.getUTCMonth())){
   const row=document.createElement("div");row.className="week";
+  const daily=week.map(d=>d.inMonth?entries.filter(e=>e.start<=d.date&&d.date<e.end):[]);
+  const keys=daily.map(es=>JSON.stringify(es.map(e=>[e.ownerUid,e.status]).sort()));
   week.forEach((d,i)=>{
-   const active=d.inMonth?entries.filter(e=>e.start<=d.date&&d.date<e.end):[];
+   const active=daily[i];
    const people=[...new Set(active.map(e=>e.ownerUid))];
    const label=people.length===1?name(people[0]):people.length?people.length+" pers.":"";
    const detail=active.map(e=>name(e.ownerUid)+" · "+(e.status==="project"?"En discussion":"Confirmé")).join(" ; ");
@@ -45,8 +47,10 @@ function render(){
    if(active.some(e=>e.status==="project"))cell.classList.add("project");
    if(d.date===start||d.date===end||(start&&end&&d.date>start&&d.date<end))cell.classList.add("selected");
    const number=document.createElement("span");number.className="date-number";number.textContent=d.day;cell.append(number);
-   const person=document.createElement("span");person.className="date-person";person.textContent=label;cell.append(person);
+   const person=document.createElement("span");person.className="date-person";person.textContent=active.length?"":label;cell.append(person);
    cell.setAttribute("aria-label",fmt(d.date)+(detail?" : "+detail:""));cell.title=detail;row.append(cell);
+   if(active.length){const left=i>0&&keys[i-1]===keys[i],right=i<6&&keys[i+1]===keys[i];if(left)cell.classList.add("join-left");if(right)cell.classList.add("join-right");if(!left){let last=i;while(last<6&&keys[last+1]===keys[i])last++;const caption=document.createElement("span");caption.className="merged-name";caption.style.gridColumn=(i+1)+" / "+(last+2);caption.textContent=people.length===1?(names[people[0]]||"Membre"):last>i?people.map(uid=>names[uid]||"Membre").join(" + "):label;row.append(caption);}}
+   cell.style.gridColumn=String(i+1);cell.style.gridRow="1";
   });
   root.append(row);
  }
