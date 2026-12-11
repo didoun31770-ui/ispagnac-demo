@@ -619,3 +619,7 @@ CI 48873173103 verte pour règles candidates et 16 assertions ajoutées. Commit 
 
 ### UX-FAM-009 — messages WhatsApp contextuels
 CI 48873389531 verte pour moteur simplifié (suite existante). Commits a42dfd5, 27f5cd0, 9055b33 : js/family-whatsapp.js, 9 assertions et intégration CI. Génération prénom(s), dates, intersection, statut projet/confirmé, repli si prénom inconnu, lien wa.me texte encodé. Tests nouveaux à vérifier. Pas d'envoi automatique ni ciblage groupe. Contrôle anti-images encodées du module effectué ; test Node utilise data:text/javascript uniquement pour importer du code de test, aucune ressource graphique. Prénoms Firestore et interface restent à intégrer. Aucun déploiement Firebase.
+
+
+### UX-FAM-010 — prénoms familiaux
+Commits a6382eb, d7c20a3, 84f1198 : collection familyProfiles/{uid} contenant uniquement firstName, lecture membres actifs vérifiés, écritures administrateur via console uniquement ; module firebase-family-profiles.js et sept assertions sécurité. Ne pas y stocker emails ou autres données privées (lecture du document entier). Les profils réels restent à créer dans Firebase après publication des règles ; prévoir procédure d'inscription/révocation dans dossier technique. CI WhatsApp 48873611732 en cours lors du contrôle ; nouveaux tests profils à vérifier. Interface non modifiée. Choix technique : attribution des prénoms par administrateur, à valider utilisateur.
