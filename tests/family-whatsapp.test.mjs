@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const dates=await readFile(new URL("../js/calendar-dates.js",import.meta.url),"utf8");
+const dateUrl="data:text/javascript,"+encodeURIComponent(dates);
+const source=(await readFile(new URL("../js/family-whatsapp.js",import.meta.url),"utf8")).replace("./calendar-dates.js",dateUrl);
+const {buildStayMessage,whatsappLink}=await import("data:text/javascript,"+encodeURIComponent(source));
+const base={name:"Harry",uid:"h",start:"2027-06-10",end:"2027-06-20",names:{c:"Cathy",b:"Bruno"}};
+const c={ownerUid:"c",start:"2027-06-14",end:"2027-06-17",status:"confirmed"};
+assert.match(buildStayMessage(base),/Salut la famille/);
+assert.match(buildStayMessage({...base,entries:[c]}),/Salut Cathy/);
+assert.match(buildStayMessage({...base,entries:[c]}),/14 juin 2027 au 17 juin 2027/);
+assert.match(buildStayMessage({...base,entries:[{...c,status:"project"}]}),/envisage/);
+assert.match(buildStayMessage({...base,entries:[c,{...c,ownerUid:"b"}]}),/Cathy et Bruno/);
+assert.match(buildStayMessage({...base,entries:[{...c,start:"2027-06-20",end:"2027-06-21"}]}),/Salut la famille/);
+assert.match(buildStayMessage({...base,entries:[{...c,ownerUid:"h"}]}),/Salut la famille/);
+assert.equal(new URL(whatsappLink("Salut !")).searchParams.get("text"),"Salut !");
+assert.throws(()=>buildStayMessage({...base,end:base.start}));
+console.log("9 assertions WhatsApp");
