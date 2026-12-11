@@ -14,6 +14,10 @@ on:
       - 'js/connexion.js'
       - 'css/connexion.css'
       - 'js/appearance.js'
+      - 'sejours-famille.html'
+      - 'css/sejours-famille.css'
+      - 'js/sejours-famille.js'
+      - 'js/family-calendar-layout.js'
       - 'profil-famille.html'
       - 'css/profil-famille.css'
       - 'js/profil-famille.js'
@@ -37,7 +41,7 @@ jobs:
           java-version: '21'
       - name: Check collaborative modules
         run: |
-          for f in js/family-whatsapp.js js/firebase-*.js js/calendar-dates.js js/sharing-confirmation.js js/calendrier-famille.js js/profil-famille.js js/connexion.js js/appearance.js; do
+          for f in js/family-whatsapp.js js/firebase-*.js js/calendar-dates.js js/sharing-confirmation.js js/calendrier-famille.js js/profil-famille.js js/connexion.js js/appearance.js js/sejours-famille.js js/family-calendar-layout.js; do
             node --input-type=module --check < "$f"
             if grep -Ei 'data:image/|base64,' "$f"; then exit 1; fi
           done
@@ -46,7 +50,7 @@ jobs:
           python3 - <<'PY'
           import re
           from pathlib import Path
-          for page in ['calendrier-famille','profil-famille']:
+          for page in ['calendrier-famille','profil-famille','sejours-famille']:
               html = Path(f'{page}.html').read_text()
               js = Path(f'js/{page}.js').read_text()
               css = Path(f'css/{page}.css').read_text()
@@ -58,6 +62,7 @@ jobs:
                   assert key in ids, key
               assert not re.search(r'data:image/|base64,', html+js+css, re.I)
           PY
+      - run: node tests/family-calendar-layout.test.mjs
       - run: node tests/family-whatsapp.test.mjs
       - run: node tests/calendar-dates.test.mjs
       - run: node tests/sharing-confirmation.test.mjs
