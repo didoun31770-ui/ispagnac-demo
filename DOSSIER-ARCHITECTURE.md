@@ -21,3 +21,6 @@ Captures utilisateur : règles restrictives publiées, résultat sans habilitati
 
 ### Calendrier — socle de lecture isolé
 js/firebase-calendar.js : lecture serveur des séjours après contrôle d'habilitation ; js/calendar-dates.js : dates civiles ISO, départ strictement après arrivée, intervalles semi-ouverts (départ et arrivée le même jour ne se chevauchent pas, convention technique à confirmer pour l'affichage familial). Collections stays et sharingRequests prévues. Aucun accès distant activé, règles actuellement fermées, aucune écriture ni modification du calendrier local. Tests unitaires et intégration à réaliser.
+
+### Convention calendrier — validation utilisateur 11/12/2026
+Intervalles semi-ouverts [arrivée, départ) validés explicitement : départ et arrivée le même jour ne constituent pas un chevauchement. Appliquer à l'affichage des occupations, aux demandes de partage et à la détection des séjours simultanés. Tests fonctionnels encore à réaliser.
