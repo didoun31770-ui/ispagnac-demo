@@ -453,3 +453,6 @@ Modules js/firebase-config.js et js/firebase-auth.js ajoutés sans activation da
 
 ### COLLAB-002 / DOC-001 — écran de connexion isolé
 connexion.html, css/connexion.css, js/connexion.js et DOSSIER-ARCHITECTURE.md ajoutés. Test Google/email avec comptes existants, sans création de compte ni accès Firestore. Portail V1.10.36 inchangé. Tests navigateur, habilitations, règles et calendrier restent à faire.
+
+### Habilitations — étape préparatoire
+firestore.rules : lecture individuelle de members/{uid} par identité vérifiée uniquement ; toutes écritures clientes et autres accès interdits. Administration via console Firebase. js/firebase-members.js vérifie active===true directement sur serveur, sans cache. Écran de test affiche le résultat. Règles à publier manuellement, document membre à créer après identification UID, tests réels en attente. Aucun calendrier distant activé.

@@ -9,3 +9,6 @@ Habilitations UID administrées, règles refus par défaut, tests multi-utilisat
 - https://console.firebase.google.com/project/ispagnac-famille/overview
 - https://github.com/didoun31770-ui/ispagnac-demo
 - https://didoun31770-ui.github.io/ispagnac-demo/
+
+### Habilitations — étape préparatoire
+firestore.rules : lecture individuelle de members/{uid} par identité vérifiée uniquement ; toutes écritures clientes et autres accès interdits. Administration via console Firebase. js/firebase-members.js vérifie active===true directement sur serveur, sans cache. Écran de test affiche le résultat. Règles à publier manuellement, document membre à créer après identification UID, tests réels en attente. Aucun calendrier distant activé.
