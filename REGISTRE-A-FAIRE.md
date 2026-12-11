@@ -523,3 +523,7 @@ CI 48847633867 success (91 contrôles programmés). Prototype isolé calendrier-
 
 ### COLLAB-001 — intégrité écran candidat
 cfaff39 étend CI aux trois fichiers calendrier-famille : syntaxe JS, ressources locales, identifiants DOM statiques, anti-Base64, non-régression des 91 scénarios. Résultat à vérifier. Prochaine étape : autorisation explicite de publier les règles candidates dans Firebase Console, puis essai réel. Aucun changement de règles production effectué.
+
+
+### Validation écran candidat
+CI 48851358528 terminée success : contrôles statiques écran et 91 scénarios programmés. En attente de publication manuelle des règles candidates par Sylvain dans Firebase Console. Aucun déploiement Firestore confirmé ; conserver firestore.rules comme référence de retour arrière.
