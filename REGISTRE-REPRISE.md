@@ -422,3 +422,7 @@ V1.10.35 candidate PR26 : séparation explicite type Event dans Explorer/Sorties
 - Workflow portail corrigé : version dynamique, navigation Explorer/Agenda actualisée, annulation des exécutions obsolètes. Tests portail 48732637583 et tourisme 48732646132 réussis.
 - PR #26 fusionnée : 7a09e1e3f64327c39c80fe5680aba1dece76376e. Déploiement Pages et validation smartphone restant à vérifier.
 - Restent ouverts : pictogrammes favoris, historique événements, photothèque et synchronisation familiale, fraîcheur réelle des données, ergonomie fine des catégories. Ne pas considérer ces travaux comme livrés.
+
+
+### COLLAB-001 — P0 — cadrage validé le 11/12/2026, réalisation en attente
+Le calendrier familial partagé est le socle du portail. Base centrale privée, identité et droits des membres, consultation des séjours de tous à l’ouverture et relecture avant enregistrement. Dates occupées grisées mais sélectionnables ; dates passées interdites ; distinguer demandes et confirmations ; afficher membres et dates communes, permettre demande de partage et réponse des concernés. Le sélecteur Sorties doit proposer tous les séjours accessibles, personnels et familiaux. Préserver les données locales et la version fonctionnelle. Définir les règles de départ/arrivée, capacité, conflits simultanés et accès hors ligne avant mise en production. Priorité avant finitions esthétiques. Aucun backend collaboratif livré à ce stade.
