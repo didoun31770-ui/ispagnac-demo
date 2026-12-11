@@ -706,3 +706,7 @@ CI 48877280175, 48877462017, 48877485774 terminées avec succès. Règles candid
 
 ### UX-FAM-023 — sauvegarde règles production avant publication
 Règles intégrales communiquées par utilisateur, archive backups/firestore-before-family-profiles-2026-12-11.rules (commit cf0c9951cb9f9762a29354bd54b5d5cce5d0083a), contenu concordant avec ancienne version. Publication candidate encore à effectuer manuellement ; aucune donnée modifiée.
+
+
+### UX-FAM-024 — publication Firebase
+Publication manuelle par utilisateur le 11/12/2026 vers 22h31, capture montrant disparition du bandeau modifications non publiées, aucune erreur visible. Vérification fonctionnelle production encore à effectuer via profil-famille.html puis sejours-famille.html. Anciennes règles archivées UX-FAM-023. Portail principal non basculé.
