@@ -563,3 +563,7 @@ Capture Android du second compte : séjour 14–16 décembre affiché Moi, deman
 
 ### 11/12/2026 21:14 — persistance validée
 Capture utilisateur après actualisation : trois séjours conservés, demande acceptée conservée. Parcours nominal complet validé visuellement. Prochain test : refus d'une demande distincte du 12 au 13 décembre, puis contrôle de non-création du séjour. Aucun changement de code ni de règles.
+
+
+### 11/12/2026 21:18 — essais complémentaires
+Capture second compte : demandes 14–16 et 12–13 acceptées, séjours correspondants affichés Moi ; demande 15–16 refusée. Transmission du refus validée visuellement, mais période refusée incluse dans un séjour déjà accepté : blocage indépendant après refus reste à vérifier sur 18–19 décembre. Aucun changement de code ni de règles.
