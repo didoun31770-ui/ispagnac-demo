@@ -503,3 +503,7 @@ CI 48846317815 et 48846426401 success (77 contrôles programmés). Dossier archi
 
 ### 11/12/2026 — arbitrage familial validé par Sylvain
 Solution familiale simple voire très simple explicitement validée. Abandon index occupation et verrouillage hôtelier. Convention de partage contrôlée côté application, habilitations et intégrité côté serveur ; contournement volontaire par membre habilité accepté comme limite. Commit 6927082 raccorde createFamilyStay aux accords exacts relus depuis Firestore ; sans accord requis, pas de création. CI et tests spécifiques adaptateur à vérifier ; intégration UI, identité participants et essais multiutilisateurs restent ouverts. Production inchangée.
+
+
+### COLLAB-001 — tests adaptateur calendrier
+61a76d3 ajoute huit scénarios avec Firestore simulé : libre, accord absent, accord participant, attente, dates incorrectes, tiers, second séjour sans accord, membre inactif. dfeaac5 raccorde les tests à CI (85 contrôles programmés). Résultats à vérifier ; essais Firebase réels et UI non réalisés. Production inchangée.
