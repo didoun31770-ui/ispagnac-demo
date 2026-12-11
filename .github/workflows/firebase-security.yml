@@ -21,6 +21,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: node tests/calendar-dates.test.mjs
+      - run: node tests/sharing-confirmation.test.mjs
       - working-directory: tests/firestore-emulator
         run: |
           cp ../../firestore.calendar-proposed.rules firestore.rules

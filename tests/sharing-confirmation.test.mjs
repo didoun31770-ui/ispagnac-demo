@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import vm from "node:vm";
+const load=async p=>readFile(new URL(p,import.meta.url),"utf8");
+const dates=(await load("../js/calendar-dates.js")).replace(/export function /g,"function ");
+const sharing=(await load("../js/sharing-confirmation.js")).replace(/^import .*;\n/m,"").replace(/export function /g,"function ");
+const decide=vm.runInNewContext(dates+"\n"+sharing+"\nsharingDecision");
+const start="2099-01-02",end="2099-01-04",uid="me";
+const stays=[{id:"a",ownerUid:"alice",start:"2099-01-01",end:"2099-01-05"},{id:"b",ownerUid:"bob",start,end}];
+const req=(stayId,recipientUid,status,extra={})=>({stayId,recipientUid,status,requesterUid:uid,start,end,...extra});
+const a=req("a","alice","accepted"),b=req("b","bob","accepted");
+const cases=[[[],[],true],[stays,[],false],[stays,[a],false],[stays,[a,b],true],[stays,[a,req("b","bob","pending")],false],[stays,[a,req("b","bob","declined")],false],[stays,[a,{...b,end:"2099-01-03"}],false],[stays,[a,{...b,requesterUid:"other"}],false],[stays,[a,b,req("b","bob","declined")],false]];
+for(const [s,r,expected] of cases)assert.equal(decide(s,r,uid,start,end).ready,expected);
+console.log("9 tests confirmation réussis");

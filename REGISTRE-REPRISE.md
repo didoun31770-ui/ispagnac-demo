@@ -498,3 +498,6 @@ CI push du commit ea51580ea10d931394de432b4742bbe03eefb93a : completed/success c
 
 ### Validation CI confidentialité — 11/12/2026
 Capture utilisateur : Firebase security candidate #4, commit 4b8100e6eb6a46a0fbc39a77f9c0ee71303d3d4d, main, succès 53 s, job emulator réussi 50 s. 45 contrôles validés selon statut global, logs détaillés non consultés. Confirmation des séjours partagés, concurrence et dates civiles serveur restent à traiter. Production inchangée.
+
+### Confirmation multi-membres — préparation
+Moteur pur sharingDecision : accord explicite pour chaque séjour tiers chevauchant, mêmes dates et identités, refus prioritaire en cas de réponses contradictoires (choix conservateur provisoire). 9 tests ajoutés au workflow. Aucun enregistrement définitif autorisé par ce module seul : transaction et règles serveur restent à développer. CI à confirmer. Production inchangée.
