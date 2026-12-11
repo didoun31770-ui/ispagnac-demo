@@ -570,3 +570,7 @@ Sylvain a publié manuellement les règles candidates dans la console ispagnac-f
 
 ### 11/12/2026 20:44 — premier accès réel
 Capture Android du calendrier candidat dans Chrome : « Calendrier familial actualisé », occupation du 11 au 16 décembre inclus. Lecture Firestore et habilitation validées visuellement. PWA installée ouvre encore ancien calendrier local ; accès direct Chrome fonctionnel. Écriture réelle et partage restent à tester. Prévoir nettoyage des séjours de test via console (suppression client interdite).
+
+
+### 11/12/2026 20:45 — écriture réelle validée
+Capture Android : nouveau séjour Moi du 18 au 19 décembre 2026, 18 grisé, 19 libre ; ancien séjour du 11 au 17 toujours présent. Création et relecture réelle validées visuellement. Persistance après fermeture à vérifier, puis partage avec second compte habilité. Nettoyage du séjour test 18–19 via console à prévoir.
