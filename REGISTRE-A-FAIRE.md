@@ -575,3 +575,7 @@ Sylvain confirme avoir refait le scénario de refus après une erreur de manipul
 
 ### UX-FAM-001 — Simplification du parcours familial
 Priorité haute — à concevoir et valider. Sylvain juge le prototype technique peu pratique et craint une faible adoption familiale. Propositions non encore validées : session persistante, calendrier avec prénoms, déclaration en deux dates et une action, partage simple, confirmation automatique après accord requis (faisabilité et sécurité à étudier, sans supposer un backend payant). Préserver le moteur validé et les règles de sécurité. Aucun changement applicatif.
+
+
+### UX-FAM-002 — 11/12/2026 — priorité à la déclaration de présence
+Sylvain souligne la rareté des chevauchements, souvent réglés par WhatsApp, et le risque de non-adoption d'un parcours institutionnel. Conserver le moteur testé mais simplifier radicalement l'interface. Proposition à valider : action Je viens sur dates libres ; en cas de chevauchement, afficher les présents, proposer WhatsApp ou demande intégrée, et permettre une déclaration directe si accord déjà obtenu hors portail. Cette dernière option modifie la convention antérieure et nécessite validation explicite avant développement. Ne pas modifier les règles ni le moteur à ce stade. Priorité haute.
