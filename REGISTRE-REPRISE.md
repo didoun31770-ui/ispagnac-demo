@@ -754,3 +754,7 @@ Capture Android 23h09 : cellules fusionnées 14–15 décembre (deux occupants) 
 
 ### UX-FAM-035 — WhatsApp validé utilisateur
 Sylvain confirme avoir déjà testé WhatsApp avec succès. Ne pas répéter ce test. CI V6 48885733777 réussie. Prochaines étapes : notification compacte, bouton WhatsApp, intégration au portail principal après contrôles. Aucun changement de code ni de données dans cette étape.
+
+
+### UX-FAM-036 — optimisations V7 réalisées
+Notifications succès fixes 4 secondes (projet, confirmation, suppression), erreurs persistantes, bouton WhatsApp compact vert et SVG séparé. Commits 6e1817c, cf39888, c0c0f7f, ec219b7. Ressources v7, absence images encodées contrôlée avant commits. CI et rendu mobile à vérifier. Aucune modification Firebase ni du texte WhatsApp déjà validé. Intégration portail principal encore à faire.
