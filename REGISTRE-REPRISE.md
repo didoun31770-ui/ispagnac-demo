@@ -674,3 +674,7 @@ Validation explicite de l'ensemble des propositions UX-FAM-011 à 013, notamment
 
 ### UX-FAM-015 — profils autonomes et couleurs uniques
 Commits 782ef14, f28b7fa, 9c21f21 : règles candidates familyProfiles et familyColors liées par getAfter, palette 12 identifiants, transaction de création/changement avec libération ancienne couleur, lecture profils et réservations, 12 assertions ajoutées. CI précédente 48873761757 verte. Nouveaux tests à vérifier, dont concurrence réelle à compléter. Aucun déploiement Firebase. Interface première connexion et paramètres, révocation administrateur/libération des couleurs, thème et calendrier nominatif restent à réaliser. Contrôle anti-images encodées sur fichiers modifiés effectué. Conserver anciennes pages fonctionnelles.
+
+
+### UX-FAM-016 — écran profil familial
+CI sécurité 48875750756 réussie. Création profil-famille.html, css/profil-famille.css, js/profil-famille.js (c9ea1d5, 6f94743, 9283e39), contrôle des liens/DOM/syntaxe étendu par 25a850d. Écran autonome avec alias, pastilles nommées, couleurs occupées désactivées, récupération profil existant et gestion conflit. Anti-images encodées vérifié sur fichiers créés. Raccord première connexion/paramètres, héritage thème, publication règles et tests navigateur restent à faire ; nouvelle CI à vérifier. Ne pas présenter comme opérationnel en production.
