@@ -412,3 +412,6 @@ V1.10.36 récupérée directement sur main (6839d1eeff25809392583fc58e09c2c4619b
 
 ### Firebase — configuration console du 11/12/2026
 Projet ispagnac-famille créé sur Spark ; application Web enregistrée, configuration SDK reçue (13.5.0). Firestore Standard (default), Paris choisi, mode production avec accès client refusés par défaut. Authentification Google et email/mot de passe activées ; domaine didoun31770-ui.github.io autorisé. Sauvegardes natives Blaze non activées ; prévoir export/restauration JSON privés. Raccordement applicatif, habilitations individuelles, règles Firestore et tests réels restent à réaliser. Ne pas publier de données familiales ni de secrets administratifs.
+
+### COLLAB-002 — socle SDK isolé
+Modules js/firebase-config.js et js/firebase-auth.js ajoutés sans activation dans le portail. Aucun accès Firestore ouvert. Interface, habilitations, règles, dossier architecture et tests réels restent à réaliser. Version publique inchangée V1.10.36.
