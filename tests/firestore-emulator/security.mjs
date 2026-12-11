@@ -51,5 +51,10 @@ try{
  await assertSucceeds(respond(db("charlie"),"common-share","accepted"));
  await assertFails(request(bob,"common-outside",{stayId:"common",end:"2099-01-03"}));
  await assertFails(stay(alice,"fake-participants","alice",{participantUids:["charlie"]}));
- console.log("37 assertions sécurité exécutées");
+ await assertFails(stay(alice,"invalid-feb","alice",{start:"2099-02-29",end:"2099-03-01"}));
+ await assertFails(stay(alice,"invalid-april","alice",{start:"2099-04-31",end:"2099-05-01"}));
+ await assertFails(stay(alice,"invalid-month","alice",{start:"2099-13-01",end:"2100-01-01"}));
+ await assertFails(stay(alice,"invalid-end","alice",{start:"2099-02-01",end:"2099-02-30"}));
+ await assertSucceeds(stay(alice,"leap-day","alice",{start:"2104-02-29",end:"2104-03-01"}));
+ console.log("42 assertions sécurité exécutées");
 }finally{await env.cleanup();}
