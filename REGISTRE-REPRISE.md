@@ -630,3 +630,7 @@ Sylvain valide UX-FAM-003 à 005 et confirme que les demandes de validation inte
 
 ### MEDIA-FAM — stockage des souvenirs photographiques
 À étudier avant développement : Cloud Storage for Firebase exige Blaze depuis février 2026 (documentation officielle https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024). Préserver Spark pour Auth/Firestore ; comparer stockage privé séparé R2/OVH ou Blaze uniquement après accord explicite. Compression locale WebP, proposition 1600 px et 150–300 Ko, fichiers indépendants, métadonnées et références Firestore, accès familial authentifié, suppression par auteur, sauvegarde et export. Aucun service activé, aucun changement de facturation. Priorité à planifier.
+
+
+### INFRA-OVH-001 — orientation mutualisation multisite
+Sylvain privilégie OVH comme hébergeur de référence et envisage une offre permettant environ cinq domaines, notamment Jalberterie et Savignac. Étudier l'offre multisite réelle, domaines distincts et sous-domaines, stockage privé hors racine publique, PHP/API sécurisée avec vérification des jetons Firebase, quotas par application, sauvegardes et isolation. Concevoir ultérieurement un moteur photographique générique (WebP, miniatures, transfert, suppression, export) réutilisable entre projets. Firebase Spark reste référentiel collaboratif ; aucune migration, commande ou modification d'abonnement autorisée à ce stade. Ne pas bloquer le calendrier familial sur ce chantier. À planifier dans le portail maître/développeur.
