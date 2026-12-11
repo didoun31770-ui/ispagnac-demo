@@ -483,3 +483,7 @@ CI 48841622708 success sur d322d45 (64 contrôles programmés, logs détaillés 
 
 ### COLLAB-001 — couverture CI des adaptateurs
 Commit 42530b5 : déclenchement CI sur js/firebase-*.js, contrôle syntaxe et anti-Base64 ciblé. Le commit 57a2e37 n'avait déclenché aucun run. Nouvelle CI à vérifier ; tests fonctionnels spécifiques adaptateur et confirmation serveur restent à réaliser. Production inchangée.
+
+
+### COLLAB-001 — dates civiles serveur
+CI 48845511782 success. Règles candidates 4da07e1 : validation civile via timestamp.date ; tests 7ef9ac1 : quatre dates impossibles refusées et jour bissextile valide accepté. 69 contrôles programmés (42 sécurité, 12 dates, 15 confirmation), résultats à vérifier. Dates passées serveur, concurrence, confirmation définitive et tests adaptateur restent ouverts. Production inchangée.
