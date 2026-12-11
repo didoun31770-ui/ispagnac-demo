@@ -730,3 +730,7 @@ CI confirmation directe 48882275190 réussie ; CI 48882306998 et 48882317549 éc
 
 ### UX-FAM-029 — validation visuelle confirmation
 CI 48882569408 réussie. Capture Android 22h52 : séjour Sylvain 20–24 décembre confirmé, une seule entrée visible dans chaque liste, cartes personnelles compactes et corbeilles affichées. Conversion observée par comparaison avec capture projet précédente ; nombre de clics non observé. Suppression du séjour test et vérification calendrier restant à effectuer. Aucun changement applicatif ni données effectué par assistant.
+
+
+### UX-FAM-030 — dialogues intégrés
+Utilisateur demande suppression du nom de domaine dans confirmation. Remplacement confirm() natif par dialog HTML accessible, dates pour suppression, noms pour accord, boutons Annuler/Confirmer ou Supprimer, thème hérité. Commit JS 7349f41, CSS et ressources v4. Contrôle anti-images encodées effectué ; CI et validation mobile en attente. Capture précédente montre dialogue natif et séjour 20–24 absent de liste visible, suppression exacte non confirmée ; ne pas supprimer autres séjours sans accord.
