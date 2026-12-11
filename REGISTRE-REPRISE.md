@@ -758,3 +758,7 @@ Sylvain confirme avoir déjà testé WhatsApp avec succès. Ne pas répéter ce 
 
 ### UX-FAM-036 — optimisations V7 réalisées
 Notifications succès fixes 4 secondes (projet, confirmation, suppression), erreurs persistantes, bouton WhatsApp compact vert et SVG séparé. Commits 6e1817c, cf39888, c0c0f7f, ec219b7. Ressources v7, absence images encodées contrôlée avant commits. CI et rendu mobile à vérifier. Aucune modification Firebase ni du texte WhatsApp déjà validé. Intégration portail principal encore à faire.
+
+
+### UX-FAM-037 — diagnostic version publiée
+CI V7 48886620867 réussie. Utilisateur ne constate pas les optimisations malgré URL renouvelée. Cause non établie. Vérification source main : toast et bouton présents, SW réseau prioritaire. Commit e73f45c ajoute version visible V7.1 et suffixes ressources correspondants. Attendre CI et déploiement, vérifier version affichée avant autre changement. Aucun changement de données.
