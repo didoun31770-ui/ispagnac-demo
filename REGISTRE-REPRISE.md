@@ -686,3 +686,7 @@ CI profil 48876048106 verte. Inspection appearance.js et style.css : huit thème
 
 ### UX-FAM-018 — accès profil depuis connexion et réglages
 Commits 2975efe, aad99b4, 4a8626b : lien profil visible après habilitation, détection profil existant et invitation création ou modification, lien identité familiale dans Appearance.settings. Ancien calendrier accessible, pas de redirection obligatoire avant publication règles et finalisation nouveau calendrier. CI étendue connexion/appearance par 285d93e ; résultats à vérifier. Reste raccord automatique final, cache/version PWA, tests navigateur et calendrier nominatif. Aucun changement de règles production.
+
+
+### UX-FAM-019 — calendrier nominatif assemblé
+Commits 9f1c2a3, b341b18, d13f3e6, 0b9e700 : moteur de bandes hebdomadaires et lignes non chevauchantes, sélection arrivée/départ, noms, statuts gris/ambre pointillé, liste familiale et personnelle, création projet, confirmation/conversion et suppression, lien WhatsApp prérempli après enregistrement (clic explicite pour éviter blocage navigateur). Profil obligatoire pour créer. Tests layout 6c49324 et CI f8924e7, résultats à vérifier. Anti-images encodées sur fichiers applicatifs modifiés effectué. Limites : actualisation manuelle, lectures collections entières, concurrence et changement session pendant écriture à auditer, accord externe convention client, pas de test navigateur ni publication règles. Vérifier liens sans href initial, noms longs, contraste huit thèmes, cache PWA et raccord portail avant validation. Ancienne page conservée.
