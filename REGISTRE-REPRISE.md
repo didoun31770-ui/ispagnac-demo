@@ -722,3 +722,7 @@ Capture Android utilisateur 11/12/2026 22h39 après accès sejours-famille.html?
 
 ### UX-FAM-027 — ergonomie confirmation directe validée
 Utilisateur valide proposition : un seul intitulé Confirmer mon séjour, confirmation directe depuis Mes séjours, dialogue accord si chevauchement, corbeille compacte et confirmation suppression, pas de prénom répété. Capture production 22h41-42 confirme projet Sylvain 20–24 décembre, bandes ambre sur deux semaines et liste personnelle. Commits b72cd29, 9680682, fdaf465 : confirmation directe, cartes compactes, en-tête réduit, version ressources v2. Anti-images encodées vérifié, icône existante alert-trash.svg. CI et test mobile à vérifier, projet existant à conserver pour essai. Aucun changement de règles ni bascule portail. Revoir accord si nouveaux conflits entre deux lectures, et ergonomie globale après essai.
+
+
+### UX-FAM-028 — contrôle ressources versionnées
+CI confirmation directe 48882275190 réussie ; CI 48882306998 et 48882317549 échouées, contrôle de chemin incompatible avec suffixe ?v=2 identifié dans workflow. Correctifs 267f7f3 puis b0fbc35 (regex Python corrigée), vérification des références dynamiques images ajoutée, existence alert-trash.svg vérifiée. CI finale à confirmer. Test mobile confirmation directe du projet 20–24 décembre et suppression restent ouverts. Aucun changement de données ou règles.
