@@ -602,3 +602,7 @@ Capture utilisateur après actualisation : trois séjours conservés, demande ac
 
 ### 11/12/2026 21:18 — essais complémentaires
 Capture second compte : demandes 14–16 et 12–13 acceptées, séjours correspondants affichés Moi ; demande 15–16 refusée. Transmission du refus validée visuellement, mais période refusée incluse dans un séjour déjà accepté : blocage indépendant après refus reste à vérifier sur 18–19 décembre. Aucun changement de code ni de règles.
+
+
+### 11/12/2026 — clôture des essais de partage
+Sylvain confirme avoir refait le scénario de refus après une erreur de manipulation et valide le résultat. Il demande explicitement de ne pas répéter le test. Clôture de la campagne nominale à deux comptes sur validation utilisateur ; blocage après refus non observé indépendamment par l'assistant. Priorité suivante : intégration du calendrier collaboratif dans l'interface principale, simplicité familiale, prénoms et liaison Sorties. Nettoyage des données de test à prévoir. Aucun changement de code ni de règles.
