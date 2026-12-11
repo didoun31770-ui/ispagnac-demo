@@ -574,3 +574,7 @@ Capture Android du calendrier candidat dans Chrome : « Calendrier familial actu
 
 ### 11/12/2026 20:45 — écriture réelle validée
 Capture Android : nouveau séjour Moi du 18 au 19 décembre 2026, 18 grisé, 19 libre ; ancien séjour du 11 au 17 toujours présent. Création et relecture réelle validées visuellement. Persistance après fermeture à vérifier, puis partage avec second compte habilité. Nettoyage du séjour test 18–19 via console à prévoir.
+
+
+### 11/12/2026 — second compte et vérification e-mail
+Actualisation réelle des deux séjours validée visuellement. Compte test alias Gmail créé par Sylvain dans Authentication, non encore habilité. Console ne propose pas de vérification directe. Commits 9ac9c33, 278df44, 29e2768 ajoutent envoi vérification, rechargement identité et jeton, boutons connexion. Règles production inchangées. Déploiement Pages et essai réel à vérifier ; habiliter second UID après vérification, nettoyer compte et données de test ensuite. Aucun mot de passe consigné.
