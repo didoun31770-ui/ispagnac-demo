@@ -1,6 +1,6 @@
 import {initializeTestEnvironment,assertFails,assertSucceeds} from "@firebase/rules-unit-testing";
 import {readFile} from "node:fs/promises";
-import {doc,setDoc,getDoc,getDocs,collection,serverTimestamp,updateDoc} from "firebase/firestore";
+import {doc,setDoc,getDoc,getDocs,collection,serverTimestamp,updateDoc,query,where} from "firebase/firestore";
 const env=await initializeTestEnvironment({projectId:"demo-ispagnac",firestore:{rules:await readFile("firestore.rules","utf8")}});
 try{
  await env.clearFirestore();
@@ -39,5 +39,12 @@ try{
  await assertFails(respond(alice,"share","declined"));
  await assertSucceeds(request(bob,"share-decline"));
  await assertSucceeds(respond(alice,"share-decline","declined"));
- console.log("27 assertions sécurité exécutées");
+ const list=(d,field,uid)=>getDocs(query(collection(d,"sharingRequests"),where(field,"==",uid)));
+ await assertSucceeds(list(bob,"requesterUid","bob"));
+ await assertSucceeds(list(alice,"recipientUid","alice"));
+ await assertFails(list(db("charlie"),"requesterUid","bob"));
+ await assertFails(list(db("charlie"),"recipientUid","alice"));
+ await assertFails(getDocs(collection(alice,"sharingRequests")));
+ await assertSucceeds(list(db("charlie"),"requesterUid","charlie"));
+ console.log("33 assertions sécurité exécutées");
 }finally{await env.cleanup();}
