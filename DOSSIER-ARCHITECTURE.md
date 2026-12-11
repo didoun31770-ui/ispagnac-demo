@@ -12,3 +12,6 @@ Habilitations UID administrées, règles refus par défaut, tests multi-utilisat
 
 ### Habilitations — étape préparatoire
 firestore.rules : lecture individuelle de members/{uid} par identité vérifiée uniquement ; toutes écritures clientes et autres accès interdits. Administration via console Firebase. js/firebase-members.js vérifie active===true directement sur serveur, sans cache. Écran de test affiche le résultat. Règles à publier manuellement, document membre à créer après identification UID, tests réels en attente. Aucun calendrier distant activé.
+
+### 11/12/2026 — validation réelle Auth Google Android
+Captures utilisateur à 13:21–13:22 : sélection compte Google puis retour à connexion.html, identité authentifiée et vérification familiale indisponible. Auth Google validée sur smartphone ; habilitations et règles Firestore non encore publiées/testées. Prochaine étape : publier règles restrictives, créer premier membre par UID dans console et vérifier accès. Ne pas enregistrer d'identité personnelle dans le dépôt.
