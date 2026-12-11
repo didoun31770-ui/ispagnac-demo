@@ -510,3 +510,7 @@ sharingDecision accepte un accord d'un participant du séjour commun (participan
 
 ### Sécurité participants — étape candidate
 Règles autorisent demande ciblée vers participant enregistré d'un séjour commun et bornent dates à ce séjour. ParticipantUids uniquement provisionné par administrateur dans cette étape de test, création client interdite pour éviter usurpation ; mécanisme familial de constitution des groupes et adaptation client restent à développer. 4 assertions supplémentaires (37 sécurité + 12 dates + 15 confirmation = 64). Déclencheurs CI corrigés pour modifications des moteurs/tests unitaires ; précédent commit sans run push. CI à confirmer. Production inchangée.
+
+
+### 11/12/2026 — COLLAB-001 : raccordement participants
+CI 48841622708 success sur d322d45 (64 contrôles programmés, logs détaillés non consultés). Commit 57a2e37 : firebase-sharing.js accepte destinataire participant, refuse demandeur déjà participant et borne la demande à l'intersection des dates. Compatibilité propriétaire par défaut. Contrôle ciblé anti-Base64 réussi ; tests spécifiques du module, intégrité et CI à confirmer. Confirmation définitive, dates serveur et concurrence restent ouvertes. Production inchangée.
