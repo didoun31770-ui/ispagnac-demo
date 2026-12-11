@@ -551,3 +551,7 @@ Captures utilisateur : connexion e-mail réussie, envoi et validation e-mail, ha
 
 ### 11/12/2026 21:08 — demande réelle
 Captures Android : second compte détecte le chevauchement du 14 au 16 décembre, propose un partage, puis affiche la demande envoyée En attente. Deux séjours initiaux inchangés. Réception, acceptation et confirmation finale à tester. Libellés génériques et ergonomie de confirmation à améliorer.
+
+
+### 11/12/2026 21:12 — réception et acceptation réelles
+Captures Android : compte principal reçoit la demande du 14 au 16 décembre, puis statut Acceptée après action et disparition des boutons. Réception et réponse validées visuellement. Reste à vérifier la relecture de l'accord et la confirmation finale par le second compte. Nettoyage des données de test toujours à prévoir.
