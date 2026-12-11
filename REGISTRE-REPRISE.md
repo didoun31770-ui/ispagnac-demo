@@ -480,3 +480,6 @@ Plan de 15 cas ajouté dans tests/firestore-security-plan.md. Aucun test émulat
 
 ### Automatisation recette Firebase
 Workflow firebase-security.yml et suite émulateur isolée demo-ispagnac ajoutés : 12 assertions initiales et tests dates réels. Dépendances npm à installer en CI ; résultats non confirmés. Dates civiles impossibles/passées et concurrence restent à traiter. Aucun déploiement Firebase.
+
+### Validation CI — 11/12/2026
+Capture utilisateur : Firebase security candidate #1, main, succès en 43 secondes, commit 7ba2eb27c3170047f8f28d17a994245aca103f5c. Workflow initial dates et sécurité émulateur réussi selon statut GitHub affiché ; logs détaillés non consultés. Dates civiles serveur, concurrence et partage restent à traiter. Production inchangée.
