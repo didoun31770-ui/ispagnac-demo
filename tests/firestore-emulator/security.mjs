@@ -1,6 +1,6 @@
 import {initializeTestEnvironment,assertFails,assertSucceeds} from "@firebase/rules-unit-testing";
 import {readFile} from "node:fs/promises";
-import {doc,setDoc,getDoc,getDocs,collection,serverTimestamp,updateDoc,query,where} from "firebase/firestore";
+import {doc,setDoc,getDoc,getDocs,collection,serverTimestamp,updateDoc,query,where,deleteDoc,writeBatch} from "firebase/firestore";
 const env=await initializeTestEnvironment({projectId:"demo-ispagnac",firestore:{rules:await readFile("firestore.rules","utf8")}});
 try{
  await env.clearFirestore();
@@ -59,5 +59,26 @@ try{
  await assertFails(stay(alice,"past","alice",{start:"2000-01-01",end:"2000-01-02"}));
  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  await assertSucceeds(stay(alice,"today","alice",{start:today,end:"2099-01-02"}));
- console.log("44 assertions sécurité exécutées");
+ const project=(d,id,ownerUid,extra={})=>setDoc(doc(d,"stayProjects",id),{ownerUid,start:"2099-06-10",end:"2099-06-15",createdAt:serverTimestamp(),...extra});
+ await assertSucceeds(project(alice,"p","alice"));
+ await assertSucceeds(getDoc(doc(bob,"stayProjects","p")));
+ await assertFails(getDocs(collection(db("unknown"),"stayProjects")));
+ await assertFails(getDocs(collection(env.unauthenticatedContext().firestore(),"stayProjects")));
+ await assertFails(project(bob,"spoof","alice"));
+ await assertFails(project(bob,"past","bob",{start:"2000-01-01"}));
+ await assertFails(project(bob,"invalid","bob",{end:"2099-06-09"}));
+ await assertFails(deleteDoc(doc(bob,"stayProjects","p")));
+ await assertFails(updateDoc(doc(alice,"stayProjects","p"),{ownerUid:"bob"}));
+ await assertSucceeds(deleteDoc(doc(alice,"stayProjects","p")));
+ await assertSucceeds(stay(alice,"cancel","alice"));
+ await assertFails(deleteDoc(doc(bob,"stays","cancel")));
+ await assertSucceeds(deleteDoc(doc(alice,"stays","cancel")));
+ await env.withSecurityRulesDisabled(async c=>setDoc(doc(c.firestore(),"stays","old"),{ownerUid:"alice",start:"2000-01-01",end:"2000-01-02"}));
+ await assertFails(deleteDoc(doc(alice,"stays","old")));
+ await assertSucceeds(project(alice,"convert","alice"));
+ const batch=writeBatch(alice);
+ batch.set(doc(alice,"stays","converted"),{ownerUid:"alice",start:"2099-06-10",end:"2099-06-15",createdAt:serverTimestamp()});
+ batch.delete(doc(alice,"stayProjects","convert"));
+ await assertSucceeds(batch.commit());
+ console.log("60 assertions sécurité exécutées");
 }finally{await env.cleanup();}
