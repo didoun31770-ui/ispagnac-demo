@@ -4,6 +4,7 @@ on:
     paths:
       - 'firestore.calendar-proposed.rules'
       - 'js/calendar-dates.js'
+      - 'js/family-whatsapp.js'
       - 'js/sharing-confirmation.js'
       - 'js/firebase-*.js'
       - 'calendrier-famille.html'
@@ -29,7 +30,7 @@ jobs:
           java-version: '21'
       - name: Check collaborative modules
         run: |
-          for f in js/firebase-*.js js/calendar-dates.js js/sharing-confirmation.js js/calendrier-famille.js; do
+          for f in js/family-whatsapp.js js/firebase-*.js js/calendar-dates.js js/sharing-confirmation.js js/calendrier-famille.js; do
             node --input-type=module --check < "$f"
             if grep -Ei 'data:image/|base64,' "$f"; then exit 1; fi
           done
@@ -49,6 +50,7 @@ jobs:
               assert key in ids, key
           assert not re.search(r'data:image/|base64,', html+js+css, re.I)
           PY
+      - run: node tests/family-whatsapp.test.mjs
       - run: node tests/calendar-dates.test.mjs
       - run: node tests/sharing-confirmation.test.mjs
       - run: node tests/firebase-calendar.test.mjs
