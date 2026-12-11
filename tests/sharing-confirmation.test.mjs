@@ -15,3 +15,13 @@ const yes=req("common","bob","accepted",{end:"2099-01-03"});
 cases.push([[common],[yes],true],[[common],[{...yes,recipientUid:"outsider"}],false],[[common],[{...yes,end}],false],[[common],[yes,{...yes,recipientUid:"alice",status:"pending"}],true],[[common],[yes,{...yes,recipientUid:"alice",status:"declined"}],true],[[common,stays[1]],[yes],false]);
 for(const [s,r,expected] of cases)assert.equal(decide(s,r,uid,start,end).ready,expected);
 console.log("15 tests confirmation réussis");
+
+const evidence=vm.runInNewContext(dates+"\n"+sharing+"\nconfirmationEvidence");
+const ids=result=>JSON.stringify(result.approvalIds);
+assert.equal(ids(evidence([],[],uid,start,end)),"[]");
+assert.equal(evidence(stays,[a,b],uid,start,end).ready,false);
+assert.equal(ids(evidence(stays,[{...a,id:"a1"},{...b,id:"b1"}],uid,start,end)),'["a1","b1"]');
+assert.equal(ids(evidence([common],[{...yes,id:"yes1"}],uid,start,end)),'["yes1"]');
+assert.equal(evidence([common],[{...yes,id:"wrong",end}],uid,start,end).ready,false);
+assert.equal(evidence(stays,[{...a,id:"a1"}],uid,start,end).ready,false);
+console.log("6 tests preuves de confirmation réussis");
