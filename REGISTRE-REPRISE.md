@@ -550,3 +550,7 @@ CI 48847099646 success (85 contrôles programmés). fb5cebe crée js/firebase-ca
 
 ### COLLAB-001 — tests demandes interface
 b84a0cd ajoute six scénarios simulés : tous participants sans doublon, demande existante, accord existant, refus puis nouvelle demande, demandeur déjà participant, maison libre. a1571c3 active ces tests en CI (91 contrôles programmés). Résultats à vérifier. Raccordement visuel et production inchangés.
+
+
+### COLLAB-001 — écran calendrier candidat
+CI 48847633867 success (91 contrôles programmés). Prototype isolé calendrier-famille.html, css/calendrier-famille.css, js/calendrier-famille.js créé (f39459d). Calendrier mensuel, sélection, occupation, demandes, réponses, actualisation. Noms provisoires génériques sauf Moi. Règles production interdisent encore lecture/écriture calendrier : écran non utilisable avec données réelles avant validation et déploiement autorisé. Tests syntaxe, liens, interface Android, session et identité à compléter ; app.js inchangé. Pas de données personnelles intégrées ni Base64 dans nouveaux fichiers.
