@@ -49,9 +49,36 @@ service cloud.firestore {
    allow delete: if member() && resource.data.ownerUid == request.auth.uid
     && dateStamp(resource.data.start) >= parisToday();
   }
+  function palette(color) {
+   return color in ['red','blue','green','orange','purple','pink','teal','brown','slate','olive','navy','berry'];
+  }
+  function validProfile(uid) {
+   let p = request.resource.data;
+   return member() && request.auth.uid == uid
+    && p.keys().hasAll(['firstName','color'])
+    && p.keys().hasOnly(['firstName','color'])
+    && p.firstName is string && p.firstName.size() >= 1 && p.firstName.size() <= 60
+    && p.firstName.matches('.*[^ ].*')
+    && palette(p.color)
+    && getAfter(/databases/$(database)/documents/familyColors/$(p.color)).data.ownerUid == uid;
+  }
   match /familyProfiles/{uid} {
    allow read: if member();
-   allow write: if false;
+   allow create: if validProfile(uid);
+   allow update: if validProfile(uid)
+    && (resource.data.get('color','') == '' || resource.data.color == request.resource.data.color
+     || !existsAfter(/databases/$(database)/documents/familyColors/$(resource.data.color)));
+   allow delete: if false;
+  }
+  match /familyColors/{color} {
+   allow read: if member();
+   allow create: if member() && palette(color)
+    && request.resource.data.keys().hasOnly(['ownerUid'])
+    && request.resource.data.ownerUid == request.auth.uid
+    && getAfter(/databases/$(database)/documents/familyProfiles/$(request.auth.uid)).data.color == color;
+   allow update: if false;
+   allow delete: if member() && resource.data.ownerUid == request.auth.uid
+    && getAfter(/databases/$(database)/documents/familyProfiles/$(request.auth.uid)).data.color != color;
   }
   match /stayProjects/{id} {
    allow read: if member();
