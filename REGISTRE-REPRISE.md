@@ -738,3 +738,7 @@ Utilisateur demande suppression du nom de domaine dans confirmation. Remplacemen
 
 ### UX-FAM-031 — priorité ergonomie calendrier compact
 Utilisateur valide fenêtre personnalisée sur Android (capture 22h57), CI 48883877579 réussie. Demande de remplacer bandes sous dates par cellules teintées avec noms intégrés, réduire hauteur calendrier et rendre visibles les deux entêtes déroulantes Qui sera à la maison ? et Mes séjours. Proposition : grille fixe, gris confirmé, ambre pointillé projet, indicateur nombre si plusieurs personnes, détail tactile, actions de sélection seulement lorsque pertinentes, accordéons avec compteurs. Priorité haute avant bascule. Maquette proposée, implémentation et validation à faire. Aucun changement de données.
+
+
+### UX-FAM-032 — grille compacte approuvée et implémentée
+Utilisateur valide maquette. Commits a7c886b, 0a25262, f64420e : cellules 44px avec prénom ou nombre de personnes distinctes, gris confirmé, ambre pointillé projet, mixte dégradé et pointillé, détail au toucher (sélection simultanée), actions contextuelles, deux accordéons fermés avec compteurs, ressources v5. Ancien moteur de bandes conservé pour retour arrière. Contrôle absence images encodées effectué ; CI et validation mobile à vérifier, détail tactile et lisibilité des noms longs à contrôler. Aucune modification Firebase ni bascule principale.
