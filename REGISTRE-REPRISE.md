@@ -734,3 +734,7 @@ CI 48882569408 réussie. Capture Android 22h52 : séjour Sylvain 20–24 décemb
 
 ### UX-FAM-030 — dialogues intégrés
 Utilisateur demande suppression du nom de domaine dans confirmation. Remplacement confirm() natif par dialog HTML accessible, dates pour suppression, noms pour accord, boutons Annuler/Confirmer ou Supprimer, thème hérité. Commit JS 7349f41, CSS et ressources v4. Contrôle anti-images encodées effectué ; CI et validation mobile en attente. Capture précédente montre dialogue natif et séjour 20–24 absent de liste visible, suppression exacte non confirmée ; ne pas supprimer autres séjours sans accord.
+
+
+### UX-FAM-031 — priorité ergonomie calendrier compact
+Utilisateur valide fenêtre personnalisée sur Android (capture 22h57), CI 48883877579 réussie. Demande de remplacer bandes sous dates par cellules teintées avec noms intégrés, réduire hauteur calendrier et rendre visibles les deux entêtes déroulantes Qui sera à la maison ? et Mes séjours. Proposition : grille fixe, gris confirmé, ambre pointillé projet, indicateur nombre si plusieurs personnes, détail tactile, actions de sélection seulement lorsque pertinentes, accordéons avec compteurs. Priorité haute avant bascule. Maquette proposée, implémentation et validation à faire. Aucun changement de données.
