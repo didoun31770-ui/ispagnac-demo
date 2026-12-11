@@ -387,3 +387,7 @@ V1.10.35 candidate PR26 : séparation explicite type Event dans Explorer/Sorties
 - Workflow portail corrigé : version dynamique, navigation Explorer/Agenda actualisée, annulation des exécutions obsolètes. Tests portail 48732637583 et tourisme 48732646132 réussis.
 - PR #26 fusionnée : 7a09e1e3f64327c39c80fe5680aba1dece76376e. Déploiement Pages et validation smartphone restant à vérifier.
 - Restent ouverts : pictogrammes favoris, historique événements, photothèque et synchronisation familiale, fraîcheur réelle des données, ergonomie fine des catégories. Ne pas considérer ces travaux comme livrés.
+
+
+### UI-REV-005-W — V1.10.36 — priorité normale
+Développé : ouverture automatique du groupe Agenda à chaque ouverture du panneau Catégories, uniquement en mode Sorties. Sélections conservées, repli manuel possible. Explorer inchangé. Contrôle syntaxique effectué ; CI et validation smartphone en attente.
