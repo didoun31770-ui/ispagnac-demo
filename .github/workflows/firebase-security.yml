@@ -10,6 +10,10 @@ on:
       - 'calendrier-famille.html'
       - 'css/calendrier-famille.css'
       - 'js/calendrier-famille.js'
+      - 'connexion.html'
+      - 'js/connexion.js'
+      - 'css/connexion.css'
+      - 'js/appearance.js'
       - 'profil-famille.html'
       - 'css/profil-famille.css'
       - 'js/profil-famille.js'
@@ -33,7 +37,7 @@ jobs:
           java-version: '21'
       - name: Check collaborative modules
         run: |
-          for f in js/family-whatsapp.js js/firebase-*.js js/calendar-dates.js js/sharing-confirmation.js js/calendrier-famille.js js/profil-famille.js; do
+          for f in js/family-whatsapp.js js/firebase-*.js js/calendar-dates.js js/sharing-confirmation.js js/calendrier-famille.js js/profil-famille.js js/connexion.js js/appearance.js; do
             node --input-type=module --check < "$f"
             if grep -Ei 'data:image/|base64,' "$f"; then exit 1; fi
           done
