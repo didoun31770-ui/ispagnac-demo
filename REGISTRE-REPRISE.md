@@ -542,3 +542,7 @@ Solution familiale simple voire très simple explicitement validée. Abandon ind
 
 ### COLLAB-001 — tests adaptateur calendrier
 61a76d3 ajoute huit scénarios avec Firestore simulé : libre, accord absent, accord participant, attente, dates incorrectes, tiers, second séjour sans accord, membre inactif. dfeaac5 raccorde les tests à CI (85 contrôles programmés). Résultats à vérifier ; essais Firebase réels et UI non réalisés. Production inchangée.
+
+
+### COLLAB-001 — adaptateur interface
+CI 48847099646 success (85 contrôles programmés). fb5cebe crée js/firebase-calendar-ui.js isolé : session, lecture séjours/demandes, confirmation, proposition à tous les participants avec exclusion des demandes déjà en attente, réponse. Choix technique : solliciter tous les participants, un accord suffit ; écritures séquentielles, doublons concurrents possibles. CI et tests spécifiques à compléter. app.js et production inchangés ; identité affichée, raccordement visuel et Sorties restent ouverts.
