@@ -468,3 +468,6 @@ js/firebase-calendar.js : lecture serveur des séjours après contrôle d'habili
 
 ### Convention calendrier — validation utilisateur 11/12/2026
 Intervalles semi-ouverts [arrivée, départ) validés explicitement : départ et arrivée le même jour ne constituent pas un chevauchement. Appliquer à l'affichage des occupations, aux demandes de partage et à la détection des séjours simultanés. Tests fonctionnels encore à réaliser.
+
+### Tests calendrier
+12 cas de dates et chevauchements ajoutés dans tests/calendar-dates.test.mjs (node tests/calendar-dates.test.mjs). Vérification logique équivalente 12/12 réussie ; exécution du fichier réel dans CI encore à confirmer. Aucun changement du portail ni des règles Firestore.
