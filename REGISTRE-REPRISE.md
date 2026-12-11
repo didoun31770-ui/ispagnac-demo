@@ -459,3 +459,6 @@ firestore.rules : lecture individuelle de members/{uid} par identité vérifiée
 
 ### 11/12/2026 — validation réelle Auth Google Android
 Captures utilisateur à 13:21–13:22 : sélection compte Google puis retour à connexion.html, identité authentifiée et vérification familiale indisponible. Auth Google validée sur smartphone ; habilitations et règles Firestore non encore publiées/testées. Prochaine étape : publier règles restrictives, créer premier membre par UID dans console et vérifier accès. Ne pas enregistrer d'identité personnelle dans le dépôt.
+
+### 11/12/2026 — validation Firestore et première habilitation
+Captures utilisateur : règles restrictives publiées, résultat sans habilitation à 13:33, création manuelle members/{uid} avec active boolean true, puis écran « Membre familial habilité » à 17:54. Lecture serveur Firestore et habilitation du premier compte validées. Région europe-west9 confirmée par console. Aucun UID ni e-mail enregistré dans GitHub. Tests négatifs multi-comptes, écritures interdites, calendrier partagé et sauvegarde restent à réaliser. Prochaine étape : modèle séjours, règles et tests avant activation, conserver V1.10.36 et données locales.
