@@ -33,3 +33,6 @@ createFamilyStay relit le serveur, refuse dates passées côté client et renvoi
 
 ### Recette sécurité calendrier
 Plan de 15 cas ajouté dans tests/firestore-security-plan.md. Aucun test émulateur exécuté à ce stade. Validation civile serveur et concurrence restent bloquantes avant activation. Règles production inchangées.
+
+### Automatisation recette Firebase
+Workflow firebase-security.yml et suite émulateur isolée demo-ispagnac ajoutés : 12 assertions initiales et tests dates réels. Dépendances npm à installer en CI ; résultats non confirmés. Dates civiles impossibles/passées et concurrence restent à traiter. Aucun déploiement Firebase.
