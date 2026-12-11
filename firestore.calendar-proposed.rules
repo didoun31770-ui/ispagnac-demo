@@ -49,6 +49,10 @@ service cloud.firestore {
    allow delete: if member() && resource.data.ownerUid == request.auth.uid
     && dateStamp(resource.data.start) >= parisToday();
   }
+  match /familyProfiles/{uid} {
+   allow read: if member();
+   allow write: if false;
+  }
   match /stayProjects/{id} {
    allow read: if member();
    allow create: if member()
