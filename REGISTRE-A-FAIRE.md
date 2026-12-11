@@ -511,3 +511,7 @@ Solution familiale simple voire très simple explicitement validée. Abandon ind
 
 ### COLLAB-001 — adaptateur interface
 CI 48847099646 success (85 contrôles programmés). fb5cebe crée js/firebase-calendar-ui.js isolé : session, lecture séjours/demandes, confirmation, proposition à tous les participants avec exclusion des demandes déjà en attente, réponse. Choix technique : solliciter tous les participants, un accord suffit ; écritures séquentielles, doublons concurrents possibles. CI et tests spécifiques à compléter. app.js et production inchangés ; identité affichée, raccordement visuel et Sorties restent ouverts.
+
+
+### COLLAB-001 — tests demandes interface
+b84a0cd ajoute six scénarios simulés : tous participants sans doublon, demande existante, accord existant, refus puis nouvelle demande, demandeur déjà participant, maison libre. a1571c3 active ces tests en CI (91 contrôles programmés). Résultats à vérifier. Raccordement visuel et production inchangés.
