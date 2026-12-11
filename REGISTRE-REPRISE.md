@@ -594,3 +594,7 @@ Captures Android : compte principal reçoit la demande du 14 au 16 décembre, pu
 
 ### 11/12/2026 21:13 — scénario réel de partage réussi
 Capture Android du second compte : séjour 14–16 décembre affiché Moi, demande envoyée Acceptée, deux séjours initiaux conservés. Parcours nominal à deux comptes validé visuellement de bout en bout. Restent relecture après actualisation, scénario refus, nettoyage des données de test, affichage des prénoms, intégration UI principale et tests multi-participants. Aucun changement applicatif ni des règles dans cette étape.
+
+
+### 11/12/2026 21:14 — persistance validée
+Capture utilisateur après actualisation : trois séjours conservés, demande acceptée conservée. Parcours nominal complet validé visuellement. Prochain test : refus d'une demande distincte du 12 au 13 décembre, puis contrôle de non-création du séjour. Aucun changement de code ni de règles.
