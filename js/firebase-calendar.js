@@ -1,6 +1,6 @@
 import { app } from "./firebase-config.js";
 import { checkMembership } from "./firebase-members.js";
-import { getFirestore, collection, getDocsFromServer } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import { getFirestore, collection, getDocsFromServer, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 import { validInterval, overlaps } from "./calendar-dates.js";
 const db=getFirestore(app);
 export async function readFamilyStays(user){
@@ -11,4 +11,16 @@ export async function readFamilyStays(user){
 export function overlappingStays(stays,start,end){
  if(!validInterval(start,end))throw new Error("Dates invalides");
  return stays.filter(s=>overlaps(s.start,s.end,start,end));
+}
+
+function todayLocal(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
+export async function prepareStay(user,start,end){
+ if(!validInterval(start,end)||start<todayLocal())throw new Error("Dates invalides ou passées");
+ return overlappingStays(await readFamilyStays(user),start,end);
+}
+export async function createFamilyStay(user,start,end){
+ const conflicts=await prepareStay(user,start,end);
+ if(conflicts.length)return {created:false,conflicts};
+ const ref=await addDoc(collection(db,"stays"),{ownerUid:user.uid,start,end,createdAt:serverTimestamp()});
+ return {created:true,id:ref.id};
 }
