@@ -469,3 +469,6 @@ Moteur pur sharingDecision : accord explicite pour chaque séjour tiers chevauch
 
 ### COLLAB-001 — règle de partage validée utilisateur 11/12/2026
 Remplace la proposition d'accord individuel unanime : un seul accord favorable d'un participant à un séjour familial commun suffit pour ce séjour. Ne pas attendre tous les participants. Pour plusieurs séjours distincts concernés, accord par séjour (interprétation à confirmer si nécessaire). Afficher la période effectivement partagée. Adapter modèle participants, habilitation de réponse, moteur sharingDecision et tests avant activation. Gestion des refus contradictoires à préciser ; ne pas assimiler silence à accord. Moteur candidat précédent non activé, production inchangée.
+
+### Adaptation moteur accord par séjour
+sharingDecision accepte un accord d'un participant du séjour commun (participantUids), calcule l'intersection exacte des dates, conserve compatibilité propriétaire seul. Accord favorable prioritaire sur refus contradictoire à titre provisoire, à confirmer. 15 tests confirmation dont 6 nouveaux. Modèle participantUids non encore autorisé par règles Firestore : moteur pur uniquement, ne pas activer. Adapter création, demandes, sécurité et concurrence. CI à confirmer.
