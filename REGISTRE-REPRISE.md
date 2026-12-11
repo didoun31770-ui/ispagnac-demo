@@ -606,3 +606,7 @@ Capture second compte : demandes 14–16 et 12–13 acceptées, séjours corresp
 
 ### 11/12/2026 — clôture des essais de partage
 Sylvain confirme avoir refait le scénario de refus après une erreur de manipulation et valide le résultat. Il demande explicitement de ne pas répéter le test. Clôture de la campagne nominale à deux comptes sur validation utilisateur ; blocage après refus non observé indépendamment par l'assistant. Priorité suivante : intégration du calendrier collaboratif dans l'interface principale, simplicité familiale, prénoms et liaison Sorties. Nettoyage des données de test à prévoir. Aucun changement de code ni de règles.
+
+
+### UX-FAM-002 — 11/12/2026 — priorité à la déclaration de présence
+Sylvain souligne la rareté des chevauchements, souvent réglés par WhatsApp, et le risque de non-adoption d'un parcours institutionnel. Conserver le moteur testé mais simplifier radicalement l'interface. Proposition à valider : action Je viens sur dates libres ; en cas de chevauchement, afficher les présents, proposer WhatsApp ou demande intégrée, et permettre une déclaration directe si accord déjà obtenu hors portail. Cette dernière option modifie la convention antérieure et nécessite validation explicite avant développement. Ne pas modifier les règles ni le moteur à ce stade. Priorité haute.
