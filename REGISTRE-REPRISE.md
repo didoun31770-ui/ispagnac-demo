@@ -582,3 +582,7 @@ Actualisation réelle des deux séjours validée visuellement. Compte test alias
 
 ### 11/12/2026 21:05 — deuxième membre
 Captures utilisateur : connexion e-mail réussie, envoi et validation e-mail, habilitation manuelle active=true dans members, lecture du calendrier avec les mêmes occupations que le compte principal. Validation visuelle ; partage réel à tester du 14 au 16 décembre. Nettoyage du compte et des données de test à prévoir. Aucun changement des règles.
+
+
+### 11/12/2026 21:08 — demande réelle
+Captures Android : second compte détecte le chevauchement du 14 au 16 décembre, propose un partage, puis affiche la demande envoyée En attente. Deux séjours initiaux inchangés. Réception, acceptation et confirmation finale à tester. Libellés génériques et ergonomie de confirmation à améliorer.
