@@ -702,3 +702,7 @@ CI 48877232861 et 48877253474 réussies. Commits f65d5bf et 9c4cb61 : requêtes 
 
 ### UX-FAM-022 — feu vert CI avant publication candidate
 CI 48877280175, 48877462017, 48877485774 terminées avec succès. Règles candidates firestore.calendar-proposed.rules blob b0bdbfb5d6a97ac303afb75619baff9502966bc7 à publier manuellement dans Firebase ispagnac-famille après sauvegarde des règles actuellement actives. Aucun déploiement effectué. Tester profil et calendrier via pages indépendantes avant bascule principale ; tests concurrence ciblés et validation mobile restent ouverts. Ne pas remplacer par firestore.rules initial.
+
+
+### UX-FAM-023 — sauvegarde règles production avant publication
+Règles intégrales communiquées par utilisateur, archive backups/firestore-before-family-profiles-2026-12-11.rules (commit cf0c9951cb9f9762a29354bd54b5d5cce5d0083a), contenu concordant avec ancienne version. Publication candidate encore à effectuer manuellement ; aucune donnée modifiée.
