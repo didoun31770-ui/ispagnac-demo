@@ -623,3 +623,7 @@ CI 48873389531 verte pour moteur simplifié (suite existante). Commits a42dfd5, 
 
 ### UX-FAM-010 — prénoms familiaux
 Commits a6382eb, d7c20a3, 84f1198 : collection familyProfiles/{uid} contenant uniquement firstName, lecture membres actifs vérifiés, écritures administrateur via console uniquement ; module firebase-family-profiles.js et sept assertions sécurité. Ne pas y stocker emails ou autres données privées (lecture du document entier). Les profils réels restent à créer dans Firebase après publication des règles ; prévoir procédure d'inscription/révocation dans dossier technique. CI WhatsApp 48873611732 en cours lors du contrôle ; nouveaux tests profils à vérifier. Interface non modifiée. Choix technique : attribution des prénoms par administrateur, à valider utilisateur.
+
+
+### UX-FAM-011 — héritage obligatoire du thème graphique
+Demande explicite utilisateur : le nouveau calendrier doit suivre le thème choisi dans les paramètres (roue crantée) du portail, y compris après navigation/rechargement. Réutiliser le mécanisme et les variables CSS existants après inspection, sans palette indépendante figée. Préserver la distinction fonctionnelle confirmé/projet/chevauchement/sélection et le contraste dans tous les thèmes. Ajouter contrôle de non-régression pour chaque thème disponible. Structure HTML/CSS créée aux commits 81c7a32 et c7aa07d ; couleurs actuellement fixes à remplacer, JS non raccordé. Priorité haute avant validation mobile. Exigence applicable aux futures pages du portail.
