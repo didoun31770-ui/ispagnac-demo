@@ -682,3 +682,7 @@ CI sécurité 48875750756 réussie. Création profil-famille.html, css/profil-fa
 
 ### UX-FAM-017 — héritage graphique
 CI profil 48876048106 verte. Inspection appearance.js et style.css : huit thèmes, clé ispagnac.theme, data-palette, variables --bg/--surface/--main/--ink/--border/--on-main. Pages profil et séjours chargent directement ces ressources existantes (c89e495, c2d6ed1), connexion.css utilise variables avec valeurs de secours (01e26f7), calendrier CSS conserve statuts gris/ambre et pointillés (5170603). Pas de duplication des palettes. Vérification navigateur huit thèmes et contrôle intégrité global à faire ; JS séjours, raccord connexion et réglages restent à faire. Ancien calendrier conserve ses valeurs de secours.
+
+
+### UX-FAM-018 — accès profil depuis connexion et réglages
+Commits 2975efe, aad99b4, 4a8626b : lien profil visible après habilitation, détection profil existant et invitation création ou modification, lien identité familiale dans Appearance.settings. Ancien calendrier accessible, pas de redirection obligatoire avant publication règles et finalisation nouveau calendrier. CI étendue connexion/appearance par 285d93e ; résultats à vérifier. Reste raccord automatique final, cache/version PWA, tests navigateur et calendrier nominatif. Aucun changement de règles production.
