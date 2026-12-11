@@ -12,3 +12,17 @@ export function sharingDecision(stays,requests,uid,start,end){
  });
  return {ready:decisions.every(d=>d.status==="accepted"),decisions};
 }
+
+ // Candidate evidence planner: not a server authorization boundary.
+ export function confirmationEvidence(stays,requests,uid,start,end){
+  const decision=sharingDecision(stays,requests,uid,start,end);
+  if(!decision.ready)return {ready:false,decisions:decision.decisions,approvalIds:[]};
+  const approvalIds=[];
+  for(const d of decision.decisions){
+   const stay=stays.find(s=>s.id===d.stayId);
+   const approval=requests.find(r=>typeof r.id==="string"&&r.id&&r.status==="accepted"&&r.requesterUid===uid&&r.stayId===d.stayId&&participants(stay).includes(r.recipientUid)&&r.start===d.sharedStart&&r.end===d.sharedEnd);
+   if(!approval)return {ready:false,decisions:decision.decisions,approvalIds:[]};
+   approvalIds.push(approval.id);
+  }
+  return {ready:true,decisions:decision.decisions,approvalIds};
+ }
