@@ -80,5 +80,13 @@ try{
  batch.set(doc(alice,"stays","converted"),{ownerUid:"alice",start:"2099-06-10",end:"2099-06-15",createdAt:serverTimestamp()});
  batch.delete(doc(alice,"stayProjects","convert"));
  await assertSucceeds(batch.commit());
- console.log("60 assertions sécurité exécutées");
+ await env.withSecurityRulesDisabled(async c=>setDoc(doc(c.firestore(),"familyProfiles","alice"),{firstName:"Alice"}));
+ await assertSucceeds(getDocs(collection(bob,"familyProfiles")));
+ await assertFails(getDocs(collection(db("unknown"),"familyProfiles")));
+ await assertFails(getDocs(collection(db("inactive"),"familyProfiles")));
+ await assertFails(getDocs(collection(db("alice",false),"familyProfiles")));
+ await assertFails(getDocs(collection(env.unauthenticatedContext().firestore(),"familyProfiles")));
+ await assertFails(setDoc(doc(alice,"familyProfiles","alice"),{firstName:"Bob"}));
+ await assertFails(deleteDoc(doc(bob,"familyProfiles","alice")));
+ console.log("67 assertions sécurité exécutées");
 }finally{await env.cleanup();}
