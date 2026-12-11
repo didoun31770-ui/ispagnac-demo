@@ -8,6 +8,10 @@ service cloud.firestore {
    return verified() && exists(/databases/$(database)/documents/members/$(request.auth.uid))
     && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.active == true;
   }
+  function stayParticipant(stayId, uid) {
+   let stay = get(/databases/$(database)/documents/stays/$(stayId)).data;
+   return stay.ownerUid == uid || (stay.get('participantUids', []) is list && uid in stay.get('participantUids', []));
+  }
   match /members/{uid} {
    allow get: if verified() && request.auth.uid == uid;
    allow list, create, update, delete: if false;
@@ -33,11 +37,14 @@ service cloud.firestore {
     && request.resource.data.requesterUid == request.auth.uid
     && request.resource.data.recipientUid != request.auth.uid
     && request.resource.data.stayId is string
-    && get(/databases/$(database)/documents/stays/$(request.resource.data.stayId)).data.ownerUid == request.resource.data.recipientUid
+    && stayParticipant(request.resource.data.stayId, request.resource.data.recipientUid)
+    && !stayParticipant(request.resource.data.stayId, request.auth.uid)
     && request.resource.data.start is string && request.resource.data.end is string
     && request.resource.data.start.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
     && request.resource.data.end.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
     && request.resource.data.start < request.resource.data.end
+    && request.resource.data.start >= get(/databases/$(database)/documents/stays/$(request.resource.data.stayId)).data.start
+    && request.resource.data.end <= get(/databases/$(database)/documents/stays/$(request.resource.data.stayId)).data.end
     && request.resource.data.start < get(/databases/$(database)/documents/stays/$(request.resource.data.stayId)).data.end
     && get(/databases/$(database)/documents/stays/$(request.resource.data.stayId)).data.start < request.resource.data.end
     && request.resource.data.status == 'pending'

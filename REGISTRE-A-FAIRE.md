@@ -472,3 +472,6 @@ Remplace la proposition d'accord individuel unanime : un seul accord favorable d
 
 ### Adaptation moteur accord par séjour
 sharingDecision accepte un accord d'un participant du séjour commun (participantUids), calcule l'intersection exacte des dates, conserve compatibilité propriétaire seul. Accord favorable prioritaire sur refus contradictoire à titre provisoire, à confirmer. 15 tests confirmation dont 6 nouveaux. Modèle participantUids non encore autorisé par règles Firestore : moteur pur uniquement, ne pas activer. Adapter création, demandes, sécurité et concurrence. CI à confirmer.
+
+### Sécurité participants — étape candidate
+Règles autorisent demande ciblée vers participant enregistré d'un séjour commun et bornent dates à ce séjour. ParticipantUids uniquement provisionné par administrateur dans cette étape de test, création client interdite pour éviter usurpation ; mécanisme familial de constitution des groupes et adaptation client restent à développer. 4 assertions supplémentaires (37 sécurité + 12 dates + 15 confirmation = 64). Déclencheurs CI corrigés pour modifications des moteurs/tests unitaires ; précédent commit sans run push. CI à confirmer. Production inchangée.

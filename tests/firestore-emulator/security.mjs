@@ -46,5 +46,10 @@ try{
  await assertFails(list(db("charlie"),"recipientUid","alice"));
  await assertFails(getDocs(collection(alice,"sharingRequests")));
  await assertSucceeds(list(db("charlie"),"requesterUid","charlie"));
- console.log("33 assertions sécurité exécutées");
+ await env.withSecurityRulesDisabled(async c=>setDoc(doc(c.firestore(),"stays","common"),{ownerUid:"alice",participantUids:["charlie"],start:"2099-01-01",end:"2099-01-02"}));
+ await assertSucceeds(request(bob,"common-share",{stayId:"common",recipientUid:"charlie"}));
+ await assertSucceeds(respond(db("charlie"),"common-share","accepted"));
+ await assertFails(request(bob,"common-outside",{stayId:"common",end:"2099-01-03"}));
+ await assertFails(stay(alice,"fake-participants","alice",{participantUids:["charlie"]}));
+ console.log("37 assertions sécurité exécutées");
 }finally{await env.cleanup();}
