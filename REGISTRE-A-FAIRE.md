@@ -635,3 +635,7 @@ Demande utilisateur : première appropriation du portail avec prénom ou alias c
 
 ### UX-FAM-013 — calendrier à deux couleurs fonctionnelles
 Décision utilisateur : abandon des bandes calendaires aux couleurs personnelles proposées dans UX-FAM-012. Deux couleurs seulement pour les séjours : gris confirmé, ambre en discussion, prénom/alias inscrit sur chaque bande. Dates libres neutres, sélection distincte via contour du thème. Superpositions affichées sans masquer les autres séjours ; détail accessible sur mobile. Couleurs personnelles conservées pour profils, favoris et contributions, pas pour les bandes de séjour. Proposition complémentaire : pointillés pour projets afin de renforcer la distinction sans dépendre uniquement de la couleur. Respecter convention arrivée incluse/départ exclu et héritage du thème UX-FAM-011. Priorité haute, décision ergonomique consignée ; implémentation et tests restent à réaliser.
+
+
+### UX-FAM-014 — validation utilisateur
+Validation explicite de l'ensemble des propositions UX-FAM-011 à 013, notamment bordure pointillée des projets ambre, bandes grises pleines nominatives pour confirmés, identité personnelle prénom/alias et couleur unique hors calendrier, héritage du thème. Statut : conception validée utilisateur ; développement et tests à poursuivre. Priorité haute.
