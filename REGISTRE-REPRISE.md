@@ -578,3 +578,7 @@ Capture Android : nouveau séjour Moi du 18 au 19 décembre 2026, 18 grisé, 19 
 
 ### 11/12/2026 — second compte et vérification e-mail
 Actualisation réelle des deux séjours validée visuellement. Compte test alias Gmail créé par Sylvain dans Authentication, non encore habilité. Console ne propose pas de vérification directe. Commits 9ac9c33, 278df44, 29e2768 ajoutent envoi vérification, rechargement identité et jeton, boutons connexion. Règles production inchangées. Déploiement Pages et essai réel à vérifier ; habiliter second UID après vérification, nettoyer compte et données de test ensuite. Aucun mot de passe consigné.
+
+
+### 11/12/2026 21:05 — deuxième membre
+Captures utilisateur : connexion e-mail réussie, envoi et validation e-mail, habilitation manuelle active=true dans members, lecture du calendrier avec les mêmes occupations que le compte principal. Validation visuelle ; partage réel à tester du 14 au 16 décembre. Nettoyage du compte et des données de test à prévoir. Aucun changement des règles.
