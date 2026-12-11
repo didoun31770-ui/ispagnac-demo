@@ -495,3 +495,7 @@ CI 48845865676 success (69 contrôles programmés). Règles candidates 20186c2 :
 
 ### COLLAB-001 — preuves de confirmation
 CI 48846073050 success (71 contrôles programmés). 6c475e7 aligne le jour client Europe/Paris. 06f91db ajoute confirmationEvidence, sélection d'un identifiant d'accord exact par séjour distinct ; 11f6721 ajoute six tests (77 contrôles programmés). Ce planificateur client ne constitue pas une autorisation serveur. Index d'occupation envisagé, non validé : les règles Firestore ne peuvent pas énumérer arbitrairement les chevauchements, limites d'accès aux documents à respecter. Ne pas déployer avant résolution ; production inchangée. CI et tests frontières horaires à confirmer.
+
+
+### COLLAB-001 — arbitrage confirmation Spark
+CI 48846317815 et 48846426401 success (77 contrôles programmés). Dossier architecture 6c8a7d7 documente limite des règles Firestore : impossibilité de requêter exhaustivement les chevauchements, index journalier non retenu en l'état. Arbitrage utilisateur requis entre convention applicative pour membres habilités et garantie serveur exhaustive nécessitant architecture supplémentaire. Priorité haute, statut ouvert. Aucun déploiement ni modification production.
