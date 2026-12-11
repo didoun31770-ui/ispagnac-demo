@@ -381,3 +381,9 @@ UI-REV-005-V — Séparer les usages Explorer (lieux et activités pérennes, re
 UI-REV-005-V — Validation utilisateur : séparation stricte Explorer/Sorties, classification par nature et temporalité (jamais dates seules), favoris événementiels uniquement Sorties tant que futurs/en cours, puis historique distinct hors cartes ; aucune remontée d'événements dans les recommandations Explorer ni son classement de popularité, même via filtre membre. Conserver données familiales indépendamment de la source, distinguer éditions récurrentes, aucune conversion automatique d'un événement en recommandation de lieu. Audit taxonomie réelle et cas ambigus avant développement. Priorité haute, conception validée, développement à faire.
 
 V1.10.35 candidate PR26 : séparation explicite type Event dans Explorer/Sorties, favoris conservés, calendrier modal unique à deux appuis et troisième réinitialisation, journée unique, période/séjour même ligne, panneau catégories superposé sans chevauchement, liste blanche de types événementiels et libellés français. Audit échantillon réel band-10 : types mixtes commerce/théâtre/événement. Syntaxe JS OK. Glissement tactile, classification fine des cours permanents, historique et partage, date de fraîcheur, pictogrammes et validation smartphone restent à faire. CI avant fusion.
+
+
+### 11/12/2026 — V1.10.35 : validation CI et fusion
+- Workflow portail corrigé : version dynamique, navigation Explorer/Agenda actualisée, annulation des exécutions obsolètes. Tests portail 48732637583 et tourisme 48732646132 réussis.
+- PR #26 fusionnée : 7a09e1e3f64327c39c80fe5680aba1dece76376e. Déploiement Pages et validation smartphone restant à vérifier.
+- Restent ouverts : pictogrammes favoris, historique événements, photothèque et synchronisation familiale, fraîcheur réelle des données, ergonomie fine des catégories. Ne pas considérer ces travaux comme livrés.
