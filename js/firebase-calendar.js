@@ -13,7 +13,7 @@ export function overlappingStays(stays,start,end){
  return stays.filter(s=>overlaps(s.start,s.end,start,end));
 }
 
-function todayLocal(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
+function todayLocal(){return new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
 export async function prepareStay(user,start,end){
  if(!validInterval(start,end)||start<todayLocal())throw new Error("Dates invalides ou passées");
  return overlappingStays(await readFamilyStays(user),start,end);
