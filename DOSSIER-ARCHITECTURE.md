@@ -51,3 +51,6 @@ CI push du commit ea51580ea10d931394de432b4742bbe03eefb93a : completed/success c
 
 ### Recette consultation privée
 6 assertions supplémentaires sur les requêtes filtrées et le refus de lecture globale. Total prévu 33 assertions sécurité + 12 dates. CI à confirmer. Production inchangée.
+
+### Validation CI confidentialité — 11/12/2026
+Capture utilisateur : Firebase security candidate #4, commit 4b8100e6eb6a46a0fbc39a77f9c0ee71303d3d4d, main, succès 53 s, job emulator réussi 50 s. 45 contrôles validés selon statut global, logs détaillés non consultés. Confirmation des séjours partagés, concurrence et dates civiles serveur restent à traiter. Production inchangée.
