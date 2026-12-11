@@ -527,3 +527,7 @@ cfaff39 étend CI aux trois fichiers calendrier-famille : syntaxe JS, ressources
 
 ### Validation écran candidat
 CI 48851358528 terminée success : contrôles statiques écran et 91 scénarios programmés. En attente de publication manuelle des règles candidates par Sylvain dans Firebase Console. Aucun déploiement Firestore confirmé ; conserver firestore.rules comme référence de retour arrière.
+
+
+### 11/12/2026 20:41 — publication Firebase
+Sylvain a publié manuellement les règles candidates dans la console ispagnac-famille ; capture montrant disparition du bandeau modifications non publiées et règles candidates actives. Validation visuelle, pas de vérification API indépendante. Premier essai réel de lecture calendrier à effectuer. firestore.rules historique conservé pour retour arrière ; candidat firestore.calendar-proposed.rules référence publiée.
