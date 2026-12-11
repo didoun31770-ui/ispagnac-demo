@@ -1,6 +1,6 @@
 import {initializeTestEnvironment,assertFails,assertSucceeds} from "@firebase/rules-unit-testing";
 import {readFile} from "node:fs/promises";
-import {doc,setDoc,getDoc,getDocs,collection,serverTimestamp} from "firebase/firestore";
+import {doc,setDoc,getDoc,getDocs,collection,serverTimestamp,updateDoc} from "firebase/firestore";
 const env=await initializeTestEnvironment({projectId:"demo-ispagnac",firestore:{rules:await readFile("firestore.rules","utf8")}});
 try{
  await env.clearFirestore();
@@ -21,5 +21,23 @@ try{
  await assertFails(stay(alice,"reverse","alice",{end:"2098-01-01"}));
  await assertFails(setDoc(doc(alice,"members","alice"),{active:true}));
  await assertFails(getDoc(doc(alice,"members","bob")));
- console.log("12 assertions sécurité exécutées");
+ const request=(d,id,extra={})=>setDoc(doc(d,"sharingRequests",id),{requesterUid:"bob",recipientUid:"alice",stayId:"valid",start:"2099-01-01",end:"2099-01-02",status:"pending",createdAt:serverTimestamp(),...extra});
+ await assertSucceeds(request(bob,"share"));
+ await assertFails(request(bob,"spoof-share",{requesterUid:"alice"}));
+ await assertFails(request(bob,"wrong-recipient",{recipientUid:"bob"}));
+ await assertFails(request(bob,"no-overlap",{start:"2099-01-02",end:"2099-01-03"}));
+ await assertFails(request(bob,"auto-accept",{status:"accepted"}));
+ await assertSucceeds(getDoc(doc(alice,"sharingRequests","share")));
+ await assertSucceeds(getDoc(doc(bob,"sharingRequests","share")));
+ await assertFails(getDoc(doc(db("unknown"),"sharingRequests","share")));
+ await env.withSecurityRulesDisabled(async c=>setDoc(doc(c.firestore(),"members","charlie"),{active:true}));
+ await assertFails(getDoc(doc(db("charlie"),"sharingRequests","share")));
+ const respond=(d,id,status,extra={})=>updateDoc(doc(d,"sharingRequests",id),{status,respondedAt:serverTimestamp(),...extra});
+ await assertFails(respond(bob,"share","accepted"));
+ await assertFails(respond(alice,"share","accepted",{start:"2099-01-02"}));
+ await assertSucceeds(respond(alice,"share","accepted"));
+ await assertFails(respond(alice,"share","declined"));
+ await assertSucceeds(request(bob,"share-decline"));
+ await assertSucceeds(respond(alice,"share-decline","declined"));
+ console.log("27 assertions sécurité exécutées");
 }finally{await env.cleanup();}

@@ -451,3 +451,6 @@ Capture utilisateur : Firebase security candidate #1, main, succès en 43 second
 
 ### Demandes de partage — moteur candidat
 Module firebase-sharing.js et règles candidates : demande liée à un séjour existant chevauchant, identité demandeur imposée, destinataire propriétaire du séjour, lecture limitée aux deux parties, réponse uniquement du destinataire, statut initial pending puis accepted/declined. Acceptation ne crée pas encore de séjour. Tests spécifiques, liste des demandes, agrégation multi-membres, dates civiles serveur et concurrence à traiter avant activation. Production inchangée.
+
+### Recette demandes de partage
+15 assertions supplémentaires ajoutées à la suite émulateur (27 au total) : confidentialité, usurpation, destinataire, chevauchement, réponse autorisée, immutabilité après réponse. Exécution CI à confirmer. Production inchangée. Dates civiles serveur et concurrence restent à traiter.
