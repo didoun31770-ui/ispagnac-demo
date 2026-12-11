@@ -66,3 +66,8 @@ sharingDecision accepte un accord d'un participant du séjour commun (participan
 
 ### Sécurité participants — étape candidate
 Règles autorisent demande ciblée vers participant enregistré d'un séjour commun et bornent dates à ce séjour. ParticipantUids uniquement provisionné par administrateur dans cette étape de test, création client interdite pour éviter usurpation ; mécanisme familial de constitution des groupes et adaptation client restent à développer. 4 assertions supplémentaires (37 sécurité + 12 dates + 15 confirmation = 64). Déclencheurs CI corrigés pour modifications des moteurs/tests unitaires ; précédent commit sans run push. CI à confirmer. Production inchangée.
+
+
+### Confirmation collaborative : arbitrage de sécurité (candidat)
+Les règles Firestore Spark ne peuvent pas interroger une collection pour prouver l'absence exhaustive de chevauchements. Un index client non vérifié ne résout pas ce problème. Un index journalier atomique impose des limites de durée et de lectures de règles (10 par opération, 20 par transaction), incompatibles avec une durée familiale libre sans conception supplémentaire. Ne pas déployer cette architecture en l'état.
+Deux niveaux à distinguer : habilitation familiale et intégrité des documents (règles serveur), convention de partage (contrôle applicatif avec preuves et relecture avant confirmation). Le second ne protège pas contre un membre habilité qui contourne volontairement le client. Une garantie serveur exhaustive nécessiterait une architecture bornée vérifiable ou un service de confiance. Arbitrage utilisateur requis avant de réduire cette garantie. Aucun changement de production.
