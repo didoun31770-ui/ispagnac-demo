@@ -718,3 +718,7 @@ Captures utilisateur 11/12/2026 22h36 : profil rouvert affichant Sylvain et Fram
 
 ### UX-FAM-026 — premier affichage calendrier nominatif production
 Capture Android utilisateur 11/12/2026 22h39 après accès sejours-famille.html?v=20261211 : séjours existants visibles, Sylvain nommé, bandes grises empilées et réparties sur semaines, légende ambre pointillée, thème Pierre naturelle. Autres profils non résolus affichés Membre de la famille. Nom tronqué sur bande courte ; détail tactile à tester. En-tête trop volumineux à compacter avant intégration. Accès initial avait affiché anciennes interfaces, cause non établie. Création projet, WhatsApp, confirmation et suppression nouvelle UI restent à valider. Aucun changement de code ni données dans cette étape.
+
+
+### UX-FAM-027 — ergonomie confirmation directe validée
+Utilisateur valide proposition : un seul intitulé Confirmer mon séjour, confirmation directe depuis Mes séjours, dialogue accord si chevauchement, corbeille compacte et confirmation suppression, pas de prénom répété. Capture production 22h41-42 confirme projet Sylvain 20–24 décembre, bandes ambre sur deux semaines et liste personnelle. Commits b72cd29, 9680682, fdaf465 : confirmation directe, cartes compactes, en-tête réduit, version ressources v2. Anti-images encodées vérifié, icône existante alert-trash.svg. CI et test mobile à vérifier, projet existant à conserver pour essai. Aucun changement de règles ni bascule portail. Revoir accord si nouveaux conflits entre deux lectures, et ergonomie globale après essai.
