@@ -45,3 +45,6 @@ Module firebase-sharing.js et règles candidates : demande liée à un séjour e
 
 ### Recette demandes de partage
 15 assertions supplémentaires ajoutées à la suite émulateur (27 au total) : confidentialité, usurpation, destinataire, chevauchement, réponse autorisée, immutabilité après réponse. Exécution CI à confirmer. Production inchangée. Dates civiles serveur et concurrence restent à traiter.
+
+### Validation CI et consultation des demandes
+CI push du commit ea51580ea10d931394de432b4742bbe03eefb93a : completed/success confirmé par API, 39 contrôles programmés. Ajout readMySharingRequests : deux requêtes serveur filtrées par UID (émises/reçues), compatibles avec confidentialité des règles. Tests de requêtes à ajouter. Confirmation multi-membres, concurrence et validation civile serveur restent ouvertes. Production inchangée.
