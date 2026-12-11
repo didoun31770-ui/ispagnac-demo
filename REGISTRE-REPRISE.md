@@ -554,3 +554,7 @@ b84a0cd ajoute six scénarios simulés : tous participants sans doublon, demande
 
 ### COLLAB-001 — écran calendrier candidat
 CI 48847633867 success (91 contrôles programmés). Prototype isolé calendrier-famille.html, css/calendrier-famille.css, js/calendrier-famille.js créé (f39459d). Calendrier mensuel, sélection, occupation, demandes, réponses, actualisation. Noms provisoires génériques sauf Moi. Règles production interdisent encore lecture/écriture calendrier : écran non utilisable avec données réelles avant validation et déploiement autorisé. Tests syntaxe, liens, interface Android, session et identité à compléter ; app.js inchangé. Pas de données personnelles intégrées ni Base64 dans nouveaux fichiers.
+
+
+### COLLAB-001 — intégrité écran candidat
+cfaff39 étend CI aux trois fichiers calendrier-famille : syntaxe JS, ressources locales, identifiants DOM statiques, anti-Base64, non-régression des 91 scénarios. Résultat à vérifier. Prochaine étape : autorisation explicite de publier les règles candidates dans Firebase Console, puis essai réel. Aucun changement de règles production effectué.
