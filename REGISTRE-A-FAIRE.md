@@ -439,3 +439,6 @@ Intervalles semi-ouverts [arrivée, départ) validés explicitement : départ et
 
 ### Séjours — préparation écriture
 createFamilyStay relit le serveur, refuse dates passées côté client et renvoie les chevauchements au futur parcours de partage sans écrire. Règles candidates séparées firestore.calendar-proposed.rules : membres actifs vérifiés, création propriétaire UID, champs limités, horodatage serveur, aucune modification/suppression à ce stade. Règles actives inchangées. Limites à traiter avant activation : validation civile et dates passées côté serveur, concurrence entre lectures/écritures, identité affichable des membres, demandes de partage et tests émulateur. Ne pas publier les règles candidates avant validation.
+
+### Recette sécurité calendrier
+Plan de 15 cas ajouté dans tests/firestore-security-plan.md. Aucun test émulateur exécuté à ce stade. Validation civile serveur et concurrence restent bloquantes avant activation. Règles production inchangées.
