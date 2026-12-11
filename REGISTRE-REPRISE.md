@@ -450,3 +450,6 @@ Projet ispagnac-famille créé sur Spark ; application Web enregistrée, configu
 
 ### COLLAB-002 — socle SDK isolé
 Modules js/firebase-config.js et js/firebase-auth.js ajoutés sans activation dans le portail. Aucun accès Firestore ouvert. Interface, habilitations, règles, dossier architecture et tests réels restent à réaliser. Version publique inchangée V1.10.36.
+
+### COLLAB-002 / DOC-001 — écran de connexion isolé
+connexion.html, css/connexion.css, js/connexion.js et DOSSIER-ARCHITECTURE.md ajoutés. Test Google/email avec comptes existants, sans création de compte ni accès Firestore. Portail V1.10.36 inchangé. Tests navigateur, habilitations, règles et calendrier restent à faire.

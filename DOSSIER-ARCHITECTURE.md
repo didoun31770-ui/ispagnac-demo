@@ -1,18 +1,11 @@
-# Ispagnac — dossier d’architecture permanent
-
-État initial : 11 décembre 2026. Document évolutif, non définitif.
-
-## Services et responsabilités
-- GitHub : didoun31770-ui/ispagnac-demo, code et ressources du portail, GitHub Pages.
-- DATAtourisme : dépôt indépendant didoun31770-ui/tourisme-mutualise, collecte et snapshots. Consommation du dernier snapshot par le portail à vérifier.
-- Firebase Firestore Spark : choix validé, non déployé. Registre familial privé, authentification et règles d’accès à concevoir et tester.
-- Stockage navigateur : données et préférences existantes ; migration des séjours à préparer sans perte.
-
-## Flux cible
-Portail → authentification Firebase → registre des séjours → calendrier et Sorties. DATAtourisme reste indépendant. Aucun secret ni donnée familiale dans GitHub public.
-
-## Maintenance et réversibilité
-À documenter et tester : configuration, accès administrateur, quotas, export JSON privé, restauration, migration, contrôles de disponibilité, versions, procédures de diagnostic et retour arrière. Pas d’abonnement payant sans autorisation. Aucun mécanisme hôtelier de verrouillage.
-
-## Livraison documentaire
-Rapport PDF illustré final : architecture, dépendances, flux, coûts, maintenance, sauvegardes, migration et reprise. Actualiser ce dossier à chaque étape significative avec les deux registres.
+# Architecture Ispagnac — dossier évolutif
+## État au 11/12/2026
+GitHub Pages sur main ; portail V1.10.36 conservé. DATAtourisme mutualisé indépendant, copie locale de secours. Firebase Spark, projet ispagnac-famille, Firestore Standard, Paris choisi, règles production fermées. Auth Google et email/mot de passe activées ; domaine didoun31770-ui.github.io autorisé.
+## Socle
+js/firebase-config.js initialise SDK Web 13.5.0 ; js/firebase-auth.js encapsule Auth ; connexion.html, css/connexion.css et js/connexion.js constituent un écran de test isolé. Aucun accès Firestore ni migration locale. Authentification ne vaut pas habilitation.
+## À réaliser
+Habilitations UID administrées, règles refus par défaut, tests multi-utilisateurs, calendrier dates civiles et demandes de partage, export/restauration JSON privés, maintenance et migration. Pas de données familiales ou secrets administratifs dans GitHub. Pas de sauvegarde native Blaze.
+## Liens
+- https://console.firebase.google.com/project/ispagnac-famille/overview
+- https://github.com/didoun31770-ui/ispagnac-demo
+- https://didoun31770-ui.github.io/ispagnac-demo/
