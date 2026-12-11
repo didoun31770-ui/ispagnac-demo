@@ -6,6 +6,9 @@ on:
       - 'js/calendar-dates.js'
       - 'js/sharing-confirmation.js'
       - 'js/firebase-*.js'
+      - 'calendrier-famille.html'
+      - 'css/calendrier-famille.css'
+      - 'js/calendrier-famille.js'
       - 'tests/*.test.mjs'
       - 'tests/firestore-emulator/**'
       - '.github/workflows/firebase-security.yml'
@@ -26,10 +29,26 @@ jobs:
           java-version: '21'
       - name: Check collaborative modules
         run: |
-          for f in js/firebase-*.js js/calendar-dates.js js/sharing-confirmation.js; do
+          for f in js/firebase-*.js js/calendar-dates.js js/sharing-confirmation.js js/calendrier-famille.js; do
             node --input-type=module --check < "$f"
             if grep -Ei 'data:image/|base64,' "$f"; then exit 1; fi
           done
+      - name: Check calendar page assets and DOM references
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path('calendrier-famille.html').read_text()
+          js = Path('js/calendrier-famille.js').read_text()
+          css = Path('css/calendrier-famille.css').read_text()
+          for asset in re.findall(r'(?:src|href)="([^"]+)"', html):
+              assert Path(asset).is_file(), asset
+          ids = re.findall(r'id="([^"]+)"', html)
+          assert len(ids) == len(set(ids))
+          for key in re.findall(r'\$\("([^"]+)"\)', js):
+              assert key in ids, key
+          assert not re.search(r'data:image/|base64,', html+js+css, re.I)
+          PY
       - run: node tests/calendar-dates.test.mjs
       - run: node tests/sharing-confirmation.test.mjs
       - run: node tests/firebase-calendar.test.mjs
