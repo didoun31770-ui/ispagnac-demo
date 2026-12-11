@@ -555,3 +555,7 @@ Captures Android : second compte détecte le chevauchement du 14 au 16 décembre
 
 ### 11/12/2026 21:12 — réception et acceptation réelles
 Captures Android : compte principal reçoit la demande du 14 au 16 décembre, puis statut Acceptée après action et disparition des boutons. Réception et réponse validées visuellement. Reste à vérifier la relecture de l'accord et la confirmation finale par le second compte. Nettoyage des données de test toujours à prévoir.
+
+
+### 11/12/2026 21:13 — scénario réel de partage réussi
+Capture Android du second compte : séjour 14–16 décembre affiché Moi, demande envoyée Acceptée, deux séjours initiaux conservés. Parcours nominal à deux comptes validé visuellement de bout en bout. Restent relecture après actualisation, scénario refus, nettoyage des données de test, affichage des prénoms, intégration UI principale et tests multi-participants. Aucun changement applicatif ni des règles dans cette étape.
