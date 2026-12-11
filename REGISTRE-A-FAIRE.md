@@ -499,3 +499,7 @@ CI 48846073050 success (71 contrôles programmés). 6c475e7 aligne le jour clien
 
 ### COLLAB-001 — arbitrage confirmation Spark
 CI 48846317815 et 48846426401 success (77 contrôles programmés). Dossier architecture 6c8a7d7 documente limite des règles Firestore : impossibilité de requêter exhaustivement les chevauchements, index journalier non retenu en l'état. Arbitrage utilisateur requis entre convention applicative pour membres habilités et garantie serveur exhaustive nécessitant architecture supplémentaire. Priorité haute, statut ouvert. Aucun déploiement ni modification production.
+
+
+### 11/12/2026 — arbitrage familial validé par Sylvain
+Solution familiale simple voire très simple explicitement validée. Abandon index occupation et verrouillage hôtelier. Convention de partage contrôlée côté application, habilitations et intégrité côté serveur ; contournement volontaire par membre habilité accepté comme limite. Commit 6927082 raccorde createFamilyStay aux accords exacts relus depuis Firestore ; sans accord requis, pas de création. CI et tests spécifiques adaptateur à vérifier ; intégration UI, identité participants et essais multiutilisateurs restent ouverts. Production inchangée.
