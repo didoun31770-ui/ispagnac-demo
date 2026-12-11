@@ -719,3 +719,7 @@ Utilisateur valide principe après capture V5 compacte (CI 48884965878 réussie)
 
 ### UX-FAM-034 — observation mobile V6
 Capture Android 23h09 : cellules fusionnées 14–15 décembre (deux occupants) et 23–26 décembre (projet Sylvain, départ présumé 27), bordure ambre et prénom centré, accordéon ouvert. Rendu visuel constaté, sélection individuelle et envoi WhatsApp non encore validés. Optimisation future : message de succès temporaire, accès WhatsApp compact et libellés des profils manquants. Aucun changement applicatif ni données.
+
+
+### UX-FAM-035 — WhatsApp validé utilisateur
+Sylvain confirme avoir déjà testé WhatsApp avec succès. Ne pas répéter ce test. CI V6 48885733777 réussie. Prochaines étapes : notification compacte, bouton WhatsApp, intégration au portail principal après contrôles. Aucun changement de code ni de données dans cette étape.
