@@ -56,5 +56,8 @@ try{
  await assertFails(stay(alice,"invalid-month","alice",{start:"2099-13-01",end:"2100-01-01"}));
  await assertFails(stay(alice,"invalid-end","alice",{start:"2099-02-01",end:"2099-02-30"}));
  await assertSucceeds(stay(alice,"leap-day","alice",{start:"2104-02-29",end:"2104-03-01"}));
- console.log("42 assertions sécurité exécutées");
+ await assertFails(stay(alice,"past","alice",{start:"2000-01-01",end:"2000-01-02"}));
+ const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ await assertSucceeds(stay(alice,"today","alice",{start:today,end:"2099-01-02"}));
+ console.log("44 assertions sécurité exécutées");
 }finally{await env.cleanup();}
