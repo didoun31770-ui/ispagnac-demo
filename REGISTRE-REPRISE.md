@@ -522,3 +522,7 @@ Commit 42530b5 : déclenchement CI sur js/firebase-*.js, contrôle syntaxe et an
 
 ### COLLAB-001 — dates civiles serveur
 CI 48845511782 success. Règles candidates 4da07e1 : validation civile via timestamp.date ; tests 7ef9ac1 : quatre dates impossibles refusées et jour bissextile valide accepté. 69 contrôles programmés (42 sécurité, 12 dates, 15 confirmation), résultats à vérifier. Dates passées serveur, concurrence, confirmation définitive et tests adaptateur restent ouverts. Production inchangée.
+
+
+### COLLAB-001 — dates passées serveur
+CI 48845865676 success (69 contrôles programmés). Règles candidates 20186c2 : jour civil Paris calculé depuis request.time selon transitions européennes actuelles ; tests fedca40 : passé refusé, aujourd'hui accepté. 71 contrôles programmés, CI et tests frontières horaires/saison à confirmer. Vérifier également cohérence client Paris. Confirmation définitive et concurrence restent ouvertes. Production inchangée.
