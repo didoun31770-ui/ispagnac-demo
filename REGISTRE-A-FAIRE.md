@@ -611,3 +611,7 @@ Demande utilisateur : consigner les différents parcours du calendrier et produi
 
 ### UX-FAM-007 — règles candidates et tests
 Commit 57f6642 : collection stayProjects séparée, lecture membres actifs, création propriétaire, suppression projet par auteur et séjour confirmé par auteur si début >= aujourd'hui Paris. CI 48872862829 verte pour suite existante. Commit 13bdc55 : 16 assertions supplémentaires (accès, usurpation, dates, suppression, conversion atomique), résultat à vérifier. Aucun déploiement Firebase. Préserver les données existantes ; moteur et UI simplifiés à réaliser. Suppression des séjours déjà commencés non autorisée par cette proposition.
+
+
+### UX-FAM-008 — moteur simplifié indépendant
+CI 48873173103 verte pour règles candidates et 16 assertions ajoutées. Commit fec8baf : js/firebase-family-stays.js, lecture projets/confirmés, filtrage périodes terminées, conflits autres auteurs, création projet, confirmation directe avec accord client si conflit, transaction de conversion vérifiant auteur et dates, annulation propriétaire. Ancien moteur intact. Contrôle anti-Base64 du nouveau fichier effectué ; CI et tests unitaires ciblés à vérifier/ajouter. Limites : accord déclaratif client, concurrence entre lectures et créations possible (convention familiale), double clic création directe/projet à protéger dans UI ; pas de déploiement règles ni intégration UI. Prochaine étape prénoms, messages WhatsApp et interface.
