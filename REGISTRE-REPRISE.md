@@ -774,3 +774,8 @@ Navigation Calendrier du portail principal redirigée vers le calendrier Firebas
 
 ### CAL-INT-002 — quatre corrections ergonomiques réalisées sur main
 Pop-ups persistantes avec dates, lien WhatsApp dans la fenêtre, suppression du lien résiduel, état de sélection explicite et bouton Prévoir un nouveau séjour. Commits b2f7482, 27a114c, c3440f1. Ressources v1138. Aucun changement Firebase, aucune branche. Contrôle anti-images encodées sur fichiers modifiés réussi. CI et validation mobile restent à vérifier. Accueil et Sorties encore locaux.
+
+
+### REPRISE — finalisation du portail principal
+Dernier état CI CAL-INT-002 : [{"id":48937216228,"status":"completed","conclusion":"success"}]. Rendu mobile et publication non vérifiés.
+Prompt de reprise : Reprends didoun31770-ui/ispagnac-demo sur main. Lis intégralement les deux registres et vérifie le dépôt et la CI 48937216228. Applique DEV-002 : portail unique, aucune branche ou page de test parallèle sans accord, interventions concrètes. CAL-INT-001 raccordement navigation réalisé ; CAL-INT-002 pop-ups persistantes, WhatsApp dans la fenêtre, correction message arrivée, bouton nouveau séjour réalisés (b2f7482, 27a114c, c3440f1). Valider uniquement ces nouveautés depuis le portail principal, puis relier profil aux réglages, synchroniser accueil et Sorties encore locaux. Préserver Firebase et versions fonctionnelles. Respecter anti-Base64, registres et liens CI. Ne pas supposer une indisponibilité GitHub sans tentative réelle. Dossier architecture et notice illustrée restent à finaliser.
