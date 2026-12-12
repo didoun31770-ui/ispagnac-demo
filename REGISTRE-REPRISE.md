@@ -887,3 +887,7 @@ Fiches détaillées : panneau cœur personnel et compteur/noms famille, actualis
 
 ### EXP-014 — V1.10.60
 UUID familyId persistant pour lieux manuels locaux anciens et nouveaux ; nouvelle création Explorer écrit un favori initial Firebase avec snapshot minimal avant stockage local. Commit f0038cb et cache V1.10.60. Anti-Base64 fichiers modifiés réussi. Limites : anciens lieux non importés automatiquement, anciens identifiants family:index non remappés, notes restent locales, lieu partagé disparaît pour autres appareils si dernier favori retiré, risque doublon si écriture distante réussie puis stockage local échoue. Priorité : collection dédiée familyPlaces avec règles, migration explicite et idempotence, notes partagées, audit des autres chemins de création. Tests syntaxe/CI/Firebase/mobile/non-régression et déploiement non vérifiés. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1160
+
+
+### EXP-014 — familyPlaces étape 1
+Service indépendant js/firebase-family-places.js créé commit f3f54b7 : UUID, création transactionnelle idempotente, lecture serveur, abonnement temps réel, note initiale, coordonnées facultatives. Anti-Base64 réussi. Pas encore chargé par Explorer, version portail inchangée V1.10.60. Blocage : publier règles familyPlaces (lecture member(), création propriétaire authentifié et validation champs, modification/suppression interdites initialement). Ne pas ouvrir JSON règles. Puis intégrer service, migration explicite, tests et audit. Aucun test runtime/CI effectué.
