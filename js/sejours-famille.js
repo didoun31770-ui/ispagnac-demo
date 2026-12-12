@@ -18,24 +18,23 @@ function paintBands(row,week){
  const z=e.end>hi?last+1:week.findIndex(d=>d.date===e.end)+.5;
  return {e,a,z};
  }).filter(b=>b.z>b.a).sort((a,b)=>a.a-b.a||a.z-b.z);
- const lanes=[];for(const b of bands){let lane=lanes.findIndex(z=>z<=b.a);if(lane<0)lane=lanes.length;lanes[lane]=b.z;b.lane=lane;}
- const overlay=document.createElement("div");overlay.className="stay-capsules";overlay.style.setProperty("--lanes",String(Math.max(1,lanes.length)));
- for(const {e,a,z,lane} of bands){const band=document.createElement("span");band.className="stay-capsule"+(e.status==="project"?" wish":"");const color=colors[e.ownerUid]||"#64748B";band.style.backgroundColor=color;const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);band.style.color=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179?"#171717":"#fff";band.style.left=(a/7*100)+"%";band.style.width=((z-a)/7*100)+"%";band.style.top=(lane/Math.max(1,lanes.length)*100)+"%";band.style.height=(100/Math.max(1,lanes.length))+"%";band.textContent=name(e.ownerUid);band.title=name(e.ownerUid);overlay.append(band);}
- if(bands.length){
+ if(!bands.length)return;
+ const cuts=[...new Set(bands.flatMap(b=>[b.a,b.z]))].sort((a,b)=>a-b);
+ const overlay=document.createElement("div");overlay.className="stay-capsules local-overlap";row.classList.add("full-stay-band");
+ const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 700 100");svg.setAttribute("preserveAspectRatio","none");overlay.append(svg);
+ const contrast=color=>{const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179?"#171717":"#fff"};
+ for(const b of bands){
+ const pieces=[];for(let i=0;i<cuts.length-1;i++){const l=cuts[i],r=cuts[i+1],active=bands.filter(x=>x.a<=l&&x.z>=r),k=active.indexOf(b);if(k<0)continue;const p={l:l*100,r:r*100,t:k*100/active.length,d:(k+1)*100/active.length};const prev=pieces.at(-1);if(prev&&prev.t===p.t&&prev.d===p.d)prev.r=p.r;else pieces.push(p);}
+ if(!pieces.length)continue;
+ const top=pieces.flatMap(p=>[[p.l,p.t],[p.r,p.t]]),bottom=pieces.slice().reverse().flatMap(p=>[[p.r,p.d],[p.l,p.d]]);
+ const pts=[...top,...bottom].filter((p,i,arr)=>!i||p[0]!==arr[i-1][0]||p[1]!==arr[i-1][1]);
+ const rounded=pts.map((p,i)=>{const prev=pts[(i+pts.length-1)%pts.length],next=pts[(i+1)%pts.length];const toward=q=>{const len=Math.hypot(q[0]-p[0],q[1]-p[1]),f=len?Math.min(10,len/2)/len:0;return [p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f]};return {a:toward(prev),p,z:toward(next)}});
+ const shape=document.createElementNS(ns,"path"),color=colors[b.e.ownerUid]||"#64748B";shape.setAttribute("d",rounded.map((v,i)=>(i?"L":"M")+v.a.join(" ")+" Q"+v.p.join(" ")+" "+v.z.join(" ")).join(" ")+" Z");shape.setAttribute("fill",color);shape.setAttribute("stroke","var(--surface)");shape.setAttribute("stroke-width","2");if(b.e.status==="project"){shape.setAttribute("opacity",".65");shape.setAttribute("stroke-dasharray","5 3")}svg.append(shape);
+ const best=pieces.slice().sort((x,y)=>(y.r-y.l)*(y.d-y.t)-(x.r-x.l)*(x.d-x.t))[0];const label=document.createElement("span");label.className="local-stay-label";label.style.left=best.l/7+"%";label.style.width=(best.r-best.l)/7+"%";label.style.top=(best.d- Math.min(12,(best.d-best.t)/2))+"%";label.style.color=b.e.status==="project"?"#171717":contrast(color);label.textContent=name(b.e.ownerUid);overlay.append(label);
+ }
  row.append(overlay);
- if(lanes.length===1)row.classList.add("full-stay-band");
- for(let i=0;i<7;i++){
- const number=row.querySelectorAll(".date-number")[i];if(!number)continue;
- const band=bands.find(b=>b.a<i+.5&&b.z>i+.5)||bands.find(b=>b.a===i+.5)||bands.find(b=>b.z===i+.5);
- if(!band||lanes.length!==1)continue;
- number.classList.add("on-stay");
- if(band.a===i+.5)number.classList.add("arrival-number");
- else if(band.z===i+.5)number.classList.add("departure-number");
- const color=colors[band.e.ownerUid]||"#64748B";
- const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
- number.style.setProperty("--day-contrast",band.e.status==="project"?"#171717":(.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179?"#171717":"#fff"));
- }
- }
+ for(let i=0;i<7;i++){const number=row.querySelectorAll(".date-number")[i];if(!number)continue;const x=i+.5,b=bands.find(b=>b.a<x&&b.z>x)||bands.find(b=>b.a===x)||bands.find(b=>b.z===x);if(!b)continue;number.classList.add("on-stay");if(b.a===x)number.classList.add("arrival-number");else if(b.z===x)number.classList.add("departure-number");number.style.setProperty("--day-contrast",b.e.status==="project"?"#171717":contrast(colors[b.e.ownerUid]||"#64748B"));}
+
 }
 
 let loadingTimer=setTimeout(()=>{$("status").textContent="Chargement des séjours…"},1500);
