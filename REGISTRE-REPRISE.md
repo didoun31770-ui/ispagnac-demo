@@ -770,3 +770,7 @@ Abandon de la V8 autonome. Pendant le prototypage, développer directement dans 
 
 ### CAL-INT-001 — première intégration directe
 Navigation Calendrier du portail principal redirigée vers le calendrier Firebase existant (commit 0a0cde3), cache JS index v1136. Pas de branche ni V8 autonome. Ancien moteur local conservé pour retour arrière ; accueil et Sorties encore locaux, à traiter. Pop-ups et nouvelle sélection à réaliser ensuite. Contrôles images encodées sur fichiers modifiés réussis ; CI et navigation réelle à vérifier.
+
+
+### CAL-INT-002 — quatre corrections ergonomiques réalisées sur main
+Pop-ups persistantes avec dates, lien WhatsApp dans la fenêtre, suppression du lien résiduel, état de sélection explicite et bouton Prévoir un nouveau séjour. Commits b2f7482, 27a114c, c3440f1. Ressources v1138. Aucun changement Firebase, aucune branche. Contrôle anti-images encodées sur fichiers modifiés réussi. CI et validation mobile restent à vérifier. Accueil et Sorties encore locaux.
