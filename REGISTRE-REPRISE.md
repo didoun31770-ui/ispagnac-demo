@@ -799,3 +799,7 @@ Demande Sylvain : WhatsApp en premier, dissocier option et confirmation définit
 
 ### CAL-INT-006 — intégration native du calendrier — priorité haute
 Retour utilisateur : rupture visuelle et lien Retour au portail avant chargement. Calendrier monté dans un panneau persistant du portail principal, navigation interne et historique conservés, moteur Firebase existant initialisé une fois au démarrage, rafraîchissement à ouverture si données >60 s, CSS isolée, lien retour autonome retiré du panneau. Ancienne page conservée comme secours, pas de nouvelle page de test. Version V1.10.42, ressources 1142. Contrôle anti-images encodées effectué ; CI, publication et test mobile à vérifier. Aucune modification des règles ou données Firebase. Accueil et Sorties restent à synchroniser.
+
+
+### CAL-INT-007 — priorité haute — finition ergonomique
+CAL-INT-006 validé par Sylvain sur smartphone : fluidité et intégration native. V1.10.43 : instruction de sélection reformulée, dialogue différé de 1000 ms après départ, temporisation annulée si sélection modifiée ou navigation hors calendrier, légende espacée avec séparateur. Firebase inchangé. CI et validation mobile ciblée à vérifier. Splash non bloquant conservé.
