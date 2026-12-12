@@ -28,3 +28,7 @@
 .family-calendar .days .week.full-stay-band .arrival-number{transform:translateX(10px)}
 .family-calendar .days .week.full-stay-band .departure-number{transform:translateX(-10px)}
 .family-calendar .days .week.full-stay-band .date.selected{outline:2px solid var(--main);outline-offset:-2px;z-index:auto}
+
+/* CAL-INT-015 */
+.family-calendar .days .local-overlap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.family-calendar .days .local-stay-label{position:absolute;text-align:center;transform:translateY(-50%);font-size:.65rem;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
