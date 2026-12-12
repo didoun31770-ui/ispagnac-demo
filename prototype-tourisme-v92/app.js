@@ -279,7 +279,7 @@ function addExplorerPlace(){
  form.append(el("h2","Ajouter un lieu"),name,cat,note,gps,center,position,save,cancel);dialog.append(form);document.body.append(dialog);
  dialog.addEventListener("close",()=>dialog.remove());form.onsubmit=e=>{e.preventDefault();try{const d=JSON.parse(localStorage.getItem("ispagnac")||"null");if(!d||!Array.isArray(d.places))throw Error("Ouvrez d’abord le portail");if(!name.value.trim()||!note.value.trim())throw Error("Nom et recommandation requis");if(d.places.some(p=>String(p.name).toLowerCase()===name.value.trim().toLowerCase()))throw Error("Ce lieu existe déjà");d.places.push({...coords,name:name.value.trim(),cat:cat.value,notes:[{by:d.name||"Membre",text:note.value.trim(),date:new Date().toLocaleDateString("fr")}]});localStorage.setItem("ispagnac",JSON.stringify(d));parent.postMessage({type:"ispagnac-places-updated"},location.origin);selectExplorerSource("family");dialog.close()}catch(err){position.textContent=err.message}};dialog.showModal();
 }
-if(explorerMode&&!agendaMode){const add=el("button","＋ Ajouter un lieu");add.id="explorerAdd";add.onclick=addExplorerPlace;$("explorerSources").after(add)}
+if(explorerMode&&!agendaMode){const add=el("button","＋");add.id="explorerAdd";add.type="button";add.setAttribute("aria-label","Ajouter un lieu");add.title="Ajouter un lieu";add.onclick=addExplorerPlace;$("otherToggle").after(add)}
 
 if(agendaMode){
  $("explorerSources").hidden=true;
