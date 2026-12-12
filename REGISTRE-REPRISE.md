@@ -907,3 +907,7 @@ Sylvain seul testeur avant diffusion familiale. Utiliser les outils existants de
 
 ### EXP-014 — V1.10.63 — migration temporaire terminée
 Utilisateur confirme récupération de tous ses anciens favoris et lieux sous Sylvain. Retrait des deux boutons et fonctions de migration, sans suppression de données locales ou Firebase. Commit da684b4 et cache V1.10.63. Contrôle statique absence des symboles migration et anti-Base64 réussi. Validation utilisateur du transfert, pas de vérification indépendante Firebase. Tests syntaxe/CI/mobile/non-régression et déploiement restent à vérifier. Prochaine priorité audit moteur Explorer. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1163
+
+
+### EXP-014 — V1.10.64 audit étape 1
+Vérifié exports palette, readFamilyProfiles, checkMembership booléen, handlers cœur carte/liste et arrêt abonnements pagehide. Correction absence de repli favoris locaux en mode collaboratif, effacement affichage session précédente, préservation filtres lors refresh, invalidation favoris sur erreur abonnement. Commit af04ec0 et cache V1.10.64. Anti-Base64 fichiers modifiés réussi. Audit restant : lieux locaux résiduels et notes, erreurs abonnement lieux, concurrence auth, tests syntaxe/ressources/CI/Firebase/mobile/non-régression et déploiement. Aucun test runtime effectué. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1164
