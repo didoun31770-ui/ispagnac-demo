@@ -915,3 +915,7 @@ Vérifié exports palette, readFamilyProfiles, checkMembership booléen, handler
 
 ### EXP-014 — V1.10.65 audit étape 2
 Firebase source unique des lieux en mode collaboratif, sauvegardes locales intactes, contrôle doublons sur lieux distants, invalidation lieux sur erreur abonnement, lieux indépendants des favoris, message échec partiel création/favori et UUID réutilisé. Commit 1491f4c et cache V1.10.65. Anti-Base64 fichiers modifiés réussi. Limites : doublons simultanés possibles, reconnexion automatique après erreur terminale et concurrence session à auditer, tests syntaxe/ressources/CI/Firebase/mobile/non-régression/déploiement non effectués. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1165
+
+
+### EXP-014 — V1.10.66 audit étape 3
+Génération session pour invalider lectures/abonnements obsolètes, arrêt abonnements et temporisation pagehide, reprise bornée 5 tentatives 2/4/8/16/30 secondes hors permission-denied/unauthenticated, protection toggle favori. Commit ea8555d et cache V1.10.66. Anti-Base64 fichiers modifiés réussi. Limites : création lieu à auditer pour génération session, reprise après épuisement par rechargement, tests syntaxe/ressources/CI/Firebase/mobile/non-régression/déploiement non effectués. Prochaine priorité tests réels avant nouveaux modules. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1166
