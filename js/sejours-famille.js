@@ -9,11 +9,12 @@ const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"n
 const fmt=d=>new Date(d+"T12:00:00Z").toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 let user=null,entries=[],names=Object.create(null),start="",end="",projectId=null,busy=false,revision=0,ready=false;
 let lastRefresh=0;
+let loadingTimer=setTimeout(()=>{$("status").textContent="Chargement des séjours…"},1500);
 let month=new Date(today()+"T12:00:00Z");month.setUTCDate(1);
 const name=uid=>names[uid]||"Membre de la famille";
 let selecting=false;
 let toastTimer;
-const status=s=>{clearTimeout(toastTimer);$("toast").textContent="";$("status").textContent=s;};
+const status=s=>{clearTimeout(loadingTimer);clearTimeout(toastTimer);$("toast").textContent="";$("status").textContent=s;};
 function notify(message,detail="",url=""){status("");const dialog=document.createElement("dialog");dialog.className="family-dialog";const h=document.createElement("h2");h.textContent=message;const p=document.createElement("p");p.textContent=detail;dialog.append(h,p);if(url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.className="family-wa-action";a.textContent="Ouvrir WhatsApp";a.onclick=()=>dialog.close();dialog.append(a)}dialog.append(button(url?"Plus tard":"OK",()=>dialog.close()));dialog.addEventListener("close",()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();}
 function askConfirmation(title,message,detail,action){
  return new Promise(resolve=>{
@@ -44,7 +45,7 @@ function render(){
    const people=[...new Set(active.map(e=>e.ownerUid))];
    const label=people.length===1?name(people[0]):people.length?people.length+" pers.":"";
    const detail=active.map(e=>name(e.ownerUid)+" · "+(e.status==="project"?"En discussion":"Confirmé")).join(" ; ");
-   const cell=button("",()=>{selecting=true;({start,end}=selectDate(start,end,d.date));projectId=null;$("agreed").checked=false;render();$("dayDetail").textContent=detail?fmt(d.date)+" : "+detail:""});
+   const cell=button("",()=>{selecting=true;({start,end}=selectDate(start,end,d.date));projectId=null;$("agreed").checked=false;render();$("dayDetail").textContent=detail?fmt(d.date)+" : "+detail:"";if(validInterval(start,end)&&!$("selectionDialog").open)$("selectionDialog").showModal()});
    cell.className="date";cell.disabled=!d.inMonth||d.date<today()||busy;
    if(active.some(e=>e.status==="confirmed"))cell.classList.add("confirmed");
    if(active.some(e=>e.status==="project"))cell.classList.add("project");
@@ -78,11 +79,11 @@ function render(){
 async function confirmProject(e){const identity=user,rev=revision;let result=await confirmStay(identity,e.start,e.end,{projectId:e.id});if(rev!==revision)return;if(!result.created){const people=[...new Set(result.conflicts.map(c=>name(c.ownerUid)))].join(", ");if(!await askConfirmation("Confirmer mon séjour","Les membres concernés sont-ils au courant et êtes-vous d’accord ?",people,"Confirmer")||rev!==revision)return;result=await confirmStay(identity,e.start,e.end,{projectId:e.id,agreed:true});if(rev!==revision)return;}if(!result.created)throw Error("Le séjour n’a pas été confirmé.");clear();await refresh();notify("Ton séjour est confirmé !",fmt(e.start)+" — "+fmt(e.end));}
 async function refresh(){const identity=user,rev=revision;const [data,profiles]=await Promise.all([readCalendar(identity),readFamilyProfiles(identity)]);if(rev!==revision)throw Error("Session modifiée");lastRefresh=Date.now();entries=data;names=Object.create(null);for(const p of profiles.profiles)names[p.uid]=p.firstName;const own=profiles.profiles.find(p=>p.uid===identity.uid);ready=!!own?.firstName&&Object.hasOwn(palette,own.color);$("profileRequired").hidden=ready;render()}
 async function run(action){if(busy||!user)return;busy=true;const rev=revision;render();try{await action()}catch(e){if(rev===revision)status("Action impossible : "+(e.message||"réessaie."))}finally{busy=false;if(user&&!$("family").hidden)render()}}
-function clear(){selecting=false;$("dayDetail").textContent="";start=end="";projectId=null;$("agreed").checked=false;render()}
+function clear(){if($("selectionDialog").open)$("selectionDialog").close();selecting=false;$("dayDetail").textContent="";start=end="";projectId=null;$("agreed").checked=false;render()}
 $("prev").onclick=()=>{month.setUTCMonth(month.getUTCMonth()-1);render()};
 $("next").onclick=()=>{month.setUTCMonth(month.getUTCMonth()+1);render()};
-$("newStay").onclick=()=>{clear();selecting=true;render()};$("clear").onclick=clear;$("agreed").onchange=render;$("refresh").onclick=()=>run(refresh);
+$("newStay").onclick=()=>{clear();selecting=true;render()};$("clear").onclick=clear;$("selectionDialog").addEventListener("cancel",e=>{e.preventDefault();clear()});$("agreed").onchange=render;$("refresh").onclick=()=>run(refresh);
 $("submit").onclick=()=>run(async()=>{const identity=user,rev=revision;const detail=fmt(start)+" — "+fmt(end);const result=await confirmStay(identity,start,end,{agreed:$("agreed").checked,projectId});if(rev!==revision)return;if(!result.created){await refresh();$("agreed").checked=false;status("Des séjours se chevauchent. Vérifie les accords.");return}clear();await refresh();notify("Ton séjour est confirmé !",detail)});
 $("share").onclick=()=>run(async()=>{const identity=user,rev=revision;await refresh();if(rev!==revision)return;if(!ready||ownOverlap(entries,user.uid,start,end,projectId))throw Error("Vérifie ton profil et tes séjours.");const message=buildStayMessage({name:name(user.uid),uid:user.uid,start,end,entries,names});if(!projectId){const id=await createProject(identity,start,end);if(rev!==revision)return;projectId=id;}const detail=fmt(start)+" — "+fmt(end);clear();await refresh();notify("Ton projet est enregistré !",detail,whatsappLink(message))});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&user&&!busy&&!$("family").hidden&&Date.now()-lastRefresh>60000){run(refresh)}});
-observeIdentity(async identity=>{const rev=++revision;user=identity;ready=false;selecting=false;entries=[];start=end="";projectId=null;$("agreed").checked=false;$("family").hidden=true;$("login").hidden=!!identity;if(!identity){status("Connecte-toi pour accéder aux séjours.");return}try{await refresh();if(rev!==revision)return;$("family").hidden=false;status("")}catch{if(rev===revision)status("Calendrier indisponible. Vérifie ton accès familial.")}});
+observeIdentity(async identity=>{const rev=++revision;user=identity;if($("selectionDialog").open)$("selectionDialog").close();ready=false;selecting=false;entries=[];start=end="";projectId=null;$("agreed").checked=false;$("family").hidden=true;$("login").hidden=!!identity;if(!identity){status("Connecte-toi pour accéder aux séjours.");return}try{await refresh();if(rev!==revision)return;$("family").hidden=false;status("")}catch{if(rev===revision)status("Calendrier indisponible. Vérifie ton accès familial.")}});
