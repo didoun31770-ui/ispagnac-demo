@@ -25,3 +25,7 @@ body.embedded-explorer{--host-main:var(--explorer-main,#465b6b);--host-surface:v
 .agenda-calendar{width:min(94vw,420px);max-height:90dvh;overflow:auto;background:var(--host-surface);color:var(--host-ink);border:1px solid var(--host-main);border-radius:12px;padding:12px}
 .agenda-calendar::backdrop{background:#0007}.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.agenda-calendar button{min-width:0;min-height:36px;padding:4px;background:var(--host-surface);color:var(--host-ink);border:1px solid transparent;border-radius:6px}.agenda-calendar button.endpoint,.agenda-calendar .calendar-head button:last-child{background:var(--host-main);color:var(--explorer-on-main,#fff)}.agenda-calendar button.in-range{background:color-mix(in srgb,var(--host-main) 25%,var(--host-surface))}.agenda-calendar button:disabled{opacity:.35}
 .embedded-explorer #others:not([hidden]){position:fixed!important;inset:8px 8px 8px!important;z-index:1500!important;max-height:none!important;overflow:auto!important;padding:12px;box-sizing:border-box}
+
+.embedded-explorer .quick-search:has(#explorerAdd){display:grid!important;grid-template-columns:minmax(0,1fr) 36px 36px auto 36px!important;gap:4px!important}
+.embedded-explorer .quick-search #otherToggle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.embedded-explorer .quick-search #explorerAdd{font-size:23px!important;line-height:1;padding:2px!important;min-width:0}
