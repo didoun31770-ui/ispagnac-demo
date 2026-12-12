@@ -787,3 +787,7 @@ Priorité haute, développement réalisé sur main V1.10.45 : deux dates distinc
 
 ### CAL-INT-011 — V1.10.46 — 12 décembre 2026
 Priorité haute. Visuel validé par Sylvain : demi-case arrivée et départ, deux couleurs si succession, couleurs profils, souhaits atténués et bordure pointillée. Développement réalisé main (67fb65a,155d685,7a188df). Chevauchements et Firebase inchangés ; JSON interdit non consulté. Contrôle logique des demi-journées et anti-Base64 fichiers modifiés réalisé. CI, intégrité globale, rendu smartphone, publication Pages et non-régression à vérifier. Reprise : tester V1.10.46 (arrivée, départ, succession, partage, souhait, sélection inverse), puis CAL-INT-009. Aucun changement de données Firebase.
+
+
+### CAL-INT-012 — V1.10.47 — 12 décembre 2026
+Priorité normale. Suppression du bandeau titre et pictogramme Les séjours à Ispagnac, libellé accessible conservé, mois et commandes inchangés. Commit d1c86e3. Contrôle anti-Base64 du fichier modifié réussi. Déploiement, CI et validation mobile à vérifier. Reprise : vérifier CAL-INT-010 à 012 sur portail principal puis CAL-INT-009. Firebase inchangé, JSON problématique non consulté.
