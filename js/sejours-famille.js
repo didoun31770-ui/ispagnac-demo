@@ -2,7 +2,7 @@ import {observeIdentity} from "./firebase-auth.js";
 import {readFamilyProfiles,palette} from "./firebase-family-profiles.js";
 import {readCalendar,findConflicts,createProject,confirmStay,cancelStay} from "./firebase-family-stays.js";
 import {buildStayMessage,whatsappLink} from "./family-whatsapp.js";
-import {monthWeeks,selectDate,ownOverlap} from "./family-calendar-layout.js";
+import {monthWeeks,selectDate,ownOverlap} from "./family-calendar-layout.js?v=1145";
 import {validInterval} from "./calendar-dates.js";
 const panel=document.querySelector(".family-calendar");
 const $=id=>panel.querySelector("#"+id);
@@ -63,7 +63,7 @@ function render(){
  }
  const valid=validInterval(start,end),conflicts=valid?findConflicts(entries,user.uid,start,end):[],own=valid&&ownOverlap(entries,user.uid,start,end,projectId);
  $("submit").hidden=$("share").hidden=!valid;$("clear").hidden=!start;
- $("selection").textContent=start?"Arrivée : "+fmt(start)+(end?" · Départ : "+fmt(end):" · Sélectionne ta date de départ"):selecting?"Sélectionne ton séjour sur le calendrier.":"";$("newStay").hidden=selecting;
+ $("selection").textContent=start?(end?"Arrivée : "+fmt(start)+" · Départ : "+fmt(end):fmt(start)+" · Choisis l’autre date de ton séjour"):selecting?"Choisis une première date sur le calendrier.":"";$("newStay").hidden=selecting;
  $("dialogDates").textContent=valid?"Arrivée : "+fmt(start)+" · Départ : "+fmt(end):"";
  $("conflicts").replaceChildren();
  for(const e of conflicts){const p=document.createElement("p");p.textContent=name(e.ownerUid)+" : "+fmt(e.start)+" — "+fmt(e.end)+(e.status==="project"?" (souhaité)":" (confirmé)");$("conflicts").append(p)}
