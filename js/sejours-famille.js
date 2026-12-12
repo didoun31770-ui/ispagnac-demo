@@ -61,6 +61,7 @@ function render(){
  const valid=validInterval(start,end),conflicts=valid?findConflicts(entries,user.uid,start,end):[],own=valid&&ownOverlap(entries,user.uid,start,end,projectId);
  $("submit").hidden=$("share").hidden=!valid;$("clear").hidden=!start;
  $("selection").textContent=start?"Arrivée : "+fmt(start)+(end?" · Départ : "+fmt(end):" · Choisis ton départ"):selecting?"Choisis ton arrivée.":"";$("newStay").hidden=selecting;
+ $("dialogDates").textContent=valid?"Arrivée : "+fmt(start)+" · Départ : "+fmt(end):"";
  $("conflicts").replaceChildren();
  for(const e of conflicts){const p=document.createElement("p");p.textContent=name(e.ownerUid)+" : "+fmt(e.start)+" — "+fmt(e.end)+(e.status==="project"?" (en discussion)":" (confirmé)");$("conflicts").append(p)}
  if(own){const p=document.createElement("p");p.textContent="Tu as déjà un séjour sur cette période. Retrouve-le dans Mes séjours."; $("conflicts").append(p)}
