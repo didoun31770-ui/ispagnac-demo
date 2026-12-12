@@ -783,3 +783,7 @@ Modification d'un séjour confirmé : si nouvel intervalle entièrement inclus d
 
 ### CAL-INT-010 — 12 décembre 2026 — sélection bidirectionnelle
 Priorité haute, développement réalisé sur main V1.10.45 : deux dates distinctes dans tout ordre, tri chronologique automatique, messages neutres, bouton nouveau séjour conservé, délai 1 s inchangé. Commits ab01e5e, 7863757, 8d56a18. Contrôle logique ciblé des deux ordres et anti-Base64 des trois fichiers réussi ; CI, publication et validation smartphone à vérifier. CAL-INT-009 modification/suppression et WhatsApp restent à développer. Nouvelles règles Firebase fournies par Sylvain et publication apparente sur capture, tests non réalisés ; ne pas ouvrir le JSON problématique. Reprise : vérifier CI et Pages, tester sélection inverse entre mois sur portail principal, puis CAL-INT-009. Aucun changement Firebase lors de CAL-INT-010.
+
+
+### CAL-INT-011 — V1.10.46 — 12 décembre 2026
+Priorité haute. Visuel validé par Sylvain : demi-case arrivée et départ, deux couleurs si succession, couleurs profils, souhaits atténués et bordure pointillée. Développement réalisé main (67fb65a,155d685,7a188df). Chevauchements et Firebase inchangés ; JSON interdit non consulté. Contrôle logique des demi-journées et anti-Base64 fichiers modifiés réalisé. CI, intégrité globale, rendu smartphone, publication Pages et non-régression à vérifier. Reprise : tester V1.10.46 (arrivée, départ, succession, partage, souhait, sélection inverse), puis CAL-INT-009. Aucun changement de données Firebase.
