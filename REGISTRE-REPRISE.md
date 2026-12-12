@@ -831,3 +831,7 @@ Priorité normale. Suppression du bandeau titre et pictogramme Les séjours à I
 
 ### EXP-013 — V1.10.48 — 12 décembre 2026
 Priorité normale. Explorer : bouton + accessible après Catégories, grille compacte cinq colonnes, suppression du bouton legacy Gérer les lieux et le repère maison du portail (ancienne page et données préservées). Formulaire ajout existant inchangé, agenda exclu. Commits 1f89bba,529c0d8,1100001,ce379d7,4773018. Contrôle anti-Base64 fichiers modifiés réussi. CI, intégrité globale, publication et test mobile à vérifier, notamment largeur catégorie et ajout de lieu. Reprise : vérifier EXP-013 et CAL-INT-010 à 012 sur portail puis CAL-INT-009. Firebase inchangé, JSON problématique non consulté.
+
+
+### CAL-INT-013 — V1.10.49 — 12 décembre 2026
+Priorité normale. Visuel validé : capsules horizontales de milieu de jour à milieu de jour, dates au-dessus, prénoms intégrés, contraste automatique, souhaits atténués et pointillés, séjours simultanés sur voies distinctes. Remplace diagonales CAL-INT-011. Commits 0f2f980,62a1dca,469c571. Anti-Base64 fichiers modifiés réussi ; rendu mobile, CI, intégrité globale et non-régression à vérifier, notamment semaines/mois et chevauchements multiples. Firebase inchangé, JSON problématique non consulté. Reprise : vérifier V1.10.49 et EXP-013 puis CAL-INT-009.
