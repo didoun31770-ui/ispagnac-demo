@@ -103,15 +103,35 @@ function refreshPlacesView(){if(explorerSource==='family'){records=sharedRecords
 let sharedUser=null,sharedApi=null,sharedEntries=[],sharedReady=false,sharedBusy=false;
 const collaborative=()=>explorerMode&&!agendaMode&&$("zone").value==="ispagnac";
 function ownFavorites(){return collaborative()?(sharedReady?new Set(sharedEntries.filter(e=>e.ownerUid===sharedUser?.uid).map(e=>e.placeId)):new Set()):store?.read()||new Set()}
-async function refreshShared(){const user=sharedUser;if(!user)return;const entries=await sharedApi.readFamilyFavorites(user);const profilesApi=await import('../js/firebase-family-profiles.js');const profiles=await profilesApi.readFamilyProfiles(user);if(sharedUser!==user)return;sharedEntries=entries;sharedProfiles=profiles.profiles;sharedPalette=profilesApi.palette;sharedReady=true;updateFamilyControls();refreshPlacesView()}
+async function refreshShared(user=sharedUser,token=sessionEpoch){if(!user)return;const entries=await sharedApi.readFamilyFavorites(user);const profilesApi=await import('../js/firebase-family-profiles.js');const profiles=await profilesApi.readFamilyProfiles(user);if(!currentSession(user,token))return;sharedEntries=entries;sharedProfiles=profiles.profiles;sharedPalette=profilesApi.palette;sharedReady=true;updateFamilyControls();refreshPlacesView()}
 async function toggleFavorite(r){
  if(!collaborative())return store.toggle(r.id);
  if(!sharedReady||!sharedUser)throw Error("Connectez-vous au compte familial pour partager vos favoris.");
  if(sharedBusy)throw Error("Enregistrement en cours");
- sharedBusy=true;try{const active=!ownFavorites().has(r.id);await sharedApi.setFamilyFavorite(sharedUser,r,active);await refreshShared();return ownFavorites()}finally{sharedBusy=false}
+ const user=sharedUser,token=sessionEpoch;sharedBusy=true;try{const active=!ownFavorites().has(r.id);await sharedApi.setFamilyFavorite(user,r,active);if(!currentSession(user,token))throw Error('Session modifiée');await refreshShared(user,token);return ownFavorites()}finally{if(currentSession(user,token))sharedBusy=false}
 }
 function sharedRecords(){if(!collaborative())return familyRecords();const byId=new Map((placesReady?remotePlaces.map(remotePlaceRecord):[]).map(r=>[r.id,r]));if(!sharedReady)return [...byId.values()];for(const g of sharedApi.rankFamilyFavorites(sharedEntries)){const full=tourRecords.find(r=>r.id===g.placeId)||byId.get(g.placeId);const s=g.snapshot||{};const loc=s.location;const rad=Math.PI/180;const a=loc?Math.sin((loc.lat-44.37)*rad/2)**2+Math.cos(44.37*rad)*Math.cos(loc.lat*rad)*Math.sin((loc.lon-3.535)*rad/2)**2:0;byId.set(g.placeId,{...(full||{id:g.placeId,label:s.label||"Lieu",family:true,notes:[],taxonomy:{groups:s.groups?.length?s.groups:["autres"],sourceTypes:[]},categories:s.groups||[],location:loc?{...loc,distanceKm:Math.round(6371*2*Math.asin(Math.sqrt(Math.min(1,a))))}:null}),familyCount:g.count})}return [...byId.values()]}
-async function initShared(){if(!collaborative())return;try{sharedApi=await import("../js/firebase-family-favorites.js?v=1158");placesApi=await import("../js/firebase-family-places.js?v=1161");const auth=await import("../js/firebase-auth.js");auth.observeIdentity(async user=>{stopShared();stopPlaces();remotePlaces=[];placesReady=false;sharedUser=user;sharedReady=false;sharedEntries=[];sharedProfiles=[];sharedPalette={};if(explorerSource==="family")applyExplorerSource();else render();updateFamilyControls();try{if(user){await refreshShared();if(sharedUser!==user)return;stopPlaces=placesApi.observeFamilyPlaces(user,rows=>{if(sharedUser!==user)return;remotePlaces=rows;placesReady=true;refreshPlacesView()},error=>{placesReady=false;remotePlaces=[];refreshPlacesView();$('status').textContent='Lieux familiaux indisponibles : '+error.message});stopShared=sharedApi.observeFamilyFavorites(user,entries=>{if(sharedUser!==user)return;sharedEntries=entries;if(explorerSource==="family"){records=sharedRecords().filter(r=>!r.location||r.location.distanceKm<=Number($("radius").value));const available=new Set(records.flatMap(r=>r.taxonomy.groups));for(const g of available)if(!enabled.has(g))activeGroups.add(g);enabled=available;categories();refreshFacets();paintShortcuts()}render()},error=>{sharedReady=false;sharedEntries=[];refreshPlacesView();updateFamilyControls();$("status").textContent="Synchronisation interrompue : "+error.message});}else if(explorerSource==="family")applyExplorerSource();else render()}catch(e){$("status").textContent="Favoris familiaux indisponibles : "+e.message}})}catch(e){$("status").textContent="Favoris familiaux indisponibles : "+e.message}}
+let sessionEpoch=0,retryTimer=null,retryCount=0;
+function currentSession(user,token){return sharedUser===user&&sessionEpoch===token}
+function stopFamilySession(){sessionEpoch++;clearTimeout(retryTimer);retryTimer=null;stopShared();stopPlaces()}
+function retryFamily(user,token,error){
+ if(!currentSession(user,token))return;
+ if(["permission-denied","unauthenticated"].includes(error?.code)||retryCount>=5)return;
+ if(retryTimer!==null)return;
+ retryTimer=setTimeout(()=>{retryTimer=null;if(currentSession(user,token))connectFamily(user)},Math.min(30000,2000*2**retryCount++));
+}
+async function connectFamily(user){
+ stopFamilySession();const token=sessionEpoch;
+ sharedUser=user;sharedReady=false;placesReady=false;sharedEntries=[];remotePlaces=[];sharedProfiles=[];sharedPalette={};sharedBusy=false;
+ refreshPlacesView();updateFamilyControls();
+ if(!user)return;
+ try{
+ await refreshShared(user,token);if(!currentSession(user,token))return;
+ stopPlaces=placesApi.observeFamilyPlaces(user,rows=>{if(!currentSession(user,token))return;remotePlaces=rows;placesReady=true;if(sharedReady)retryCount=0;refreshPlacesView()},error=>{if(!currentSession(user,token))return;placesReady=false;remotePlaces=[];refreshPlacesView();$("status").textContent="Lieux familiaux indisponibles : "+error.message;retryFamily(user,token,error)});
+ stopShared=sharedApi.observeFamilyFavorites(user,entries=>{if(!currentSession(user,token))return;sharedEntries=entries;sharedReady=true;if(placesReady)retryCount=0;refreshPlacesView();updateFamilyControls()},error=>{if(!currentSession(user,token))return;sharedReady=false;sharedEntries=[];refreshPlacesView();updateFamilyControls();$("status").textContent="Synchronisation interrompue : "+error.message;retryFamily(user,token,error)});
+ }catch(error){if(!currentSession(user,token))return;$("status").textContent="Favoris familiaux indisponibles : "+error.message;retryFamily(user,token,error)}
+}
+async function initShared(){if(!collaborative())return;try{sharedApi=await import("../js/firebase-family-favorites.js?v=1158");placesApi=await import("../js/firebase-family-places.js?v=1161");const auth=await import("../js/firebase-auth.js");auth.observeIdentity(user=>{retryCount=0;connectFamily(user)})}catch(e){$("status").textContent="Favoris familiaux indisponibles : "+e.message}}
 let familyMemberFilter="",familyTop="",familyControls=null;
 function updateFamilyControls(){
  
@@ -358,5 +378,5 @@ if(agendaMode){
 }
 
 initShared();
-window.addEventListener('pagehide',()=>{stopShared();stopPlaces()});
+window.addEventListener('pagehide',()=>stopFamilySession());
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
