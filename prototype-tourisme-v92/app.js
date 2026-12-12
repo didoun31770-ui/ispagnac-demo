@@ -97,6 +97,7 @@ let sharedProfiles=[],sharedPalette={};
 function favoriteMembers(id){return [...new Set(sharedEntries.filter(e=>e.placeId===id).map(e=>e.ownerUid))]}
 function favoriteColor(ids){return ids.length>1?'#C94D48':sharedPalette[sharedProfiles.find(p=>p.uid===ids[0])?.color]||'#64748B'}
 function favoriteNames(ids){return ids.map(uid=>sharedProfiles.find(p=>p.uid===uid)?.firstName||'Membre').join(', ')}
+let stopShared=()=>{};
 let sharedUser=null,sharedApi=null,sharedEntries=[],sharedReady=false,sharedBusy=false;
 const collaborative=()=>explorerMode&&!agendaMode&&$("zone").value==="ispagnac";
 function ownFavorites(){return collaborative()&&sharedReady?new Set(sharedEntries.filter(e=>e.ownerUid===sharedUser?.uid).map(e=>e.placeId)):store?.read()||new Set()}
@@ -135,7 +136,7 @@ async function toggleFavorite(r){
  sharedBusy=true;try{const active=!ownFavorites().has(r.id);await sharedApi.setFamilyFavorite(sharedUser,r,active);await refreshShared();return ownFavorites()}finally{sharedBusy=false}
 }
 function sharedRecords(){const local=familyRecords();if(!sharedReady)return local;const byId=new Map(local.map(r=>[r.id,r]));for(const g of sharedApi.rankFamilyFavorites(sharedEntries)){const full=tourRecords.find(r=>r.id===g.placeId)||byId.get(g.placeId);const s=g.snapshot||{};const loc=s.location;const rad=Math.PI/180;const a=loc?Math.sin((loc.lat-44.37)*rad/2)**2+Math.cos(44.37*rad)*Math.cos(loc.lat*rad)*Math.sin((loc.lon-3.535)*rad/2)**2:0;byId.set(g.placeId,{...(full||{id:g.placeId,label:s.label||"Lieu",family:true,notes:[],taxonomy:{groups:s.groups?.length?s.groups:["autres"],sourceTypes:[]},categories:s.groups||[],location:loc?{...loc,distanceKm:Math.round(6371*2*Math.asin(Math.sqrt(Math.min(1,a))))}:null}),familyCount:g.count})}return [...byId.values()]}
-async function initShared(){if(!collaborative())return;try{sharedApi=await import("../js/firebase-family-favorites.js");const auth=await import("../js/firebase-auth.js");auth.observeIdentity(async user=>{sharedUser=user;sharedReady=false;sharedEntries=[];sharedProfiles=[];updateMigrationButton();updateFamilyControls();try{if(user)await refreshShared();else if(explorerSource==="family")applyExplorerSource();else render()}catch(e){$("status").textContent="Favoris familiaux indisponibles : "+e.message}})}catch(e){$("status").textContent="Favoris familiaux indisponibles : "+e.message}}
+async function initShared(){if(!collaborative())return;try{sharedApi=await import("../js/firebase-family-favorites.js?v=1158");const auth=await import("../js/firebase-auth.js");auth.observeIdentity(async user=>{stopShared();sharedUser=user;sharedReady=false;sharedEntries=[];sharedProfiles=[];updateMigrationButton();updateFamilyControls();try{if(user){await refreshShared();if(sharedUser!==user)return;stopShared=sharedApi.observeFamilyFavorites(user,entries=>{if(sharedUser!==user)return;sharedEntries=entries;if(explorerSource==="family"){records=sharedRecords().filter(r=>!r.location||r.location.distanceKm<=Number($("radius").value));const available=new Set(records.flatMap(r=>r.taxonomy.groups));for(const g of available)if(!enabled.has(g))activeGroups.add(g);enabled=available;categories();refreshFacets();paintShortcuts()}render()},error=>{$("status").textContent="Synchronisation interrompue : "+error.message});}else if(explorerSource==="family")applyExplorerSource();else render()}catch(e){$("status").textContent="Favoris familiaux indisponibles : "+e.message}})}catch(e){$("status").textContent="Favoris familiaux indisponibles : "+e.message}}
 let familyMemberFilter="",familyTop="",familyControls=null;
 function updateFamilyControls(){
  if(!collaborative())return;
@@ -367,3 +368,5 @@ if(agendaMode){
 }
 
 initShared();
+window.addEventListener('pagehide',()=>stopShared());
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
