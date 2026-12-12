@@ -895,3 +895,7 @@ Service indépendant js/firebase-family-places.js créé commit f3f54b7 : UUID, 
 
 ### EXP-014 — V1.10.61
 Raccordement familyPlaces à Explorer : abonnement séparé, fusion par UUID, note initiale partagée, création indépendante suivie du favori initial, UUID conservé pendant nouvelle tentative du formulaire. Règles présumées publiées après confirmation utilisateur de poursuivre ; capture ne montre pas bloc final. Commit c30235e et cache V1.10.61. Anti-Base64 fichiers modifiés réussi. Migration anciens lieux et favoris manuels, gestion des doublons inter-appareils, échec partiel création/favori, droits édition/suppression, commentaires multiples, tests syntaxe/CI/Firebase/mobile/non-régression et déploiement restent à traiter. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1161
+
+
+### EXP-014 — V1.10.62
+Migration volontaire anciens lieux depuis Explorer famille, confirmation profil, UUID conservé, originaux locaux non supprimés, commentaire du profil courant uniquement, exclusion prudente noms identiques distants. Commit ba0f1a2 et cache V1.10.62. Anti-Base64 fichiers modifiés réussi. Limites : noms identiques à réconcilier manuellement, notes autres membres et anciens favoris non migrés, doublons simultanés possibles, audit et tests runtime/CI/Firebase/mobile/non-régression/déploiement non effectués. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1162
