@@ -863,3 +863,7 @@ Raccordement familyPlaces à Explorer : abonnement séparé, fusion par UUID, no
 
 ### EXP-014 — V1.10.62
 Migration volontaire anciens lieux depuis Explorer famille, confirmation profil, UUID conservé, originaux locaux non supprimés, commentaire du profil courant uniquement, exclusion prudente noms identiques distants. Commit ba0f1a2 et cache V1.10.62. Anti-Base64 fichiers modifiés réussi. Limites : noms identiques à réconcilier manuellement, notes autres membres et anciens favoris non migrés, doublons simultanés possibles, audit et tests runtime/CI/Firebase/mobile/non-régression/déploiement non effectués. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1162
+
+
+### EXP-014 — Décision utilisateur : migration temporaire
+Sylvain seul testeur avant diffusion familiale. Utiliser les outils existants de récupération des favoris et lieux locaux pour son transfert ponctuel, sans développer de moteur de migration générique supplémentaire. Après confirmation utilisateur du transfert et vérification Firebase, retirer les commandes et le code de migration devenus inutiles, préserver sauvegardes locales et historique Git. Priorité haute, statut à faire après validation du transfert. Version applicative inchangée V1.10.62.
