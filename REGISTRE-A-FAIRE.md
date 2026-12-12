@@ -835,3 +835,7 @@ Migration explicite des anciens favoris : bouton avec compteur, confirmation pr�
 
 ### EXP-014-E — V1.10.56
 Marqueurs favoris individuels couleur profil, collectifs rouge avec compteur, cœur blanc, noms dans infobulle et liste/mosaïque. Lecture profils Firebase réutilisée. Commits 59da549,cc58129,59cfc2e,ff4c18d,82f5e77. Anti-Base64 fichiers modifiés réussi. Clusters existants conservés, rendu smartphone et contraste, syntaxe, déploiement, intégrité et non-régression non vérifiés. Fiches détaillées compteur, filtres membres, classement et synchronisation inter-appareils restent à réaliser. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1156
+
+
+### EXP-014-D/F — V1.10.57
+Filtres membre par UID et prénom, tous profils, trophée classement Top 5/10/20/Tous, tri voix distinctes décroissant puis ordre alphabétique, combinaison catégories/rayon/recherche/membre, même sélection carte/mosaïque/liste. Commits efc5d59,eeceb4f,9d601d3,ec68826,fc1780a. Anti-Base64 fichiers modifiés réussi. Égalités départagées alphabétiquement au seuil. Synchronisation temps réel, fiche détaillée, stabilité lieux manuels, unicité serveur, tests syntaxe/CI/Firebase/mobile/non-régression et déploiement restent à vérifier. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1157
