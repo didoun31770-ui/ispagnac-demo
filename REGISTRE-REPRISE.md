@@ -787,3 +787,7 @@ CI 48937216228 terminée avec succès sur c3440f1 ; dernier main observé 508e06
 
 ### CAL-INT-003 — 12 décembre 2026 — priorité haute
 CAL-INT-002 : quatre corrections validées explicitement par Sylvain sur smartphone. CAL-INT-003 : lien vers profil-famille.html dans Réglages · Mon profil, retrait des champs simulés prénom/rôle de cette rubrique, conservation des préférences locales accueil et WhatsApp et des données existantes. Commits 868ad62, 98a1c06, 67dd786 ; version V1.10.39, cache 1139. Lien cible existant et contrôle anti-images encodées sur app.js/index.html réussis. CI globale et publication finale à vérifier ; test mobile ciblé en attente. Lien redondant dans Apparence conservé ; gestion des membres simulée et identité locale des autres modules non migrées. Aucun changement Firebase. Prochaines étapes : vérifier CI, tester accès et retour profil, synchroniser accueil puis Sorties. DEV-002 respecté.
+
+
+### CAL-INT-004 — priorité haute — ergonomie calendrier
+Retour smartphone : message Connexion et trois boutons redondants sous calendrier. Actions déplacées dans dialogue ouvert après sélection valide, dates rappelées, annulation et retour Android via cancel, fermeture avant notification de succès. Message initial différé 1500 ms, erreurs et authentification conservées. Ressources v1140. Aucun changement Firebase. CI et validation mobile à vérifier ; reprise accueil et Sorties reportée jusqu'à finalisation calendrier. CAL-INT-003 validation mobile encore attendue.
