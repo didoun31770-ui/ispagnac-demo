@@ -911,3 +911,7 @@ Utilisateur confirme récupération de tous ses anciens favoris et lieux sous Sy
 
 ### EXP-014 — V1.10.64 audit étape 1
 Vérifié exports palette, readFamilyProfiles, checkMembership booléen, handlers cœur carte/liste et arrêt abonnements pagehide. Correction absence de repli favoris locaux en mode collaboratif, effacement affichage session précédente, préservation filtres lors refresh, invalidation favoris sur erreur abonnement. Commit af04ec0 et cache V1.10.64. Anti-Base64 fichiers modifiés réussi. Audit restant : lieux locaux résiduels et notes, erreurs abonnement lieux, concurrence auth, tests syntaxe/ressources/CI/Firebase/mobile/non-régression et déploiement. Aucun test runtime effectué. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1164
+
+
+### EXP-014 — V1.10.65 audit étape 2
+Firebase source unique des lieux en mode collaboratif, sauvegardes locales intactes, contrôle doublons sur lieux distants, invalidation lieux sur erreur abonnement, lieux indépendants des favoris, message échec partiel création/favori et UUID réutilisé. Commit 1491f4c et cache V1.10.65. Anti-Base64 fichiers modifiés réussi. Limites : doublons simultanés possibles, reconnexion automatique après erreur terminale et concurrence session à auditer, tests syntaxe/ressources/CI/Firebase/mobile/non-régression/déploiement non effectués. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1165
