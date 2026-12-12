@@ -4,7 +4,8 @@ import {readCalendar,findConflicts,createProject,confirmStay,cancelStay} from ".
 import {buildStayMessage,whatsappLink} from "./family-whatsapp.js";
 import {monthWeeks,selectDate,ownOverlap} from "./family-calendar-layout.js";
 import {validInterval} from "./calendar-dates.js";
-const $=id=>document.getElementById(id);
+const panel=document.querySelector(".family-calendar");
+const $=id=>panel.querySelector("#"+id);
 const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const fmt=d=>new Date(d+"T12:00:00Z").toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 let user=null,entries=[],names=Object.create(null),start="",end="",projectId=null,busy=false,revision=0,ready=false;
@@ -86,5 +87,6 @@ $("next").onclick=()=>{month.setUTCMonth(month.getUTCMonth()+1);render()};
 $("newStay").onclick=()=>{clear();selecting=true;render()};$("clear").onclick=clear;$("selectionDialog").addEventListener("cancel",e=>{e.preventDefault();clear()});$("agreed").onchange=render;$("refresh").onclick=()=>run(refresh);
 $("submit").onclick=()=>run(async()=>{const identity=user,rev=revision;const detail=fmt(start)+" — "+fmt(end);const result=await confirmStay(identity,start,end,{agreed:$("agreed").checked,projectId});if(rev!==revision)return;if(!result.created){await refresh();$("agreed").checked=false;status("Des séjours se chevauchent. Vérifie les accords.");return}clear();await refresh();notify("Ton séjour est confirmé !",detail)});
 $("share").onclick=()=>run(async()=>{const identity=user,rev=revision;await refresh();if(rev!==revision)return;if(!ready||ownOverlap(entries,user.uid,start,end,projectId))throw Error("Vérifie ton profil et tes séjours.");const message=buildStayMessage({name:name(user.uid),uid:user.uid,start,end,entries,names});if(!projectId){const id=await createProject(identity,start,end);if(rev!==revision)return;projectId=id;}const detail=fmt(start)+" — "+fmt(end);clear();await refresh();notify("Ton projet est enregistré !",detail,whatsappLink(message))});
+window.addEventListener("family-calendar-open",()=>{if(user&&!busy&&!$("family").hidden&&Date.now()-lastRefresh>60000)run(refresh)});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&user&&!busy&&!$("family").hidden&&Date.now()-lastRefresh>60000){run(refresh)}});
 observeIdentity(async identity=>{const rev=++revision;user=identity;if($("selectionDialog").open)$("selectionDialog").close();ready=false;selecting=false;entries=[];start=end="";projectId=null;$("agreed").checked=false;$("family").hidden=true;$("login").hidden=!!identity;if(!identity){status("Connecte-toi pour accéder aux séjours.");return}try{await refresh();if(rev!==revision)return;$("family").hidden=false;status("")}catch{if(rev===revision)status("Calendrier indisponible. Vérifie ton accès familial.")}});

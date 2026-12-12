@@ -795,3 +795,7 @@ Retour smartphone : message Connexion et trois boutons redondants sous calendrie
 
 ### CAL-INT-005 — priorité haute — distinction option et confirmation
 Demande Sylvain : WhatsApp en premier, dissocier option et confirmation définitive. HTML 52152d5 et CSS 58c1097 : deux blocs explicatifs, WhatsApp vert en premier, confirmation distincte, accord dans bloc confirmation, ressources v1141. Moteur existant inchangé, confirmation directe dates libres conservée. Contrôle anti-images encodées fichiers modifiés réussi. CI, Pages et validation mobile à vérifier. CAL-INT-004 et 005 à valider ensemble avant accueil/Sorties.
+
+
+### CAL-INT-006 — intégration native du calendrier — priorité haute
+Retour utilisateur : rupture visuelle et lien Retour au portail avant chargement. Calendrier monté dans un panneau persistant du portail principal, navigation interne et historique conservés, moteur Firebase existant initialisé une fois au démarrage, rafraîchissement à ouverture si données >60 s, CSS isolée, lien retour autonome retiré du panneau. Ancienne page conservée comme secours, pas de nouvelle page de test. Version V1.10.42, ressources 1142. Contrôle anti-images encodées effectué ; CI, publication et test mobile à vérifier. Aucune modification des règles ou données Firebase. Accueil et Sorties restent à synchroniser.
