@@ -47,7 +47,7 @@ function render(){
    const active=daily[i];
    const people=[...new Set(active.map(e=>e.ownerUid))];
    const label=people.length===1?name(people[0]):people.length?people.length+" pers.":"";
-   const detail=active.map(e=>name(e.ownerUid)+" · "+(e.status==="project"?"En discussion":"Confirmé")).join(" ; ");
+   const detail=active.map(e=>name(e.ownerUid)+" · "+(e.status==="project"?"Souhaité":"Confirmé")).join(" ; ");
    const cell=button("",()=>{selecting=true;({start,end}=selectDate(start,end,d.date));projectId=null;$("agreed").checked=false;render();$("dayDetail").textContent=detail?fmt(d.date)+" : "+detail:"";cancelSelectionTimer();if(validInterval(start,end)){const a=start,z=end,rev=revision;selectionTimer=setTimeout(()=>{if(rev===revision&&start===a&&end===z&&!busy&&!panel.hidden&&!$("selectionDialog").open)$("selectionDialog").showModal()},1000)}});
    cell.className="date";cell.disabled=!d.inMonth||d.date<today()||busy;
    if(active.some(e=>e.status==="confirmed"))cell.classList.add("confirmed");
@@ -66,17 +66,17 @@ function render(){
  $("selection").textContent=start?"Arrivée : "+fmt(start)+(end?" · Départ : "+fmt(end):" · Sélectionne ta date de départ"):selecting?"Sélectionne ton séjour sur le calendrier.":"";$("newStay").hidden=selecting;
  $("dialogDates").textContent=valid?"Arrivée : "+fmt(start)+" · Départ : "+fmt(end):"";
  $("conflicts").replaceChildren();
- for(const e of conflicts){const p=document.createElement("p");p.textContent=name(e.ownerUid)+" : "+fmt(e.start)+" — "+fmt(e.end)+(e.status==="project"?" (en discussion)":" (confirmé)");$("conflicts").append(p)}
+ for(const e of conflicts){const p=document.createElement("p");p.textContent=name(e.ownerUid)+" : "+fmt(e.start)+" — "+fmt(e.end)+(e.status==="project"?" (souhaité)":" (confirmé)");$("conflicts").append(p)}
  if(own){const p=document.createElement("p");p.textContent="Tu as déjà un séjour sur cette période. Retrouve-le dans Mes séjours."; $("conflicts").append(p)}
  $("agreement").hidden=!conflicts.length;
  $("submit").disabled=!ready||busy||!valid||own||(conflicts.length>0&&!$("agreed").checked);
  $("share").disabled=!ready||busy||!valid||own;
  for(const id of ["prev","next","clear","refresh"])$(id).disabled=busy;
  $("stays").replaceChildren();$("mine").replaceChildren();
- for(const e of entries){const a=document.createElement("article");a.textContent=name(e.ownerUid)+" · "+fmt(e.start)+" — "+fmt(e.end)+" · "+(e.status==="project"?"En discussion":"Confirmé");$("stays").append(a);
- if(e.ownerUid===user.uid){const m=document.createElement("article");m.className="my-stay";const dates=document.createElement("strong");dates.textContent=fmt(e.start)+" — "+fmt(e.end);m.append(dates);const state=document.createElement("span");state.className="stay-state "+e.status;state.textContent=e.status==="project"?"En discussion":"Confirmé";m.append(state);if(e.status==="project"&&e.start>=today()){const b=button("Confirmer mon séjour",()=>run(()=>confirmProject(e)));b.className="confirm-project";b.disabled=busy||!ready;m.append(b)}
+ for(const e of entries){const a=document.createElement("article");a.textContent=name(e.ownerUid)+" · "+fmt(e.start)+" — "+fmt(e.end)+" · "+(e.status==="project"?"Souhaité":"Confirmé");$("stays").append(a);
+ if(e.ownerUid===user.uid){const m=document.createElement("article");m.className="my-stay";const dates=document.createElement("strong");dates.textContent=fmt(e.start)+" — "+fmt(e.end);m.append(dates);const state=document.createElement("span");state.className="stay-state "+e.status;state.textContent=e.status==="project"?"Souhaité":"Confirmé";m.append(state);if(e.status==="project"&&e.start>=today()){const b=button("Confirmer mon séjour",()=>run(()=>confirmProject(e)));b.className="confirm-project";b.disabled=busy||!ready;m.append(b)}
  if(e.status==="project"||e.start>=today()){const b=button("Supprimer",async()=>{const rev=revision;if(await askConfirmation("Supprimer ce séjour ?","Es-tu sûr de vouloir supprimer ce séjour ?",fmt(e.start)+" — "+fmt(e.end),"Supprimer")&&rev===revision)run(async()=>{const rev=revision;await cancelStay(user,e);if(rev!==revision)return;await refresh();notify("Séjour supprimé.",fmt(e.start)+" — "+fmt(e.end))})});b.disabled=busy;b.className="delete-stay";b.textContent="";const icon=document.createElement("img");icon.src="images/icones/alert-trash.svg";icon.alt="";b.append(icon);b.setAttribute("aria-label","Supprimer le séjour du "+fmt(e.start)+" au "+fmt(e.end));m.append(b)}$("mine").append(m)}}
- $("familyCount").textContent=entries.length+" séjour(s)";const mine=entries.filter(e=>e.ownerUid===user.uid);$("mineCount").textContent=mine.filter(e=>e.status==="confirmed").length+" confirmé(s) · "+mine.filter(e=>e.status==="project").length+" en discussion";
+ $("familyCount").textContent=entries.length+" séjour(s)";const mine=entries.filter(e=>e.ownerUid===user.uid);$("mineCount").textContent=mine.filter(e=>e.status==="confirmed").length+" confirmé(s) · "+mine.filter(e=>e.status==="project").length+" souhaité";
  if(!$("stays").children.length)$("stays").textContent="Aucun séjour prévu.";
  if(!$("mine").children.length)$("mine").textContent="Aucun séjour personnel prévu.";
 }
@@ -88,7 +88,7 @@ $("prev").onclick=()=>{month.setUTCMonth(month.getUTCMonth()-1);render()};
 $("next").onclick=()=>{month.setUTCMonth(month.getUTCMonth()+1);render()};
 $("newStay").onclick=()=>{clear();selecting=true;render()};$("clear").onclick=clear;$("selectionDialog").addEventListener("cancel",e=>{e.preventDefault();clear()});$("agreed").onchange=render;$("refresh").onclick=()=>run(refresh);
 $("submit").onclick=()=>run(async()=>{const identity=user,rev=revision;const detail=fmt(start)+" — "+fmt(end);const result=await confirmStay(identity,start,end,{agreed:$("agreed").checked,projectId});if(rev!==revision)return;if(!result.created){await refresh();$("agreed").checked=false;status("Des séjours se chevauchent. Vérifie les accords.");return}clear();await refresh();notify("Ton séjour est confirmé !",detail)});
-$("share").onclick=()=>run(async()=>{const identity=user,rev=revision;await refresh();if(rev!==revision)return;if(!ready||ownOverlap(entries,user.uid,start,end,projectId))throw Error("Vérifie ton profil et tes séjours.");const message=buildStayMessage({name:name(user.uid),uid:user.uid,start,end,entries,names});if(!projectId){const id=await createProject(identity,start,end);if(rev!==revision)return;projectId=id;}const detail=fmt(start)+" — "+fmt(end);clear();await refresh();notify("Ton projet est enregistré !",detail,whatsappLink(message))});
+$("share").onclick=()=>run(async()=>{const identity=user,rev=revision;await refresh();if(rev!==revision)return;if(!ready||ownOverlap(entries,user.uid,start,end,projectId))throw Error("Vérifie ton profil et tes séjours.");const message=buildStayMessage({name:name(user.uid),uid:user.uid,start,end,entries,names});if(!projectId){const id=await createProject(identity,start,end);if(rev!==revision)return;projectId=id;}const detail=fmt(start)+" — "+fmt(end);clear();await refresh();notify("Ton souhait de séjour est enregistré !",detail,whatsappLink(message))});
 window.addEventListener("family-calendar-close",()=>{cancelSelectionTimer();if(start&&end&&!busy)clear()});
 window.addEventListener("family-calendar-open",()=>{if(user&&!busy&&!$("family").hidden&&Date.now()-lastRefresh>60000)run(refresh)});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&user&&!busy&&!$("family").hidden&&Date.now()-lastRefresh>60000){run(refresh)}});

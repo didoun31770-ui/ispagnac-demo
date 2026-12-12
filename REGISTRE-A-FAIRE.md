@@ -767,3 +767,7 @@ Retour utilisateur : rupture visuelle et lien Retour au portail avant chargement
 
 ### CAL-INT-007 — priorité haute — finition ergonomique
 CAL-INT-006 validé par Sylvain sur smartphone : fluidité et intégration native. V1.10.43 : instruction de sélection reformulée, dialogue différé de 1000 ms après départ, temporisation annulée si sélection modifiée ou navigation hors calendrier, légende espacée avec séparateur. Firebase inchangé. CI et validation mobile ciblée à vérifier. Splash non bloquant conservé.
+
+
+### CAL-INT-008 — vocabulaire familial — priorité normale
+Validation Sylvain : Confirmé / Souhaité / Libre, Exprimer un souhait de séjour, notification Ton souhait de séjour est enregistré !. Libellés calendrier principal et secours harmonisés, statuts internes Firebase inchangés. V1.10.44, ressources 1144. Contrôle anti-images encodées sur HTML/JS réussi. CI, publication et validation mobile à vérifier avec CAL-INT-007.
