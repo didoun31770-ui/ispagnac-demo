@@ -20,8 +20,8 @@ export function weekBands(week,entries){
  return bands;
 }
 export function selectDate(start,end,date){
- if(!start||end||date<=start)return {start:date,end:""};
- return {start,end:date};
+ if(!start||end||date===start)return {start:date,end:""};
+ return date<start?{start:date,end:start}:{start,end:date};
 }
 export function ownOverlap(entries,uid,start,end,projectId=null){
  return entries.some(e=>e.ownerUid===uid&&!(e.status==="project"&&e.id===projectId)&&overlaps(start,end,e.start,e.end));
