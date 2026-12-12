@@ -127,7 +127,7 @@ async function migrateLocalFavorites(){
   $("status").textContent=migrated.length+" favori(s) récupéré(s). "+(ids.size-migrated.length)+" non transféré(s), conservés sur cet appareil.";
  }catch(e){$("status").textContent="Import interrompu : "+e.message+". Données locales conservées."}finally{sharedBusy=false;migrationButton.disabled=false;updateMigrationButton()}
 }
-async function refreshShared(){const user=sharedUser;if(!user)return;const entries=await sharedApi.readFamilyFavorites(user);const profilesApi=await import('../js/firebase-family-profiles.js');const profiles=await profilesApi.readFamilyProfiles(user);if(sharedUser!==user)return;sharedEntries=entries;sharedProfiles=profiles.profiles;sharedPalette=profilesApi.palette;sharedReady=true;updateMigrationButton();if(explorerSource==="family")applyExplorerSource();else render()}
+async function refreshShared(){const user=sharedUser;if(!user)return;const entries=await sharedApi.readFamilyFavorites(user);const profilesApi=await import('../js/firebase-family-profiles.js');const profiles=await profilesApi.readFamilyProfiles(user);if(sharedUser!==user)return;sharedEntries=entries;sharedProfiles=profiles.profiles;sharedPalette=profilesApi.palette;sharedReady=true;updateMigrationButton();updateFamilyControls();if(explorerSource==="family")applyExplorerSource();else render()}
 async function toggleFavorite(r){
  if(!collaborative())return store.toggle(r.id);
  if(!sharedReady||!sharedUser)throw Error("Connectez-vous au compte familial pour partager vos favoris.");
@@ -135,8 +135,33 @@ async function toggleFavorite(r){
  sharedBusy=true;try{const active=!ownFavorites().has(r.id);await sharedApi.setFamilyFavorite(sharedUser,r,active);await refreshShared();return ownFavorites()}finally{sharedBusy=false}
 }
 function sharedRecords(){const local=familyRecords();if(!sharedReady)return local;const byId=new Map(local.map(r=>[r.id,r]));for(const g of sharedApi.rankFamilyFavorites(sharedEntries)){const full=tourRecords.find(r=>r.id===g.placeId)||byId.get(g.placeId);const s=g.snapshot||{};const loc=s.location;const rad=Math.PI/180;const a=loc?Math.sin((loc.lat-44.37)*rad/2)**2+Math.cos(44.37*rad)*Math.cos(loc.lat*rad)*Math.sin((loc.lon-3.535)*rad/2)**2:0;byId.set(g.placeId,{...(full||{id:g.placeId,label:s.label||"Lieu",family:true,notes:[],taxonomy:{groups:s.groups?.length?s.groups:["autres"],sourceTypes:[]},categories:s.groups||[],location:loc?{...loc,distanceKm:Math.round(6371*2*Math.asin(Math.sqrt(Math.min(1,a))))}:null}),familyCount:g.count})}return [...byId.values()]}
-async function initShared(){if(!collaborative())return;try{sharedApi=await import("../js/firebase-family-favorites.js");const auth=await import("../js/firebase-auth.js");auth.observeIdentity(async user=>{sharedUser=user;sharedReady=false;sharedEntries=[];sharedProfiles=[];updateMigrationButton();try{if(user)await refreshShared();else if(explorerSource==="family")applyExplorerSource();else render()}catch(e){$("status").textContent="Favoris familiaux indisponibles : "+e.message}})}catch(e){$("status").textContent="Favoris familiaux indisponibles : "+e.message}}
-function applyExplorerSource(){records=explorerSource==="family"?sharedRecords().filter(r=>!r.location||r.location.distanceKm<=Number($("radius").value)):tourRecords;enabled=new Set(records.flatMap(r=>r.taxonomy.groups));activeGroups=new Set(enabled);excludedTypes.clear();expandedGroups.clear();for(const id of ["sub","theme","audience","pets","internet"])$(id).value="";$("favorites").checked=false;categories();refreshFacets();paintShortcuts();limit=40;render()}
+async function initShared(){if(!collaborative())return;try{sharedApi=await import("../js/firebase-family-favorites.js");const auth=await import("../js/firebase-auth.js");auth.observeIdentity(async user=>{sharedUser=user;sharedReady=false;sharedEntries=[];sharedProfiles=[];updateMigrationButton();updateFamilyControls();try{if(user)await refreshShared();else if(explorerSource==="family")applyExplorerSource();else render()}catch(e){$("status").textContent="Favoris familiaux indisponibles : "+e.message}})}catch(e){$("status").textContent="Favoris familiaux indisponibles : "+e.message}}
+let familyMemberFilter="",familyTop="",familyControls=null;
+function updateFamilyControls(){
+ if(!collaborative())return;
+ if(!familyControls){
+  const bar=el("div","");bar.className="family-ranking-controls";
+  const member=el("select",""), trophy=el("button","🏆"),top=el("select","");
+  member.setAttribute("aria-label","Recommandations par membre");top.setAttribute("aria-label","Nombre d’incontournables");trophy.type="button";trophy.title="Les incontournables de la famille";trophy.setAttribute("aria-label",trophy.title);
+  for(const [v,t] of [["5","Top 5"],["10","Top 10"],["20","Top 20"],["all","Tous"]]){const o=el("option",t);o.value=v;top.append(o)}
+  member.onchange=()=>{familyMemberFilter=member.value;limit=40;render()};
+  trophy.onclick=()=>{familyTop=familyTop?"":"10";top.value=familyTop||"10";updateFamilyControls();limit=40;render()};
+  top.onchange=()=>{familyTop=top.value;limit=40;render()};
+  bar.append(member,trophy,top);$("explorerSources").after(bar);familyControls={bar,member,trophy,top};
+ }
+ const {bar,member,trophy,top}=familyControls;bar.hidden=!sharedReady||explorerSource!=="family";
+ member.replaceChildren();const all=el("option","Tous les membres");all.value="";member.append(all);
+ for(const p of [...sharedProfiles].sort((a,b)=>a.firstName.localeCompare(b.firstName,"fr"))){const o=el("option",p.firstName);o.value=p.uid;member.append(o)}
+ if(!sharedProfiles.some(p=>p.uid===familyMemberFilter))familyMemberFilter="";
+ member.value=familyMemberFilter;trophy.setAttribute("aria-pressed",String(!!familyTop));top.hidden=!familyTop;top.value=familyTop||"10";
+}
+function familySelection(rows){
+ if(!collaborative()||!sharedReady||explorerSource!=="family")return rows;
+ let result=familyMemberFilter?rows.filter(r=>favoriteMembers(r.id).includes(familyMemberFilter)):rows;
+ if(familyTop){result=result.filter(r=>favoriteMembers(r.id).length).sort((a,b)=>favoriteMembers(b.id).length-favoriteMembers(a.id).length||a.label.localeCompare(b.label,"fr")||a.id.localeCompare(b.id));if(familyTop!=="all")result=result.slice(0,Number(familyTop))}
+ return result;
+}
+function applyExplorerSource(){updateFamilyControls();records=explorerSource==="family"?sharedRecords().filter(r=>!r.location||r.location.distanceKm<=Number($("radius").value)):tourRecords;enabled=new Set(records.flatMap(r=>r.taxonomy.groups));activeGroups=new Set(enabled);excludedTypes.clear();expandedGroups.clear();for(const id of ["sub","theme","audience","pets","internet"])$(id).value="";$("favorites").checked=false;categories();refreshFacets();paintShortcuts();limit=40;render()}
 function selectExplorerSource(source){explorerSource=source;$("favoriteToggle").hidden=source==="family";$("sourceTour").setAttribute("aria-pressed",String(source==="tour"));$("sourceFamily").setAttribute("aria-pressed",String(source==="family"));applyExplorerSource();if(source==="tour")expand()}
 
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
@@ -167,8 +192,8 @@ function render(){
  $("dates").hidden=true;if($("dates").hidden){$("from").value="";$("to").value="";}
  const options={query:$("query").value,category:$("category").value,radius:Number($("radius").value),favoritesOnly:$("favorites").checked,favorites:fav};
  if(!$("dates").hidden){options.from=$("from").value;options.to=$("to").value}
- const list=filterRecords(records,options).filter(r=>!agendaMode||eventDate(r,agendaFrom,agendaTo)).sort((a,b)=>agendaMode?eventDate(a,agendaFrom,agendaTo).localeCompare(eventDate(b,agendaFrom,agendaTo)):0);visibleRecords=list;drawMap();
- $("count").textContent=list.length+(agendaMode?" événement(s)":" résultat(s)");
+ const list=familySelection(filterRecords(records,options).filter(r=>!agendaMode||eventDate(r,agendaFrom,agendaTo)).sort((a,b)=>agendaMode?eventDate(a,agendaFrom,agendaTo).localeCompare(eventDate(b,agendaFrom,agendaTo)):0));visibleRecords=list;drawMap();
+ $("count").textContent=(explorerSource==="family"&&familyTop?"Les incontournables de la famille · ":"")+list.length+(agendaMode?" événement(s)":" résultat(s)");
  photoObserver?.disconnect();$("results").replaceChildren();
  for(const r of list.slice(0,limit)){
   const row=el("div","");row.className="item";
