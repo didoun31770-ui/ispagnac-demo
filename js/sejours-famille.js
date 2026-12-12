@@ -10,8 +10,19 @@ const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"n
 const fmt=d=>new Date(d+"T12:00:00Z").toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 let user=null,entries=[],names=Object.create(null),start="",end="",projectId=null,busy=false,revision=0,ready=false;
 let lastRefresh=0, colors=Object.create(null);
-function halfColor(es){if(!es.length)return "var(--surface)";const cs=[...new Set(es.map(e=>colors[e.ownerUid]||"#d4d4d4"))];return cs.length===1?cs[0]:null;}
-function paintHalf(cell,es,side){if(!es.length)return;const layer=document.createElement("span");layer.className="stay-half "+side;const cs=[...new Set(es.map(e=>colors[e.ownerUid]||"#d4d4d4"))];layer.style.background=halfColor(es)||"linear-gradient(90deg,"+cs.flatMap((c,i)=>[c+" "+(100*i/cs.length)+"%",c+" "+(100*(i+1)/cs.length)+"%"]).join(",")+")";if(es.every(e=>e.status==="project"))layer.classList.add("wish-half");cell.append(layer);}
+function paintBands(row,week){
+ const valid=week.map((d,i)=>d.inMonth?i:-1).filter(i=>i>=0);if(!valid.length)return;
+ const first=valid[0],last=valid.at(-1),lo=week[first].date,hi=week[last].date;
+ const bands=entries.filter(e=>e.start<=hi&&e.end>=lo).map(e=>{
+ const a=e.start<lo?first:week.findIndex(d=>d.date===e.start)+.5;
+ const z=e.end>hi?last+1:week.findIndex(d=>d.date===e.end)+.5;
+ return {e,a,z};
+ }).filter(b=>b.z>b.a).sort((a,b)=>a.a-b.a||a.z-b.z);
+ const lanes=[];for(const b of bands){let lane=lanes.findIndex(z=>z<=b.a);if(lane<0)lane=lanes.length;lanes[lane]=b.z;b.lane=lane;}
+ const overlay=document.createElement("div");overlay.className="stay-capsules";overlay.style.setProperty("--lanes",String(Math.max(1,lanes.length)));
+ for(const {e,a,z,lane} of bands){const band=document.createElement("span");band.className="stay-capsule"+(e.status==="project"?" wish":"");const color=colors[e.ownerUid]||"#64748B";band.style.backgroundColor=color;const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);band.style.color=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179?"#171717":"#fff";band.style.left=(a/7*100)+"%";band.style.width=((z-a)/7*100)+"%";band.style.top=(lane/Math.max(1,lanes.length)*100)+"%";band.style.height=(100/Math.max(1,lanes.length))+"%";band.textContent=name(e.ownerUid);band.title=name(e.ownerUid);overlay.append(band);}
+ if(bands.length)row.append(overlay);
+}
 
 let loadingTimer=setTimeout(()=>{$("status").textContent="Chargement des séjours…"},1500);
 let month=new Date(today()+"T12:00:00Z");month.setUTCDate(1);
@@ -45,10 +56,8 @@ function render(){
  for(const week of monthWeeks(month.getUTCFullYear(),month.getUTCMonth())){
   const row=document.createElement("div");row.className="week";
   const daily=week.map(d=>d.inMonth?entries.filter(e=>e.start<=d.date&&d.date<=e.end):[]);
-  const keys=daily.map(es=>JSON.stringify(es.map(e=>[e.ownerUid,e.status]).sort()));
   week.forEach((d,i)=>{
    const active=daily[i];
-   const before=active.filter(e=>e.start<d.date),after=active.filter(e=>d.date<e.end);
    const people=[...new Set(active.map(e=>e.ownerUid))];
    const label=people.length===1?name(people[0]):people.length?people.length+" pers.":"";
    const detail=active.map(e=>name(e.ownerUid)+" · "+(e.status==="project"?"Souhaité":"Confirmé")+(e.start===d.date?" · Arrivée":e.end===d.date?" · Départ":"")).join(" ; ");
@@ -57,14 +66,13 @@ function render(){
    if(active.some(e=>e.status==="confirmed"))cell.classList.add("confirmed");
    if(active.some(e=>e.status==="project"))cell.classList.add("project");
    if(d.date===start||d.date===end||(start&&end&&d.date>start&&d.date<end))cell.classList.add("selected");
-   if(active.length){cell.classList.add("painted-stay");paintHalf(cell,before,"before");paintHalf(cell,after,"after");}
+
    const number=document.createElement("span");number.className="date-number";number.textContent=d.day;cell.append(number);
    const person=document.createElement("span");person.className="date-person";person.textContent=active.length?"":label;cell.append(person);
    cell.setAttribute("aria-label",fmt(d.date)+(detail?" : "+detail:""));cell.title=detail;row.append(cell);
-   if(active.length){const left=i>0&&keys[i-1]===keys[i],right=i<6&&keys[i+1]===keys[i];if(left)cell.classList.add("join-left");if(right)cell.classList.add("join-right");if(!left){let last=i;while(last<6&&keys[last+1]===keys[i])last++;const caption=document.createElement("span");caption.className="merged-name";caption.style.gridColumn=(i+1)+" / "+(last+2);caption.textContent=people.length===1?(names[people[0]]||"Membre"):last>i?people.map(uid=>names[uid]||"Membre").join(" + "):label;row.append(caption);}}
    cell.style.gridColumn=String(i+1);cell.style.gridRow="1";
   });
-  root.append(row);
+  paintBands(row,week);root.append(row);
  }
  const valid=validInterval(start,end),conflicts=valid?findConflicts(entries,user.uid,start,end):[],own=valid&&ownOverlap(entries,user.uid,start,end,projectId);
  $("submit").hidden=$("share").hidden=!valid;$("clear").hidden=!start;
