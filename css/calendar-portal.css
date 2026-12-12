@@ -19,3 +19,12 @@
 .family-calendar .days .stay-capsules .stay-capsule{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--surface);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.65rem;line-height:1;padding:0 3px}
 .family-calendar .days .stay-capsules .stay-capsule.wish{opacity:.65;border:1px dashed currentColor}
 .family-calendar .days .date.selected{outline:2px solid var(--main);outline-offset:-2px}
+
+/* CAL-INT-014: full-height capsules for single-lane weeks. */
+.family-calendar .days .week.full-stay-band .stay-capsules{top:1px;bottom:1px;height:auto}
+.family-calendar .days .week.full-stay-band .stay-capsule{border-radius:14px;align-items:flex-end;padding-bottom:5px}
+.family-calendar .days .week.full-stay-band .date-number{position:relative;z-index:2;pointer-events:none}
+.family-calendar .days .week.full-stay-band .date-number.on-stay{color:var(--day-contrast);font-weight:600;text-shadow:0 0 2px #0003}
+.family-calendar .days .week.full-stay-band .arrival-number{transform:translateX(10px)}
+.family-calendar .days .week.full-stay-band .departure-number{transform:translateX(-10px)}
+.family-calendar .days .week.full-stay-band .date.selected{outline:2px solid var(--main);outline-offset:-2px;z-index:auto}
