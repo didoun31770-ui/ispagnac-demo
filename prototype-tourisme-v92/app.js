@@ -92,7 +92,19 @@ let agendaFrom=localDay(new Date()),agendaTo=localDay(new Date(Date.now()+6*8640
 let explorerSource="tour",tourRecords=[];
 const familyTaxonomy={"Via ferrata":["sports","ViaFerrata"],"Coin secret":["nature","NaturalHeritage"],"Baignade":["baignade","Beach"],"Point de vue":["nature","PointOfView"],"Balade":["itineraires","WalkingTour"],"Restaurant":["restaurants","Restaurant"],"Patrimoine":["patrimoine","CulturalSite"],"Pique-nique":["nature","NaturalHeritage"],"Marché":["commerces","Market"],"Activité":["loisirs","SportsAndLeisurePlace"]};
 function familyRecords(){let d;try{d=JSON.parse(localStorage.getItem("ispagnac")||"{}")}catch{return []}return list(d.places).filter(p=>p&&typeof p.name==="string").map((p,i)=>{const [g,t]=familyTaxonomy[p.cat]||["autres","PlaceOfInterest"];const rad=Math.PI/180,dy=(p.lat-44.37)*rad,dx=(p.lng-3.535)*rad,a=Math.sin(dy/2)**2+Math.cos(44.37*rad)*Math.cos(p.lat*rad)*Math.sin(dx/2)**2;return {id:"family:"+i,label:String(p.name||"Lieu familial"),family:true,notes:list(p.notes),taxonomy:{groups:[g],sourceTypes:[t]},categories:[g],location:Number.isFinite(p.lat)&&Number.isFinite(p.lng)?{lat:p.lat,lon:p.lng,distanceKm:Math.round(6371*2*Math.asin(Math.sqrt(Math.min(1,a))))}:null}})}
-function applyExplorerSource(){records=explorerSource==="family"?familyRecords().filter(r=>!r.location||r.location.distanceKm<=Number($("radius").value)):tourRecords;enabled=new Set(records.flatMap(r=>r.taxonomy.groups));activeGroups=new Set(enabled);excludedTypes.clear();expandedGroups.clear();for(const id of ["sub","theme","audience","pets","internet"])$(id).value="";$("favorites").checked=false;categories();refreshFacets();paintShortcuts();limit=40;render()}
+let sharedUser=null,sharedApi=null,sharedEntries=[],sharedReady=false,sharedBusy=false;
+const collaborative=()=>explorerMode&&!agendaMode&&$("zone").value==="ispagnac";
+function ownFavorites(){return collaborative()&&sharedReady?new Set(sharedEntries.filter(e=>e.ownerUid===sharedUser?.uid).map(e=>e.placeId)):store?.read()||new Set()}
+async function refreshShared(){const user=sharedUser;if(!user)return;const entries=await sharedApi.readFamilyFavorites(user);if(sharedUser!==user)return;sharedEntries=entries;sharedReady=true;if(explorerSource==="family")applyExplorerSource();else render()}
+async function toggleFavorite(r){
+ if(!collaborative())return store.toggle(r.id);
+ if(!sharedReady||!sharedUser)throw Error("Connectez-vous au compte familial pour partager vos favoris.");
+ if(sharedBusy)throw Error("Enregistrement en cours");
+ sharedBusy=true;try{const active=!ownFavorites().has(r.id);await sharedApi.setFamilyFavorite(sharedUser,r,active);await refreshShared();return ownFavorites()}finally{sharedBusy=false}
+}
+function sharedRecords(){const local=familyRecords();if(!sharedReady)return local;const byId=new Map(local.map(r=>[r.id,r]));for(const g of sharedApi.rankFamilyFavorites(sharedEntries)){const full=tourRecords.find(r=>r.id===g.placeId)||byId.get(g.placeId);const s=g.snapshot||{};const loc=s.location;const rad=Math.PI/180;const a=loc?Math.sin((loc.lat-44.37)*rad/2)**2+Math.cos(44.37*rad)*Math.cos(loc.lat*rad)*Math.sin((loc.lon-3.535)*rad/2)**2:0;byId.set(g.placeId,{...(full||{id:g.placeId,label:s.label||"Lieu",family:true,notes:[],taxonomy:{groups:s.groups?.length?s.groups:["autres"],sourceTypes:[]},categories:s.groups||[],location:loc?{...loc,distanceKm:Math.round(6371*2*Math.asin(Math.sqrt(Math.min(1,a))))}:null}),familyCount:g.count})}return [...byId.values()]}
+async function initShared(){if(!collaborative())return;try{sharedApi=await import("../js/firebase-family-favorites.js");const auth=await import("../js/firebase-auth.js");auth.observeIdentity(async user=>{sharedUser=user;sharedReady=false;sharedEntries=[];try{if(user)await refreshShared();else if(explorerSource==="family")applyExplorerSource();else render()}catch(e){$("status").textContent="Favoris familiaux indisponibles : "+e.message}})}catch(e){$("status").textContent="Favoris familiaux indisponibles : "+e.message}}
+function applyExplorerSource(){records=explorerSource==="family"?sharedRecords().filter(r=>!r.location||r.location.distanceKm<=Number($("radius").value)):tourRecords;enabled=new Set(records.flatMap(r=>r.taxonomy.groups));activeGroups=new Set(enabled);excludedTypes.clear();expandedGroups.clear();for(const id of ["sub","theme","audience","pets","internet"])$(id).value="";$("favorites").checked=false;categories();refreshFacets();paintShortcuts();limit=40;render()}
 function selectExplorerSource(source){explorerSource=source;$("favoriteToggle").hidden=source==="family";$("sourceTour").setAttribute("aria-pressed",String(source==="tour"));$("sourceFamily").setAttribute("aria-pressed",String(source==="family"));applyExplorerSource();if(source==="tour")expand()}
 
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
@@ -105,7 +117,7 @@ function drawMap(){
  if(!map){map=L.map("map",{preferCanvas:true}).setView(origins[$("zone").value].coords,10);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);markers=L.layerGroup().addTo(map);map.on("zoomend",drawMap);const control=L.control({position:"bottomright"});control.onAdd=()=>{const b=el("button","");b.id="recenterOrigin";b.className="origin-recenter";b.title="Recentrer sur le territoire";b.setAttribute("aria-label",b.title);const img=document.createElement("img");img.src="assets/icons/recenter.svg";img.alt="";b.append(img);L.DomEvent.disableClickPropagation(b);b.onclick=recenterOrigin;return b};control.addTo(map)}
  const o=origins[$("zone").value];if(!originMarker||originZone!==$("zone").value){if(originMarker){originMarker.unbindTooltip();originMarker.remove()}originZone=$("zone").value;const pin=el("span","");pin.className="origin-pin";const img=document.createElement("img");img.src="assets/icons/origin.svg";img.alt="";pin.append(img);originMarker=L.marker(o.coords,{icon:L.divIcon({className:"origin-marker",html:pin,iconSize:[40,40],iconAnchor:[20,40]}),zIndexOffset:1000}).addTo(map).bindTooltip(o.name,{permanent:true,direction:"top",className:"origin-label",offset:[0,-35]});}
  markers.clearLayers();
- const fav=store?.read()||new Set(),bounds=[];
+ const fav=ownFavorites(),bounds=[];
  const colors={restaurants:"#b45309",lieux:"#2563eb",itineraires:"#15803d",evenements:"#9333ea"};
  const buckets=new Map();const zoom=map.getZoom()||10;for(const r of visibleRecords){if(!r.location)continue;const p=[r.location.lat,r.location.lon];bounds.push(p);const xy=map.project(p,zoom),key=zoom>=17?r.id:Math.floor(xy.x/48)+":"+Math.floor(xy.y/48);const group=buckets.get(key)||[];group.push(r);buckets.set(key,group)}
  for(const group of buckets.values()){const r=group[0];const p=[r.location.lat,r.location.lon];if(group.length>1){const center=[group.reduce((s,x)=>s+x.location.lat,0)/group.length,group.reduce((s,x)=>s+x.location.lon,0)/group.length];const marker=L.marker(center,{icon:L.divIcon({className:"tourism-cluster",html:String(group.length),iconSize:[36,36]})}).addTo(markers);marker.on("click",()=>map.setView(center,Math.min(17,zoom+2)));continue;}
@@ -119,7 +131,7 @@ function drawMap(){
 }
 $("mapToggle").onclick=()=>{if(!window.L){$("status").textContent="Carte indisponible : bibliothèque non chargée.";return}const show=$("map").hidden;$("map").hidden=!show;$("mapToggle").textContent=show?"Masquer la carte":"Afficher la carte";$("mapToggle").setAttribute("aria-expanded",String(show));if(show)drawMap()};
 function render(){
- const fav=store?.read()||new Set();
+ const fav=ownFavorites();
  $("dates").hidden=true;if($("dates").hidden){$("from").value="";$("to").value="";}
  const options={query:$("query").value,category:$("category").value,radius:Number($("radius").value),favoritesOnly:$("favorites").checked,favorites:fav};
  if(!$("dates").hidden){options.from=$("from").value;options.to=$("to").value}
@@ -133,7 +145,7 @@ function render(){
   const dist=el("span",r.location?r.location.distanceKm+" km à vol d’oiseau":"Lieu non géolocalisé");dist.className="distance";name.append(dist);
   name.onclick=()=>detail(r);
   const star=el("button",fav.has(r.id)?"♥":"♡");star.className="star";star.setAttribute("aria-label","Basculer le favori "+r.label);star.setAttribute("aria-pressed",String(fav.has(r.id)));
-  star.onclick=()=>{try{store.toggle(r.id);render()}catch{$("status").textContent="Impossible d’enregistrer le favori."}};
+  star.onclick=async()=>{try{await toggleFavorite(r);render()}catch(e){$("status").textContent=e.message||"Impossible d’enregistrer le favori."}};
   if(view==="grid"){const placeholder=el("div","Photo en attente");placeholder.className="photo-placeholder";row.append(placeholder);if(r.family)placeholder.textContent="Lieu familial";else observePhoto(placeholder,r)}row.onclick=()=>detail(r);name.onclick=e=>{e.stopPropagation();detail(r)};star.addEventListener("click",e=>e.stopPropagation());row.append(name);if(!r.family)row.append(star);$("results").append(row);
  }
  $("more").hidden=list.length<=limit; $("resultScroll").hidden=view==="map"; paintActiveFilters();
@@ -155,7 +167,7 @@ async function expand(){
    }
   }
   if(token!==epoch||request!==requestId)return;
-  tourRecords=wanted.flatMap(b=>bandCache.get(b.maxKm)).filter(r=>!explorerMode||(agendaMode?isEvent(r):!isEvent(r)));records=explorerSource==="family"?familyRecords().filter(r=>!r.location||r.location.distanceKm<=radius):tourRecords;if(explorerSource==="family"){applyExplorerSource();$("status").textContent="";return;}
+  tourRecords=wanted.flatMap(b=>bandCache.get(b.maxKm)).filter(r=>!explorerMode||(agendaMode?isEvent(r):!isEvent(r)));records=explorerSource==="family"?sharedRecords().filter(r=>!r.location||r.location.distanceKm<=radius):tourRecords;if(explorerSource==="family"){applyExplorerSource();$("status").textContent="";return;}
   if(explorerMode){const available=new Set(records.flatMap(r=>r.taxonomy.groups));for(const g of available)if(!enabled.has(g))activeGroups.add(g);enabled=available;activeGroups=new Set([...activeGroups].filter(g=>available.has(g)))}
   const oldSub=$("sub").value,oldTheme=$("theme").value,oldAudience=$("audience").value,oldPets=$("pets").value,oldInternet=$("internet").value;
   categories();refreshFacets();paintShortcuts();
@@ -192,8 +204,8 @@ async function detail(r){
  const actions=el("div","");actions.className="actions detail-actions";
  const actionIcon=(node,key,label)=>{node.replaceChildren();const img=document.createElement("img");img.src="assets/icons/"+key+".svg";img.alt="";node.append(img,el("span",label));node.setAttribute("aria-label",label);return node};const link=(title,url,key)=>{const a=el("a","");a.href=url;a.className="action";return actionIcon(a,key,title)};
  const favorite=el("button","");const updateFavorite=active=>{actionIcon(favorite,active?"heart-filled":"heart","Favori");favorite.setAttribute("aria-pressed",String(active));favorite.setAttribute("aria-label",active?"Retirer des favoris":"Ajouter aux favoris")};
- favorite.onclick=()=>{try{const values=store.toggle(r.id);updateFavorite(values.has(r.id));render()}catch{favorite.textContent="Enregistrement impossible"}};
- updateFavorite(store.read().has(r.id));actions.append(favorite);
+ favorite.onclick=async()=>{try{const values=await toggleFavorite(r);updateFavorite(values.has(r.id));render()}catch(e){favorite.textContent=e.message||"Enregistrement impossible"}};
+ updateFavorite(ownFavorites().has(r.id));actions.append(favorite);
  if(r.location){const coords=r.location.lat+","+r.location.lon;actions.append(link("Itinéraire","https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(coords),"navigation"),link("Carte","https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(coords),"recenter"))}
  const phones=new Map();for(const phone of f.phones||[]){if(typeof phone!=="string")continue;const number=phone.replace(/[^+0-9]/g,"");if(/^\+?\d{5,15}$/.test(number))phones.set(number,phone);else body.append(el("p",phone))}
  if(phones.size===1)actions.append(link("Appeler","tel:"+phones.keys().next().value,"phone"));
@@ -296,3 +308,5 @@ if(agendaMode){
  function openCalendar(){cursor=new Date(agendaFrom+"T12:00:00");cursor.setDate(1);first=agendaFrom;last=agendaTo;drawCalendar();cal.showModal()}
  summary.onclick=openCalendar;const oldPreset=preset.onchange;preset.onchange=()=>{if(preset.value==="custom")openCalendar();else{oldPreset();stay.value="";syncSummary()}};const oldStay=stay.onchange;stay.onchange=()=>{oldStay();syncSummary()};syncSummary();bar.append(preset,stay,summary);document.body.append(cal);$("explorerSources").after(bar);setView("grid");
 }
+
+initShared();
