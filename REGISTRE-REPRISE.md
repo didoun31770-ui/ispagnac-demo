@@ -875,3 +875,7 @@ Marqueurs favoris individuels couleur profil, collectifs rouge avec compteur, c�
 
 ### EXP-014-D/F — V1.10.57
 Filtres membre par UID et prénom, tous profils, trophée classement Top 5/10/20/Tous, tri voix distinctes décroissant puis ordre alphabétique, combinaison catégories/rayon/recherche/membre, même sélection carte/mosaïque/liste. Commits efc5d59,eeceb4f,9d601d3,ec68826,fc1780a. Anti-Base64 fichiers modifiés réussi. Égalités départagées alphabétiquement au seuil. Synchronisation temps réel, fiche détaillée, stabilité lieux manuels, unicité serveur, tests syntaxe/CI/Firebase/mobile/non-régression et déploiement restent à vérifier. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1157
+
+
+### EXP-014 — V1.10.58
+Abonnement Firestore onSnapshot aux favoris confirmés serveur, arrêt au changement de compte/pagehide, rechargement restauration bfcache. Actualise carte/liste/mosaïque et classement en préservant filtres lors des notifications distantes. Commits 66f8ae0,f7de485 et cache V1.10.58. Anti-Base64 fichiers modifiés réussi. Tests réels deux comptes, syntaxe, CI, déploiement, non-régression non vérifiés. Profils non abonnés en temps réel ; fiches détaillées, identifiants manuels, unicité serveur, gestion hors ligne et audit intégral restent à faire. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1158
