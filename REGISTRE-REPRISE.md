@@ -807,3 +807,7 @@ CAL-INT-006 validé par Sylvain sur smartphone : fluidité et intégration nativ
 
 ### CAL-INT-008 — vocabulaire familial — priorité normale
 Validation Sylvain : Confirmé / Souhaité / Libre, Exprimer un souhait de séjour, notification Ton souhait de séjour est enregistré !. Libellés calendrier principal et secours harmonisés, statuts internes Firebase inchangés. V1.10.44, ressources 1144. Contrôle anti-images encodées sur HTML/JS réussi. CI, publication et validation mobile à vérifier avec CAL-INT-007.
+
+
+### CAL-INT-009 — gestion du cycle de vie des séjours — priorité haute — à réaliser
+Demande utilisateur : confirmation de suppression avec choix informer le groupe WhatsApp (message préparé) ou non ; modification des dates depuis Mes séjours, sélection calendrier, récapitulatif anciennes/nouvelles dates, confirmation avec ou sans WhatsApp. Préserver le séjour initial jusqu'à validation effective, vérifier conflits et accords sur nouvelles dates, conserver les autres séjours partagés, ne pas annoncer un changement avant réussite Firebase. WhatsApp facultatif, envoi manuel. Proposition ergonomique présentée ; développement et tests non réalisés. Nettoyage des données de test demandé séparément, réalisation non confirmée.
