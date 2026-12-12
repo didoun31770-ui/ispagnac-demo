@@ -755,3 +755,7 @@ CAL-INT-002 : quatre corrections validées explicitement par Sylvain sur smartph
 
 ### CAL-INT-004 — priorité haute — ergonomie calendrier
 Retour smartphone : message Connexion et trois boutons redondants sous calendrier. Actions déplacées dans dialogue ouvert après sélection valide, dates rappelées, annulation et retour Android via cancel, fermeture avant notification de succès. Message initial différé 1500 ms, erreurs et authentification conservées. Ressources v1140. Aucun changement Firebase. CI et validation mobile à vérifier ; reprise accueil et Sorties reportée jusqu'à finalisation calendrier. CAL-INT-003 validation mobile encore attendue.
+
+
+### CAL-INT-005 — priorité haute — distinction option et confirmation
+Demande Sylvain : WhatsApp en premier, dissocier option et confirmation définitive. HTML 52152d5 et CSS 58c1097 : deux blocs explicatifs, WhatsApp vert en premier, confirmation distincte, accord dans bloc confirmation, ressources v1141. Moteur existant inchangé, confirmation directe dates libres conservée. Contrôle anti-images encodées fichiers modifiés réussi. CI, Pages et validation mobile à vérifier. CAL-INT-004 et 005 à valider ensemble avant accueil/Sorties.
