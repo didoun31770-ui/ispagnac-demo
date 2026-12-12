@@ -735,3 +735,7 @@ CI V7 48886620867 réussie. Utilisateur ne constate pas les optimisations malgr�
 
 ### DEV-002 — méthode validée : portail unique
 Abandon de la V8 autonome. Pendant le prototypage, développer directement dans le portail principal sur main, sans branche ni module de test parallèle sauf risque technique avéré et accord préalable de Sylvain. Préserver les commits fonctionnels comme points de restauration. Contrôles automatisés et tests utilisateur ciblés, sans répéter les validations inchangées. Priorité : intégrer le calendrier Firebase V7.1, puis corriger les pop-ups et la sélection dans le portail, relier profils, accueil et Sorties. Intégration non encore réalisée.
+
+
+### CAL-INT-001 — première intégration directe
+Navigation Calendrier du portail principal redirigée vers le calendrier Firebase existant (commit 0a0cde3), cache JS index v1136. Pas de branche ni V8 autonome. Ancien moteur local conservé pour retour arrière ; accueil et Sorties encore locaux, à traiter. Pop-ups et nouvelle sélection à réaliser ensuite. Contrôles images encodées sur fichiers modifiés réussis ; CI et navigation réelle à vérifier.
