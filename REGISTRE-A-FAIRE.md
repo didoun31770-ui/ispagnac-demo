@@ -831,3 +831,7 @@ Utilisateur a publié règles familyFavorites (capture notification verte). Racc
 
 ### EXP-014-B — V1.10.55
 Migration explicite des anciens favoris : bouton avec compteur, confirmation prénom du profil Firebase, recherche dans tous segments du territoire, exclusion événements, écritures séquentielles, relecture serveur, archivage local par UID avant retrait des seuls identifiants confirmés du stock à migrer. Non retrouvés conservés. Commits 9729897,5bfece4,30ae5f8,8c078f0. Anti-Base64 fichiers modifiés réussi. Déploiement, syntaxe, tests réels migration et non-régression non vérifiés ; attention ancien stock commun agenda/tourisme, événements laissés localement. Classement UI et filtres/couleurs restent à réaliser. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1155
+
+
+### EXP-014-E — V1.10.56
+Marqueurs favoris individuels couleur profil, collectifs rouge avec compteur, cœur blanc, noms dans infobulle et liste/mosaïque. Lecture profils Firebase réutilisée. Commits 59da549,cc58129,59cfc2e,ff4c18d,82f5e77. Anti-Base64 fichiers modifiés réussi. Clusters existants conservés, rendu smartphone et contraste, syntaxe, déploiement, intégrité et non-régression non vérifiés. Fiches détaillées compteur, filtres membres, classement et synchronisation inter-appareils restent à réaliser. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1156
