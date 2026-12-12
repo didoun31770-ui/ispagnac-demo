@@ -9,7 +9,10 @@ const $=id=>panel.querySelector("#"+id);
 const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const fmt=d=>new Date(d+"T12:00:00Z").toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 let user=null,entries=[],names=Object.create(null),start="",end="",projectId=null,busy=false,revision=0,ready=false;
-let lastRefresh=0;
+let lastRefresh=0, colors=Object.create(null);
+function halfColor(es){if(!es.length)return "var(--surface)";const cs=[...new Set(es.map(e=>colors[e.ownerUid]||"#d4d4d4"))];return cs.length===1?cs[0]:null;}
+function paintHalf(cell,es,side){if(!es.length)return;const layer=document.createElement("span");layer.className="stay-half "+side;const cs=[...new Set(es.map(e=>colors[e.ownerUid]||"#d4d4d4"))];layer.style.background=halfColor(es)||"linear-gradient(90deg,"+cs.flatMap((c,i)=>[c+" "+(100*i/cs.length)+"%",c+" "+(100*(i+1)/cs.length)+"%"]).join(",")+")";if(es.every(e=>e.status==="project"))layer.classList.add("wish-half");cell.append(layer);}
+
 let loadingTimer=setTimeout(()=>{$("status").textContent="Chargement des séjours…"},1500);
 let month=new Date(today()+"T12:00:00Z");month.setUTCDate(1);
 const name=uid=>names[uid]||"Membre de la famille";
@@ -41,18 +44,20 @@ function render(){
  for(const day of ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"]){const x=document.createElement("span");x.textContent=day;headings.append(x)}root.append(headings);
  for(const week of monthWeeks(month.getUTCFullYear(),month.getUTCMonth())){
   const row=document.createElement("div");row.className="week";
-  const daily=week.map(d=>d.inMonth?entries.filter(e=>e.start<=d.date&&d.date<e.end):[]);
+  const daily=week.map(d=>d.inMonth?entries.filter(e=>e.start<=d.date&&d.date<=e.end):[]);
   const keys=daily.map(es=>JSON.stringify(es.map(e=>[e.ownerUid,e.status]).sort()));
   week.forEach((d,i)=>{
    const active=daily[i];
+   const before=active.filter(e=>e.start<d.date),after=active.filter(e=>d.date<e.end);
    const people=[...new Set(active.map(e=>e.ownerUid))];
    const label=people.length===1?name(people[0]):people.length?people.length+" pers.":"";
-   const detail=active.map(e=>name(e.ownerUid)+" · "+(e.status==="project"?"Souhaité":"Confirmé")).join(" ; ");
+   const detail=active.map(e=>name(e.ownerUid)+" · "+(e.status==="project"?"Souhaité":"Confirmé")+(e.start===d.date?" · Arrivée":e.end===d.date?" · Départ":"")).join(" ; ");
    const cell=button("",()=>{selecting=true;({start,end}=selectDate(start,end,d.date));projectId=null;$("agreed").checked=false;render();$("dayDetail").textContent=detail?fmt(d.date)+" : "+detail:"";cancelSelectionTimer();if(validInterval(start,end)){const a=start,z=end,rev=revision;selectionTimer=setTimeout(()=>{if(rev===revision&&start===a&&end===z&&!busy&&!panel.hidden&&!$("selectionDialog").open)$("selectionDialog").showModal()},1000)}});
    cell.className="date";cell.disabled=!d.inMonth||d.date<today()||busy;
    if(active.some(e=>e.status==="confirmed"))cell.classList.add("confirmed");
    if(active.some(e=>e.status==="project"))cell.classList.add("project");
    if(d.date===start||d.date===end||(start&&end&&d.date>start&&d.date<end))cell.classList.add("selected");
+   if(active.length){cell.classList.add("painted-stay");paintHalf(cell,before,"before");paintHalf(cell,after,"after");}
    const number=document.createElement("span");number.className="date-number";number.textContent=d.day;cell.append(number);
    const person=document.createElement("span");person.className="date-person";person.textContent=active.length?"":label;cell.append(person);
    cell.setAttribute("aria-label",fmt(d.date)+(detail?" : "+detail:""));cell.title=detail;row.append(cell);
@@ -81,7 +86,7 @@ function render(){
  if(!$("mine").children.length)$("mine").textContent="Aucun séjour personnel prévu.";
 }
 async function confirmProject(e){const identity=user,rev=revision;let result=await confirmStay(identity,e.start,e.end,{projectId:e.id});if(rev!==revision)return;if(!result.created){const people=[...new Set(result.conflicts.map(c=>name(c.ownerUid)))].join(", ");if(!await askConfirmation("Confirmer mon séjour","Les membres concernés sont-ils au courant et êtes-vous d’accord ?",people,"Confirmer")||rev!==revision)return;result=await confirmStay(identity,e.start,e.end,{projectId:e.id,agreed:true});if(rev!==revision)return;}if(!result.created)throw Error("Le séjour n’a pas été confirmé.");clear();await refresh();notify("Ton séjour est confirmé !",fmt(e.start)+" — "+fmt(e.end));}
-async function refresh(){const identity=user,rev=revision;const [data,profiles]=await Promise.all([readCalendar(identity),readFamilyProfiles(identity)]);if(rev!==revision)throw Error("Session modifiée");lastRefresh=Date.now();entries=data;names=Object.create(null);for(const p of profiles.profiles)names[p.uid]=p.firstName;const own=profiles.profiles.find(p=>p.uid===identity.uid);ready=!!own?.firstName&&Object.hasOwn(palette,own.color);$("profileRequired").hidden=ready;render()}
+async function refresh(){const identity=user,rev=revision;const [data,profiles]=await Promise.all([readCalendar(identity),readFamilyProfiles(identity)]);if(rev!==revision)throw Error("Session modifiée");lastRefresh=Date.now();entries=data;names=Object.create(null);colors=Object.create(null);for(const p of profiles.profiles){names[p.uid]=p.firstName;if(Object.hasOwn(palette,p.color))colors[p.uid]=palette[p.color];}const own=profiles.profiles.find(p=>p.uid===identity.uid);ready=!!own?.firstName&&Object.hasOwn(palette,own.color);$("profileRequired").hidden=ready;render()}
 async function run(action){if(busy||!user)return;busy=true;const rev=revision;render();try{await action()}catch(e){if(rev===revision)status("Action impossible : "+(e.message||"réessaie."))}finally{busy=false;if(user&&!$("family").hidden)render()}}
 function clear(){cancelSelectionTimer();if($("selectionDialog").open)$("selectionDialog").close();selecting=false;$("dayDetail").textContent="";start=end="";projectId=null;$("agreed").checked=false;render()}
 $("prev").onclick=()=>{month.setUTCMonth(month.getUTCMonth()-1);render()};
