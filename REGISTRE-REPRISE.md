@@ -879,3 +879,7 @@ Filtres membre par UID et prénom, tous profils, trophée classement Top 5/10/20
 
 ### EXP-014 — V1.10.58
 Abonnement Firestore onSnapshot aux favoris confirmés serveur, arrêt au changement de compte/pagehide, rechargement restauration bfcache. Actualise carte/liste/mosaïque et classement en préservant filtres lors des notifications distantes. Commits 66f8ae0,f7de485 et cache V1.10.58. Anti-Base64 fichiers modifiés réussi. Tests réels deux comptes, syntaxe, CI, déploiement, non-régression non vérifiés. Profils non abonnés en temps réel ; fiches détaillées, identifiants manuels, unicité serveur, gestion hors ligne et audit intégral restent à faire. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1158
+
+
+### EXP-014 — V1.10.59
+Fiches détaillées : panneau cœur personnel et compteur/noms famille, actualisé par render et notifications distantes ; disponible aussi pour instantanés familiaux et échec de chargement fiche. Agenda conserve ancien bouton. Commits 0b3cbf7,e08a82c,d2cbada,a37f1be,8c4c0a4. Anti-Base64 fichiers modifiés réussi. Tests syntaxe, navigateur, liens ressources, Firebase, CI, déploiement et non-régression non vérifiés. Identifiants manuels stables, partage des lieux manuels, unicité serveur, hors ligne et audit intégral restent à faire. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1159
