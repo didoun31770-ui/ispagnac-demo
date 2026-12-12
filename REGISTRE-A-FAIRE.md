@@ -847,3 +847,7 @@ Abonnement Firestore onSnapshot aux favoris confirmés serveur, arrêt au change
 
 ### EXP-014 — V1.10.59
 Fiches détaillées : panneau cœur personnel et compteur/noms famille, actualisé par render et notifications distantes ; disponible aussi pour instantanés familiaux et échec de chargement fiche. Agenda conserve ancien bouton. Commits 0b3cbf7,e08a82c,d2cbada,a37f1be,8c4c0a4. Anti-Base64 fichiers modifiés réussi. Tests syntaxe, navigateur, liens ressources, Firebase, CI, déploiement et non-régression non vérifiés. Identifiants manuels stables, partage des lieux manuels, unicité serveur, hors ligne et audit intégral restent à faire. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1159
+
+
+### EXP-014 — V1.10.60
+UUID familyId persistant pour lieux manuels locaux anciens et nouveaux ; nouvelle création Explorer écrit un favori initial Firebase avec snapshot minimal avant stockage local. Commit f0038cb et cache V1.10.60. Anti-Base64 fichiers modifiés réussi. Limites : anciens lieux non importés automatiquement, anciens identifiants family:index non remappés, notes restent locales, lieu partagé disparaît pour autres appareils si dernier favori retiré, risque doublon si écriture distante réussie puis stockage local échoue. Priorité : collection dédiée familyPlaces avec règles, migration explicite et idempotence, notes partagées, audit des autres chemins de création. Tests syntaxe/CI/Firebase/mobile/non-régression et déploiement non vérifiés. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1160
