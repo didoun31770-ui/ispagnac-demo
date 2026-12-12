@@ -811,3 +811,7 @@ Priorité normale. Visuel pleine hauteur validé par Sylvain ; capsules arrondie
 
 ### CAL-INT-015 — V1.10.52 — 12 décembre 2026
 Priorité normale. Chevauchements localisés par intervalles, pleine hauteur hors partage, contours SVG calculés arrondis, un prénom par séjour et ligne dans la section la plus spacieuse. SVG natif sans ressource encodée. Commits 6738953,98d6461,ae5ae35. Contrôle logique des intervalles 1/2/3/1 et anti-Base64 fichiers modifiés réussi. Rendu mobile, contraste aux transitions, lisibilité des prénoms courts, CI, intégrité globale et non-régression à vérifier. Firebase inchangé, JSON problématique non consulté. Reprise : tester V1.10.52 puis CAL-INT-009 et MAISON-002.
+
+
+### MSG-001 — V1.10.53 — 12 décembre 2026
+Priorité haute. Convention permanente : aucune boîte native alert/confirm/prompt dans le portail, utiliser portalNotice/portalConfirm/portalPrompt asynchrones. Composant partagé dans js/help.js, styles css/style.css, migration app.js, appearance.js, startup.js. Audit statique des huit scripts locaux directement chargés par index.html et de index.html : aucun appel natif détecté. Anti-Base64 fichiers modifiés réussi. Calendrier conserve ses dialogues internes existants ; mutualisation de ceux-ci et audit des pages satellites à vérifier (MSG-002). Vérifier syntaxe JS, CI, déploiement, annulation et confirmation des suppressions, saisies, huit thèmes, non-régression et smartphone. Firebase inchangé, JSON problématique non consulté. Reprise : vérifier V1.10.53, MSG-002, CAL-INT-009 et MAISON-002.
