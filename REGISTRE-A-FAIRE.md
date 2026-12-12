@@ -855,3 +855,7 @@ UUID familyId persistant pour lieux manuels locaux anciens et nouveaux ; nouvell
 
 ### EXP-014 — familyPlaces étape 1
 Service indépendant js/firebase-family-places.js créé commit f3f54b7 : UUID, création transactionnelle idempotente, lecture serveur, abonnement temps réel, note initiale, coordonnées facultatives. Anti-Base64 réussi. Pas encore chargé par Explorer, version portail inchangée V1.10.60. Blocage : publier règles familyPlaces (lecture member(), création propriétaire authentifié et validation champs, modification/suppression interdites initialement). Ne pas ouvrir JSON règles. Puis intégrer service, migration explicite, tests et audit. Aucun test runtime/CI effectué.
+
+
+### EXP-014 — V1.10.61
+Raccordement familyPlaces à Explorer : abonnement séparé, fusion par UUID, note initiale partagée, création indépendante suivie du favori initial, UUID conservé pendant nouvelle tentative du formulaire. Règles présumées publiées après confirmation utilisateur de poursuivre ; capture ne montre pas bloc final. Commit c30235e et cache V1.10.61. Anti-Base64 fichiers modifiés réussi. Migration anciens lieux et favoris manuels, gestion des doublons inter-appareils, échec partiel création/favori, droits édition/suppression, commentaires multiples, tests syntaxe/CI/Firebase/mobile/non-régression et déploiement restent à traiter. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1161
