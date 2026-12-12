@@ -21,7 +21,21 @@ function paintBands(row,week){
  const lanes=[];for(const b of bands){let lane=lanes.findIndex(z=>z<=b.a);if(lane<0)lane=lanes.length;lanes[lane]=b.z;b.lane=lane;}
  const overlay=document.createElement("div");overlay.className="stay-capsules";overlay.style.setProperty("--lanes",String(Math.max(1,lanes.length)));
  for(const {e,a,z,lane} of bands){const band=document.createElement("span");band.className="stay-capsule"+(e.status==="project"?" wish":"");const color=colors[e.ownerUid]||"#64748B";band.style.backgroundColor=color;const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);band.style.color=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179?"#171717":"#fff";band.style.left=(a/7*100)+"%";band.style.width=((z-a)/7*100)+"%";band.style.top=(lane/Math.max(1,lanes.length)*100)+"%";band.style.height=(100/Math.max(1,lanes.length))+"%";band.textContent=name(e.ownerUid);band.title=name(e.ownerUid);overlay.append(band);}
- if(bands.length)row.append(overlay);
+ if(bands.length){
+ row.append(overlay);
+ if(lanes.length===1)row.classList.add("full-stay-band");
+ for(let i=0;i<7;i++){
+ const number=row.querySelectorAll(".date-number")[i];if(!number)continue;
+ const band=bands.find(b=>b.a<i+.5&&b.z>i+.5)||bands.find(b=>b.a===i+.5)||bands.find(b=>b.z===i+.5);
+ if(!band||lanes.length!==1)continue;
+ number.classList.add("on-stay");
+ if(band.a===i+.5)number.classList.add("arrival-number");
+ else if(band.z===i+.5)number.classList.add("departure-number");
+ const color=colors[band.e.ownerUid]||"#64748B";
+ const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+ number.style.setProperty("--day-contrast",band.e.status==="project"?"#171717":(.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179?"#171717":"#fff"));
+ }
+ }
 }
 
 let loadingTimer=setTimeout(()=>{$("status").textContent="Chargement des séjours…"},1500);
