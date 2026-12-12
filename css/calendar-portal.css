@@ -12,3 +12,10 @@
 .family-calendar .days .date .stay-half.wish-half{opacity:.42}
 .family-calendar .days .date.painted-stay .date-number{background:var(--surface);color:var(--ink);border-radius:4px;padding:1px 4px}
 .family-calendar .days .week>.merged-name{color:var(--ink);background:var(--surface);border-radius:3px;justify-self:center;max-width:100%;padding:1px 3px;margin-bottom:3px}
+
+/* CAL-INT-013: rounded presence bands below day numbers. */
+.family-calendar .days button.date:is(.confirmed,.project){background:var(--surface);color:var(--ink);border:1px solid var(--border)}
+.family-calendar .days .stay-capsules{position:absolute;left:0;right:0;bottom:3px;height:20px;pointer-events:none;z-index:1}
+.family-calendar .days .stay-capsules .stay-capsule{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--surface);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.65rem;line-height:1;padding:0 3px}
+.family-calendar .days .stay-capsules .stay-capsule.wish{opacity:.65;border:1px dashed currentColor}
+.family-calendar .days .date.selected{outline:2px solid var(--main);outline-offset:-2px}
