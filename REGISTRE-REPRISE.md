@@ -843,3 +843,7 @@ Priorité haute. Conception validée : archivage documentaire et registre facult
 
 ### CAL-INT-014 — V1.10.51 — 12 décembre 2026
 Priorité normale. Visuel pleine hauteur validé par Sylvain ; capsules arrondies, numéros contrastés et décalés aux extrémités, prénom en bas. Semaines avec chevauchements multiples : conservation des bandes basses pour lisibilité (choix technique à valider). Commits ec5e0e4,4ecb932,8db6bad. Anti-Base64 fichiers modifiés réussi. CI, intégrité globale, publication, rendu smartphone et non-régression à vérifier. Firebase inchangé, JSON problématique non consulté. Reprise : vérifier V1.10.51, CAL-INT-009 et MAISON-002.
+
+
+### CAL-INT-015 — V1.10.52 — 12 décembre 2026
+Priorité normale. Chevauchements localisés par intervalles, pleine hauteur hors partage, contours SVG calculés arrondis, un prénom par séjour et ligne dans la section la plus spacieuse. SVG natif sans ressource encodée. Commits 6738953,98d6461,ae5ae35. Contrôle logique des intervalles 1/2/3/1 et anti-Base64 fichiers modifiés réussi. Rendu mobile, contraste aux transitions, lisibilité des prénoms courts, CI, intégrité globale et non-régression à vérifier. Firebase inchangé, JSON problématique non consulté. Reprise : tester V1.10.52 puis CAL-INT-009 et MAISON-002.
