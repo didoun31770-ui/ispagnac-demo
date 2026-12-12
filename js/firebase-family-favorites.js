@@ -1,6 +1,6 @@
 import { app } from "./firebase-config.js";
 import { checkMembership } from "./firebase-members.js";
-import { getFirestore, collection, doc, getDocsFromServer, setDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import { getFirestore, collection, doc, getDocsFromServer, setDoc, deleteDoc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 const db=getFirestore(app);
 async function requireMember(user){if(!user||!await checkMembership(user))throw Error("Accès familial requis");}
 export async function favoriteKey(uid,placeId){
@@ -26,4 +26,10 @@ export function rankFamilyFavorites(entries){
  const groups=new Map();
  for(const e of entries){if(!e.placeId||!e.ownerUid)continue;let g=groups.get(e.placeId);if(!g){g={placeId:e.placeId,snapshot:e.snapshot,members:new Set()};groups.set(e.placeId,g);}g.members.add(e.ownerUid);}
  return [...groups.values()].map(g=>({...g,members:[...g.members],count:g.members.size})).sort((a,b)=>b.count-a.count||String(a.snapshot?.label||"").localeCompare(String(b.snapshot?.label||""),"fr")||a.placeId.localeCompare(b.placeId));
+}
+
+export function observeFamilyFavorites(user,onData,onError){
+ let stopped=false,unsubscribe=()=>{};
+ requireMember(user).then(()=>{if(!stopped)unsubscribe=onSnapshot(collection(db,"familyFavorites"),{includeMetadataChanges:true},snap=>{if(!stopped&&!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites)onData(snap.docs.map(d=>({...d.data(),id:d.id})));},error=>{if(!stopped)onError(error);});}).catch(error=>{if(!stopped)onError(error);});
+ return ()=>{stopped=true;unsubscribe();};
 }
