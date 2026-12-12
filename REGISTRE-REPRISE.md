@@ -762,3 +762,7 @@ Notifications succès fixes 4 secondes (projet, confirmation, suppression), erre
 
 ### UX-FAM-037 — diagnostic version publiée
 CI V7 48886620867 réussie. Utilisateur ne constate pas les optimisations malgré URL renouvelée. Cause non établie. Vérification source main : toast et bouton présents, SW réseau prioritaire. Commit e73f45c ajoute version visible V7.1 et suffixes ressources correspondants. Attendre CI et déploiement, vérifier version affichée avant autre changement. Aucun changement de données.
+
+
+### DEV-002 — méthode validée : portail unique
+Abandon de la V8 autonome. Pendant le prototypage, développer directement dans le portail principal sur main, sans branche ni module de test parallèle sauf risque technique avéré et accord préalable de Sylvain. Préserver les commits fonctionnels comme points de restauration. Contrôles automatisés et tests utilisateur ciblés, sans répéter les validations inchangées. Priorité : intégrer le calendrier Firebase V7.1, puis corriger les pop-ups et la sélection dans le portail, relier profils, accueil et Sorties. Intégration non encore réalisée.
