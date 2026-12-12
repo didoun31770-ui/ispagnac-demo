@@ -811,3 +811,7 @@ Validation Sylvain : Confirmé / Souhaité / Libre, Exprimer un souhait de séjo
 
 ### CAL-INT-009 — gestion du cycle de vie des séjours — priorité haute — à réaliser
 Demande utilisateur : confirmation de suppression avec choix informer le groupe WhatsApp (message préparé) ou non ; modification des dates depuis Mes séjours, sélection calendrier, récapitulatif anciennes/nouvelles dates, confirmation avec ou sans WhatsApp. Préserver le séjour initial jusqu'à validation effective, vérifier conflits et accords sur nouvelles dates, conserver les autres séjours partagés, ne pas annoncer un changement avant réussite Firebase. WhatsApp facultatif, envoi manuel. Proposition ergonomique présentée ; développement et tests non réalisés. Nettoyage des données de test demandé séparément, réalisation non confirmée.
+
+
+### CAL-INT-009 — complément métier validé par Sylvain
+Modification d'un séjour confirmé : si nouvel intervalle entièrement inclus dans l'ancien, conserver confirmé, sans nouvel accord, notification WhatsApp facultative. Si nouvelles dates hors intervalle initial (extension ou déplacement), proposer souhait de modification avec message WhatsApp préparé, ou confirmation si groupe déjà informé et accords nécessaires obtenus ; respecter les contrôles de chevauchement existants. Préserver les droits sur dates initialement confirmées pendant la concertation (modalité technique à arrêter), ne pas dégrader automatiquement un séjour confirmé avant accord. Un séjour souhaité reste souhaité sauf confirmation explicite. Développement et tests à réaliser.
