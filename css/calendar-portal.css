@@ -3,3 +3,12 @@
 #familyCalendarPanel{padding-bottom:100px;margin:auto;max-width:680px}#familyCalendarPanel button:not(.date):not(#prev):not(#next):not(.delete-stay),#familyCalendarPanel .family-dialog button{background:var(--main);color:var(--on-main);width:100%}#familyCalendarPanel #selectionDialog #share{background:#176b43;color:white}#familyCalendarPanel #selectionDialog #submit,#familyCalendarPanel #selectionDialog #clear{background:var(--surface);color:var(--ink)}#familyCalendarPanel[hidden]{display:none!important}
 
 #familyCalendarPanel .legend{margin-top:16px;padding-top:12px;border-top:1px solid var(--border);margin-bottom:12px}
+
+/* CAL-INT-011: visual half-days, independent of availability. */
+.family-calendar .days button.date.painted-stay{position:relative;isolation:isolate;overflow:hidden;background:var(--surface);color:var(--ink)}
+.family-calendar .days .date .stay-half{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.family-calendar .days .date .stay-half.before{clip-path:polygon(0 0,100% 0,0 100%)}
+.family-calendar .days .date .stay-half.after{clip-path:polygon(100% 0,100% 100%,0 100%)}
+.family-calendar .days .date .stay-half.wish-half{opacity:.42}
+.family-calendar .days .date.painted-stay .date-number{background:var(--surface);color:var(--ink);border-radius:4px;padding:1px 4px}
+.family-calendar .days .week>.merged-name{color:var(--ink);background:var(--surface);border-radius:3px;justify-self:center;max-width:100%;padding:1px 3px;margin-bottom:3px}
