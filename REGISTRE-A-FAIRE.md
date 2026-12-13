@@ -1206,3 +1206,7 @@ Publication V121 confirmée par capture utilisateur (run 1301, commit 4477dc8). 
 
 ### MAISON-004 — V1.10.123
 Catalogue découverte étendu de 12 à 24 recettes, adaptations originales non testées en cuisine, IDs initiaux conservés. JSON contrôlé (unicité, ingrédients numériques). Extension des règles annotations de 12 à 24 préparée dans firebase-recipe-annotations-addition.rules mais NON publiée : notes/commentaires nouvelles fiches bloqués jusque publication. Reprise : vérifier main et Actions, https://didoun31770-ui.github.io/ispagnac-demo/?v=1223 ; fusionner règles intégrales et tester.
+
+
+### MAISON-004 — V1.10.124
+40 recettes découverte : 16 ajouts traditionnels et contemporains, adaptations originales non testées, filtre Saveurs du terroir et encart Le saviez-vous pour les 16 ajouts. IDs stables. Règles annotations 1–40 préparées mais non publiées (production 1–12). Tests JSON, syntaxe et anti-Base64 OK ; validation mobile, Firebase et publication à confirmer. Reprise : vérifier main, Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1224 ; fusionner règles intégrales.
