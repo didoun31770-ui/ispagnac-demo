@@ -1194,3 +1194,7 @@ Réorganisation Vie de la maison : Partager et transmettre (photos, livre, idée
 
 ### UI — V1.10.113
 Accueil : raccourci fixe La maison remplacé par Nos recettes, même position ; navigation personnalisable et grande carte inchangées. SVG casserole séparé, utilisé aussi dans Vie de la maison. Syntaxe JS et anti-Base64 fichiers modifiés vérifiés ; CI, thème, mobile et non-régression globale à vérifier. Reprise : lire registres, vérifier Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1213 ; poursuivre MAISON-004/007.
+
+
+### LISTES-001 — V1.10.114
+Mes courses et Mon pense-bête remplacent Livre d’or et Nos idées dans les raccourcis fixes uniquement ; accès familiaux conservés. Moteur js/personal-lists.js, CSS dédié, trois SVG séparés. Clés localStorage indépendantes, ajout, édition, coche/barré, tri, suppression individuelle et collective avec portalConfirm, erreurs portalNotice, édition portalPrompt. Aucun Firebase. Syntaxe, anti-Base64, absence appels natifs dans module et tests simulés ajout/coche/édition/suppressions/séparation réussis. CI, rendu mobile, persistance réelle, fonctionnement hors connexion après chargement et thèmes à vérifier. Reprise : lire registres, vérifier Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1214 ; poursuivre MAISON-004/007.
