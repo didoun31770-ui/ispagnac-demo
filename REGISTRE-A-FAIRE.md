@@ -1444,3 +1444,7 @@ Priorité haute ; intégré, validation smartphone en attente. SVG transparent f
 
 ### RECETTES-175 — V1.10.175
 Priorité haute ; ergonomie validée par Sylvain, implémentation : ajout dans le titre, catégories compactes, recherche déployable, terroir et modes par pictogrammes SVG externes, barre collante, mosaïque par défaut et préférence existante conservée. Catalogue, Firebase, fiches, courses et annotations inchangés. Contrôle statique anti-Base64 et références des nouvelles ressources ; syntaxe et tests navigateur/CI, publication et validation smartphone à confirmer. Repli 2e3c785a7ab4b298b742fd306a649acce7ba0969. Reprise : lire registres, vérifier main et Actions, tester ?v=1275, filtres combinés, recherche, modes, ajout, fiche et retour.
+
+
+### MOB-GPS-176 — V1.10.176
+Priorité haute, implémenté : message box commune en français pour refus, indisponibilité et délai GPS, carburants et recharge. Actions Annuler, Réessayer, Autour de la maison ; vérification de navigation et requête courante. PWA : aucun accès direct garanti aux réglages Android, instructions réglages rapides et autorisation Chrome. Aucun changement de données ou API. Contrôle statique anti-Base64 ; syntaxe, CI, déploiement et tests Android GPS refusé/activé, repli maison et autres dialogues à vérifier. Repli 7578327b43c6bea1de14b051c045db2f27335de8. Reprise : lire registres, vérifier main et Actions, tester ?v=1276.

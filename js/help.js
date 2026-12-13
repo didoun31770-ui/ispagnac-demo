@@ -8,12 +8,13 @@
  let input;if(options.kind==='prompt'){input=document.createElement('input');input.value=options.value||'';input.setAttribute('aria-label',String(message));dialog.append(input);}
  const actions=document.createElement('div');actions.className='portal-message-actions';
  const button=(label,value,primary)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(primary)b.className='portal-message-primary'+(options.danger?' portal-message-danger':'');b.onclick=()=>dialog.close(value);actions.append(b);return b};
- if(options.kind)button('Annuler','cancel',false);const accept=button(options.accept||'Fermer','accept',true);dialog.append(actions);
+ if(options.kind)button('Annuler','cancel',false);if(options.kind==='choice')button(options.alternative,'alternative',false);const accept=button(options.accept||'Fermer','accept',true);dialog.append(actions);
  dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.close('cancel')});if(input)input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dialog.close('accept')}});
- dialog.addEventListener('close',()=>{const ok=dialog.returnValue==='accept',value=input?.value;dialog.remove();if(previous?.isConnected)previous.focus();resolve(options.kind==='prompt'?(ok?value:null):ok)},{once:true});document.body.append(dialog);dialog.showModal();(input||actions.firstElementChild||accept).focus();
+ dialog.addEventListener('close',()=>{const ok=dialog.returnValue==='accept',value=input?.value;dialog.remove();if(previous?.isConnected)previous.focus();resolve(options.kind==='choice'?dialog.returnValue:options.kind==='prompt'?(ok?value:null):ok)},{once:true});document.body.append(dialog);dialog.showModal();(input||actions.firstElementChild||accept).focus();
  });const result=queue.then(run);queue=result.catch(()=>{});return result;
  }
  window.portalNotice=message=>show(message);
+ window.portalChoice=(message,options)=>show(message,{...options,kind:'choice'});
  window.portalConfirm=message=>{const danger=/^(Supprimer|Retirer)/i.test(message);return show(message,{kind:'confirm',title:danger?'Confirmer la suppression':'Confirmation',danger,accept:danger?(/^Retirer/i.test(message)?'Retirer':'Supprimer'):/^Rouvrir/i.test(message)?'Rouvrir':/^Restaurer/i.test(message)?'Restaurer':'Confirmer'})};
  window.portalPrompt=(message,value)=>show(message,{kind:'prompt',title:'Modifier',value,accept:'Enregistrer'});
 })();
