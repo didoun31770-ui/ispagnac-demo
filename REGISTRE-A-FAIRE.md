@@ -951,3 +951,7 @@ Arbitrages utilisateur : MAISON-004 Nos recettes collaboratives Firestore avec p
 
 ### MAISON-006 — Le cerisier connecté
 Précision utilisateur : aucun Internet ni Wi-Fi dans la maison. Autrefois, le meilleur endroit pour téléphoner était sous le cerisier. Conserver une rubrique Téléphone et connexion dans le guide, avec cette anecdote familiale humoristique, sans garantir la réception actuelle. Proposition de titre : Le cerisier connecté. À intégrer lors du développement du guide ; aucun changement applicatif.
+
+
+### MAISON-005 — Validation du pictogramme
+Utilisateur valide option 5 « Duel de voitures » : deux voitures de compétition vues de dessus, décalées, monochromes et adaptées au thème actif. À réaliser en SVG séparé pour Nos jeux. Aucun changement applicatif dans ce tour.
