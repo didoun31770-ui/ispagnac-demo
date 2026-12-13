@@ -1069,3 +1069,7 @@ Exigence utilisateur : dimensions du plateau modifiables avant conception et pen
 
 ### SCALEX-003 — V1.10.91 — plateau initial intégré, validation attendue
 Dimensions 30–3000 cm, défaut 400×300, quadrillage 10/25/50/100 cm, zoom 50–300 %, nom et sauvegarde locale d'un plateau (clé ispagnac-slot-board-v1). Catalogue inchangé. Rails, collisions, sauvegarde multicircuit et géométrie à intégrer après livraison Work. Contrôle anti-Base64 fichiers modifiés réussi; syntaxe et tests navigateur/CI non exécutés. Reprise : lire registres, vérifier Actions et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1191 puis intégrer bibliothèque de rails.
+
+
+### SCALEX-004 — P1 — V1.10.92 — édition générique intégrée, à tester
+Paramètres repliables, placement au toucher de droites et courbes génériques (350 mm et rayon 300 mm, largeur 150 mm, valeurs provisoires non Scalextric), sélection, rotation 45°, suppression, annuler/rétablir, sauvegarde locale des pièces avec plateau. SVG géométrique dynamique, aucune image encodée. Anti-Base64 fichiers modifiés réussi. Tests navigateur, syntaxe et CI à confirmer. Restent raccordement magnétique, déplacement des pièces, collisions, multicircuit, import/export et bibliothèque Work. Reprise : lire registres, vérifier Actions et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1192.
