@@ -1,0 +1,29 @@
+// IDEES-002 : ajouter dans familyIdeas/{id} les deux match imbriqués.
+// Modifier aussi la règle update existante : affectedKeys().hasOnly(['text','updatedAt','status'])
+// et ajouter : && request.resource.data.get('status','discussion') in ['discussion','retained','realized']
+match /votes/{uid} {
+ allow read: if member() && exists(/databases/$(database)/documents/familyIdeas/$(id));
+ allow create, update: if member() && request.auth.uid == uid
+  && existsAfter(/databases/$(database)/documents/familyIdeas/$(id))
+  && request.resource.data.keys().hasAll(['value','updatedAt'])
+  && request.resource.data.keys().hasOnly(['value','updatedAt'])
+  && request.resource.data.value in ['up','down']
+  && request.resource.data.updatedAt == request.time;
+ allow delete: if member() && (request.auth.uid == uid || get(/databases/$(database)/documents/familyIdeas/$(id)).data.ownerUid == request.auth.uid);
+}
+match /comments/{commentId} {
+ allow read: if member() && exists(/databases/$(database)/documents/familyIdeas/$(id));
+ allow create: if member() && existsAfter(/databases/$(database)/documents/familyIdeas/$(id))
+  && request.resource.data.keys().hasAll(['ownerUid','text','createdAt','updatedAt'])
+  && request.resource.data.keys().hasOnly(['ownerUid','text','createdAt','updatedAt'])
+  && request.resource.data.ownerUid == request.auth.uid
+  && request.resource.data.text is string && request.resource.data.text.size() > 0
+  && request.resource.data.text.size() <= 4000
+  && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+ allow update: if member() && resource.data.ownerUid == request.auth.uid
+  && existsAfter(/databases/$(database)/documents/familyIdeas/$(id))
+  && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','updatedAt'])
+  && request.resource.data.text is string && request.resource.data.text.size() > 0
+  && request.resource.data.text.size() <= 4000 && request.resource.data.updatedAt == request.time;
+ allow delete: if member() && (resource.data.ownerUid == request.auth.uid || get(/databases/$(database)/documents/familyIdeas/$(id)).data.ownerUid == request.auth.uid);
+}
