@@ -1540,3 +1540,7 @@ Huit fiches supplémentaires issues des annuaires consultés le 13/12/2026, 40 f
 
 ### V1.10.181 — confirmation Firebase
 Publication des règles complètes 181 confirmée par Sylvain le 13/12/2026. Tests fonctionnels sur smartphone et synchronisation entre deux membres restent à réaliser ; aucune validation fonctionnelle présumée.
+
+
+### V1.10.182 — Vie de la maison
+Maquette validée par Sylvain : grille 2 colonnes, 4/2/4 tuiles, gestion de la maison intégrée, accès WhatsApp restauré dans ce menu, droits existants conservés. CSS ciblée, pictogrammes existants vérifiés, versions app/CSS/cache 1282. Contrôle statique anti-Base64 des ajouts ; tests navigateur et publication Pages à confirmer. V181 encore non affichée sur smartphone : vérifier déploiement/cache. Repli 30e38f09f629904338f83f8077f0e80ff8565ce1. Reprise : lire registres, vérifier Pages, tester navigation et annuaire 181.

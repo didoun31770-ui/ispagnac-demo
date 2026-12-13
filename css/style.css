@@ -134,3 +134,6 @@ body.scalextric-studio>header,body.scalextric-studio>#nav{display:none!important
 
 /* ISPAGNAC V174 : ressource vectorielle externe, couleur du thème */
 .maison-picto{display:inline-block;flex:none;background:var(--main);-webkit-mask:url("../images/logos/maison-ispagnac.svg") center/contain no-repeat;mask:url("../images/logos/maison-ispagnac.svg") center/contain no-repeat}.brand-picto{width:40px;height:40px}#startup .maison-picto{width:160px;height:190px;flex:none}@media(max-height:600px){#startup .maison-picto{width:128px;height:152px}#startup{gap:8px;padding:12px}}.nav-item .nav-maison{width:28px;height:28px;opacity:.78}.nav-edit-row .edit-maison{width:26px;height:26px}
+
+/* Vie de la maison — V1.10.182 */
+.life-home{display:grid;gap:8px}.life-home section{margin:0;padding:12px}.life-home h3{margin:0 0 10px}.life-home .life-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.life-home .compact-tile{min-width:0;min-height:76px;padding:8px 4px;gap:5px;text-align:center}.life-home .compact-tile img{width:30px;height:30px}
