@@ -36,7 +36,11 @@
     "tips": "",
     "source": "https://www.mende-coeur-lozere.fr/a-voir-et-a-faire/le-coin-des-gourmands/specialites-lozere/",
     "origin": "Recette de découverte — adaptation proposée",
-    "terroir": true
+    "terroir": true,
+    "referenceUrl": "https://www.aubrac-gorgesdutarn.com/sejourner/made-in-aubrac-gorges-du-tarn/saveurs-locales/recettes-locales/",
+    "referenceName": "Office de tourisme",
+    "referenceChecked": "2026-12-13",
+    "referenceKind": "Catalogue de recettes"
   },
   {
     "id": "decouverte-2",
@@ -75,7 +79,11 @@
     "tips": "",
     "source": "https://www.mende-coeur-lozere.fr/a-voir-et-a-faire/le-coin-des-gourmands/specialites-lozere/",
     "origin": "Recette de découverte — adaptation proposée",
-    "terroir": true
+    "terroir": true,
+    "referenceUrl": "https://www.aubrac-gorgesdutarn.com/sejourner/made-in-aubrac-gorges-du-tarn/saveurs-locales/recettes-locales/",
+    "referenceName": "Office de tourisme",
+    "referenceChecked": "2026-12-13",
+    "referenceKind": "Catalogue de recettes"
   },
   {
     "id": "decouverte-3",
@@ -197,7 +205,11 @@
     "tips": "",
     "source": "https://delozere.fr/les-produits/filiere-agro-alimentaire/les-recettes/",
     "origin": "Recette de découverte — adaptation proposée",
-    "terroir": true
+    "terroir": true,
+    "referenceUrl": "https://delozere.fr/recettes/oignons-doux-des-cevennes-farcis-au-fromage-de-chevre-et-a-la-saucisse-aux-choux/",
+    "referenceName": "De Lozère",
+    "referenceChecked": "2026-12-13",
+    "referenceKind": "Recette de référence"
   },
   {
     "id": "decouverte-6",
@@ -386,7 +398,11 @@
     "tips": "",
     "source": "https://delozere.fr/les-produits/filiere-agro-alimentaire/les-recettes/",
     "origin": "Recette de découverte — adaptation proposée",
-    "terroir": true
+    "terroir": true,
+    "referenceUrl": "https://delozere.fr/les-produits/filiere-agro-alimentaire/les-recettes/",
+    "referenceName": "De Lozère",
+    "referenceChecked": "2026-12-13",
+    "referenceKind": "Catalogue de recettes"
   },
   {
     "id": "decouverte-11",
@@ -968,7 +984,11 @@
     "source": "",
     "origin": "Recette de découverte — adaptation proposée",
     "terroir": true,
-    "heritage": "La pouteille est associée à La Canourgue, en Lozère."
+    "heritage": "La pouteille est associée à La Canourgue, en Lozère.",
+    "referenceUrl": "https://www.aubrac-gorgesdutarn.com/sejourner/made-in-aubrac-gorges-du-tarn/saveurs-locales/recettes-locales/",
+    "referenceName": "Office de tourisme",
+    "referenceChecked": "2026-12-13",
+    "referenceKind": "Catalogue de recettes"
   },
   {
     "id": "decouverte-26",
@@ -1013,7 +1033,11 @@
     "source": "",
     "origin": "Recette de découverte — adaptation proposée",
     "terroir": true,
-    "heritage": "Les manouls appartiennent à la tradition tripière lozérienne."
+    "heritage": "Les manouls appartiennent à la tradition tripière lozérienne.",
+    "referenceUrl": "https://www.aubrac-gorgesdutarn.com/sejourner/made-in-aubrac-gorges-du-tarn/saveurs-locales/recettes-locales/",
+    "referenceName": "Office de tourisme",
+    "referenceChecked": "2026-12-13",
+    "referenceKind": "Catalogue de recettes"
   },
   {
     "id": "decouverte-27",
@@ -1328,7 +1352,11 @@
     "source": "",
     "origin": "Recette de découverte — adaptation proposée",
     "terroir": true,
-    "heritage": "Création contemporaine associant châtaigne et fromage de chèvre."
+    "heritage": "Création contemporaine associant châtaigne et fromage de chèvre.",
+    "referenceUrl": "https://delozere.fr/les-produits/filiere-agro-alimentaire/les-recettes/",
+    "referenceName": "De Lozère",
+    "referenceChecked": "2026-12-13",
+    "referenceKind": "Catalogue de recettes"
   },
   {
     "id": "decouverte-35",
@@ -1373,7 +1401,11 @@
     "source": "",
     "origin": "Recette de découverte — adaptation proposée",
     "terroir": true,
-    "heritage": "Dessert contemporain inspiré des châtaignes cévenoles."
+    "heritage": "Dessert contemporain inspiré des châtaignes cévenoles.",
+    "referenceUrl": "https://delozere.fr/recettes/tiramisu-saveur-chataignes/",
+    "referenceName": "De Lozère",
+    "referenceChecked": "2026-12-13",
+    "referenceKind": "Recette de référence"
   },
   {
     "id": "decouverte-36",
@@ -1413,7 +1445,11 @@
     "source": "",
     "origin": "Recette de découverte — adaptation proposée",
     "terroir": true,
-    "heritage": "Création contemporaine valorisant les fromages fermiers."
+    "heritage": "Création contemporaine valorisant les fromages fermiers.",
+    "referenceUrl": "https://delozere.fr/les-produits/filiere-agro-alimentaire/les-recettes/",
+    "referenceName": "De Lozère",
+    "referenceChecked": "2026-12-13",
+    "referenceKind": "Catalogue de recettes"
   },
   {
     "id": "decouverte-37",
@@ -1453,7 +1489,11 @@
     "source": "",
     "origin": "Recette de découverte — adaptation proposée",
     "terroir": true,
-    "heritage": "Recette contemporaine à réaliser avec une volaille locale."
+    "heritage": "Recette contemporaine à réaliser avec une volaille locale.",
+    "referenceUrl": "https://delozere.fr/les-produits/filiere-agro-alimentaire/les-recettes/",
+    "referenceName": "De Lozère",
+    "referenceChecked": "2026-12-13",
+    "referenceKind": "Catalogue de recettes"
   },
   {
     "id": "decouverte-38",
@@ -1488,7 +1528,11 @@
     "source": "",
     "origin": "Recette de découverte — adaptation proposée",
     "terroir": true,
-    "heritage": "Création contemporaine mettant en valeur le miel de bruyère."
+    "heritage": "Création contemporaine mettant en valeur le miel de bruyère.",
+    "referenceUrl": "https://delozere.fr/les-produits/filiere-agro-alimentaire/les-recettes/",
+    "referenceName": "De Lozère",
+    "referenceChecked": "2026-12-13",
+    "referenceKind": "Catalogue de recettes"
   },
   {
     "id": "decouverte-39",
@@ -1523,7 +1567,11 @@
     "source": "",
     "origin": "Recette de découverte — adaptation proposée",
     "terroir": true,
-    "heritage": "Recette de saison inspirée des vergers."
+    "heritage": "Recette de saison inspirée des vergers.",
+    "referenceUrl": "https://delozere.fr/les-produits/filiere-agro-alimentaire/les-recettes/",
+    "referenceName": "De Lozère",
+    "referenceChecked": "2026-12-13",
+    "referenceKind": "Catalogue de recettes"
   },
   {
     "id": "decouverte-40",
