@@ -1274,3 +1274,7 @@ Sylvain valide le module autonome V1.0.2 dans scalextric/ et la transmission des
 
 ### SCALEXTRIC-001 — Préparation du dépôt manuel
 Les dix emplacements de dépôt sont créés via .gitkeep : scalextric/, css/, data/, js/, documentation/, tests/, images/icones/, images/scalextric/, images/scalextric/tracks/icons/, images/scalextric/tracks/photos/ (sous scalextric/). Archive inspectée : 91 fichiers dans le module et RACCORDEMENT-ISPAGNAC.md hors module. Sylvain dépose les fichiers par dossier ou glisser-déposer complet. Dernier commit de préparation des dossiers : 574313fe8bdaf2821f666610252c98aef072acf2. Aucun raccordement actif avant vérification de la présence des fichiers. Ensuite appliquer openGame, tester navigation et palettes, vérifier Pages. Pas de nouvel audit photo.
+
+
+### SCALEXTRIC-001 — V1.10.129
+Dépôt manuel confirmé par Sylvain. Présence vérifiée index, CSS, assets, neuf scripts et deux catalogues. Raccord openGame vers scalextric/ avec neuf variables CSS et mode sombre ; syntaxe JS et anti-Base64 du code modifié OK. Pas de modification des catalogues ni de Firebase. Déploiement Pages et tests navigateur/retour/palettes à vérifier ; inventaire exhaustif des 91 fichiers non contrôlé. Recettes Work : intégration reportée à version suivante. Reprise : vérifier Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1229, lire registres.
