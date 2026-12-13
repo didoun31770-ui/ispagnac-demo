@@ -1408,3 +1408,7 @@ Priorité haute, correction réalisée : suppression de sa page personnelle avec
 
 ### SOUVENIRS-166 — V1.10.166
 Décision utilisateur : suppression définitive de la rubrique Pages personnelles et de ses fonctions de création/suppression ; seuls Livre d’or et Albums restent. Annule le projet de synchronisation Firebase des pages personnelles. Anciennes données locales non purgées volontairement pour préserver le retour arrière. Contrôles statiques : absence des références obsolètes et anti-Base64 ; validation navigateur à faire. Repli 012133007f88c5a7a8f59ba1be69f51cdd365ff7. Reprise : lire registres, vérifier main, tester les deux onglets et raccourcis via ?v=1266.
+
+
+### BRUNO-167 — V1.10.167
+Priorité haute ; maquette WebGL et interactions validées par utilisateur. Intégration dédiée à Scalextric : suppression temporisation, circuit Lotus, huit phrases, rotation et zoom tactile 75–250 %, bouton indépendant, repli SVG si WebGL indisponible, libération GPU à fermeture. Historique Jeux existant conservé : popstate déclenche render/dispose, retour depuis sas vers menu Jeux. Splash général inchangé. Catalogue iframe préchargé normalement, sans garantie toutes photos. Contrôles statiques des chemins et absence Base64 sur fichiers modifiés ; tests réels Android, retour, WebGL, déploiement et non-régression à effectuer. Repli 322e97c1f22ad5257852973faf13c2de1d6a0fb2. Reprise : lire registres, vérifier main, tester ?v=1267 ; partage des fiches Explorer/Agenda/favoris familiaux reste à réaliser séparément.
