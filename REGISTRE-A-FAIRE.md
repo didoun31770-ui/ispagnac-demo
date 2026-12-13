@@ -1057,3 +1057,7 @@ Demande utilisateur : suppression d'un album photo avec confirmation, et encadre
 
 ### V1.10.95 — UI-ALBUM-DELETE / UI-GAMES-TEAMS — implémenté, tests attendus
 Choix C validé utilisateur : cartes équipes teintées selon thème, contour et équipe active Mölkky. Corbeille album, confirmation, créateur ou administrateur (cohérent droits existants), persistance locale avant nettoyage des médias non référencés. Anti-Base64 statique réussi; tests syntaxe, navigateur, suppression et CI non exécutés. Vérifier déploiement/cache sans effacer données. Reprise : lire registres, vérifier Actions, tester ?v=1195, puis reprendre SCALEX.
+
+
+### SCALEX — V1.10.96 — essai images distantes
+Archive Work inspectée dans le conteneur. Cinq fiches existantes C.51/C.52/C.54/C.55/C.56 enrichies avec URL exactes extraites du JSON (Commons et Scalextric Guide), visuels indicatifs, fallback et lazy loading. Catalogue 37 fiches conservé, clés de sélection inchangées. Transfert intégral du JSON 3,28 Mo du conteneur vers connecteur GitHub non disponible directement : intégration complète reportée. Vérifier affichage et conditions de réutilisation, puis transférer catalogue complet et gérer variantes. Anti-Base64 statique réussi; tests navigateur/CI non exécutés. Reprise : lire registres, tester ?v=1196.
