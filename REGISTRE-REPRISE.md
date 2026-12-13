@@ -1258,3 +1258,7 @@ Modes mosaïque/liste, préférence locale, compteur filtré, barre compacte sti
 
 ### MAISON-004 — V1.10.127
 Décision utilisateur : images HTTPS distantes sans copie locale ni licence explicite systématique, sous réserve d'intégration autorisée ; embeddingAllowed:false exclut la photo. Stockage local uniquement avec licence renseignée. Crédit/source, photo détaillée cliquable, repli sur pictogramme, referrerPolicy no-referrer. Six tests simulés URL, syntaxe et anti-Base64 réussis ; aucun ajout de photo, tests navigateur et déploiement à faire. Priorité : enrichir les 40 fiches et publier règles annotations. Reprise : lire les deux registres, vérifier main et Actions, https://didoun31770-ui.github.io/ispagnac-demo/?v=1227.
+
+
+### MAISON-004 — V1.10.128
+4 photos distantes Wikimedia Commons : aligot, truffade, clafoutis cerises, fouace. Pages sources et licences identifiées, URL Special:FilePath ; chargement réel à tester sur smartphone. 36 fiches à illustrer. Correction du comptage : 12 références documentaires existantes, 28 restantes. JSON 40 identifiants conservés, syntaxe et anti-Base64 OK. Reprise : lire registres, vérifier main et Actions, https://didoun31770-ui.github.io/ispagnac-demo/?v=1228. Règles annotations en attente.
