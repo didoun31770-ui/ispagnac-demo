@@ -13,5 +13,6 @@ window.PersonalLists=(()=>{
  async function edit(k,id){const x=read(k)?.find(x=>x.id===id);if(!x)return;const t=await portalPrompt('Modifier la ligne',x.text);if(typeof t==='string'&&t.trim())change(k,a=>a.map(y=>y.id===id?{...y,text:t.trim().slice(0,500)}:y))}
  async function remove(k,id){if(await portalConfirm('Supprimer cette ligne cochée ?'))change(k,a=>a.filter(x=>x.id!==id||!x.done))}
  async function clear(k){if(await portalConfirm('Supprimer toutes les lignes cochées ?'))change(k,a=>a.filter(x=>!x.done))}
- return {page:k=>'<div id="personalListHost" data-kind="'+k+'">'+view(k)+'</div>',add,toggle,edit,remove,clear};
+ function importCourses(lines){const a=read('courses');if(!a){portalNotice('Liste inaccessible.');return false}const rows=lines.filter(t=>typeof t==='string'&&t.trim()).map(t=>({id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random(),text:t.trim().slice(0,500),done:false}));if(!write('courses',[...a,...rows]))return false;refresh('courses');return true}
+ return {importCourses,page:k=>'<div id="personalListHost" data-kind="'+k+'">'+view(k)+'</div>',add,toggle,edit,remove,clear};
 })();
