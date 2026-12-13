@@ -1263,3 +1263,6 @@ Refonte première passe : suppression titre/cadre Jeux, bandeaux compacts, ongle
 
 
 **SCALEXTRIC-005 — V132 échec confirmé utilisateur. V133 diagnostic par retour arrière :** restauration des trois sources js/app.js, scalextric/js/app.js, scalextric/css/app.css depuis commit V130 3bb2ff3115682f6efd69d1a2cba2802fdcf58a63, cache versionné 133. Refonte V131 temporairement retirée, conservée dans historique Git. V130 affichage confirmé mais fonctionnement des clics non formellement validé. Syntaxe et anti-Base64 OK. Tester clics V133 ; si échec comparer mode autonome V129, isoler intégration. Aucun changement catalogue, données ou Firebase. Refonte et collaboration restent à faire après validation.
+
+
+**SCALEXTRIC-005 — V133 : échec confirmé sur smartphone.** Retour au code V130 sans effet sur blocage des commandes. Diagnostic suivant : comparer le module autonome avec l'intégration Shadow DOM, sans nouvelle modification applicative avant résultat. Refonte V131 conservée dans historique.
