@@ -1003,3 +1003,7 @@ Capture utilisateur V1.10.75 confirme affichage accueil mais voitures trop petit
 
 ### NAV-001 — V1.10.77 — Option 7 validée et intégrée
 Navigation basse sans relief ni fond actif, icônes pleines actives (10 SVG séparés), point actif, libellés normaux sauf actif, porte ouverte Rentrer. Personnalisation et actions conservées. Commits JS 4c3d953, CSS 30e47a5, index d7fcbaa, porte 8833179. Syntaxe JS et anti-Base64 fichiers modifiés vérifiés. Contraste des huit thèmes, rendu smartphone, hauteur effective, intégrité globale et déploiement à vérifier. https://didoun31770-ui.github.io/ispagnac-demo/?v=1177
+
+
+### JEUX-001 — V1.10.78 — Refonte menu validée
+Six tuiles 3×2, cinq SVG nouveaux et Scalextric existant, titre Nos jeux unique, ouverture individuelle et retour menu, moteurs existants conservés, réinitialisation score lors du changement de jeu conformément au comportement antérieur. Commits 6e3d713/77ef206/7998e80. Syntaxe JS et anti-Base64 fichiers modifiés réussis. Tests des six jeux, navigation Android, thèmes, déploiement et non-régression globale restent à vérifier. https://didoun31770-ui.github.io/ispagnac-demo/?v=1178
