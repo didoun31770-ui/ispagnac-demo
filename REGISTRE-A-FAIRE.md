@@ -1131,3 +1131,6 @@ JEUX-003 V1.10.105 : victoires locales indépendantes par jeu, annulation victoi
 
 
 SCALEX-003 V1.10.106 : mini-portail 4 cartes, SVG indépendants, collection filtrée owned, recherches wanted, circuits existants, retour Scalextric. Stockages inchangés. SVG monochromes gris (colorisation thème complète à finaliser), dessins adaptés des maquettes. Work indépendant, aucune intégration de ses livrables. Tests syntaxe/CI/mobile/navigation Android et anti-Base64 global à faire. Reprise : vérifier Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1206.
+
+
+SCALEX-003 V1.10.107 : colorisation des quatre illustrations par masque luminance SVG inversé et CSS --main, fond --surface, nuances préservées, cache versionné 1207. Contrôles statiques des quatre ressources, chemins/cache et absence encodage dans fichiers concernés effectués. Rendu réel des huit palettes (dont Nuit étoilée), compatibilité Android, CI et non-régression globale restent à valider. Reprise : vérifier https://didoun31770-ui.github.io/ispagnac-demo/?v=1207 et Actions ; ne pas modifier les travaux Work.
