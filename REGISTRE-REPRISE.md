@@ -1408,3 +1408,7 @@ Réalisé : miniatures Explorer en liste agrandies (30vw, plafond 130px), Scalex
 
 ### EXP-158 — V1.10.158
 Priorité haute. Réalisé : suppression hauteur arbitraire 180px et minimum 300px du cadre Explorer ; disposition flex verticale limitée à explorer-page, bandeaux en flux, cadre occupant espace restant, agenda inclus. Aucun changement de données. Contrôle statique et anti-Base64 ; rendu Android, scroll interne, navigation et déploiement à confirmer. Repli 3c411513f0d4a387b7c8854829c2b0942c842e1a. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1258 dans Carte, Liste, Mosaïque et Sorties.
+
+
+### LISTES-159 — V1.10.159
+Priorité haute, réalisé : ergonomie commune Mes courses / Mon pense-bête, en-tête et ajout fixes, liste seule défilante, actions côte à côte en pied, information stockage en dialogue, conservation du scroll au rafraîchissement. Tri cochés en fin et confirmations existantes conservés, clés de stockage et import recettes inchangés. Contrôles statiques et anti-Base64 ; syntaxe, CI, déploiement, clavier et tests Android à confirmer. Repli 3b01d876c41ef3a648f7acbd4b08fe7c5d932836. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1259 dans les deux listes avec plusieurs articles.
