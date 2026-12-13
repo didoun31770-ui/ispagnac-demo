@@ -1198,3 +1198,7 @@ Accueil : raccourci fixe La maison remplacé par Nos recettes, même position ; 
 
 ### LISTES-001 — V1.10.114
 Mes courses et Mon pense-bête remplacent Livre d’or et Nos idées dans les raccourcis fixes uniquement ; accès familiaux conservés. Moteur js/personal-lists.js, CSS dédié, trois SVG séparés. Clés localStorage indépendantes, ajout, édition, coche/barré, tri, suppression individuelle et collective avec portalConfirm, erreurs portalNotice, édition portalPrompt. Aucun Firebase. Syntaxe, anti-Base64, absence appels natifs dans module et tests simulés ajout/coche/édition/suppressions/séparation réussis. CI, rendu mobile, persistance réelle, fonctionnement hors connexion après chargement et thèmes à vérifier. Reprise : lire registres, vérifier Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1214 ; poursuivre MAISON-004/007.
+
+
+### SOUVENIRS-003 — V1.10.115
+Section ancien livre d’or local retirée de l’interface à la demande de Sylvain ; données locales préservées, module collaboratif et Firebase inchangés. Syntaxe JS et anti-Base64 fichiers modifiés OK. CI et validation mobile à vérifier. Reprise : lire registres, vérifier Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1215 ; poursuivre tâches ouvertes.
