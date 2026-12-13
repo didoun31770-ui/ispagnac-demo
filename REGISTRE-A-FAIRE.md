@@ -1210,3 +1210,7 @@ Catalogue découverte étendu de 12 à 24 recettes, adaptations originales non t
 
 ### MAISON-004 — V1.10.124
 40 recettes découverte : 16 ajouts traditionnels et contemporains, adaptations originales non testées, filtre Saveurs du terroir et encart Le saviez-vous pour les 16 ajouts. IDs stables. Règles annotations 1–40 préparées mais non publiées (production 1–12). Tests JSON, syntaxe et anti-Base64 OK ; validation mobile, Firebase et publication à confirmer. Reprise : vérifier main, Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1224 ; fusionner règles intégrales.
+
+
+### MAISON-004 — V1.10.125 sources et photos (partiel)
+13 références documentaires associées aux fiches (pages individuelles ou catalogues identifiés comme tels). Autres liens à rechercher individuellement ; aucune photo autorisée vérifiée à ce stade. Moteur photo avec licence, attribution et repli pictogramme, chemins séparés ; aucune photo ajoutée. Identifiants inchangés. Syntaxe et anti-Base64 vérifiés, rendu et déploiement à tester. Règles annotations 1–40 toujours à publier. Reprise : lire registres, vérifier main, https://didoun31770-ui.github.io/ispagnac-demo/?v=1225 ; compléter sources et licences.
