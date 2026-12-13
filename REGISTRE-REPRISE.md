@@ -1392,3 +1392,7 @@ Réalisé : visibilité temporaire des cinq champs de mot de passe, boutons acce
 
 ### EXP-154 — V1.10.154
 Réalisé : miniatures carrées en liste Explorer (DATAtourisme et Nos petits coins de paradis), chargement différé et cache de détail existants, pictogramme de catégorie en repli, crédit photo conservé. Agenda, carte, mosaïque et favoris inchangés. Photos familiales propres non disponibles dans les enregistrements inspectés : intégration future à faire avec stockage photo. Contrôles statiques et anti-Base64 ; syntaxe, CI, déploiement, rendu Android et non-régression à confirmer. Repli 786d8b0360a98d2d1d194becf2354a8691ebaa85. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1254 dans les deux sources.
+
+
+### EXP-155 — V1.10.155
+Réalisé : hébergements décochés par défaut dans Explorer DATAtourisme, préférence locale mémorisée lors des changements explicites, réinitialisation revient au défaut. Catégories mixtes restent visibles via autres groupes actifs. Source familiale, agenda et données mutualisées inchangés. Contrôles statiques et anti-Base64 ; syntaxe, CI, déploiement, tests Android et non-régression à confirmer. Repli 1d872b858a8ffdc5986eb291d29ae6b6f2fedd1a. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1255 puis cocher hébergements et recharger.
