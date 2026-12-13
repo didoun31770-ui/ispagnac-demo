@@ -37,3 +37,12 @@ body.embedded-explorer{--host-main:var(--explorer-main,#465b6b);--host-surface:v
 .embedded-explorer .quick-search:has(#sortToggle)>label{flex:0 0 auto;min-width:0}
 .embedded-explorer .quick-search:has(#sortToggle)>label select{max-width:76px;padding-inline:4px!important}
 .embedded-explorer .quick-search:has(#sortToggle)>[hidden]{display:none!important}
+
+/* EXP-019 icon-only Explorer toolbar */
+.embedded-explorer .quick-search:has(#sortToggle)>button{flex:1 1 0!important;width:auto!important;min-width:0!important;min-height:36px;padding:3px!important;display:flex;align-items:center;justify-content:center}
+.embedded-explorer .quick-search:has(#sortToggle)>button img{width:21px;height:21px;object-fit:contain;filter:none}
+.embedded-explorer .quick-search:has(#sortToggle)>button:is(#otherToggle,#familyMemberToggle,#familyTopToggle) img{filter:opacity(.8)}
+.embedded-explorer .quick-search:has(#sortToggle)>button:is(#otherToggle,#familyMemberToggle,#familyTopToggle)[aria-pressed=true]{background:var(--host-main)!important;color:var(--explorer-on-main,#fff)!important}
+.embedded-explorer .quick-search:has(#sortToggle)>button:is(#otherToggle,#familyMemberToggle,#familyTopToggle)[aria-pressed=true] img{filter:invert(1)}
+.embedded-explorer .quick-search:has(#sortToggle)>[hidden]{display:none!important}
+#familyFilterMenu{width:min(90vw,360px);max-height:85dvh;overflow:auto;border:1px solid var(--host-main,#526c84);border-radius:14px;padding:12px;background:var(--host-surface,#fff);color:var(--host-ink,#273744)}#familyFilterMenu::backdrop{background:#0005}#familyFilterMenu h3{margin:0 0 8px}#familyFilterMenu button{display:block;width:100%;text-align:left;margin:4px 0;padding:10px;border-radius:8px}#familyFilterMenu button[aria-pressed=true]{background:var(--host-main,#526c84);color:var(--explorer-on-main,#fff)}
