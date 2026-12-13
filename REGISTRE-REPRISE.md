@@ -1206,3 +1206,7 @@ Section ancien livre d’or local retirée de l’interface à la demande de Syl
 
 ### MAISON-004 — V1.10.116
 Catalogue découverte 12 recettes data/recipes-discovery.json intégré : mosaïque avec SVG générique, recherche, catégorie, détail, portions 1–50, sélection ingrédients et transfert local via PersonalLists.importCourses. Syntaxe JS, anti-Base64 et test simulé transfert cumulatif sans toucher notes OK. Pas de Firebase modifié. CI, navigation, rendu mobile, calcul et transfert réel à valider. Restent formulaire collaboratif, droits auteur, règles Firebase intégrales à fusionner depuis production, photos et import. Reprise : lire registres, vérifier Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1216 ; poursuivre MAISON-004/007.
+
+
+### MAISON-004 — V1.10.117
+Formulaire familial, création/édition/suppression auteur, catalogue mixte et règles additives firebase-recipes-addition.rules intégrés. Catalogue découverte indépendant. Syntaxe JS (module hors imports) et anti-Base64 vérifiés. Règles non publiées : obtenir règles production intégrales de Sylvain, fusionner et restituer intégralité. Validation des éléments individuels du tableau ingrédients côté règles à renforcer ; tests Firestore, CI et mobile en attente. Photos et import reportés. Reprise : lire registres, vérifier main et Actions, https://didoun31770-ui.github.io/ispagnac-demo/?v=1217 ; finaliser règles et tester deux comptes.
