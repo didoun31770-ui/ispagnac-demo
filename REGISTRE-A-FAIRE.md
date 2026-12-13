@@ -1544,3 +1544,7 @@ Priorité moyenne, statut À FAIRE lors de la prochaine mise à jour fonctionnel
 
 ### UI-GUIDE-003 — Barre des procédures réduite au bouton plus
 Priorité moyenne, statut À FAIRE en V1.10.189 avec UI-GUIDE-002 et UI-HEADER-001. Décision Sylvain : supprimer également le crayon général (classement), ne laisser que le plus pour créer une procédure. Conserver édition individuelle dans chaque fiche ; préserver ordre existant, ne pas supprimer données ni fonctions de modification des étapes. Arbitrer ultérieurement un accès au classement si nécessaire. Aucun changement fonctionnel à ce stade.
+
+
+### UI-GUIDE-003 — Arbitrage définitif
+Décision Sylvain : conserver le classement des procédures et remplacer le crayon général par un pictogramme externe flèches haut/bas, libellé accessible Réorganiser les procédures. Annule la suppression du classement prévue précédemment. Barre : classement et plus uniquement ; crayon individuel inchangé. À intégrer en V189 avec UI-GUIDE-002 et UI-HEADER-001. Statut À FAIRE.
