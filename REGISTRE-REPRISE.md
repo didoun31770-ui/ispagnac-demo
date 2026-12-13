@@ -1492,3 +1492,7 @@ Priorité haute : interface annuaire, urgences, catégories, recherche, favoris 
 
 ### CONTACTS-178 — V1.10.178
 Commentaires intégrés dans le document contact, un commentaire modifiable par membre et par fiche (choix technique), suppression individuelle auteur, suppression atomique fiche et commentaires par créateur avec transaction et confirmation Oui/Non. Fragment firebase-contacts-rules-fragment.txt à fusionner dans règles Firebase actives, pas de remplacement global ; règles non déployées, tests émulateur et Android en attente. Catalogue public et harmonisation pictogrammes encore à faire. Repli e2c41b349fd3cd5650f7ffca1716e20e2ab6b7f4. Reprise : lire registres, vérifier main, obtenir règles actives, fusionner et tester le fragment, tester ?v=1278 avec deux comptes.
+
+
+### CONTACTS-178 — publication Firebase
+13/12/2026 : utilisateur confirme avoir publié les règles complètes révision 178. Publication déclarée par utilisateur, non vérifiée indépendamment. Tests à deux comptes, confirmation Oui/Non et non-régression restent à effectuer. Reprise : vérifier portail V1.10.178 et tester les opérations contacts/commentaires avant validation finale.
