@@ -997,3 +997,7 @@ Ma collection : fiches personnelles avec photos et saisie manuelle des modèles/
 
 ### SCALEX-002-A — Catalogue pilote V1.10.83 — intégré, à tester
 21 références historiques 1957–1965 (année documentée, pas nécessairement lancement), sources par fiche, JSON data/scalextric-catalogue.json, moteur js/scalextric.js, accès via Jeux > Scalextric. Recherche, filtres, cases exclusives possédée/recherchée, stockage local séparé. Aucun média copié. Anti-Base64 fichiers modifiés réussi; syntaxe, navigateur, cache PWA et non-régression à vérifier. Firebase partagé, photos, catalogue élargi sous réserve droits, variantes, statut absence confirmée et concepteur de circuits restent à faire. Commits 4959499/ac5e5d0/d9e54c2/4f57dca. Reprise : lire registres, vérifier Actions et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1183 avant extension.
+
+
+### JEUX-005 — V1.10.84 — intégré, validation smartphone attendue
+Pétanque/Mölkky : boutons Annuler et Nouvelle partie côte à côte, scores et marges compactés, clavier Mölkky 7+6, touches 44px minimum, styles isolés, règles repliées. Moteurs scores et retour inchangés. Cache actualisé avec catalogue Scalextric. Anti-Base64 fichiers modifiés réussi. Commits 8f77485/af0db1b/72d2561/abd07a5. Tests syntaxe, Actions, rendu sans scroll et non-régression à vérifier. Reprise : lire registres, vérifier dépôt et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1184.
