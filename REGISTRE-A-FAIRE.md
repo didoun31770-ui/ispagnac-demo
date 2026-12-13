@@ -935,3 +935,7 @@ Priorité aux réglages natifs de taille de texte et zoom, audit responsive et u
 
 ### EXP-018 — V1.10.73 — correction à valider
 Capture utilisateur V1.10.72 : lieu familial Le petit pont, favori comptabilisé mais bouton absent en liste. Cause confirmée condition if(!r.family) excluant bouton. Affichage désormais aussi pour lieux familiaux en mode collaboratif, réutilisation gestionnaire existant, liste et mosaïque. Commit 353f3bd. Anti-Base64 fichiers applicatifs modifiés réussi. Tests navigateur/mobile, intégrité globale et déploiement non vérifiés. Aucun changement Firebase. https://didoun31770-ui.github.io/ispagnac-demo/?v=1173
+
+
+### EXP-019 — Priorité normale — Proposition à valider
+Retour utilisateur : chantier calendrier arrondis/prénom/couleurs annoncé bon, tri et barre compacte explicitement validés. Demande suppression seconde ligne membres/trophée dans coins de paradis. Proposition : pictogramme membres ouvrant sélection, trophée monochrome ouvrant choix désactivé/Top 5/10/20/Tous, états actifs selon thème, intégration ligne filtres existante, catégorie textuelle si largeur suffisante sinon pictogramme, zones tactiles accessibles, critères actifs lisibles. Aucun changement applicatif. EXP-018 bouton cœur familial reste à vérifier explicitement. Validation globale non acquise.
