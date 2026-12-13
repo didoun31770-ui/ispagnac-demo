@@ -1053,3 +1053,7 @@ Aimantation de l'entrée à une extrémité libre dans un rayon de 150 mm, orien
 
 ### UI-ALBUM-DELETE / UI-GAMES-TEAMS — À FAIRE
 Demande utilisateur : suppression d'un album photo avec confirmation, et encadrement individuel des équipes Pétanque/Mölkky. Propositions A cadre simple, B en-têtes contrastés (préférée), C cartes teintées ; attendre choix utilisateur avant modification. Corbeille en tête d'album, suppression réservée au créateur proposée, vérifier stockage et droits réels. Captures utilisateur affichent V1.10.90 alors que dépôt V1.10.94 annoncé : vérifier déploiement/cache sans effacer données locales. Aucun code modifié.
+
+
+### V1.10.95 — UI-ALBUM-DELETE / UI-GAMES-TEAMS — implémenté, tests attendus
+Choix C validé utilisateur : cartes équipes teintées selon thème, contour et équipe active Mölkky. Corbeille album, confirmation, créateur ou administrateur (cohérent droits existants), persistance locale avant nettoyage des médias non référencés. Anti-Base64 statique réussi; tests syntaxe, navigateur, suppression et CI non exécutés. Vérifier déploiement/cache sans effacer données. Reprise : lire registres, vérifier Actions, tester ?v=1195, puis reprendre SCALEX.
