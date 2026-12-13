@@ -1226,3 +1226,7 @@ Notes privées par UID et commentaires partagés par recette, prénom/couleur pr
 
 ### LISTES-001 — V1.10.119 (13/12/2026)
 Anomalie prioritaire signalée sur Android : champ écrasé par bouton + et validation native. Corrigé via grille minmax(0,1fr)/44px, dimensions explicites, novalidate et focus sur saisie vide. Stockage inchangé. Tests simulés saisie vide, ajout indépendant et import courses réussis, syntaxe et anti-Base64 OK. Validation visuelle Android et CI à faire. Reprise : lire registres, vérifier main, https://didoun31770-ui.github.io/ispagnac-demo/?v=1219 ; tester les deux listes puis reprendre recettes.
+
+
+### LISTES-002 — V1.10.120
+Corbeille permanente sur chaque ligne, suppression autorisée cochée ou non avec portalConfirm. Suppression groupée toujours limitée aux cochées. Test simulé suppression non cochée et affichage corbeilles OK, syntaxe et anti-Base64 OK. Validation mobile et CI en attente. Reprise : vérifier main et https://didoun31770-ui.github.io/ispagnac-demo/?v=1220 puis reprendre recettes.
