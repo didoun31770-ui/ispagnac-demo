@@ -1308,3 +1308,6 @@ Refonte première passe : suppression titre/cadre Jeux, bandeaux compacts, ongle
 
 
 **SCALEXTRIC-005 — V134 :** iframe même origine intégrée dans Jeux, palette transmise, moteur autonome V130 conservé, retour par postMessage vérifié origine et fenêtre source, suppression titre/cadre externe. Syntaxe et anti-Base64 sources modifiées OK. Tests tactiles, hauteur, rotation, retour Android, publication à confirmer. Refonte V131 et collaboration différées. Aucun changement données/Firebase.
+
+
+**SCALEXTRIC-005 — V134 validée par utilisateur le 13/12/2026 :** « Oui, tout fonctionne. » Intégration iframe retenue comme base fonctionnelle, anomalie des commandes résolue selon test utilisateur. Préserver commit applicatif 19a1d36726bf1a17bbf12ddcef0216466bd9cbe7. Prochaine étape V135 : réintroduire progressivement refonte compacte V131 dans iframe, actions fiches et préférences, sans changer moteur de navigation ; puis collaboration Firebase, sans migration données test. Tests exhaustifs rotation/retour Android non détaillés. Aucun changement applicatif dans cette étape.
