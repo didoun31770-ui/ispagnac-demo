@@ -1,0 +1,62 @@
+[
+  {
+    "id": "public-pharmacie-ispagnac",
+    "name": "Pharmacie d’Ispagnac",
+    "category": "Santé",
+    "phone": "04 66 44 20 68",
+    "address": "16 chemin Royal, 48320 Ispagnac",
+    "source": "https://www.pharmacie-ispagnac.fr/fr/contact",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-medecins-ispagnac",
+    "name": "Médecins – maison médicale La Guerinière",
+    "category": "Santé",
+    "phone": "04 66 44 20 42",
+    "address": "Ispagnac, 48320",
+    "source": "https://www.cevennes-gorges-du-tarn.com/app/uploads/2025/07/plan-ispagnac-2025-v2.pdf",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-infirmiers-ispagnac",
+    "name": "Cabinet infirmier d’Ispagnac",
+    "category": "Santé",
+    "phone": "04 66 44 25 80",
+    "address": "Ispagnac, 48320",
+    "source": "https://www.cevennes-gorges-du-tarn.com/app/uploads/2025/07/plan-ispagnac-2025-v2.pdf",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-msp-florac",
+    "name": "Maison de santé de Florac",
+    "category": "Santé",
+    "phone": "04 66 31 31 81",
+    "address": "4 place de la Gare, 48400 Florac Trois Rivières",
+    "source": "https://chflorac.e-monsite.com/pages/informations-pratiques.html",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-hopital-florac",
+    "name": "Centre hospitalier de Florac – standard",
+    "category": "Santé",
+    "phone": "04 66 49 63 00",
+    "address": "6 place de l’ancienne gare, 48400 Florac Trois Rivières",
+    "source": "https://chflorac.e-monsite.com/pages/informations-pratiques.html",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-mairie-ispagnac",
+    "name": "Mairie d’Ispagnac",
+    "category": "Commerces et services",
+    "phone": "04 66 44 20 50",
+    "address": "Place Jules Laget, 48320 Ispagnac",
+    "source": "https://www.ispagnac.fr/contact/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  }
+]

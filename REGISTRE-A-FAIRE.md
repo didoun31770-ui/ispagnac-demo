@@ -1464,3 +1464,7 @@ Commentaires intégrés dans le document contact, un commentaire modifiable par 
 
 ### V1.10.179 — splash principal
 Pictogramme 64×76 → 160×190 CSS px (×2,5), écran hauteur ≤600 px : 128×152 (×2). SVG et autres usages inchangés. Contrôle statique ciblé, test visuel Android en attente. Retour arrière 6d49997ca4ea57b5988d36ff1529d16aa3cbc760. Reprise : lire registres, vérifier main, tester ?v=1279 et poursuivre recette contacts.
+
+
+### V1.10.180 — Annuaire contextuel et catalogue public
+Bouton pleine largeur dans catégorie, présélection existante, six contacts publics sourcés dans data/contacts-publics.json, lecture indépendante Firebase, fiches publiques non modifiables et sans commentaires pour cette version. Contacts familiaux inchangés. Tests navigateur et Firebase en attente. Retour arrière a91f980e02b88ff2d9c4b7dce4ecb6b716dc6e2d. Reprise : vérifier main, tester ?v=1280, compléter artisans et hôpital Mende après vérification, arbitrer commentaires sur fiches publiques.
