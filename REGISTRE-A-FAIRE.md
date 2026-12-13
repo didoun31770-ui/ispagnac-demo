@@ -1388,3 +1388,7 @@ Priorité haute, réalisé : activation du composant existant de miniatures en l
 
 ### JEUX-161 — V1.10.161
 Priorité normale, réalisé : notices Pétanque et Mölkky détaillées, exemples SVG externes, rubrique Comment jouer ? fermée par défaut. Validation utilisateur de la proposition acquise ; moteur de score inchangé. Contrôle statique anti-Base64 et chemins ; tests navigateur et déploiement à confirmer. Repli abba4cdba172fdfe4664374fcbc6acfa10349cb1. Reprise : lire registres, vérifier main, tester les deux jeux sur Android via ?v=1261.
+
+
+### JEUX-162 — V1.10.162
+Priorité normale ; notice Sudoku validée par utilisateur, intégrée avec trois SVG externes et exercice interactif indépendant, repliée par défaut. Moteur inchangé. Anomalie à auditer séparément : générateur ne garantit pas unicité et vérification compare à solution initiale. Contrôles statiques anti-Base64 et chemins ; tests navigateur et publication à confirmer. Repli eef31120c5ebf4b569035c5b7964a91a531072ba. Reprise : lire registres, vérifier main, tester Sudoku via ?v=1262, puis auditer unicité et validation des grilles.
