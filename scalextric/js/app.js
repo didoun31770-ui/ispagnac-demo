@@ -133,7 +133,7 @@ export async function mount(host,opt={}){
   $('#sync').textContent='Enregistrement…'
   queue=queue.then(()=>store.save(snapshot)).then(()=>{if(!signal.aborted)$('#sync').textContent=opt.storage?'Enregistré':'Sur cet appareil'}).catch(e=>{if(!signal.aborted){$('#sync').textContent='Échec de sauvegarde';toast(e.message)}})
  }
- root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css?v=131')}"><div class="shell${opt.integrated?' integrated':''}">
+ root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css?v=132')}"><div class="shell${opt.integrated?' integrated':''}">
  <header><div class="bar">${opt.onExit?btn('exit','‹','compact-action','aria-label="Retour aux jeux"'):''}<div class="brand"><i></i>Scalextric <small title="Atelier v1.0.2">1:32</small></div>
  <small id="sync">${editable?(opt.storage?'Connecté':'Sur cet appareil'):'Consultation'}</small>${editable?btn('preferences','⚙','compact-action','aria-label="Préférences Scalextric"')+btn('backup','⇩','compact-action','aria-label="Sauvegardes"'):''}</div>
  <nav>${[0,3,1,2].map(i=>!family||i===1?btn('tab'+i,`<span class="tab-symbol" aria-hidden="true">${['▤','♡','⤾','▣'][i]}</span><span>${tabs[i]}</span>`):'').join('')}</nav></header>
@@ -265,14 +265,14 @@ export async function mount(host,opt={}){
   if(tab===2)track=circuits({main,$,state,db,tracks,save,toast,modal,confirm,back,editable,push:()=>{scroll=window.scrollY;push()}})
   else catalogue()
  }
- $('.shell').onclick=e=>{
-  const b=e.target.closest('button[data-do]');if(!b||b.disabled)return
+ root.addEventListener('click',e=>{
+  const b=e.composedPath().find(n=>n instanceof Element&&n.matches('button[data-do]'));if(!b||b.disabled)return
   const a=b.dataset.do,[op,key,k]=a.split(':')
   try{
    if(a==='back')return back()
    if(op==='flag'&&allowed(k)&&byId.has(key)){
     const f=state.cars[key]??={};f[k]=!f[k];save();results()
-    if(detail)$('#toggles').innerHTML=flags(detail,true)
+    if(detail&&$('#toggles'))$('#toggles').innerHTML=flags(detail,true)
     return
    }
    if(dialog.open)return modalAction?.(a)
@@ -297,7 +297,7 @@ export async function mount(host,opt={}){
    if(a==='prev'||a==='next'){page+=a==='next'?1:-1;main.scrollIntoView()}
    catalogue()
   }catch(err){toast(err.message)}
- }
+ },{capture:true,signal})
  const unsub=opt.storage?.subscribe?.(value=>{if(dialog.open||track?.editing())return toast('Données distantes modifiées. Rouvrez l’atelier.');state=value;release();render()})
  render()
  return {setPalette:theme,back:close,flush:()=>queue,async unmount(){abort.abort();unsub?.();clearTimeout(timer);track?.destroy();release();root.onclick=null;root.replaceChildren();await queue;store.close?.()}}
