@@ -444,5 +444,476 @@
     "tips": "",
     "source": "",
     "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-13",
+    "title": "Pizza maison",
+    "category": "Plat",
+    "servings": 4,
+    "minutes": 100,
+    "ingredients": [
+      {
+        "quantity": 500,
+        "unit": "g",
+        "name": "Farine"
+      },
+      {
+        "quantity": 300,
+        "unit": "ml",
+        "name": "Eau"
+      },
+      {
+        "quantity": 7,
+        "unit": "g",
+        "name": "Levure boulangère sèche"
+      },
+      {
+        "quantity": 10,
+        "unit": "g",
+        "name": "Sel"
+      },
+      {
+        "quantity": 2,
+        "unit": "c. à soupe",
+        "name": "Huile d’olive"
+      },
+      {
+        "quantity": 250,
+        "unit": "g",
+        "name": "Coulis de tomate"
+      },
+      {
+        "quantity": 250,
+        "unit": "g",
+        "name": "Mozzarella"
+      }
+    ],
+    "preparation": "Mélanger farine, levure, eau, sel et huile. Pétrir 10 minutes et laisser lever 1 heure. Étaler en deux pizzas, garnir de tomate et mozzarella. Cuire 10 à 15 minutes à 240 °C.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-14",
+    "title": "Pounti auvergnat",
+    "category": "Plat",
+    "servings": 6,
+    "minutes": 75,
+    "ingredients": [
+      {
+        "quantity": 200,
+        "unit": "g",
+        "name": "Farine"
+      },
+      {
+        "quantity": 3,
+        "unit": "",
+        "name": "Œufs"
+      },
+      {
+        "quantity": 300,
+        "unit": "ml",
+        "name": "Lait"
+      },
+      {
+        "quantity": 250,
+        "unit": "g",
+        "name": "Blettes"
+      },
+      {
+        "quantity": 200,
+        "unit": "g",
+        "name": "Chair à saucisse"
+      },
+      {
+        "quantity": 150,
+        "unit": "g",
+        "name": "Pruneaux dénoyautés"
+      },
+      {
+        "quantity": 1,
+        "unit": "",
+        "name": "Oignon"
+      }
+    ],
+    "preparation": "Hacher les blettes et l’oignon. Mélanger farine, œufs et lait, puis incorporer les légumes et la chair à saucisse. Verser dans un moule huilé, répartir les pruneaux. Cuire environ 50 minutes à 180 °C, jusqu’à cuisson complète.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-15",
+    "title": "Soupe de châtaignes",
+    "category": "Entrée",
+    "servings": 4,
+    "minutes": 35,
+    "ingredients": [
+      {
+        "quantity": 500,
+        "unit": "g",
+        "name": "Châtaignes cuites"
+      },
+      {
+        "quantity": 1,
+        "unit": "",
+        "name": "Oignon"
+      },
+      {
+        "quantity": 750,
+        "unit": "ml",
+        "name": "Bouillon de légumes"
+      },
+      {
+        "quantity": 100,
+        "unit": "ml",
+        "name": "Crème"
+      },
+      {
+        "quantity": 20,
+        "unit": "g",
+        "name": "Beurre"
+      }
+    ],
+    "preparation": "Faire revenir l’oignon au beurre. Ajouter châtaignes et bouillon, mijoter 25 minutes. Mixer avec la crème et rectifier l’assaisonnement.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-16",
+    "title": "Pommes de terre au roquefort",
+    "category": "Plat",
+    "servings": 4,
+    "minutes": 55,
+    "ingredients": [
+      {
+        "quantity": 800,
+        "unit": "g",
+        "name": "Pommes de terre"
+      },
+      {
+        "quantity": 150,
+        "unit": "g",
+        "name": "Roquefort"
+      },
+      {
+        "quantity": 200,
+        "unit": "ml",
+        "name": "Crème"
+      },
+      {
+        "quantity": 1,
+        "unit": "",
+        "name": "Gousse d’ail"
+      }
+    ],
+    "preparation": "Couper les pommes de terre en fines rondelles. Disposer dans un plat frotté à l’ail avec la crème et le fromage émietté. Cuire à 190 °C environ 45 minutes jusqu’à tendreté.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-17",
+    "title": "Tartines de pélardon",
+    "category": "Apéritif",
+    "servings": 4,
+    "minutes": 15,
+    "ingredients": [
+      {
+        "quantity": 8,
+        "unit": "tranches",
+        "name": "Pain de campagne"
+      },
+      {
+        "quantity": 2,
+        "unit": "",
+        "name": "Pélardons"
+      },
+      {
+        "quantity": 2,
+        "unit": "c. à soupe",
+        "name": "Miel"
+      },
+      {
+        "quantity": 40,
+        "unit": "g",
+        "name": "Noix"
+      }
+    ],
+    "preparation": "Garnir le pain de fromage, miel et noix. Passer 5 à 8 minutes sous le gril en surveillant.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-18",
+    "title": "Salade aveyronnaise",
+    "category": "Entrée",
+    "servings": 4,
+    "minutes": 20,
+    "ingredients": [
+      {
+        "quantity": 150,
+        "unit": "g",
+        "name": "Salade verte"
+      },
+      {
+        "quantity": 150,
+        "unit": "g",
+        "name": "Roquefort"
+      },
+      {
+        "quantity": 80,
+        "unit": "g",
+        "name": "Noix"
+      },
+      {
+        "quantity": 2,
+        "unit": "",
+        "name": "Pommes"
+      },
+      {
+        "quantity": 3,
+        "unit": "c. à soupe",
+        "name": "Huile de noix"
+      },
+      {
+        "quantity": 1,
+        "unit": "c. à soupe",
+        "name": "Vinaigre"
+      }
+    ],
+    "preparation": "Laver la salade, couper les pommes et émietter le fromage. Mélanger avec les noix et assaisonner juste avant de servir.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-19",
+    "title": "Brochettes de poulet au citron",
+    "category": "Plat",
+    "servings": 4,
+    "minutes": 50,
+    "ingredients": [
+      {
+        "quantity": 600,
+        "unit": "g",
+        "name": "Poulet"
+      },
+      {
+        "quantity": 1,
+        "unit": "",
+        "name": "Citron"
+      },
+      {
+        "quantity": 3,
+        "unit": "c. à soupe",
+        "name": "Huile d’olive"
+      },
+      {
+        "quantity": 2,
+        "unit": "",
+        "name": "Gousses d’ail"
+      },
+      {
+        "quantity": 2,
+        "unit": "",
+        "name": "Poivrons"
+      }
+    ],
+    "preparation": "Couper le poulet et les poivrons. Mariner le poulet 30 minutes au frais avec citron, huile et ail. Monter les brochettes et griller en retournant jusqu’à 74 °C à cœur.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-20",
+    "title": "Ratatouille",
+    "category": "Plat",
+    "servings": 6,
+    "minutes": 60,
+    "ingredients": [
+      {
+        "quantity": 2,
+        "unit": "",
+        "name": "Courgettes"
+      },
+      {
+        "quantity": 2,
+        "unit": "",
+        "name": "Aubergines"
+      },
+      {
+        "quantity": 2,
+        "unit": "",
+        "name": "Poivrons"
+      },
+      {
+        "quantity": 600,
+        "unit": "g",
+        "name": "Tomates"
+      },
+      {
+        "quantity": 2,
+        "unit": "",
+        "name": "Oignons"
+      },
+      {
+        "quantity": 3,
+        "unit": "c. à soupe",
+        "name": "Huile d’olive"
+      }
+    ],
+    "preparation": "Couper les légumes. Faire revenir les oignons puis les autres légumes séparément ou par étapes. Ajouter les tomates et mijoter 35 minutes.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-21",
+    "title": "Quiche aux poireaux",
+    "category": "Plat",
+    "servings": 6,
+    "minutes": 55,
+    "ingredients": [
+      {
+        "quantity": 1,
+        "unit": "",
+        "name": "Pâte brisée"
+      },
+      {
+        "quantity": 500,
+        "unit": "g",
+        "name": "Poireaux"
+      },
+      {
+        "quantity": 3,
+        "unit": "",
+        "name": "Œufs"
+      },
+      {
+        "quantity": 200,
+        "unit": "ml",
+        "name": "Crème"
+      },
+      {
+        "quantity": 100,
+        "unit": "g",
+        "name": "Fromage râpé"
+      }
+    ],
+    "preparation": "Faire fondre les poireaux émincés 15 minutes. Garnir la pâte, verser les œufs battus avec la crème et le fromage. Cuire 35 minutes à 180 °C.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-22",
+    "title": "Gâteau au yaourt",
+    "category": "Dessert",
+    "servings": 6,
+    "minutes": 45,
+    "ingredients": [
+      {
+        "quantity": 125,
+        "unit": "g",
+        "name": "Yaourt nature"
+      },
+      {
+        "quantity": 180,
+        "unit": "g",
+        "name": "Farine"
+      },
+      {
+        "quantity": 120,
+        "unit": "g",
+        "name": "Sucre"
+      },
+      {
+        "quantity": 3,
+        "unit": "",
+        "name": "Œufs"
+      },
+      {
+        "quantity": 60,
+        "unit": "ml",
+        "name": "Huile neutre"
+      },
+      {
+        "quantity": 11,
+        "unit": "g",
+        "name": "Levure chimique"
+      }
+    ],
+    "preparation": "Mélanger les ingrédients, verser dans un moule graissé. Cuire 30 à 35 minutes à 180 °C.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-23",
+    "title": "Crumble aux pommes",
+    "category": "Dessert",
+    "servings": 6,
+    "minutes": 45,
+    "ingredients": [
+      {
+        "quantity": 800,
+        "unit": "g",
+        "name": "Pommes"
+      },
+      {
+        "quantity": 150,
+        "unit": "g",
+        "name": "Farine"
+      },
+      {
+        "quantity": 100,
+        "unit": "g",
+        "name": "Beurre"
+      },
+      {
+        "quantity": 100,
+        "unit": "g",
+        "name": "Sucre"
+      }
+    ],
+    "preparation": "Couper les pommes dans un plat. Sabler farine, beurre et sucre du bout des doigts. Répartir sur les fruits et cuire 30 minutes à 180 °C.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-24",
+    "title": "Tarte aux myrtilles",
+    "category": "Dessert",
+    "servings": 6,
+    "minutes": 50,
+    "ingredients": [
+      {
+        "quantity": 1,
+        "unit": "",
+        "name": "Pâte sablée"
+      },
+      {
+        "quantity": 500,
+        "unit": "g",
+        "name": "Myrtilles"
+      },
+      {
+        "quantity": 60,
+        "unit": "g",
+        "name": "Sucre"
+      },
+      {
+        "quantity": 40,
+        "unit": "g",
+        "name": "Poudre d’amandes"
+      }
+    ],
+    "preparation": "Étaler la pâte, piquer le fond et répartir la poudre d’amandes. Ajouter les myrtilles et le sucre. Cuire 30 à 35 minutes à 180 °C.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
   }
 ]
