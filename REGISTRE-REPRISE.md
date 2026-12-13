@@ -1023,3 +1023,9 @@ Anomalie utilisateur : retour depuis un jeu saute le menu. Entrée historique d�
 
 ### JEUX-004 — V1.10.82 — intégré, validation attendue — priorité haute
 Suppression définitive Mots mêlés (menu, état, moteur, SVG), grille 2×2, quatre pictogrammes via masques SVG externes et variable --main de la palette active. Retour Android préservé dans le code. Cache PWA et version actualisés. Commits c45e67c/89b96b1/f96f69d/3055cb9. Contrôle statique absence code mots mêlés, présence quatre SVG et anti-Base64 fichiers modifiés réussi. Tests syntaxe, navigateur, huit thèmes, non-régression globale et déploiement à vérifier. Aucun changement Firebase. Reprise : lire les deux registres, vérifier main/Actions/Pages, tester V1.10.82 sur smartphone avant poursuite. https://didoun31770-ui.github.io/ispagnac-demo/?v=1182
+
+
+### SCALEX-001 — Idée application autonome — priorité basse — à étudier
+Bruno : environ 50 voitures, principalement anciennes (années 1960 et suivantes, quelques récentes), deux circuits analogiques permanents décorés. Projet autonome éventuel : collection, encyclopédie historique (sources/licences à vérifier), atelier, circuits, recherches, export Prestige. Ne pas développer maintenant sans validation.
+### SCALEX-002 — Module Ispagnac — priorité haute — à concevoir
+Ma collection : fiches personnelles avec photos et saisie manuelle des modèles/références, recherche, sauvegarde; stockage photos à arbitrer. Concepteur 2D : plateau modulable (exemple 4×3 m), catalogue rails Scalextric Classic/Sport avec références et géométrie vérifiées, pictogrammes externes, zoom/pan, placement/rotation tactile, raccordement magnétique, décompte par référence, longueur par voie, sauvegarde, contrôle fermeture. Ponts/dénivelés reportés. Respect thèmes, absence Base64, séparation données/ressources. Prototype conceptuel présenté, aucun développement effectué. Confirmer gamme réelle de rails et dimensions avec Bruno ultérieurement.
