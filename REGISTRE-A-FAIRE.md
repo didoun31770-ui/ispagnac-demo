@@ -1532,3 +1532,7 @@ Suppression recherche, navigation sur données déjà chargées pour le même UI
 
 ### V1.10.188 — Accès direct au guide
 Tuile Vie de la maison vers Gestion (liste des procédures), ancien accès et historique redirigés. Écran intermédiaire non affiché ; texte historique du cerisier conservé dans houseGuide non appelé, emplacement futur à arbitrer. V187 conservée, Firebase inchangé. Contrôle statique références et anti-Base64 ; tests navigateur, Android et Pages à confirmer. Repli fd90fb81138ad974f71e36ed9af6d25c4a39932c.
+
+
+### UI-HEADER-001 — Roue crantée intégrée au bandeau
+Priorité faible, statut À FAIRE (prochaine mise à jour fonctionnelle). Demande Sylvain : supprimer fond blanc, bordure et relief du bouton Réglages, agrandir le pictogramme seul, couleur du thème actif, conserver cible tactile accessible et bandeau commun. Ressource SVG externe si nécessaire, aucun Base64. Vérifier huit thèmes et Android. Ne pas déclencher une publication dédiée uniquement pour ce détail.
