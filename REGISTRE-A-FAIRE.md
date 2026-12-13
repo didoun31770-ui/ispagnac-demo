@@ -1065,3 +1065,7 @@ Archive Work inspectée dans le conteneur. Cinq fiches existantes C.51/C.52/C.54
 
 ### SCALEX — V1.10.97 — filtres validés, socle intégré
 Recherche libre normalisée, année exacte, constructeur, filtres complémentaires dynamiques si données textuelles présentes, tri, réinitialisation, trois indicateurs indépendants via clé personnelle v2 avec lecture historique v1. Catalogue complet Work toujours à transférer ; 37 fiches actuelles, constructeur et critères complémentaires potentiellement vides. Restent décennie/période, cœur graphique, édition fiche détaillée, pagination, cadeaux Firebase, migration variantes explicite. Anti-Base64 statique réussi, tests syntaxe et navigateur/CI non exécutés. Reprise : lire registres, tester ?v=1197 puis importer catalogue complet.
+
+
+### SCALEX-WISH-001 — Liste de souhaits — À FAIRE, priorité haute
+Demande utilisateur : liste de souhaits pour faciliter les cadeaux à Bruno. Proposition : onglet dédié alimenté par Je recherche, distinct des favoris; priorité, variante/couleur, état, boîte, liens de recherche eBay/Leboncoin. Partage Firebase, réservation cadeau confidentielle entre autres membres, invisible à Bruno via règles serveur et documents séparés, prévention doublons; proposition de réservation à valider. Aucun développement effectué. Reprise : lire les deux registres, vérifier dépôt et catalogue, concevoir droits Firebase avant implémentation.
