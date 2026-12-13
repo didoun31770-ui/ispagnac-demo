@@ -1380,3 +1380,7 @@ Retour utilisateur : lien reçu dans les indésirables, envoi Firebase confirmé
 
 ### COMPTE-151 — V1.10.151
 Priorité haute : ergonomie compte compacte, en-tête horizontal, retour en haut, formulaires en dialogues, confirmations et erreurs de modification visibles en dialogue. Défilement de secours conservé pour clavier et accessibilité. CSS limitée à account-page, Firebase inchangé. Contrôles statiques IDs et anti-Base64 ; syntaxe, CI, déploiement, rendu Android sans scroll et tests réels à confirmer. Repli a824fa64a8e11bde06261303e9f0bc9db41c2ede. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1251 et valider compte.
+
+
+### COMPTE-152 — V1.10.152
+Priorité haute : notifications Mon compte complétées (erreurs connexion et réseau, Firebase indisponible, profil/habilitation indisponibles, résultat vérification, adresse manquante). Dialogues natifs, états permanents et validation native des formulaires conservés. Firebase et données inchangés. Contrôles statiques IDs et anti-Base64 ; syntaxe, CI, déploiement et tests Android à confirmer. Audit des autres rubriques du portail à faire séparément. Repli a32b3b46a06cce98c678e1179e54717c6445a7c2. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1252.
