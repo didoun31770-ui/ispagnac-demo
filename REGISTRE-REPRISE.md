@@ -1053,3 +1053,7 @@ Suppression bouton retour redondant dans les quatre jeux; historique Android et 
 
 ### SCALEX-002-B — V1.10.88 — intégré, validation attendue
 Refonte catalogue : onglets Ma collection/Mes circuits (ce dernier réservé au futur concepteur), filtres sur une ligne, fiches compactes, cases alignées, compteur recherchées, couleurs thème, stockage local existant conservé. Script versionné v2 et cache 1188. Anti-Base64 fichiers modifiés réussi. Commits 943ebab/823fa49/395c0b1/4b01659. Tests navigateur, syntaxe, Actions et non-régression à confirmer. Photos, extension catalogue, Firebase et concepteur restent à faire. Reprise : lire registres, vérifier Actions et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1188.
+
+
+### SCALEX-002-C — V1.10.89 — 37 références, validation attendue
+Ajout ciblé de 16 références documentées 1966–1968, sources Collector Guide par référence, sans copie de photos ni extraction intégrale. Identifiants existants conservés, JSON valide, unicité et anti-Base64 fichiers modifiés contrôlés. Variantes de livrée, années 1970–2020 et droits d'extraction étendue restent à étudier. Tests navigateur et déploiement à confirmer. Reprise : lire registres, vérifier Actions et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1189.
