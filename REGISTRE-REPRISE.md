@@ -1432,3 +1432,7 @@ Priorité normale ; notice Sudoku validée par utilisateur, intégrée avec troi
 
 ### JEUX-163 — V1.10.163
 Priorité haute, correction réalisée : génération par retrait contrôlé, comptage des solutions limité à deux, unicité et résolution logique (candidats uniques au facile, uniques visibles/cachés aux autres niveaux), validation des 27 unités, remise à zéro des saisies. Cibles 30/40/48 trous, moins si nécessaire ; difficulté non calibrée finement. Tests moteur JS : 60 grilles, unicité, logique, indices, solutions valides, rejet grilles vides et répétitions ; résultats [{"level":30,"min":30,"max":30},{"level":40,"min":40,"max":40},{"level":48,"min":48,"max":48}]. Tests navigateur et validation utilisateur à faire. Repli e40e6f8b9dd8a4cb7e21bec74d09e13d3a29d616. Reprise : lire registres, vérifier main, tester les trois niveaux via ?v=1263, notamment performance Android et ergonomie.
+
+
+### BRUNO-164 — V1.10.164
+Priorité normale, proposition utilisateur validée, intégration réalisée : splash atelier 3 s, circuit SVG externe animé, huit phrases, entrée immédiate, iframe chargée derrière, progression par événement load iframe (pas garantie de disponibilité de toutes les photos), fermeture sur navigation, CSS séparé, réduction mouvement. Contrôles statiques anti-Base64 et chemins ; tests Android, retour, chargement réel et publication à confirmer. Repli 6b87377b8c6d8af67d203ab9e9816b2e1cb2c661. Reprise : lire registres, vérifier main, tester Jeux > Scalextric via ?v=1264, passage immédiat et retour.
