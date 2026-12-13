@@ -1348,3 +1348,7 @@ Accueil : Souvenirs (entrée Albums), Recettes, Courses, Notes ; raccourcis homo
 
 ### ACCUEIL-144 — V1.10.144
 Priorité normale. Retour utilisateur V143 : accueil trop comprimé, réserve de hauteur visible. Réalisé : CSS accueil uniquement, hauteur progressive des raccourcis, pictogrammes 30px, jeux harmonisé, marges des grandes rubriques augmentées selon hauteur. Météo, JS, liens et données inchangés. Contrôle statique anti-Base64 OK ; aucune nouvelle ressource. À vérifier : rendu Android, absence de scroll, lisibilité et déploiement. Repli V143 b04b6c86ba447635963b1f4c084bc88ecb6ed669. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1244 puis reprendre Studio après validation.
+
+
+### ACCUEIL-145 — V1.10.145
+Priorité normale — réalisé, validation utilisateur en attente. Libellé accueil « Nos coups de cœur », titre destination et navigation inchangés. Quatre cartes de hauteur identique, retour à la ligne autorisé si nécessaire pour accessibilité. Raccourcis V144 inchangés. Contrôle statique : remplacement unique, aucune nouvelle ressource, anti-Base64 OK. Rendu Android, absence de scroll, CI et publication à vérifier. Repli V144 35b44b6ceef895ce61064920b6be122795ec014e. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1245 puis reprendre Studio.
