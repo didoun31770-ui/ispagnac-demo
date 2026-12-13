@@ -1576,3 +1576,5 @@ Réalisé : roue crantée SVG externe 30px sans fond ni bordure, cible 44px ; cl
 
 ### V1.10.190 — UI-FINANCE-001
 Code registre partagé ajouté, anciennes données locales conservées sans migration, anciens accès redirigés. Règles additionnelles dans firebase-expenses-r190.rules.txt ; règles R181 actives fournies par Sylvain dans la conversation, fichier racine incomplet à ne pas publier. Compilation Firebase, tests deux comptes, syntaxe navigateur et Pages non validés. Repli 624a5db5a5387b4a269dfcabb50716b87b38081d. Reprise : lire registres, vérifier main, fournir règles complètes R181 + bloc R190, publier dans console et tester CRUD, refus non-membre, calendrier et guide.
+
+- R190 Firebase : publication confirmée par Sylvain le 13/12/2026. Compilation acceptée selon son retour ; équivalence exacte R181 non vérifiée, tests CRUD, deux comptes et non-régression à effectuer. En cas de régression restaurer R181 depuis historique Firebase puis ajouter uniquement le bloc familyExpenses.
