@@ -1308,3 +1308,7 @@ Filtres intégrés en dialogue, constructeur/période/visuels, années et décen
 
 ### ACCUEIL-143 — V1.10.143
 Accueil : Souvenirs (entrée Albums), Recettes, Courses, Notes ; raccourcis homogènes et espacements adaptatifs, formulaire album replié par défaut. SVG séparé. Scalextric inchangé. Contrôle statique des remplacements et anti-Base64 OK ; syntaxe, intégrité des liens existants, rendu Android, absence de scroll et création album à tester. Repli V142 bbd53aa6db43bfe2be3280fe41500b555c3f78ec. Reprise : lire les deux registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1243 puis reprendre Studio après validation.
+
+
+### ACCUEIL-144 — V1.10.144
+Priorité normale. Retour utilisateur V143 : accueil trop comprimé, réserve de hauteur visible. Réalisé : CSS accueil uniquement, hauteur progressive des raccourcis, pictogrammes 30px, jeux harmonisé, marges des grandes rubriques augmentées selon hauteur. Météo, JS, liens et données inchangés. Contrôle statique anti-Base64 OK ; aucune nouvelle ressource. À vérifier : rendu Android, absence de scroll, lisibilité et déploiement. Repli V143 b04b6c86ba447635963b1f4c084bc88ecb6ed669. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1244 puis reprendre Studio après validation.
