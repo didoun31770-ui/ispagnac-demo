@@ -7,7 +7,7 @@ import {circuits} from './circuits.js'
 const read=async n=>{const r=await fetch(url('data/scalextric-'+n+'.json'));if(!r.ok)throw Error(n);return r.json()}
 const labels={owned:'Je possède',wanted:'Je recherche',fav:'Favori'}
 const glyph={owned:'✓',wanted:'◎',fav:'♥'}
-const tabs=['Catalogue','Mes recherches','Mes circuits']
+const tabs=['Catalogue','Mes envies','Mes circuits','Ma collection']
 const placeholder=url('images/icones/auto.svg')
 const fields={quantity:'Quantité',condition:'État général',mechanics:'Fonctionnement mécanique',box:'Boîte d’origine',date:'Acquisition',price:'Prix (€)',notes:'Notes personnelles'}
 const types={quantity:'number',price:'number',date:'date'}
@@ -38,7 +38,7 @@ export async function mount(host,opt={}){
   return photos.get(bytes)
  }
  const preference='scalextric.apercus.v2.'+(opt.user?.uid||'local')
- const configurable=!!opt.standalone&&editable
+ const configurable=(!!opt.standalone||!!opt.integrated)&&editable
  const domains=Object.keys(sources).filter(k=>k!=='upload.wikimedia.org')
  const grants=new Set(configurable?domains:domains.filter(h=>opt.authorizedPhotoHosts?.includes(h)))
  if(configurable)try{
@@ -131,10 +131,10 @@ export async function mount(host,opt={}){
   $('#sync').textContent='Enregistrement…'
   queue=queue.then(()=>store.save(snapshot)).then(()=>{if(!signal.aborted)$('#sync').textContent=opt.storage?'Enregistré':'Sur cet appareil'}).catch(e=>{if(!signal.aborted){$('#sync').textContent='Échec de sauvegarde';toast(e.message)}})
  }
- root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css')}"><div class="shell">
+ root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css')}"><div class="shell${opt.integrated?' integrated':''}">
  <header><div class="bar">${opt.onExit?btn('exit','‹ Retour'):''}<div class="brand"><i></i>Scalextric <small title="Atelier v1.0.2">1:32</small></div>
  <small id="sync">${editable?(opt.storage?'Connecté':'Sur cet appareil'):'Consultation'}</small>${editable?btn('backup','Sauvegardes','backup'):''}</div>
- <nav>${tabs.map((t,i)=>!family||i===1?btn('tab'+i,t):'').join('')}</nav></header>
+ <nav>${[0,3,1,2].map(i=>!family||i===1?btn('tab'+i,tabs[i]):'').join('')}</nav></header>
  <main></main><dialog><div class="dialogBody"></div></dialog><div class="toast" role="status" hidden></div></div>`
  function theme(values){for(const k of ['main','accent','ink','muted','bg','surface','border','soft','on-main'])if(values?.[k])$('.shell').style.setProperty('--'+k,values[k])}
  theme(opt.palette)
@@ -150,7 +150,7 @@ export async function mount(host,opt={}){
   if(previous.length){const prior=previous.pop();tab=prior.tab;filter=prior.filter;page=prior.page;render();window.scrollTo(0,prior.y);return true}
   return false
  }
- function back(){if(historyMode)history.back();else if(close())opt.navigation?.pop?.();else opt.onExit?.()}
+ function back(){if(historyMode)history.back();else if(opt.navigation?.pop)opt.navigation.pop();else if(close()){}else opt.onExit?.()}
  if(historyMode)window.addEventListener('popstate',close,{signal})
  function modal(title,html,action){
   body.innerHTML=`<div class="row heading"><h2>${esc(title)}</h2>${btn('back','×','close','aria-label="Fermer"')}</div>${html}`
@@ -177,11 +177,11 @@ export async function mount(host,opt={}){
  }
  function results(){
   stats()
-  const a=search(cars,state.cars,{...filter,grants,state:tab?'wanted':filter.state})
+  const a=search(cars,state.cars,{...filter,grants,state:tab===1?'wanted':tab===3?'owned':filter.state})
   page=Math.min(page,Math.max(0,Math.ceil(a.length/36)-1))
   $('#count').textContent=a.length.toLocaleString('fr')+(a.length===1?' fiche':' fiches')
   $('#results').className=list?'list':'grid'
-  $('#results').innerHTML=a.slice(page*36,page*36+36).map(card).join('')||'<p>Aucun modèle dans cette sélection. '+(tab?'Cochez « Je recherche » dans le catalogue.':'Essayez de réinitialiser les filtres.')+'</p>'
+  $('#results').innerHTML=a.slice(page*36,page*36+36).map(card).join('')||'<p>Aucun modèle dans cette sélection. '+(tab===1?'Cochez « Je recherche » dans le catalogue.':tab===3?'Cochez « Je possède » dans le catalogue.':'Essayez de réinitialiser les filtres.')+'</p>'
   $('#pages').innerHTML=a.length>36?btn('prev','‹ Précédent','',page?'':'disabled')+`<span>${page+1} / ${Math.ceil(a.length/36)}</span>`+btn('next','Suivant ›','',page*36+36<a.length?'':'disabled'):''
  }
  function catalogue(){
@@ -190,7 +190,7 @@ export async function mount(host,opt={}){
    return `<label>${l}<select name="${k}">${options([['','Tout'],...choices,['?','Inconnu']],filter[k])}</select></label>`
   }
   const input=(k,l,t='text')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(filter[k])}"></label>`
-  main.innerHTML=`<section class="summary"><h1>${tab?'Mes recherches':'Catalogue'}</h1><span id="stats"></span></section>
+  main.innerHTML=`<section class="summary"><h1>${tab===1?'Mes envies':tab===3?'Ma collection':'Catalogue'}</h1><span id="stats"></span></section>
   ${tab?'':`<div class="row chips">${[['','Toutes'],['owned','✓ Possédées'],['wanted','◎ Recherchées'],['fav','♥ Favoris']].map(([k,l])=>btn('state:'+k,l,(filter.state||'')===k?'primary':'')).join('')}</div>`}
   <section class="tools"><div class="row"><input aria-label="Rechercher" type="search" name="q" placeholder="Modèle ou référence…" value="${esc(filter.q)}">${btn('filters','Filtres'+(Object.keys(filter).some(k=>!['q','sort','state'].includes(k)&&filter[k])?' •':''))}${btn('reset','Effacer')}</div>
   <div id="filters" ${opened?'':'hidden'}><div class="fields"><label>Visuels<select name="media">${options([['','Tous'],['direct','Lien image direct'],['photo','Photographie liée'],['art','Illustration du guide'],['page','Planche de catalogue'],['source','Fiche source seule'],['local','Photo locale'],['check','À vérifier'],['none','Sans lien visuel']],filter.media)}</select></label>${input('ref','Référence')+select('brand','Constructeur')+select('year','Année')+select('decade','Décennie')+input('min','De','number')+input('max','À','number')}</div>
