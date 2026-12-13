@@ -1085,3 +1085,7 @@ Bibliothèque locale, création, ouverture, renommage, duplication, suppression 
 
 ### SCALEX-004 — V1.10.94 — raccordement générique
 Aimantation de l'entrée à une extrémité libre dans un rayon de 150 mm, orientation automatique, déplacement par sélection puis toucher destination, extrémités libres visibles, dépassements potentiels estimés par échantillonnage et marge conservatrice. Pas de validation de fermeture topologique ni collision. Géométrie provisoire. Anti-Base64 statique réussi; tests syntaxe/navigateur/CI non exécutés. Reprise : lire registres, vérifier Actions et tester ?v=1194, puis intégrer géométrie Work et validation topologique.
+
+
+### UI-ALBUM-DELETE / UI-GAMES-TEAMS — À FAIRE
+Demande utilisateur : suppression d'un album photo avec confirmation, et encadrement individuel des équipes Pétanque/Mölkky. Propositions A cadre simple, B en-têtes contrastés (préférée), C cartes teintées ; attendre choix utilisateur avant modification. Corbeille en tête d'album, suppression réservée au créateur proposée, vérifier stockage et droits réels. Captures utilisateur affichent V1.10.90 alors que dépôt V1.10.94 annoncé : vérifier déploiement/cache sans effacer données locales. Aucun code modifié.
