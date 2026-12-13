@@ -1332,3 +1332,7 @@ Navigation directe depuis une fiche : onglet courant ferme la fiche via historiq
 
 ### SCALEXTRIC-011 — V1.10.140
 Studio immersif à l’ouverture d’un plan : iframe plein viewport, bandeaux portail et onglets masqués, surface dessin agrandie, bouton Plans existant et retour historique conservés. Messages même origine et fenêtre source vérifiés. Moteur circuits.js, données et sauvegarde inchangés. Anti-Base64 sources modifiées OK. Tests navigateur/Android, rotation, retour et CI/publication en attente. Repli V139 0ab4c640148a1eb989d0c8979f44b01794fa3109. Feuille de route validée : commandes compactes, bibliothèque escamotable, gestes tactiles, paysage. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1240 avant étape suivante.
+
+
+### SCALEXTRIC-012 — V1.10.141
+Catalogue : barre unique, pictogrammes SVG séparés, tri et affichage mémorisés localement, crédits et sources dans réglages photo, attribution détaillée conservée, légendes de vignettes distantes masquées. Onglets principaux et moteur circuits inchangés. Contrôle anti-Base64 OK ; syntaxe applicative et tests navigateur/Android, CI et publication à confirmer. Repli V140 284a26a6ea37d9bb23540a56e22a545964203c12. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1241 avant reprise Studio.
