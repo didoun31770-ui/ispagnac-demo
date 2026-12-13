@@ -28,11 +28,11 @@ async function render(reuse=false){
  const {groups,items}=snapshot,key='ispagnac-checklists-v2-'+u.uid;
  let state=read(key),busy=false;
  const save=next=>{localStorage.setItem(key,JSON.stringify(next));state=next};
- const action=async fn=>{if(busy||!current())return;busy=true;status.textContent='Enregistrement…';try{await fn();if(current())await render()}catch(e){if(current())status.textContent='Opération non confirmée : '+e.message}finally{busy=false}};
+ const action=async fn=>{if(busy||!current())return;busy=true;status.textContent='Enregistrement…';try{await fn();if(current())await render()}catch(e){if(current())status.textContent='Opération non confirmée : '+e.message;status.append(btn('Réessayer',()=>render()))}finally{busy=false}};
  const ask=async(label,value,max)=>{const v=await window.portalPrompt(label,value);return v===null?null:v.trim().slice(0,max)||null};
  const add=(col,data)=>setDoc(doc(col),{...data,updatedAt:serverTimestamp()});
  const nextOrder=a=>Math.max(-1,...a.map(x=>x.order))+1;
- const move=(col,a,b)=>runTransaction(db,async tx=>{const x=await tx.get(doc(col,a.id)),y=await tx.get(doc(col,b.id));if(!x.exists()||!y.exists()||x.data().order!==a.order||y.data().order!==b.order)throw Error('Ordre modifié, actualisez.');tx.update(x.ref,{order:b.order,updatedAt:serverTimestamp()});tx.update(y.ref,{order:a.order,updatedAt:serverTimestamp()})});
+ const move=(col,a,b)=>runTransaction(db,async tx=>{const x=await tx.get(doc(col,a.id)),y=await tx.get(doc(col,b.id));if(!x.exists()||!y.exists()||x.data().order!==a.order||y.data().order!==b.order)throw Error('Ordre modifié par un autre membre. Réessayez.');tx.update(x.ref,{order:b.order,updatedAt:serverTimestamp()});tx.update(y.ref,{order:a.order,updatedAt:serverTimestamp()})});
  const icon=(name,label,fn,disabled=false)=>{const b=btn('',fn,disabled);b.className='guide-icon';b.title=label;b.setAttribute('aria-label',label);const n=el('span');n.className='guide-symbol guide-'+name;n.setAttribute('aria-hidden','true');b.append(n);return b};
  const controls=(col,list,j)=>[icon('up','Monter',()=>action(()=>move(col,list[j],list[j-1])),j===0),icon('down','Descendre',()=>action(()=>move(col,list[j],list[j+1])),j===list.length-1)];
  const navigate=(id,edit=false)=>{selected=id;editing=edit;try{history.pushState({...history.state,ispagnacChecklist:id,ispagnacChecklistEdit:edit},'')}catch(e){console.warn('Guide history',e)}render(true);window.scrollTo(0,0)};
@@ -43,7 +43,7 @@ async function render(reuse=false){
  const bar=el('div');bar.className='guide-bar';h.append(bar);
  const create=async()=>{const title=await ask('Nom de la procédure','',150);if(title)action(()=>add(G,{title,order:nextOrder(groups)}))};
  if(!g){
- bar.append(el('span','Procédures familiales'),icon('refresh','Actualiser',render),icon('edit',editing?'Terminer le classement':'Classer les procédures',()=>{editing=!editing;render()}),icon('plus','Créer une procédure',create));
+ bar.append(el('span','Procédures familiales'),icon('sort',editing?'Terminer le classement':'Réorganiser les procédures',()=>{editing=!editing;render(true)}),icon('plus','Créer une procédure',create));
  const list=el('div');list.className='guide-list';h.append(list);
  const draw=()=>{list.replaceChildren();groups.forEach((group,j)=>{const lines=items.filter(x=>x.groupId===group.id),count=lines.filter(x=>state[x.id]).length;const row=el('div');row.className='guide-card';const open=btn('',()=>navigate(group.id));open.className='guide-open';const info=el('span');info.append(el('strong',group.title),el('small',count+' / '+lines.length+' étapes'));open.append(info,el('span','›'));row.append(open);if(editing)row.append(...controls(G,groups,j));list.append(row)});if(!list.children.length)list.append(el('p','Aucune procédure enregistrée.'))};draw();
  const missing=defaults.filter(([id])=>!groups.some(x=>x.id===id));
@@ -62,5 +62,5 @@ async function render(reuse=false){
  }
  }catch(e){if(current()){status.textContent='Protocoles indisponibles : '+e.message;h.append(btn('Réessayer',render))}}
 }
-export function mount(h){host=h;selected=history.state?.ispagnacChecklist||null;editing=!!history.state?.ispagnacChecklistEdit;render(true)}
+export function mount(h){host=h;selected=history.state?.ispagnacChecklist||null;editing=!!history.state?.ispagnacChecklistEdit;render(!!selected)}
 observeIdentity(u=>{snapshot=null;user=u;ready=true;render()});

@@ -1568,3 +1568,7 @@ Suppression recherche, navigation sur données déjà chargées pour le même UI
 
 ### V1.10.188 — Accès direct au guide
 Tuile Vie de la maison vers Gestion (liste des procédures), ancien accès et historique redirigés. Écran intermédiaire non affiché ; texte historique du cerisier conservé dans houseGuide non appelé, emplacement futur à arbitrer. V187 conservée, Firebase inchangé. Contrôle statique références et anti-Base64 ; tests navigateur, Android et Pages à confirmer. Repli fd90fb81138ad974f71e36ed9af6d25c4a39932c.
+
+
+### V1.10.189 — UI-HEADER-001 / UI-GUIDE-002 / UI-GUIDE-003
+Réalisé : roue crantée SVG externe 30px sans fond ni bordure, cible 44px ; classement par flèches externes, actualisation manuelle retirée, lecture serveur à l'ouverture de liste et après écriture, navigation fiche sur snapshot. Pas d'écoute temps réel permanente (reportée, éviter perturbation édition) ; test deux comptes à faire. Contrôle statique références et anti-Base64 ; syntaxe navigateur, huit thèmes, Android et Pages à confirmer. Repli 834f62f4dd1c2f9d458f9a22f5fb42bcce8e1983. Reprise : lire registres, vérifier main/Pages, tester guide et bandeau. DATAtourisme inchangé.
