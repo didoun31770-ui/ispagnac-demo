@@ -1,0 +1,31 @@
+// MAISON-004 — Annotations culinaires (complément à fusionner)
+function validRecipeAnnotationKey(key) {
+ return key.matches('discovery-decouverte-([1-9]|1[0-2])')
+ || (key.matches('family-[A-Za-z0-9]{20}')
+ && exists(/databases/$(database)/documents/familyRecipes/$(key.split('-')[1])));
+}
+match /recipeAnnotations/{key}/privateNotes/{uid} {
+ allow get: if member() && request.auth.uid == uid && validRecipeAnnotationKey(key);
+ allow list: if false;
+ allow create, update: if member() && request.auth.uid == uid && validRecipeAnnotationKey(key)
+ && request.resource.data.keys().hasAll(['text','updatedAt'])
+ && request.resource.data.keys().hasOnly(['text','updatedAt'])
+ && request.resource.data.text is string && request.resource.data.text.size() > 0
+ && request.resource.data.text.size() <= 3000 && request.resource.data.updatedAt == request.time;
+ allow delete: if member() && request.auth.uid == uid;
+}
+match /recipeAnnotations/{key}/comments/{id} {
+ allow read: if member() && validRecipeAnnotationKey(key);
+ allow create: if member() && validRecipeAnnotationKey(key)
+ && request.resource.data.keys().hasAll(['ownerUid','text','createdAt','updatedAt'])
+ && request.resource.data.keys().hasOnly(['ownerUid','text','createdAt','updatedAt'])
+ && request.resource.data.ownerUid == request.auth.uid
+ && request.resource.data.text is string && request.resource.data.text.size() > 0
+ && request.resource.data.text.size() <= 3000
+ && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+ allow update: if member() && validRecipeAnnotationKey(key) && resource.data.ownerUid == request.auth.uid
+ && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','updatedAt'])
+ && request.resource.data.text is string && request.resource.data.text.size() > 0
+ && request.resource.data.text.size() <= 3000 && request.resource.data.updatedAt == request.time;
+ allow delete: if member() && resource.data.ownerUid == request.auth.uid;
+}
