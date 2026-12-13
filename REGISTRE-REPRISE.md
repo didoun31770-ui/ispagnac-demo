@@ -1210,3 +1210,7 @@ Catalogue découverte 12 recettes data/recipes-discovery.json intégré : mosaï
 
 ### MAISON-004 — V1.10.117
 Formulaire familial, création/édition/suppression auteur, catalogue mixte et règles additives firebase-recipes-addition.rules intégrés. Catalogue découverte indépendant. Syntaxe JS (module hors imports) et anti-Base64 vérifiés. Règles non publiées : obtenir règles production intégrales de Sylvain, fusionner et restituer intégralité. Validation des éléments individuels du tableau ingrédients côté règles à renforcer ; tests Firestore, CI et mobile en attente. Photos et import reportés. Reprise : lire registres, vérifier main et Actions, https://didoun31770-ui.github.io/ispagnac-demo/?v=1217 ; finaliser règles et tester deux comptes.
+
+
+### MAISON-004 — Publication Firebase confirmée le 13/12/2026
+Sylvain confirme la publication des règles intégrales incluant familyRecipes et validation individuelle des 40 ingrédients. Publication déclarée par utilisateur, non vérifiée indépendamment. Tests réels création, lecture second compte, édition/suppression auteur, refus non-auteur et transfert courses à réaliser. Reprise : vérifier dépôt et Actions, ouvrir https://didoun31770-ui.github.io/ispagnac-demo/?v=1217 et tester une recette temporaire.
