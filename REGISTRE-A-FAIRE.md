@@ -1202,3 +1202,7 @@ Bouton Vider la liste dans courses et pense-bête, désactivé si vide, confirma
 
 ### MAISON-004 — V1.10.122
 Publication V121 confirmée par capture utilisateur (run 1301, commit 4477dc8). Formulaire recette : lignes vides ignorées, lignes partielles refusées via portalNotice, un ingrédient minimum, libellé ajout ligne et aide, grille compacte et corbeille existante. Syntaxe, référence SVG et anti-Base64 vérifiés ; tests réels et rendu mobile à confirmer. Reprise : lire registres, vérifier main et Actions, https://didoun31770-ui.github.io/ispagnac-demo/?v=1222.
+
+
+### MAISON-004 — V1.10.123
+Catalogue découverte étendu de 12 à 24 recettes, adaptations originales non testées en cuisine, IDs initiaux conservés. JSON contrôlé (unicité, ingrédients numériques). Extension des règles annotations de 12 à 24 préparée dans firebase-recipe-annotations-addition.rules mais NON publiée : notes/commentaires nouvelles fiches bloqués jusque publication. Reprise : vérifier main et Actions, https://didoun31770-ui.github.io/ispagnac-demo/?v=1223 ; fusionner règles intégrales et tester.
