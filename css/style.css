@@ -74,3 +74,11 @@ header{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-
 
 /* MSG-001 — shared theme-aware message box */
 .portal-message-box{box-sizing:border-box;width:min(90vw,420px);max-width:90vw;margin:auto;padding:22px;border:1px solid var(--border);border-radius:20px;background:var(--surface);color:var(--ink);text-align:center;box-shadow:0 12px 40px #0004}.portal-message-box::backdrop{background:#0007}.portal-message-box h2{margin:0 0 14px;color:var(--main);font-size:1.2rem}.portal-message-box p{margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere}.portal-message-box input{width:100%;box-sizing:border-box;margin-bottom:16px}.portal-message-actions{display:flex;gap:10px}.portal-message-actions button{flex:1;min-height:44px;margin:0;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:10px}.portal-message-actions .portal-message-primary{background:var(--main);color:var(--on-main,#fff)}.portal-message-actions .portal-message-danger{background:#a83238;color:#fff}
+
+/* NAV-001 — filled active icon, flat navigation */
+nav .nav-item,nav .nav-item[aria-current=page]{background:transparent;box-shadow:none;border:0;border-radius:0;min-height:48px;gap:2px;padding:3px 1px;font-weight:400;color:var(--ink);}
+nav .nav-item[aria-current=page]{font-weight:600;color:var(--main)}
+nav .nav-item img{width:28px;height:28px;opacity:.78}
+nav .nav-item[aria-current=page] img{opacity:1}
+nav .nav-item::after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:transparent;flex-shrink:0}
+nav .nav-item[aria-current=page]::after{background:var(--main)}
