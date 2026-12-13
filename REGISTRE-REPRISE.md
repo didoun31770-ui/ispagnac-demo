@@ -1520,3 +1520,7 @@ js/contacts-next.js contient le raccordement au moteur public, non chargé par i
 
 ### CONTACTS-181 — catalogue préparatoire
 16 fiches dont 10 nouvelles enregistrées dans data/contacts-publics-next.json ; sources municipales et annuaire cartographique, six anciennes conservées sans nouvelle validation exhaustive. Objectif 48–67 non atteint ; Florac, santé et entretien à compléter. Catalogue non activé. Reprise : lire registres, compléter et contrôler catalogue, tester moteur et règles, publier avant activation. Repli 966525b98862ea81bedcdd6cff5805395d126c37.
+
+
+### CONTACTS-181 — catalogue final préparé
+26 fiches, objectif 50 abandonné sur décision utilisateur. Dix ajouts issus des sources municipales, touristiques, syndicat déchets et annuaire cartographique consultés. Catalogue familial masqué hors connexion membre pour éviter réapparition des suppressions. Les 16 anciennes fiches restent à contrôler pour les sources non confirmées. Activation bloquée par publication règles Firebase 181 et tests. Repli cc314cc1b5dd57a9272dddcef1404bb5ef00266b.

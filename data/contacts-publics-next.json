@@ -158,5 +158,105 @@
     "source": "https://www.google.com/maps/search/?api=1&query=Boutique+Montmirat",
     "public": true,
     "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-infirmiers-florac",
+    "name": "Cabinet infirmier de Florac",
+    "category": "Santé",
+    "phone": "04 66 45 17 09",
+    "address": "4 place de la Gare, 48400 Florac Trois Rivières",
+    "source": "https://www.cevennes-gorges-du-tarn.com/organiser-mon-sejour/infos-pratiques-et-locales/services-medicaux/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-podologue-florac",
+    "name": "Alexandra Durand — podologue",
+    "category": "Santé",
+    "phone": "04 66 31 12 53",
+    "address": "4 place de la Gare, 48400 Florac Trois Rivières",
+    "source": "https://www.cevennes-gorges-du-tarn.com/organiser-mon-sejour/infos-pratiques-et-locales/services-medicaux/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-kine-florac",
+    "name": "Gaëlle Nore — kinésithérapeute",
+    "category": "Santé",
+    "phone": "07 88 28 19 29",
+    "address": "4 place de la Gare, 48400 Florac Trois Rivières",
+    "source": "https://www.cevennes-gorges-du-tarn.com/organiser-mon-sejour/infos-pratiques-et-locales/services-medicaux/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-pharmacie-florac",
+    "name": "Pharmacie Trois-Rivières",
+    "category": "Santé",
+    "phone": "04 66 45 07 12",
+    "address": "58 avenue Jean Monestier, 48400 Florac Trois Rivières",
+    "source": "https://www.bedoues-cocures.fr/sante/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-dentiste-florac",
+    "name": "Marie Vuillermoz — dentiste",
+    "category": "Santé",
+    "phone": "04 66 45 00 22",
+    "address": "2 rue de la Serve, 48400 Florac Trois Rivières",
+    "source": "https://www.bedoues-cocures.fr/sante/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-ambulances-florac",
+    "name": "Ambulances Blanc Frères",
+    "category": "Santé",
+    "phone": "04 66 45 00 44",
+    "address": "1B avenue Jean Monestier, 48400 Florac Trois Rivières",
+    "source": "https://www.bedoues-cocures.fr/sante/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-decheterie-florac",
+    "name": "Déchèterie de Florac",
+    "category": "Maison et entretien",
+    "phone": "04 66 45 03 51",
+    "address": "Saint Julien du Gourg, 48400 Florac Trois Rivières",
+    "source": "https://environnementsudlozere.fr/ou-deposer-mes-dechets/horaires-des-decheteries/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-armand-florac",
+    "name": "Armand — plomberie chauffage",
+    "category": "Artisans et dépannage",
+    "phone": "04 66 45 15 24",
+    "address": "1 rue des Aires, 48400 Florac Trois Rivières",
+    "source": "https://www.google.com/maps/search/?api=1&query=Armand+plomberie+Florac",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-briconautes-florac",
+    "name": "Briconautes — bricolage et jardin",
+    "category": "Maison et entretien",
+    "phone": "04 48 64 00 80",
+    "address": "21 route de Mende, 48400 Florac Trois Rivières",
+    "source": "https://www.google.com/maps/search/?api=1&query=Briconautes+Florac",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-paysage-florac",
+    "name": "Causses et Cévennes — paysagiste",
+    "category": "Maison et entretien",
+    "phone": "04 66 45 08 59",
+    "address": "Le Viala, 48400 Florac Trois Rivières",
+    "source": "https://www.google.com/maps/search/?api=1&query=Causses+Cevennes+paysagiste+Florac",
+    "public": true,
+    "verifiedOn": "2026-12-13"
   }
 ]
