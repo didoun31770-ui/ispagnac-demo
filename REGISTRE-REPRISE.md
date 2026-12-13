@@ -1376,3 +1376,7 @@ Priorité haute. Implémenté : affichage fournisseur, changement e-mail après 
 
 ### COMPTE-150 — V1.10.150
 Retour utilisateur : lien reçu dans les indésirables, envoi Firebase confirmé. Dialogues natifs avec rappel spam pour changement d’adresse, vérification et réinitialisation. Authentification et données inchangées. Contrôles statiques et anti-Base64 ; rendu Android, syntaxe, CI, déploiement, validation du changement et conservation des favoris à confirmer. Repli 4c3a9434ae85baf9c6b34412f0ce4a85b7d621fd. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1250 puis vérifier nouvelle adresse et tablette.
+
+
+### COMPTE-151 — V1.10.151
+Priorité haute : ergonomie compte compacte, en-tête horizontal, retour en haut, formulaires en dialogues, confirmations et erreurs de modification visibles en dialogue. Défilement de secours conservé pour clavier et accessibilité. CSS limitée à account-page, Firebase inchangé. Contrôles statiques IDs et anti-Base64 ; syntaxe, CI, déploiement, rendu Android sans scroll et tests réels à confirmer. Repli a824fa64a8e11bde06261303e9f0bc9db41c2ede. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1251 et valider compte.
