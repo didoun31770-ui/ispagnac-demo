@@ -1496,3 +1496,7 @@ Commentaires intégrés dans le document contact, un commentaire modifiable par 
 
 ### CONTACTS-178 — publication Firebase
 13/12/2026 : utilisateur confirme avoir publié les règles complètes révision 178. Publication déclarée par utilisateur, non vérifiée indépendamment. Tests à deux comptes, confirmation Oui/Non et non-régression restent à effectuer. Reprise : vérifier portail V1.10.178 et tester les opérations contacts/commentaires avant validation finale.
+
+
+### V1.10.179 — splash principal
+Pictogramme 64×76 → 160×190 CSS px (×2,5), écran hauteur ≤600 px : 128×152 (×2). SVG et autres usages inchangés. Contrôle statique ciblé, test visuel Android en attente. Retour arrière 6d49997ca4ea57b5988d36ff1529d16aa3cbc760. Reprise : lire registres, vérifier main, tester ?v=1279 et poursuivre recette contacts.
