@@ -1512,3 +1512,7 @@ Maquette validée par Sylvain : grille 2 colonnes, 4/2/4 tuiles, gestion de la m
 
 ### V1.10.183 — fiches contacts compactes
 Maquette validée, téléphone visible, actions pictogrammes SVG externes masqués couleur thème, commentaires repliés, source et notes dans détails, urgences cinq colonnes. Autorisations et transactions conservées. Contrôles statiques ressources et anti-Base64 ; syntaxe et navigateur à vérifier. Capture utilisateur confirme affichage V181 et boutons, pas les écritures. Repli 23a041041effaff58ff3f102f7642dbd22ea0913. Reprise : lire registres, vérifier Pages, tester V182/V183 et écritures Firebase.
+
+
+### V1.10.184 — restauration ergonomique des procédures
+Moteur V101 retrouvé intact. Capture V181 : collections apparemment vides, installation proposée. Affichage des six modèles repliables même avant installation, création directe, installation volontaire transactionnelle refusant écrasement des IDs existants, suppression du blocage local de réinstallation. Ordre, édition et coches locales UID conservés. Consignes techniques et clés à valider sur place ; aucun secret ajouté. Contrôle statique anti-Base64 ; compilation, Pages, transactions et tests smartphone à confirmer. Repli fb70867099145fa0767847db6468f71c78783e13. Reprise : lire registres, vérifier main, tester installation et déplacements, puis annuaire V183.
