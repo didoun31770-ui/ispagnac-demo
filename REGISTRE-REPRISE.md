@@ -963,3 +963,7 @@ Capture utilisateur V1.10.70 : tri sur seconde ligne, grille CSS fixe à cinq co
 
 ### UX-TAB-001 — Priorité normale — Après stabilisation smartphone
 Demande utilisateur : campagne ergonomique approfondie tablette après version smartphone aboutie, notamment cartographie et confort de lecture. Proposition : application unique, CSS responsive conditionnel selon largeur disponible/orientation, préserver rendu smartphone validé, carte et fiches côte à côte en paysage, mosaïque 3/4 colonnes, calendrier agrandi, navigation à étudier. UX-ACCESS-001 : réglage facultatif taille textes 100/115/130/150 %, local par appareil, respect zoom natif et tests débordement/accessibilité. Avant modifications : figer référence smartphone, vérifier état dépôt, tester portrait/paysage Android/iPad et non-régression smartphone. Aucun développement applicatif ni choix définitif de seuils effectué.
+
+
+### UX-ACCESS-001 — Arbitrage
+Priorité aux réglages natifs de taille de texte et zoom, audit responsive et unités relatives lors de la campagne tablette. Sélecteur interne uniquement si besoin démontré. Reprise finalisation smartphone V1.10.72, validation barre de tri et calendrier avant nouveaux développements.
