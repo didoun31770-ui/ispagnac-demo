@@ -895,3 +895,7 @@ Anomalie de filtrage suspectée non confirmée lors des essais utilisateur ; com
 
 ### EXP-016 — Priorité normale — À valider
 Demande utilisateur : tri Mosaïque/Liste pour DATAtourisme et Nos petits coins de paradis, pictogramme compact sur ligne existante. Proposition : distance croissante/décroissante, A-Z/Z-A, favoris personnels en premier, recommandations familiales décroissantes. Préserver filtres, choix indépendant par source, lieux sans coordonnées en fin, tri avant pagination, aucun effet sur Carte. Ergonomie et valeurs par défaut à valider. Aucun développement effectué.
+
+
+### EXP-014 — Validation utilisateur 8/8
+Protocole transmis sous référence V1.10.66 : ouverture Explorer, anciens favoris Sylvain, ajout favori DATAtourisme, apparition coins de paradis, retrait favori, création lieu avec commentaire, conservation lieu après retrait cœur, persistance après fermeture/réouverture : tous réussis selon utilisateur. Version exacte effectivement chargée non vérifiée indépendamment (V1.10.67 disponible). Validation mono-utilisateur, pas de certification multi-compte, reconnexion ou non-régression globale. EXP-016 tri compact reste en attente de validation de la proposition. Aucun changement applicatif.
