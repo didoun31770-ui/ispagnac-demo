@@ -1328,3 +1328,7 @@ Bandeau grille à largeur intrinsèque ISPAGNAC, quatre pictogrammes SVG linéai
 
 ### SCALEXTRIC-010 — V1.10.139
 Navigation directe depuis une fiche : onglet courant ferme la fiche via historique ; autre onglet réutilise l’entrée historique de la fiche et conserve l’onglet, filtres, page et scroll d’origine pour le retour. Sauvegarde automatique inchangée. Bouton retour adapté à l’onglet d’origine. Contrôle statique anti-Base64 OK ; tests réels Android, persistance, historique et CI/publication à effectuer. Repli V138 cf63ca28c051c5e0f65d5d4a86b507ca843a497c. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1239 ; poursuivre ergonomie progressivement.
+
+
+### SCALEXTRIC-011 — V1.10.140
+Studio immersif à l’ouverture d’un plan : iframe plein viewport, bandeaux portail et onglets masqués, surface dessin agrandie, bouton Plans existant et retour historique conservés. Messages même origine et fenêtre source vérifiés. Moteur circuits.js, données et sauvegarde inchangés. Anti-Base64 sources modifiées OK. Tests navigateur/Android, rotation, retour et CI/publication en attente. Repli V139 0ab4c640148a1eb989d0c8979f44b01794fa3109. Feuille de route validée : commandes compactes, bibliothèque escamotable, gestes tactiles, paysage. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1240 avant étape suivante.

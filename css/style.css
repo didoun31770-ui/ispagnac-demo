@@ -116,3 +116,6 @@ nav .nav-item[aria-current=page]::after{background:var(--main)}
 
 /* V138 — bandeau atelier uniquement */
 .scalextric-page header{grid-template-columns:max-content minmax(0,1fr) 44px;gap:6px}.scalextric-page header .brand-title{align-items:flex-start;white-space:nowrap}.scalextric-page header .brand-title b{white-space:nowrap;font-size:clamp(13px,3.8vw,22px);overflow-wrap:normal}.scalextric-page header .bruno-brand b{font-size:clamp(15px,4.6vw,27px)}.scalextric-page header .bruno-brand small{font-size:clamp(8px,2.1vw,12px)}.scalextric-page header>button:last-child{width:44px;min-width:0;padding:4px}
+
+/* V140 — immersive circuit editor */
+body.scalextric-studio>header,body.scalextric-studio>#nav{display:none!important}body.scalextric-studio #scalextricFrame{position:fixed;inset:0;width:100%!important;height:100dvh!important;z-index:1000;background:var(--bg)}body.scalextric-studio{overflow:hidden}

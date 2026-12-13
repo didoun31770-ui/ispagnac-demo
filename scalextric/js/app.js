@@ -133,7 +133,7 @@ export async function mount(host,opt={}){
   $('#sync').textContent='Enregistrement…'
   queue=queue.then(()=>store.save(snapshot)).then(()=>{if(!signal.aborted)$('#sync').textContent=opt.storage?'Enregistré':'Sur cet appareil'}).catch(e=>{if(!signal.aborted){$('#sync').textContent='Échec de sauvegarde';toast(e.message)}})
  }
- root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css?v=139')}"><div class="shell${opt.integrated?' integrated'+(opt.settings?' settings-only':'') :''}">
+ root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css?v=140')}"><div class="shell${opt.integrated?' integrated'+(opt.settings?' settings-only':'') :''}">
  <header><div class="bar">${opt.onExit?btn('exit',opt.integrated?'‹':'‹ Retour','exit','aria-label="Retour aux jeux"'):''}<div class="brand"><i></i>Scalextric <small title="Atelier v1.0.2">1:32</small></div>
  <small id="sync">${editable?(opt.storage?'Connecté':'Sur cet appareil'):'Consultation'}</small>${editable&&opt.integrated?btn('preferences','⚙','','aria-label="Préférences"'):''}${editable?btn('backup',opt.integrated?'⇩':'Sauvegardes','backup','aria-label="Sauvegardes"'):''}</div>
  <nav>${[0,3,1,2].map(i=>!family||i===1?btn('tab'+i,opt.integrated?`<span class="tab-icon tab-icon-${i}" aria-hidden="true"></span><span>${['Catalogue','Envies','Circuits','Collection'][i]}</span>`:tabs[i]):'').join('')}</nav></header>
@@ -261,11 +261,13 @@ export async function mount(host,opt={}){
   const plans=[raw[keys[2]],...(raw[keys[3]]||[]).map(i=>i.board)].filter(Boolean)
   modal('Anciennes données',btn('raw','Exporter les originaux')+'<p>'+esc(issues.join(', '))+'</p>'+plans.map(b=>`<h3>${esc(b.name)}</h3><svg viewBox="0 0 ${+b.length*10} ${+b.width*10}">${(b.pieces||[]).map(p=>`<path transform="translate(${+p.x} ${+p.y}) rotate(${+p.angle})" d="${p.type==='straight'?'M0 0H350':'M0 0A300 300 0 0 1 300 300'}" fill="none" stroke="currentColor" stroke-width="150"/>`).join('')}</svg>`).join(''),a=>{if(a==='raw')download('ispagnac-originaux.json',raw)})
  }
+ function studio(active){if(!opt.integrated)return;$('.shell').classList.toggle('studio-mode',active);parent.postMessage({type:'ispagnac-scalextric-studio',active},location.origin)}
  function render(){
+  studio(false);
   if(opt.settings){main.innerHTML='<section class="atelier-settings"><h2>Atelier Scalextric</h2>'+btn('preferences','Préférences des fiches')+btn('online','Photographies en ligne')+btn('backup','Sauvegardes et restauration')+'</section>';return}
   track?.destroy();track=null;main.oninput=null
   root.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.do==='tab'+tab))
-  if(tab===2)track=circuits({main,$,state,db,tracks,save,toast,modal,confirm,back,editable,push:()=>{scroll=window.scrollY;push()}})
+  if(tab===2)track=circuits({main,$,state,db,tracks,save,toast,modal,confirm,back,editable,push:()=>{scroll=window.scrollY;push();studio(true);window.scrollTo(0,0)}})
   else catalogue()
  }
  $('.shell').onclick=e=>{
