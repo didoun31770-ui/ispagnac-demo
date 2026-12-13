@@ -1388,3 +1388,7 @@ Priorité haute : notifications Mon compte complétées (erreurs connexion et r�
 
 ### COMPTE-153 — V1.10.153
 Réalisé : visibilité temporaire des cinq champs de mot de passe, boutons accessibles et deux SVG séparés, masquage par défaut et après soumission/fermeture ou passage en arrière-plan. Aucun stockage supplémentaire, Firebase inchangé. Contrôles statiques des cinq champs, ressources et anti-Base64 ; syntaxe, CI, déploiement, tests Android et validation utilisateur à confirmer. Repli 6f3228c8925155c28bce3f58ef0ceeeded666c89. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1253.
+
+
+### EXP-154 — V1.10.154
+Réalisé : miniatures carrées en liste Explorer (DATAtourisme et Nos petits coins de paradis), chargement différé et cache de détail existants, pictogramme de catégorie en repli, crédit photo conservé. Agenda, carte, mosaïque et favoris inchangés. Photos familiales propres non disponibles dans les enregistrements inspectés : intégration future à faire avec stockage photo. Contrôles statiques et anti-Base64 ; syntaxe, CI, déploiement, rendu Android et non-régression à confirmer. Repli 786d8b0360a98d2d1d194becf2354a8691ebaa85. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1254 dans les deux sources.
