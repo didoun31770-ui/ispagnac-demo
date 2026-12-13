@@ -35,7 +35,8 @@
     "preparation": "Cuire les pommes de terre à l’eau, égoutter et écraser. Incorporer beurre, crème et ail. Ajouter la tome en lamelles à feu doux et remuer jusqu’à obtenir une texture filante.",
     "tips": "",
     "source": "https://www.mende-coeur-lozere.fr/a-voir-et-a-faire/le-coin-des-gourmands/specialites-lozere/",
-    "origin": "Recette de découverte — adaptation proposée"
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true
   },
   {
     "id": "decouverte-2",
@@ -73,7 +74,8 @@
     "preparation": "Faire dorer les pommes de terre en rondelles avec le beurre et les lardons. Ajouter l’ail puis la tome. Laisser fondre et servir chaud.",
     "tips": "",
     "source": "https://www.mende-coeur-lozere.fr/a-voir-et-a-faire/le-coin-des-gourmands/specialites-lozere/",
-    "origin": "Recette de découverte — adaptation proposée"
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true
   },
   {
     "id": "decouverte-3",
@@ -121,7 +123,8 @@
     "preparation": "Hacher les blettes, le persil et l’ail. Mélanger avec les œufs, la farine et le lait. Faire dorer de petites galettes à la poêle des deux côtés.",
     "tips": "",
     "source": "https://www.parc-naturel-aubrac.fr/voir-faire/deguster/gastronomie/",
-    "origin": "Recette de découverte — adaptation proposée"
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true
   },
   {
     "id": "decouverte-4",
@@ -159,7 +162,8 @@
     "preparation": "Déposer les fromages sur le pain, faire gratiner quelques minutes et servir sur la salade assaisonnée avec le miel.",
     "tips": "",
     "source": "",
-    "origin": "Recette de découverte — adaptation proposée"
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true
   },
   {
     "id": "decouverte-5",
@@ -192,7 +196,8 @@
     "preparation": "Précuire les oignons 15 minutes à l’eau. Évider, hacher la chair et mélanger au chèvre et à la chapelure. Garnir et cuire 25 minutes à 180 °C.",
     "tips": "",
     "source": "https://delozere.fr/les-produits/filiere-agro-alimentaire/les-recettes/",
-    "origin": "Recette de découverte — adaptation proposée"
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true
   },
   {
     "id": "decouverte-6",
@@ -225,7 +230,8 @@
     "preparation": "Dorer les amandes à sec. Cuire les truites au beurre jusqu’à ce que la chair soit opaque et atteigne 63 °C à cœur. Servir avec citron et amandes.",
     "tips": "",
     "source": "",
-    "origin": "Recette de découverte — adaptation proposée"
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true
   },
   {
     "id": "decouverte-7",
@@ -258,7 +264,8 @@
     "preparation": "Nettoyer et cuire soigneusement les cèpes à la poêle avec le beurre et l’ail. Ajouter les œufs battus et cuire selon la texture souhaitée.",
     "tips": "",
     "source": "",
-    "origin": "Recette de découverte — adaptation proposée"
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true
   },
   {
     "id": "decouverte-8",
@@ -301,7 +308,8 @@
     "preparation": "Répartir les fruits secs dans un plat, couvrir de pain. Mélanger lait, œufs et sucre, verser sur le pain. Cuire environ 50 minutes à 180 °C.",
     "tips": "",
     "source": "https://www.mende-coeur-lozere.fr/a-voir-et-a-faire/le-coin-des-gourmands/specialites-lozere/",
-    "origin": "Recette de découverte — adaptation proposée"
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true
   },
   {
     "id": "decouverte-9",
@@ -377,7 +385,8 @@
     "preparation": "Fouetter œufs et sucre, ajouter le beurre fondu puis la farine et la levure. Cuire environ 30 minutes à 175 °C.",
     "tips": "",
     "source": "https://delozere.fr/les-produits/filiere-agro-alimentaire/les-recettes/",
-    "origin": "Recette de découverte — adaptation proposée"
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true
   },
   {
     "id": "decouverte-11",
@@ -539,7 +548,8 @@
     "preparation": "Hacher les blettes et l’oignon. Mélanger farine, œufs et lait, puis incorporer les légumes et la chair à saucisse. Verser dans un moule huilé, répartir les pruneaux. Cuire environ 50 minutes à 180 °C, jusqu’à cuisson complète.",
     "tips": "",
     "source": "",
-    "origin": "Recette de découverte — adaptation proposée"
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true
   },
   {
     "id": "decouverte-15",
@@ -577,7 +587,8 @@
     "preparation": "Faire revenir l’oignon au beurre. Ajouter châtaignes et bouillon, mijoter 25 minutes. Mixer avec la crème et rectifier l’assaisonnement.",
     "tips": "",
     "source": "",
-    "origin": "Recette de découverte — adaptation proposée"
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true
   },
   {
     "id": "decouverte-16",
@@ -610,7 +621,8 @@
     "preparation": "Couper les pommes de terre en fines rondelles. Disposer dans un plat frotté à l’ail avec la crème et le fromage émietté. Cuire à 190 °C environ 45 minutes jusqu’à tendreté.",
     "tips": "",
     "source": "",
-    "origin": "Recette de découverte — adaptation proposée"
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true
   },
   {
     "id": "decouverte-17",
@@ -643,7 +655,8 @@
     "preparation": "Garnir le pain de fromage, miel et noix. Passer 5 à 8 minutes sous le gril en surveillant.",
     "tips": "",
     "source": "",
-    "origin": "Recette de découverte — adaptation proposée"
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true
   },
   {
     "id": "decouverte-18",
@@ -686,7 +699,8 @@
     "preparation": "Laver la salade, couper les pommes et émietter le fromage. Mélanger avec les noix et assaisonner juste avant de servir.",
     "tips": "",
     "source": "",
-    "origin": "Recette de découverte — adaptation proposée"
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true
   },
   {
     "id": "decouverte-19",
@@ -915,5 +929,630 @@
     "tips": "",
     "source": "",
     "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-25",
+    "title": "Pouteille de La Canourgue",
+    "category": "Plat",
+    "servings": 6,
+    "minutes": 240,
+    "ingredients": [
+      {
+        "quantity": 800,
+        "unit": "g",
+        "name": "Bœuf à braiser"
+      },
+      {
+        "quantity": 2,
+        "unit": "",
+        "name": "Pieds de porc préparés"
+      },
+      {
+        "quantity": 750,
+        "unit": "ml",
+        "name": "Vin rouge"
+      },
+      {
+        "quantity": 2,
+        "unit": "",
+        "name": "Oignons"
+      },
+      {
+        "quantity": 3,
+        "unit": "",
+        "name": "Carottes"
+      }
+    ],
+    "preparation": "Faire dorer le bœuf et les oignons. Ajouter les pieds de porc, carottes et vin, couvrir d’eau si nécessaire. Mijoter à couvert 3 à 4 heures jusqu’à tendreté.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "La pouteille est associée à La Canourgue, en Lozère."
+  },
+  {
+    "id": "decouverte-26",
+    "title": "Manouls lozériens",
+    "category": "Plat",
+    "servings": 6,
+    "minutes": 240,
+    "ingredients": [
+      {
+        "quantity": 600,
+        "unit": "g",
+        "name": "Panse de mouton nettoyée"
+      },
+      {
+        "quantity": 400,
+        "unit": "g",
+        "name": "Abats de mouton préparés"
+      },
+      {
+        "quantity": 150,
+        "unit": "g",
+        "name": "Poitrine de porc"
+      },
+      {
+        "quantity": 2,
+        "unit": "",
+        "name": "Oignons"
+      },
+      {
+        "quantity": 3,
+        "unit": "",
+        "name": "Carottes"
+      },
+      {
+        "quantity": 1,
+        "unit": "l",
+        "name": "Bouillon"
+      }
+    ],
+    "preparation": "Demander au tripier des panses prêtes à farcir. Garnir avec les abats et la poitrine hachés, ficeler. Mijoter dans le bouillon avec les légumes pendant 3 à 4 heures, jusqu’à cuisson complète.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "Les manouls appartiennent à la tradition tripière lozérienne."
+  },
+  {
+    "id": "decouverte-27",
+    "title": "Fricandeau",
+    "category": "Entrée",
+    "servings": 6,
+    "minutes": 90,
+    "ingredients": [
+      {
+        "quantity": 600,
+        "unit": "g",
+        "name": "Échine de porc"
+      },
+      {
+        "quantity": 200,
+        "unit": "g",
+        "name": "Foie de porc"
+      },
+      {
+        "quantity": 150,
+        "unit": "g",
+        "name": "Crépine de porc"
+      },
+      {
+        "quantity": 1,
+        "unit": "",
+        "name": "Oignon"
+      },
+      {
+        "quantity": 12,
+        "unit": "g",
+        "name": "Sel"
+      }
+    ],
+    "preparation": "Hacher les viandes et l’oignon, assaisonner. Former des portions enveloppées de crépine. Cuire à 180 °C jusqu’à 71 °C à cœur, environ 45 à 60 minutes. Refroidir rapidement et conserver au réfrigérateur.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "Charcuterie traditionnelle du sud du Massif central."
+  },
+  {
+    "id": "decouverte-28",
+    "title": "Flaune des Causses",
+    "category": "Dessert",
+    "servings": 6,
+    "minutes": 55,
+    "ingredients": [
+      {
+        "quantity": 1,
+        "unit": "",
+        "name": "Pâte brisée"
+      },
+      {
+        "quantity": 500,
+        "unit": "g",
+        "name": "Recuite de brebis"
+      },
+      {
+        "quantity": 3,
+        "unit": "",
+        "name": "Œufs"
+      },
+      {
+        "quantity": 120,
+        "unit": "g",
+        "name": "Sucre"
+      },
+      {
+        "quantity": 2,
+        "unit": "c. à soupe",
+        "name": "Eau de fleur d’oranger"
+      }
+    ],
+    "preparation": "Mélanger la recuite, les œufs, le sucre et la fleur d’oranger. Garnir la pâte et cuire 35 à 40 minutes à 180 °C.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "La recuite est un fromage frais issu du lactosérum, utilisé dans les desserts des Causses."
+  },
+  {
+    "id": "decouverte-29",
+    "title": "Fouace",
+    "category": "Dessert",
+    "servings": 8,
+    "minutes": 210,
+    "ingredients": [
+      {
+        "quantity": 500,
+        "unit": "g",
+        "name": "Farine"
+      },
+      {
+        "quantity": 3,
+        "unit": "",
+        "name": "Œufs"
+      },
+      {
+        "quantity": 100,
+        "unit": "g",
+        "name": "Beurre"
+      },
+      {
+        "quantity": 100,
+        "unit": "g",
+        "name": "Sucre"
+      },
+      {
+        "quantity": 150,
+        "unit": "ml",
+        "name": "Lait"
+      },
+      {
+        "quantity": 7,
+        "unit": "g",
+        "name": "Levure boulangère sèche"
+      },
+      {
+        "quantity": 2,
+        "unit": "c. à soupe",
+        "name": "Eau de fleur d’oranger"
+      }
+    ],
+    "preparation": "Pétrir les ingrédients en incorporant le beurre en dernier. Laisser lever 90 minutes, former une couronne, laisser lever 45 minutes. Cuire 25 à 30 minutes à 175 °C.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "La fouace en couronne est notamment traditionnelle en Aveyron."
+  },
+  {
+    "id": "decouverte-30",
+    "title": "Croquants de Mende",
+    "category": "Dessert",
+    "servings": 8,
+    "minutes": 45,
+    "ingredients": [
+      {
+        "quantity": 250,
+        "unit": "g",
+        "name": "Farine"
+      },
+      {
+        "quantity": 150,
+        "unit": "g",
+        "name": "Sucre"
+      },
+      {
+        "quantity": 150,
+        "unit": "g",
+        "name": "Amandes"
+      },
+      {
+        "quantity": 2,
+        "unit": "",
+        "name": "Œufs"
+      }
+    ],
+    "preparation": "Mélanger les ingrédients, former deux boudins. Cuire 20 minutes à 180 °C, trancher puis sécher 10 minutes à 150 °C.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "Adaptation de biscuits croquants aux amandes associés à Mende."
+  },
+  {
+    "id": "decouverte-31",
+    "title": "Truite au lard",
+    "category": "Plat",
+    "servings": 4,
+    "minutes": 30,
+    "ingredients": [
+      {
+        "quantity": 4,
+        "unit": "",
+        "name": "Truites vidées"
+      },
+      {
+        "quantity": 8,
+        "unit": "tranches",
+        "name": "Lard fumé"
+      },
+      {
+        "quantity": 1,
+        "unit": "",
+        "name": "Citron"
+      },
+      {
+        "quantity": 1,
+        "unit": "c. à soupe",
+        "name": "Huile"
+      }
+    ],
+    "preparation": "Sécher les truites, garnir de citron et envelopper de lard. Cuire à la poêle ou au four à 200 °C jusqu’à 63 °C à cœur.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "Une préparation inspirée des poissons de rivière et de la charcuterie du terroir."
+  },
+  {
+    "id": "decouverte-32",
+    "title": "Confiture de châtaignes",
+    "category": "Autre",
+    "servings": 8,
+    "minutes": 45,
+    "ingredients": [
+      {
+        "quantity": 500,
+        "unit": "g",
+        "name": "Châtaignes cuites"
+      },
+      {
+        "quantity": 300,
+        "unit": "g",
+        "name": "Sucre"
+      },
+      {
+        "quantity": 200,
+        "unit": "ml",
+        "name": "Eau"
+      },
+      {
+        "quantity": 1,
+        "unit": "",
+        "name": "Gousse de vanille"
+      }
+    ],
+    "preparation": "Cuire les châtaignes avec eau, sucre et vanille 20 minutes, mixer puis épaissir à feu doux. Mettre au frais après refroidissement et consommer rapidement ou congeler.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "Le châtaignier est emblématique des Cévennes."
+  },
+  {
+    "id": "decouverte-33",
+    "title": "Pizza cévenole",
+    "category": "Plat",
+    "servings": 4,
+    "minutes": 30,
+    "ingredients": [
+      {
+        "quantity": 1,
+        "unit": "",
+        "name": "Pâte à pizza"
+      },
+      {
+        "quantity": 3,
+        "unit": "",
+        "name": "Pélardons"
+      },
+      {
+        "quantity": 150,
+        "unit": "g",
+        "name": "Crème"
+      },
+      {
+        "quantity": 2,
+        "unit": "c. à soupe",
+        "name": "Miel"
+      },
+      {
+        "quantity": 40,
+        "unit": "g",
+        "name": "Noix"
+      }
+    ],
+    "preparation": "Étaler la crème et le fromage sur la pâte. Cuire 12 à 15 minutes à 230 °C, ajouter miel et noix en fin de cuisson.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "Création contemporaine autour du pélardon."
+  },
+  {
+    "id": "decouverte-34",
+    "title": "Ravioles cévenoles",
+    "category": "Plat",
+    "servings": 4,
+    "minutes": 75,
+    "ingredients": [
+      {
+        "quantity": 240,
+        "unit": "g",
+        "name": "Farine de blé"
+      },
+      {
+        "quantity": 60,
+        "unit": "g",
+        "name": "Farine de châtaigne"
+      },
+      {
+        "quantity": 3,
+        "unit": "",
+        "name": "Œufs"
+      },
+      {
+        "quantity": 200,
+        "unit": "g",
+        "name": "Pélardon"
+      },
+      {
+        "quantity": 100,
+        "unit": "g",
+        "name": "Ricotta"
+      }
+    ],
+    "preparation": "Pétrir les farines et les œufs, laisser reposer 30 minutes. Étaler finement, farcir avec les fromages mélangés, souder et cuire 3 à 5 minutes dans l’eau frémissante.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "Création contemporaine associant châtaigne et fromage de chèvre."
+  },
+  {
+    "id": "decouverte-35",
+    "title": "Tiramisu aux châtaignes",
+    "category": "Dessert",
+    "servings": 6,
+    "minutes": 270,
+    "ingredients": [
+      {
+        "quantity": 250,
+        "unit": "g",
+        "name": "Mascarpone"
+      },
+      {
+        "quantity": 200,
+        "unit": "g",
+        "name": "Crème de marrons"
+      },
+      {
+        "quantity": 200,
+        "unit": "ml",
+        "name": "Crème liquide entière"
+      },
+      {
+        "quantity": 200,
+        "unit": "g",
+        "name": "Biscuits à la cuillère"
+      },
+      {
+        "quantity": 200,
+        "unit": "ml",
+        "name": "Café"
+      },
+      {
+        "quantity": 15,
+        "unit": "g",
+        "name": "Cacao"
+      }
+    ],
+    "preparation": "Fouetter la crème froide, incorporer mascarpone et crème de marrons. Alterner biscuits trempés dans le café et crème. Réfrigérer au moins 4 heures, saupoudrer de cacao.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "Dessert contemporain inspiré des châtaignes cévenoles."
+  },
+  {
+    "id": "decouverte-36",
+    "title": "Velouté de lentilles au chèvre",
+    "category": "Entrée",
+    "servings": 4,
+    "minutes": 45,
+    "ingredients": [
+      {
+        "quantity": 250,
+        "unit": "g",
+        "name": "Lentilles vertes"
+      },
+      {
+        "quantity": 1,
+        "unit": "",
+        "name": "Oignon"
+      },
+      {
+        "quantity": 1,
+        "unit": "",
+        "name": "Carotte"
+      },
+      {
+        "quantity": 1,
+        "unit": "l",
+        "name": "Bouillon"
+      },
+      {
+        "quantity": 100,
+        "unit": "g",
+        "name": "Chèvre frais"
+      }
+    ],
+    "preparation": "Cuire lentilles, légumes et bouillon 30 à 35 minutes. Mixer et servir avec le chèvre émietté.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "Création contemporaine valorisant les fromages fermiers."
+  },
+  {
+    "id": "decouverte-37",
+    "title": "Pintade aux pommes",
+    "category": "Plat",
+    "servings": 6,
+    "minutes": 90,
+    "ingredients": [
+      {
+        "quantity": 1.5,
+        "unit": "kg",
+        "name": "Pintade"
+      },
+      {
+        "quantity": 4,
+        "unit": "",
+        "name": "Pommes"
+      },
+      {
+        "quantity": 2,
+        "unit": "",
+        "name": "Oignons"
+      },
+      {
+        "quantity": 30,
+        "unit": "g",
+        "name": "Beurre"
+      },
+      {
+        "quantity": 200,
+        "unit": "ml",
+        "name": "Bouillon"
+      }
+    ],
+    "preparation": "Disposer la pintade beurrée avec les oignons et le bouillon. Rôtir à 180 °C, ajouter les pommes après 30 minutes. Poursuivre jusqu’à 74 °C à cœur.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "Recette contemporaine à réaliser avec une volaille locale."
+  },
+  {
+    "id": "decouverte-38",
+    "title": "Magret au miel de bruyère",
+    "category": "Plat",
+    "servings": 4,
+    "minutes": 30,
+    "ingredients": [
+      {
+        "quantity": 2,
+        "unit": "",
+        "name": "Magrets de canard"
+      },
+      {
+        "quantity": 2,
+        "unit": "c. à soupe",
+        "name": "Miel de bruyère"
+      },
+      {
+        "quantity": 1,
+        "unit": "c. à soupe",
+        "name": "Vinaigre"
+      },
+      {
+        "quantity": 100,
+        "unit": "ml",
+        "name": "Bouillon"
+      }
+    ],
+    "preparation": "Quadriller la peau, cuire côté peau à feu moyen puis retourner et poursuivre jusqu’à cuisson sûre à cœur. Déglacer avec vinaigre, miel et bouillon, réduire et servir.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "Création contemporaine mettant en valeur le miel de bruyère."
+  },
+  {
+    "id": "decouverte-39",
+    "title": "Compote de pommes et coings",
+    "category": "Dessert",
+    "servings": 6,
+    "minutes": 45,
+    "ingredients": [
+      {
+        "quantity": 600,
+        "unit": "g",
+        "name": "Pommes"
+      },
+      {
+        "quantity": 400,
+        "unit": "g",
+        "name": "Coings"
+      },
+      {
+        "quantity": 100,
+        "unit": "ml",
+        "name": "Eau"
+      },
+      {
+        "quantity": 40,
+        "unit": "g",
+        "name": "Sucre"
+      }
+    ],
+    "preparation": "Éplucher et épépiner les fruits. Cuire les coings 15 minutes avec l’eau, ajouter les pommes et le sucre, poursuivre 20 minutes puis écraser.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "Recette de saison inspirée des vergers."
+  },
+  {
+    "id": "decouverte-40",
+    "title": "Omelette aux truffes",
+    "category": "Plat",
+    "servings": 4,
+    "minutes": 15,
+    "ingredients": [
+      {
+        "quantity": 8,
+        "unit": "",
+        "name": "Œufs"
+      },
+      {
+        "quantity": 20,
+        "unit": "g",
+        "name": "Truffe noire"
+      },
+      {
+        "quantity": 20,
+        "unit": "g",
+        "name": "Beurre"
+      }
+    ],
+    "preparation": "Battre les œufs avec la truffe finement râpée. Cuire au beurre à feu doux jusqu’à la consistance souhaitée et servir immédiatement.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée",
+    "terroir": true,
+    "heritage": "Préparation inspirée des truffes des Causses."
   }
 ]
