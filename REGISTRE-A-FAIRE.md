@@ -1146,3 +1146,7 @@ SOUVENIRS-001 V1.10.110 : suppression du mot par auteur local (nom d.name), corb
 
 
 SOUVENIRS-002 V1.10.111 : module familyGuestbook Firebase, lecture membres actifs, création UID authentifié, suppression auteur avec portalConfirm, dates serveur, actualisation manuelle et à l’ouverture. Anciens mots locaux conservés séparément sans publication automatique. Règles additives firebase-guestbook-addition.rules à fusionner avec règles de production fournies par utilisateur puis publier ; accès partagé bloqué avant publication. Audit statique alert/confirm/prompt sur 14 fichiers principaux (app, scalextric, idées, entretien, séjours, help, appearance, startup, storage, mobility, weather, tourisme, guestbook, connexion) : aucun appel direct détecté. Anti-Base64 nouveau module OK ; audit exhaustif et CI/syntaxe/mobile/deux comptes à faire. Reprise : demander règles Firebase complètes actuelles, fusionner, vérifier https://didoun31770-ui.github.io/ispagnac-demo/?v=1211 et Actions.
+
+
+### SOUVENIRS-002 — 13 décembre 2026 — règles publiées
+Publication des règles familyGuestbook confirmée par Sylvain. Vérification indépendante Firebase non disponible. Tests publication, persistance, suppression auteur, refus suppression autre membre et audit exhaustif des dialogues restent à faire. Procédure permanente Firebase : partir des règles de production transmises par Sylvain et restituer le bloc intégral fusionné prêt à copier-coller. V1.10.111 inchangée.
