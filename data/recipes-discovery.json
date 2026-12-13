@@ -40,7 +40,14 @@
     "referenceUrl": "https://www.aubrac-gorgesdutarn.com/sejourner/made-in-aubrac-gorges-du-tarn/saveurs-locales/recettes-locales/",
     "referenceName": "Office de tourisme",
     "referenceChecked": "2026-12-13",
-    "referenceKind": "Catalogue de recettes"
+    "referenceKind": "Catalogue de recettes",
+    "photo": {
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Aligot_2.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aligot_2.jpg",
+      "sourceName": "Wikimedia Commons",
+      "author": "Slastic",
+      "license": "Domaine public"
+    }
   },
   {
     "id": "decouverte-2",
@@ -83,7 +90,14 @@
     "referenceUrl": "https://www.aubrac-gorgesdutarn.com/sejourner/made-in-aubrac-gorges-du-tarn/saveurs-locales/recettes-locales/",
     "referenceName": "Office de tourisme",
     "referenceChecked": "2026-12-13",
-    "referenceKind": "Catalogue de recettes"
+    "referenceKind": "Catalogue de recettes",
+    "photo": {
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Trufada_1.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Trufada_1.jpg",
+      "sourceName": "Wikimedia Commons",
+      "author": "Slastic",
+      "license": "Domaine public"
+    }
   },
   {
     "id": "decouverte-3",
@@ -359,7 +373,14 @@
     "preparation": "Répartir les cerises dans un plat beurré. Fouetter les autres ingrédients, verser sur les fruits et cuire 35 à 40 minutes à 180 °C.",
     "tips": "",
     "source": "",
-    "origin": "Recette de découverte — adaptation proposée"
+    "origin": "Recette de découverte — adaptation proposée",
+    "photo": {
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Clafoutis_aux_cerises%2C_July_2006.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Clafoutis_aux_cerises%2C_July_2006.jpg",
+      "sourceName": "Wikimedia Commons",
+      "author": "e900",
+      "license": "CC BY 2.0"
+    }
   },
   {
     "id": "decouverte-10",
@@ -1167,7 +1188,14 @@
     "source": "",
     "origin": "Recette de découverte — adaptation proposée",
     "terroir": true,
-    "heritage": "La fouace en couronne est notamment traditionnelle en Aveyron."
+    "heritage": "La fouace en couronne est notamment traditionnelle en Aveyron.",
+    "photo": {
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Fouace.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fouace.jpg",
+      "sourceName": "Wikimedia Commons",
+      "author": "Pascal78",
+      "license": "CC BY-SA 4.0"
+    }
   },
   {
     "id": "decouverte-30",
