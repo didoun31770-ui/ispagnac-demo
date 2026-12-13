@@ -1218,3 +1218,7 @@ Sylvain confirme la publication des règles intégrales incluant familyRecipes e
 
 ### MAISON-004 — V1.10.118 annotations culinaires
 Notes privées par UID et commentaires partagés par recette, prénom/couleur profil, édition/suppression auteur, dialogues personnalisés. Module js/recipe-annotations.js, complément firebase-recipe-annotations-addition.rules. Clés distinctes discovery/family. Syntaxe hors imports et anti-Base64 OK. Règles à fusionner intégralement avec production et publier ; tests deux comptes, confidentialité, CI et mobile en attente. Suppression recette rend annotations inaccessibles mais ne purge pas les documents : prévoir politique de nettoyage. Reprise : lire registres, vérifier main et Actions, https://didoun31770-ui.github.io/ispagnac-demo/?v=1218 ; finaliser règles et tests.
+
+
+### MAISON-004 — V1.10.118 publication Firebase
+13/12/2026 : publication des règles annotations confirmée par Sylvain. Validation fonctionnelle et confidentialité entre deux comptes non encore testées. Vérifier également non-régression calendrier, recettes, favoris, forum, checklist et livre d’or ; comparaison exacte des anciennes règles avec version publiée à effectuer. Prochaine étape après tests : photos et import recettes.
