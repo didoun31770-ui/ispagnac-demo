@@ -1101,3 +1101,6 @@ Refonte Gestion en Entretien & checklists : six rubriques repliables, 22 cases e
 
 ### ENTRETIEN-002 — priorité haute — architecture hybride
 Décision utilisateur : checklist d’usage strictement personnel, aucune remontée des coches, aucun historique collectif ni notification. Référentiel commun souhaité : création/renommage/suppression de rubriques et ajout/modification/suppression/réorganisation des consignes via Firebase privé. Coches et réinitialisation locales uniquement, identifiants stables pour éviter décalage après édition. Remplace la proposition d’historique collaboratif ENTRETIEN-001. Droits d’édition à confirmer (tous membres ou référents), règles serveur à préparer, migration des exemples et tests deux comptes à faire. Aucun code ni règle modifié dans cette étape.
+
+
+ENTRETIEN-002 : droits édition tous membres validés. Bloc additif firebase-checklists-addition.rules préparé, collections familyChecklistGroups et familyChecklistItems, champs stricts sans état des coches. Publication manuelle nécessaire, compilation et tests non effectués. Suppression rubrique et lignes à traiter en lot côté client, gérer éventuels orphelins concurrents. Aucun changement portail. Reprise : publier bloc sans écraser règles existantes, puis moteur édition et migration identifiants stables.
