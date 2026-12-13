@@ -1234,3 +1234,7 @@ Corbeille permanente sur chaque ligne, suppression autorisée cochée ou non ave
 
 ### LISTES-003 — V1.10.121
 Bouton Vider la liste dans courses et pense-bête, désactivé si vide, confirmation personnalisée, suppression de toutes les lignes de la liste courante uniquement. Tests simulés annulation, vidage mixte et isolation réussis ; syntaxe et anti-Base64 OK. Validation mobile et CI en attente. Reprise : vérifier main et https://didoun31770-ui.github.io/ispagnac-demo/?v=1221 puis reprendre recettes.
+
+
+### MAISON-004 — V1.10.122
+Publication V121 confirmée par capture utilisateur (run 1301, commit 4477dc8). Formulaire recette : lignes vides ignorées, lignes partielles refusées via portalNotice, un ingrédient minimum, libellé ajout ligne et aide, grille compacte et corbeille existante. Syntaxe, référence SVG et anti-Base64 vérifiés ; tests réels et rendu mobile à confirmer. Reprise : lire registres, vérifier main et Actions, https://didoun31770-ui.github.io/ispagnac-demo/?v=1222.
