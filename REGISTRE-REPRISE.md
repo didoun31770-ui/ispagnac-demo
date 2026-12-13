@@ -1113,3 +1113,7 @@ Remplace la proposition Liste de souhaits/cadeaux : onglet sobre « Mes recherch
 
 ### V1.10.98 — SCALEX-WISH-001 — interface locale intégrée
 Onglets Catalogue / Mes recherches / Mes circuits. Mes recherches filtre automatiquement wanted, sans notion cadeau ni priorité, réutilise stockage v2 et lecture v1, filtres et mosaïque. Partage Firebase et droits Bruno/famille non réalisés, restent prioritaires; catalogue complet également en attente. Anti-Base64 statique réussi; syntaxe, navigateur et CI non vérifiés. Reprise : lire registres, tester ?v=1198, intégrer partage authentifié et catalogue Work.
+
+
+### SCALEX-FINAL — feuille de route avant Noël 2026
+Autorisation utilisateur de poursuivre sans validations intermédiaires mineures. Ordre : 1 import catalogue Work, pagination, filtres, migration des sélections; 2 Mes recherches et collection Firebase, écriture Bruno et lecture famille autorisée; 3 bibliothèque rails Work, géométrie nominale, raccords, longueurs, nomenclature, fermeture, sauvegardes. Reporter 3D, ponts complexes, estimation de valeur. Préserver V1.10.98 et tester smartphone, CI et anti-Base64. Archives reçues scalextric-catalogue-ispagnac.zip et scalextric-tracks-v1.0.0.zip. Reprise : lire registres, vérifier main, inspecter archives, importer sans écraser données personnelles. Priorité haute, en cours; aucune intégration des archives à ce stade.
