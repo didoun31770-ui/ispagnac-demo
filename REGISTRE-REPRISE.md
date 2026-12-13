@@ -1262,3 +1262,7 @@ Décision utilisateur : images HTTPS distantes sans copie locale ni licence expl
 
 ### MAISON-004 — V1.10.128
 4 photos distantes Wikimedia Commons : aligot, truffade, clafoutis cerises, fouace. Pages sources et licences identifiées, URL Special:FilePath ; chargement réel à tester sur smartphone. 36 fiches à illustrer. Correction du comptage : 12 références documentaires existantes, 28 restantes. JSON 40 identifiants conservés, syntaxe et anti-Base64 OK. Reprise : lire registres, vérifier main et Actions, https://didoun31770-ui.github.io/ispagnac-demo/?v=1228. Règles annotations en attente.
+
+
+### MAISON-004 — Extension à 150 recettes (mission Work)
+V1.10.128 validée sur smartphone par Sylvain (affichage des quatre photos). Objectif validé : 40 fiches conservées + 110 nouvelles. Collecte documentaire externe uniquement, aucun accès en écriture au site demandé. Registre dédié REGISTRE-RECETTES-WORK.md, inventaire réel 40 fiches et contrat JSON. Catalogue actif inchangé. En attente ZIP Work, contrôle des sources/photos/données, intégration V1.10.129, tests non-régression et extension règles Firebase annotations à 150. Reprise : lire les deux registres et REGISTRE-RECETTES-WORK.md, vérifier main, préserver V1.10.128.
