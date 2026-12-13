@@ -1125,3 +1125,6 @@ IDEES-002 V1.10.103 : règles publiées confirmées utilisateur ; votes UID, ré
 
 
 ALBUM-002 V1.10.104 : calendrier unique arrivée/départ, mois précédent/suivant, dates passées et futures, même jour permis selon validation existante, départ antérieur redémarre sélection, fermeture après départ, effacement, couleur thème. Stockage album inchangé. Anti-Base64 ajout OK ; syntaxe, CI, mobile, changement de mois et non-régression à vérifier. Reprise : vérifier Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1204.
+
+
+JEUX-003 V1.10.105 : victoires locales indépendantes par jeu, annulation victoire, reset confirmé, animation dialog 5 s canvas procédural, fermeture manuelle, réduction mouvement, Mölkky élimination adverse distinguée. JS/CSS séparés, cache 1205. Quilles décoratives (5 fixe, pas encore calcul dernier lancer), aucun son. Anti-Base64 nouveaux fichiers OK ; syntaxe/CI/mobile/offline/non-régression à vérifier. Reprise : vérifier Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1205.
