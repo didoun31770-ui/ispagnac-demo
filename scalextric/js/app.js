@@ -131,10 +131,10 @@ export async function mount(host,opt={}){
   $('#sync').textContent='Enregistrement…'
   queue=queue.then(()=>store.save(snapshot)).then(()=>{if(!signal.aborted)$('#sync').textContent=opt.storage?'Enregistré':'Sur cet appareil'}).catch(e=>{if(!signal.aborted){$('#sync').textContent='Échec de sauvegarde';toast(e.message)}})
  }
- root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css?v=133')}"><div class="shell${opt.integrated?' integrated':''}">
- <header><div class="bar">${opt.onExit?btn('exit','‹ Retour'):''}<div class="brand"><i></i>Scalextric <small title="Atelier v1.0.2">1:32</small></div>
- <small id="sync">${editable?(opt.storage?'Connecté':'Sur cet appareil'):'Consultation'}</small>${editable?btn('backup','Sauvegardes','backup'):''}</div>
- <nav>${[0,3,1,2].map(i=>!family||i===1?btn('tab'+i,tabs[i]):'').join('')}</nav></header>
+ root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css?v=135')}"><div class="shell${opt.integrated?' integrated':''}">
+ <header><div class="bar">${opt.onExit?btn('exit',opt.integrated?'‹':'‹ Retour','exit','aria-label="Retour aux jeux"'):''}<div class="brand"><i></i>Scalextric <small title="Atelier v1.0.2">1:32</small></div>
+ <small id="sync">${editable?(opt.storage?'Connecté':'Sur cet appareil'):'Consultation'}</small>${editable?btn('backup',opt.integrated?'⇩':'Sauvegardes','backup','aria-label="Sauvegardes"'):''}</div>
+ <nav>${[0,3,1,2].map(i=>!family||i===1?btn('tab'+i,opt.integrated?`<span class="tab-icon tab-icon-${i}" aria-hidden="true"></span><span>${tabs[i]}</span>`:tabs[i]):'').join('')}</nav></header>
  <main></main><dialog><div class="dialogBody"></div></dialog><div class="toast" role="status" hidden></div></div>`
  function theme(values){for(const k of ['main','accent','ink','muted','bg','surface','border','soft','on-main'])if(values?.[k])$('.shell').style.setProperty('--'+k,values[k])}
  theme(opt.palette)
@@ -191,9 +191,9 @@ export async function mount(host,opt={}){
   }
   const input=(k,l,t='text')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(filter[k])}"></label>`
   main.innerHTML=`<section class="summary"><h1>${tab===1?'Mes envies':tab===3?'Ma collection':'Catalogue'}</h1><span id="stats"></span></section>
-  ${tab?'':`<div class="row chips">${[['','Toutes'],['owned','✓ Possédées'],['wanted','◎ Recherchées'],['fav','♥ Favoris']].map(([k,l])=>btn('state:'+k,l,(filter.state||'')===k?'primary':'')).join('')}</div>`}
-  <section class="tools"><div class="row"><input aria-label="Rechercher" type="search" name="q" placeholder="Modèle ou référence…" value="${esc(filter.q)}">${btn('filters','Filtres'+(Object.keys(filter).some(k=>!['q','sort','state'].includes(k)&&filter[k])?' •':''))}${btn('reset','Effacer')}</div>
-  <div id="filters" ${opened?'':'hidden'}><div class="fields"><label>Visuels<select name="media">${options([['','Tous'],['direct','Lien image direct'],['photo','Photographie liée'],['art','Illustration du guide'],['page','Planche de catalogue'],['source','Fiche source seule'],['local','Photo locale'],['check','À vérifier'],['none','Sans lien visuel']],filter.media)}</select></label>${input('ref','Référence')+select('brand','Constructeur')+select('year','Année')+select('decade','Décennie')+input('min','De','number')+input('max','À','number')}</div>
+  ${tab||opt.integrated?'':`<div class="row chips">${[['','Toutes'],['owned','✓ Possédées'],['wanted','◎ Recherchées'],['fav','♥ Favoris']].map(([k,l])=>btn('state:'+k,l,(filter.state||'')===k?'primary':'')).join('')}</div>`}
+  <section class="tools"><div class="row"><input aria-label="Rechercher" type="search" name="q" placeholder="Modèle ou référence…" value="${esc(filter.q)}">${btn('filters','Filtres'+(Object.keys(filter).some(k=>!['q','sort','state'].includes(k)&&filter[k])?' •':''))}${opt.integrated?(tab===0?btn('state:'+((filter.state||'')==='fav'?'':'fav'),'♥',(filter.state||'')==='fav'?'primary':'','aria-label="Favoris"'):''):btn('reset','Effacer')}</div>
+  <div id="filters" ${opened?'':'hidden'}>${opt.integrated?btn('reset','Effacer les filtres'):''}<div class="fields"><label>Visuels<select name="media">${options([['','Tous'],['direct','Lien image direct'],['photo','Photographie liée'],['art','Illustration du guide'],['page','Planche de catalogue'],['source','Fiche source seule'],['local','Photo locale'],['check','À vérifier'],['none','Sans lien visuel']],filter.media)}</select></label>${input('ref','Référence')+select('brand','Constructeur')+select('year','Année')+select('decade','Décennie')+input('min','De','number')+input('max','À','number')}</div>
   <details><summary>Autres critères</summary><div class="fields">${select('cat','Catégorie indicative')+select('technology','Technologie',[['Analogique','Analogique'],['Numérique','Numérique'],['Analogique, pré-équipée pour conversion numérique','Pré-équipée pour conversion'],['DPR','Digital Plug Ready']])+select('color','Couleur')+select('series','Gamme')+select('mechanical','Piste · mécanique')+select('electric','Piste · électrique')}</div>
   <p>Catégorie suggérée par le libellé. Compatibilités et DPR non précisés dans cette édition.</p></details></div></section>
   <div class="row sort"><b id="count"></b>${configurable?btn('online','Photos'+(grants.size?' •':''),'','aria-label="Photos en ligne"'):''}<select name="sort" aria-label="Trier">${options([['','Photos d’abord'],['year','Année ↑'],['recent','Année ↓'],['brand','Constructeur'],['model','Modèle'],['ref','Référence']],filter.sort)}</select>${btn('view',list?'▦ Mosaïque':'☰ Liste')}</div>
