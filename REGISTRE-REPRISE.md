@@ -1464,3 +1464,7 @@ Bibliothèque rails intégrée en page liste, recherche collante, miniatures exi
 
 ### RAILS-171 — V1.10.171
 Statut : développé, validation smartphone en attente. Maquette utilisateur validée : filtres génération Classic/Sport/Digital, catégorie, rayon, angle, compatibilités ; tri référence/catégorie/génération ; fiches harmonisées, visuels existants agrandis et sources repliables. Pas de dessin coté inventé, ni stock. Concepteur inchangé. Contrôle anti-Base64 fichiers modifiés. Repli 241b3b2df96bb75d17ccda348f18aec1d9d64ab2. Reprise : lire registres, vérifier main, tester ?v=1271 et filtres sur données réelles, retour Android, sticky et concepteur. Partage touristique et externalisation SVG Souvenirs en attente.
+
+
+### JEUX-172 — V1.10.172
+Priorité normale ; développé, validation smartphone en attente. Titre Nos jeux cliquable avec chevron pour Mölkky, pétanque, Sudoku ; réutilisation de backToGames et historique existant. Sélecteur et Scalextric inchangés. Aucun reset ajouté ; comportement existant lors du changement de jeu conservé. CSS dédié, contrôle anti-Base64 fichiers modifiés. Repli e170b7a0fd225f653023cbbfcb80f784acc536d7. Reprise : lire registres, vérifier main, tester ?v=1272, titre et retour Android pour les trois jeux, conservation de partie lors du retour au même jeu. Partage touristique et externalisation SVG Souvenirs en attente.
