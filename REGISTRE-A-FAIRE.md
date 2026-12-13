@@ -1041,3 +1041,7 @@ Paramètres repliables, placement au toucher de droites et courbes génériques 
 
 ### SCALEX-005 — P1 — Bibliothèque multicircuit — À FAIRE
 Exigence utilisateur : enregistrer les circuits générés et les retrouver individuellement. Prévoir création, ouverture, modification, renommage, duplication, suppression avec confirmation, sauvegarde des dimensions, rails, positions, orientations et paramètres. Migration sans perte de la sauvegarde locale V1.10.92. Export/import JSON pour sauvegarde indépendante ; synchronisation Firebase à étudier, non validée. Aucun développement multicircuit effectué à cette étape.
+
+
+### SCALEX-005 — V1.10.93 — implémenté, validation attendue
+Bibliothèque locale, création, ouverture, renommage, duplication, suppression confirmée, export/import JSON, sauvegarde automatique des modifications et migration de la clé historique conservée. Pas de Firebase ni aperçu miniature pour le moment. Anti-Base64 statique réussi; tests syntaxe, navigateur, migration et CI à confirmer. Reprise : lire registres, vérifier Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1193 puis raccordement magnétique et bibliothèque Work.
