@@ -318,5 +318,93 @@
     "source": "https://www.google.com/maps/search/?api=1&query=Les%20Pros%20du%20Ramonage&query_place_id=ChIJfRk6Hg8EsxIRCHpV6LgpGSM",
     "public": true,
     "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-valery",
+    "name": "Philippe Valéry",
+    "category": "Maison et entretien",
+    "phone": "06 78 16 00 20",
+    "address": "48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=Philippe+Valery+Ispagnac&query_place_id=ChIJRTJd-0N2sxIRjqdool80YBU",
+    "notes": "Taille, élagage, débroussaillage.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-amatuzzi",
+    "name": "Pierre Amatuzzi",
+    "category": "Maison et entretien",
+    "phone": "04 66 44 22 21",
+    "address": "Route de Salenson, 48320 Ispagnac",
+    "source": "https://entreprisepaysagiste.com/departement/lozere-48/",
+    "notes": "Paysagiste.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-nr-cloture",
+    "name": "NR Clôture espaces verts",
+    "category": "Maison et entretien",
+    "phone": "07 88 25 55 84",
+    "address": "",
+    "source": "https://fpi-occitanie.fr/jardiniers-paysagistes/lozere/florac-trois-rivieres/",
+    "notes": "Secteur Florac/Mende : tonte, haies, clôtures.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-larguier",
+    "name": "Stéphane Larguier",
+    "category": "Maison et entretien",
+    "phone": "04 66 45 25 41",
+    "address": "Lotissement Lou Castagnet, 48400 La Salle-Prunet",
+    "source": "https://annuaire-paysagistes-france.fr/paysagiste/quezac/",
+    "notes": "Paysagiste.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-bonicel",
+    "name": "Bonicel élagage Lozère",
+    "category": "Maison et entretien",
+    "phone": "06 48 31 45 60",
+    "address": "48400 Bédouès-Cocurès",
+    "source": "https://fpi-occitanie.fr/jardiniers-paysagistes/lozere/florac-trois-rivieres/",
+    "notes": "Élagage et entretien paysager.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-herisson",
+    "name": "Le Jardin du Hérisson",
+    "category": "Maison et entretien",
+    "phone": "07 73 19 99 67",
+    "address": "Le Village, 48400 Vebron",
+    "source": "https://annuaire-paysagistes-france.fr/paysagiste/quezac/",
+    "notes": "Paysagiste.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-hermabessiere",
+    "name": "Hermabessière Paysage",
+    "category": "Maison et entretien",
+    "phone": "04 66 65 29 29",
+    "address": "1 rue de la Tendelle, 48000 Mende",
+    "source": "https://www.pagesjaunes.fr/pros/01524562",
+    "notes": "Entretien et aménagement ; secteur Florac.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-lucas-jardinier",
+    "name": "Lucas — Cmonjardinier",
+    "category": "Maison et entretien",
+    "phone": "09 77 21 52 18",
+    "address": "Rue Mgr de Ligonnès, 48000 Mende",
+    "source": "https://entreprisepaysagiste.com/departement/lozere-48/",
+    "notes": "Entretien courant et tonte ; déplacement à confirmer.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
   }
 ]

@@ -1528,3 +1528,7 @@ js/contacts-next.js contient le raccordement au moteur public, non chargé par i
 
 ### CONTACTS-181 — collecte close
 Six artisans supplémentaires confirmés dans annuaire cartographique, 32 fiches au total, 9 artisans. Trois candidats précédents non reconfirmés écartés. Identifiants uniques et anti-Base64 contrôlés. Publication Firebase et activation restent à faire.
+
+
+### CONTACTS-181 — espaces verts
+Huit fiches supplémentaires issues des annuaires consultés le 13/12/2026, 40 fiches au total, 12 Maison et entretien. Coordonnées publiées, disponibilité et zone d’intervention à confirmer par téléphone. Catalogue préparatoire uniquement ; activation et règles Firebase à faire.
