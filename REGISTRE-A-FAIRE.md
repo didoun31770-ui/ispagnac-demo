@@ -1416,3 +1416,7 @@ Priorité haute ; maquette WebGL et interactions validées par utilisateur. Int�
 
 ### SOUVENIRS-168 — V1.10.168
 Priorité normale ; refonte ergonomique validée : suppression du titre redondant, slogan discret, onglets symétriques avec pictogrammes SVG, création album compacte, état vide. Fonctions et données existantes conservées, CSS dédié palette active. Contrôle statique anti-Base64 et références ; tests navigateur et publication à confirmer. Repli 75a4f677e7b4187d33dad9fa1a8ab5c99579ad96. Reprise : lire les deux registres, vérifier main, tester les onglets, création et albums existants via ?v=1268. Partage touristique toujours à faire.
+
+
+### SCALEXTRIC-169 — V1.10.169
+Priorité normale : sous-menu et bloc recherche/filtres/tri/compteur collants dans catalogue intégré, liste et mosaïque, collection et envies. CSS limité au catalogue intégré ; moteur, données, splash et éditeur inchangés. Versions iframe et ressources 144. Contrôle statique anti-Base64 et chemins ; test scroll Android et publication à confirmer. Repli 53a5995ef70757835304312e3fe7f0d100fa2fd4. Reprise : lire registres, vérifier main, tester ?v=1269, défilement, filtres, fiches, retour et circuits. Partage touristique et externalisation SVG Souvenirs restent à faire.
