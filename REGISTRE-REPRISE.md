@@ -975,3 +975,7 @@ Capture utilisateur V1.10.72 : lieu familial Le petit pont, favori comptabilisé
 
 ### EXP-019 — Priorité normale — Proposition à valider
 Retour utilisateur : chantier calendrier arrondis/prénom/couleurs annoncé bon, tri et barre compacte explicitement validés. Demande suppression seconde ligne membres/trophée dans coins de paradis. Proposition : pictogramme membres ouvrant sélection, trophée monochrome ouvrant choix désactivé/Top 5/10/20/Tous, états actifs selon thème, intégration ligne filtres existante, catégorie textuelle si largeur suffisante sinon pictogramme, zones tactiles accessibles, critères actifs lisibles. Aucun changement applicatif. EXP-018 bouton cœur familial reste à vérifier explicitement. Validation globale non acquise.
+
+
+### EXP-019 — V1.10.74 — intégré, validation attendue
+Utilisateur valide pictogramme catégories formes géométriques. Trois SVG séparés catégories/membres/trophée, boutons membres et trophée intégrés quick-search, dialogues choix membre et Top 5/10/20/Tous/désactivé, états actifs et libellés accessibles, catégorie pictogramme dans Explorer uniquement, Agenda conservé. Commit 1ad80b5, CSS c1f53ec, cache iframe 1017 CSS 7 portail 1174. Anti-Base64 fichiers applicatifs modifiés réussi. Limites : rendu smartphone, contrastes thèmes, zones tactiles, ordre exact boutons, syntaxe complète et non-régression/déploiement non vérifiés. https://didoun31770-ui.github.io/ispagnac-demo/?v=1174
