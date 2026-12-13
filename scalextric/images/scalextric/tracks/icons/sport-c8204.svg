@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12.000000 -118.164573 225.291485 208.164573" role="img">
+  <title>Courbe R3 22,5°</title>
+  <path d="M 0.000000 78.000000 L 0.000000 -78.000000 A 370 370 0 0 0 141.592870 -106.164573 L 201.291485 37.960634 A 526 526 0 0 1 0.000000 78.000000 Z" fill="currentColor" fill-opacity="0.13" stroke="currentColor" stroke-width="4"/>
+  <path d="M 0.000000 -39.000000 A 409.0 409.0 0 0 0 156.517524 -70.133271" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="5"/>
+  <path d="M 0.000000 39.000000 A 487.0 487.0 0 0 0 186.366832 1.929332" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="5"/>
+</svg>

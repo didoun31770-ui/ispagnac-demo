@@ -1,0 +1,57 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Contrôle des liens principaux</title>
+<h1>Contrôle des liens principaux</h1>
+<p>Test réseau sur les images directes du catalogue, deux chargements simultanés au maximum par domaine. Aucun cliché ajouté à la collection. À réserver aux contrôles ponctuels sur des sources accessibles. Les serveurs reçoivent l’adresse IP.</p>
+<button id="go">Vérifier les liens</button> <button id="stop">Arrêter</button>
+<pre></pre>
+<script type="module">
+import {media} from '../js/media.js'
+const cars=await (await fetch('../data/scalextric-catalogue.json')).json()
+const outs=document.querySelector('pre'),groups=new Map(),ok=new Set(),seen=new Set()
+let stopped=false
+for(const c of cars)for(const m of media(c).slice(0,1)){
+ if(!m.imageUrl)continue
+ if(!groups.has(m.host))groups.set(m.host,new Set())
+ groups.get(m.host).add(m.imageUrl)
+}
+document.querySelector('#stop').onclick=()=>stopped=true
+document.querySelector('#go').onclick=async e=>{
+ e.target.disabled=true
+ const errors=[]
+ const recalled=JSON.parse(sessionStorage.getItem('atelier.audit.101')||'{}')
+ const stats={}
+ await Promise.all([...groups].map(async ([name,urls])=>{
+ const row=document.createElement('p');outs.append(row)
+ let read=0,passed=0,failures=0
+ const it=urls.values()
+ async function walk(){
+ for(const url of it){
+ if(stopped||failures>=3)break
+ const result=recalled[url]??await new Promise(resolve=>{
+ const img=new Image()
+ img.referrerPolicy='no-referrer'
+ const tid=setTimeout(()=>resolve(false),9000)
+ img.onload=()=>{clearTimeout(tid);resolve(img.naturalWidth>30&&img.naturalHeight>30)}
+ img.onerror=()=>{clearTimeout(tid);resolve(false)}
+ img.src=url
+ })
+ read++;seen.add(url)
+ const cached=Object.hasOwn(recalled,url)
+ recalled[url]=result
+ if(!cached)sessionStorage.setItem('atelier.audit.101',JSON.stringify(recalled))
+ if(result){ok.add(url);passed++;failures=0}else {failures++;errors.push(url)}
+ row.textContent=name+' · '+read+'/'+urls.size+' testés · '+passed+' chargés'
+ if(!cached)await new Promise(resolve=>setTimeout(resolve,420))
+ }
+ }
+ await Promise.all([walk(),walk()])
+ stats[name]=[read,passed]
+ }))
+ for(const [label,pred] of [['Tous',m=>true],['Hors planches',m=>m.kind!=='catalogue']]){
+ const hits=cars.filter(c=>media(c).some(m=>pred(m)&&ok.has(m.imageUrl)))
+ outs.append(label+' · '+hits.length+' fiches · '+new Set(hits.map(c=>c.ref)).size+' références\n')
+ }
+ outs.append(errors.join('\n')+'\n')
+ sessionStorage.removeItem('atelier.audit.101')
+ outs.append('Fin · '+seen.size+' contrôlés · '+ok.size+' chargés')
+}
+</script></html>

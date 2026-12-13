@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12.000000 -153.176915 287.043723 242.964415" role="img">
+  <title>Courbe standard 45° — tracé indicatif</title>
+  <path d="M 0.000000 77.787500 L 0.000000 -77.787500 A 216.425 216.425 0 0 0 153.035585 -141.176915 L 263.043723 -31.168777 A 372 372 0 0 1 0.000000 77.787500 Z" fill="currentColor" fill-opacity="0.13" stroke="currentColor" stroke-width="4"/>
+  <path d="M 0.000000 -39.000000 A 255.21249999999998 255.21249999999998 0 0 0 180.462489 -113.750011" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="5"/>
+  <path d="M 0.000000 39.000000 A 333.2125 333.2125 0 0 0 235.616818 -58.595682" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="5"/>
+</svg>

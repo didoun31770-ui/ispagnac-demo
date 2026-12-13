@@ -1,0 +1,32 @@
+// Exemple à tester dans l’émulateur puis à fusionner avec les règles en vigueur.
+// Les documents slotAccess sont administrés hors client par le propriétaire du projet.
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function active() {
+   return request.auth != null && request.auth.token.email_verified == true &&
+    get(/databases/$(database)/documents/members/$(request.auth.uid)).data.active == true;
+  }
+  function owner(uid) { return active() && request.auth.uid == uid; }
+  function role(uid) {
+   return get(/databases/$(database)/documents/slotAccess/$(uid)/people/$(request.auth.uid)).data.role;
+  }
+  match /slotAccess/{uid}/people/{viewer} {
+   allow get: if active() && viewer == request.auth.uid;
+   allow list, write: if false;
+  }
+  match /slotOwners/{uid}/privateCars/{id} {
+   allow read, write: if owner(uid);
+  }
+  match /slotOwners/{uid}/plans/{id} {
+   allow read, write: if owner(uid);
+  }
+  match /slotOwners/{uid}/wanted/{id} {
+   function edit() { return owner(uid) || (active() && role(uid) == 'delegate'); }
+   allow read: if owner(uid) || (active() && role(uid) in ['read','delegate']);
+   allow create, update: if edit() && request.resource.data.keys().hasOnly(['wanted'])
+    && request.resource.data.wanted == true;
+   allow delete: if edit();
+  }
+ }
+}

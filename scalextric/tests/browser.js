@@ -1,0 +1,101 @@
+import {mount} from '../js/app.js'
+import {localStore,keys} from '../js/storage.js'
+const host=document.querySelector('#fixture'),log=document.querySelector('#log')
+const say=s=>{log.textContent+='\n'+s}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+const uid='tests-'+crypto.randomUUID(),opts={user:{uid},permissions:{write:true},palette:{main:'#143823'}}
+const $=q=>host.shadowRoot.querySelector(q),click=id=>{const el=$('[data-do="'+id+'"]');if(!el||el.disabled)throw Error('Absent '+id);el.click()}
+const input=(q,v)=>{const e=$(q);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}
+const ok=(v,s)=>{if(!v)throw Error(s);say('OK '+s)}
+const file=(q,data)=>{const dt=new DataTransfer();dt.items.add(new File([JSON.stringify(data)],'test.json'));$(q).files=dt.files;$(q).dispatchEvent(new Event('change'))}
+try{
+ let app=await mount(host,opts)
+ await sleep(350)
+ ok(host.shadowRoot.querySelectorAll('article').length===36,'36 fiches sur 1765')
+ ok(getComputedStyle($('#results button')).color!=='rgb(128, 0, 128)'&&getComputedStyle($('.shell')).getPropertyValue('--main')==='#143823','Isolation et thème')
+ input('[name=q]','Ferrari 375');ok($('.car').textContent.includes('Ferrari'),'Recherche')
+ click('view');ok($('.list'),'Liste')
+ $('.car').click();ok($('dialog').open,'Détail')
+ for(const k of ['owned','wanted','fav'])click('flag:c52-catalogue:'+k)
+ ok(host.shadowRoot.querySelectorAll('#toggles [aria-pressed=true]').length===3,'Trois indicateurs')
+ input('[name=notes]','Essai')
+ app.back();click('tab1');ok($('#count').textContent==='1 fiche','Mes recherches')
+ await app.unmount();app=await mount(host,opts);click('tab1')
+ ok($('#count').textContent==='1 fiche','Persistance IndexedDB après remontage')
+ click('flag:c52-catalogue:wanted');ok($('#count').textContent==='0 fiches','Retrait')
+ app.back();click('tab2');click('new');click('apply');click('open:0')
+ for(let j=0;j<8;j++)click('add:sport-c8206')
+ const info=()=>$('#metrics').textContent
+ ok(info().includes('Fermé'),'Cercle')
+ click('turn');ok(info().includes('Non fermé'),'Rotation')
+ click('undo');ok(info().includes('Fermé'),'Annulation')
+ click('redo');ok(info().includes('Non fermé'),'Rétablissement')
+ click('undo');click('settings');input('#w','30');click('apply')
+ ok(info().includes('hors plateau')&&info().includes('8 rails'),'Plateau réduit')
+ click('undo');app.back();click('copy:0')
+ ok(host.shadowRoot.querySelectorAll('.plan').length===2,'Duplication')
+ click('docs');ok(host.shadowRoot.querySelectorAll('#docs details').length===216,'Fiches rails');app.back()
+ const widths=[360,768,1280]
+ async function checkLayout(){
+ for(const w of widths){host.style.width=w+'px';await sleep(40);ok($('.shell').scrollWidth<=w+1,'Largeur '+w)}
+ host.style.width=''
+ }
+ await checkLayout()
+ await app.unmount()
+ const store=await localStore(uid),v=await store.load();store.close()
+ ok(v.boards.length===2&&v.cars['c52-catalogue'].notes==='Essai','Circuits et notes sauvegardés')
+ app=await mount(host,opts)
+ click('tab2')
+ file('#import',{format:'scalextric-circuit-v1',board:v.boards[0]});await sleep(150)
+ ok(host.shadowRoot.querySelectorAll('.plan').length===3,'Import JSON')
+ const saved=[],original=HTMLAnchorElement.prototype.click
+ HTMLAnchorElement.prototype.click=function(){saved.push(fetch(this.href).then(r=>r.text()))}
+ click('open:0');click('outputs');click('svg');click('csv');click('json');app.back();app.back()
+ click('backup');click('export');await sleep(100)
+ const [svg,csv,json,all]=await Promise.all(saved)
+ ok(!new DOMParser().parseFromString(svg,'image/svg+xml').querySelector('parsererror')&&csv.includes('C8206;8')&&JSON.parse(json).board.pieces.length===8&&JSON.parse(all).boards.length===3,'Exports SVG, CSV, circuit et sauvegarde')
+ file('#restore',v);await sleep(150);click('yes')
+ ok(host.shadowRoot.querySelectorAll('.plan').length===2,'Restauration JSON')
+ HTMLAnchorElement.prototype.click=original;app.back();await checkLayout()
+ input('[name=media]','direct')
+ ok($('#count').textContent.replace(/\s/g,'')==='1396fiches','Filtre des liens directs')
+ input('[name=q]','C2004')
+ const anchor=$('.visualLink')
+ ok(anchor.href.includes('slot32.de/media/')&&anchor.target==='_blank'&&anchor.rel.includes('noreferrer'),'Accès direct Slot32')
+ ok($('.car img').src.endsWith('auto.svg'),'Protection par défaut du domaine')
+ $('.car').click()
+ ok($('.sourceLink a').href===anchor.href,'Même URL dans le détail')
+ app.back()
+ input('[name=q]','C3021W')
+ const local=$('.car img')
+ local.src='./absent.webp'
+ await sleep(350)
+ ok(local.src.startsWith('https://upload.wikimedia.org/'),'Repli distant Commons')
+ input('[name=q]','C2004')
+ const photo=$('.car img');photo.src='./absent.webp';await sleep(450)
+ ok(photo.src.endsWith('auto.svg'),'Image absente')
+ await app.unmount()
+ ok(!host.shadowRoot.childElementCount,'Démontage')
+ app=await mount(host,{...opts,permissions:{wantedOnly:true}})
+ ok(!$('[data-do="tab2"]')&&!$('[data-do="backup"]'),'Lecture limitée')
+ await app.unmount()
+ app=await mount(host,{...opts,standalone:true})
+ input('[name=q]','C2004')
+ const remote=$('.car img')
+ ok(remote.src.includes('slot32.de/media/')&&remote.referrerPolicy==='no-referrer','Vignette distante automatique')
+ await remote.decode()
+ ok(remote.naturalWidth===175,'Image C2004 décodée')
+ input('[name=q]','C2080')
+ ok($('.car img').src.endsWith('auto.svg'),'Exclusion de la référence discordante')
+ click('online')
+ ok(host.shadowRoot.querySelectorAll('.domain input:checked').length===3,'Trois sources actives')
+ click('disablePhotos')
+ await sleep(350)
+ await app.unmount()
+ app=await mount(host,{...opts,standalone:true})
+ input('[name=q]','C2004')
+ ok($('.car img').src.endsWith('auto.svg'),'Désactivation mémorisée')
+ localStorage.removeItem('scalextric.apercus.v2.'+uid)
+ await app.unmount()
+ say('FIN · tests terminés')
+}catch(e){say('ÉCHEC '+e.stack)}

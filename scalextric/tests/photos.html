@@ -1,0 +1,33 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Disponibilité des visuels</title>
+<h1>Essai de chargement externe</h1>
+<p>Teste trois URL par source sans les afficher ni les enregistrer dans la collection. Le site distant reçoit votre adresse IP.</p>
+<button>Lancer le test</button><pre></pre>
+<script type="module">
+const out=document.querySelector('pre')
+const cars=await (await fetch('../data/scalextric-catalogue.json')).json()
+const groups=new Map()
+for(const c of cars)for(const m of c.images)if(m.imageUrl){
+ const k=new URL(m.imageUrl).hostname
+ if(!groups.has(k))groups.set(k,new Map())
+ groups.get(k).set(m.imageUrl,c.ref)
+}
+document.querySelector('button').onclick=async e=>{
+ e.target.disabled=true
+ await Promise.all([...groups].map(async ([name,map])=>{
+ const a=[...map]
+ for(const i of [0,Math.floor(a.length/2),a.length-1]){
+ const [url,ref]=a[i]
+ const result=await new Promise(resolve=>{
+ const img=new Image()
+ img.referrerPolicy='no-referrer'
+ const tid=setTimeout(()=>resolve('délai'),8000)
+ img.onload=()=>{clearTimeout(tid);resolve(img.naturalWidth+' × '+img.naturalHeight)}
+ img.onerror=()=>{clearTimeout(tid);resolve('échec')}
+ img.src=url
+ })
+ out.textContent+=name+' '+ref+' '+result+'\n'
+ }
+ }))
+ out.textContent+='Terminé'
+}
+</script></html>
