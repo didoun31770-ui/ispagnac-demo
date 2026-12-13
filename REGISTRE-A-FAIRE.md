@@ -1528,3 +1528,7 @@ Demande Sylvain : supprimer la rubrique des réglages. Tuile, écran de simulati
 
 ### V1.10.187 — Guide de la maison
 Suppression recherche, navigation sur données déjà chargées pour le même UID, protection de pushState, actualisation serveur conservée pour écritures et bouton Actualiser. Cause exacte du clic non reproduite ; hypothèses historique/rechargement. Contrôle statique anti-Base64 et références ; tests navigateur, Firebase, Android et Pages à confirmer. Repli 3bd932e95a7ba8c03c2e47e94fb41bafdb651c70. Audit poids et nettoyage tourisme reportés ; conserver V186 fonctionnelle. Reprise : lire registres, vérifier main/Pages, tester ouverture, retour, cases et édition.
+
+
+### V1.10.188 — Accès direct au guide
+Tuile Vie de la maison vers Gestion (liste des procédures), ancien accès et historique redirigés. Écran intermédiaire non affiché ; texte historique du cerisier conservé dans houseGuide non appelé, emplacement futur à arbitrer. V187 conservée, Firebase inchangé. Contrôle statique références et anti-Base64 ; tests navigateur, Android et Pages à confirmer. Repli fd90fb81138ad974f71e36ed9af6d25c4a39932c.
