@@ -951,3 +951,7 @@ Six tris Mosaïque/Liste, pictogramme SVG séparé dans quick-search, choix loca
 
 ### CAL-INT-016 — V1.10.70 — intégré, validation attendue
 Capture V1.10.67 : prénom trop bas, angles trop peu arrondis, légende incohérente. Rayon SVG 10→25 unités borné par demi-segment, prénom remonté 12→24% max borné par demi-hauteur, souhait fond 35% et contour pointillé couleur membre, légende couleur membre connecté. Aucun changement métier/Firebase. Commits b201e65 et 766426b. Contrôle anti-Base64 JS/index réussi, tests visuels et chevauchements, intégrité globale et déploiement non vérifiés. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1170
+
+
+### CAL-INT-017 — V1.10.71 — convention impérative réaffirmée
+Utilisateur rappelle UX-FAM-013 : gris #d4d4d4 confirmé, ambre #f2d59b souhaité contour #9b7028 pointillé, libre neutre, prénom identifie occupant. Aucune couleur personnelle dans calendrier, même avec nombreux membres. Cette décision prévaut sur CAL-INT-016 et toute mention contradictoire CAL-INT-012. Arrondis et prénom remonté conservés. Commits c4979a0/7d19e98. Anti-Base64 fichiers modifiés réussi. Aucun changement Firebase. Validation visuelle, chevauchements, intégrité globale et déploiement à vérifier. https://didoun31770-ui.github.io/ispagnac-demo/?v=1171
