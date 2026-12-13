@@ -1104,3 +1104,6 @@ Décision utilisateur : checklist d’usage strictement personnel, aucune remont
 
 
 ENTRETIEN-002 : droits édition tous membres validés. Bloc additif firebase-checklists-addition.rules préparé, collections familyChecklistGroups et familyChecklistItems, champs stricts sans état des coches. Publication manuelle nécessaire, compilation et tests non effectués. Suppression rubrique et lignes à traiter en lot côté client, gérer éventuels orphelins concurrents. Aucun changement portail. Reprise : publier bloc sans écraser règles existantes, puis moteur édition et migration identifiants stables.
+
+
+ENTRETIEN-002 — complément utilisateur : réorganisation des consignes par flèches haut/bas en mode édition, numérotation dynamique, ordre partagé Firestore via champ order déjà prévu. Échange des positions atomique (transaction), identifiants immuables et coches locales conservées. Prévoir également réorganisation des rubriques. À développer et tester sur smartphone et deux comptes ; aucune modification applicative ni règle supplémentaire nécessaire à ce stade.
