@@ -1045,3 +1045,7 @@ Sudoku compact : niveaux sur une ligne, clavier 5×2 (effacement ⌫ accessible)
 
 ### SOUV-001 — V1.10.86 — intégré, validation smartphone attendue
 Souvenirs : marges réduites, trois onglets sur une ligne, champs texte compacts, boutons 44px minimum, formulaire album compact. Historique défilable, données et fonctions inchangées. Cache versionné. Anti-Base64 fichiers modifiés réussi. Commits 573d3dc/c7e29b8/d15cf3d/7c2e952. Tests syntaxe, Actions, rendu sans scroll des commandes et non-régression à vérifier. Reprise : lire registres, vérifier dépôt et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1186.
+
+
+### JEUX-007 — V1.10.87 — intégré, validation attendue
+Suppression bouton retour redondant dans les quatre jeux; historique Android et navigation basse conservés. Pétanque/Mölkky : scores et espacements adaptatifs, touches minimum 44px, règles dépliables. Anti-Base64 fichiers modifiés réussi. Commits 128c0f9/3830ddc/1324af4/2f0fe8c. Vérifier retour Android, navigation basse, absence de scroll règles fermées, accessibilité et non-régression. V1.10.86 observée sur smartphone. Reprise : lire registres, vérifier Actions et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1187.
