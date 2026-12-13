@@ -1019,3 +1019,7 @@ Sur demande utilisateur, suppression du bloc quiz dans drawGame et du SVG game-q
 
 ### JEUX-003 — V1.10.81 — Retour Android
 Anomalie utilisateur : retour depuis un jeu saute le menu. Entrée historique dédiée ispagnacGame lors de l'ouverture, restauration menu/jeu par popstate, bouton écran utilise history.back. Cinq moteurs conservés. Quiz déjà supprimé V1.10.80, absence dans app.js reconfirmée. Commits d1c87b9/0208aa6. Syntaxe JS et anti-Base64 fichiers modifiés réussis. Tests Android réel, navigation avant/arrière, intégrité globale et déploiement à vérifier. https://didoun31770-ui.github.io/ispagnac-demo/?v=1181
+
+
+### JEUX-004 — V1.10.82 — intégré, validation attendue — priorité haute
+Suppression définitive Mots mêlés (menu, état, moteur, SVG), grille 2×2, quatre pictogrammes via masques SVG externes et variable --main de la palette active. Retour Android préservé dans le code. Cache PWA et version actualisés. Commits c45e67c/89b96b1/f96f69d/3055cb9. Contrôle statique absence code mots mêlés, présence quatre SVG et anti-Base64 fichiers modifiés réussi. Tests syntaxe, navigateur, huit thèmes, non-régression globale et déploiement à vérifier. Aucun changement Firebase. Reprise : lire les deux registres, vérifier main/Actions/Pages, tester V1.10.82 sur smartphone avant poursuite. https://didoun31770-ui.github.io/ispagnac-demo/?v=1182
