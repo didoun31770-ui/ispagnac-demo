@@ -1368,3 +1368,7 @@ Réalisé : langue française imposée au moteur Firebase Authentication (auth.l
 
 ### VISUELS-157 — V1.10.157
 Réalisé : miniatures Explorer en liste agrandies (30vw, plafond 130px), Scalextric intégré en liste avec photo sur moitié de fiche, proportions conservées, commandes en bas à droite. Mosaïque et données inchangées. Contrôles statiques et anti-Base64 ; rendu réel Android, hauteur, chevauchements, CI et déploiement à confirmer. Repli c36838444235fad8be23cc2a44438efaf411ede1. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1257 dans Explorer et Atelier.
+
+
+### EXP-158 — V1.10.158
+Priorité haute. Réalisé : suppression hauteur arbitraire 180px et minimum 300px du cadre Explorer ; disposition flex verticale limitée à explorer-page, bandeaux en flux, cadre occupant espace restant, agenda inclus. Aucun changement de données. Contrôle statique et anti-Base64 ; rendu Android, scroll interne, navigation et déploiement à confirmer. Repli 3c411513f0d4a387b7c8854829c2b0942c842e1a. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1258 dans Carte, Liste, Mosaïque et Sorties.
