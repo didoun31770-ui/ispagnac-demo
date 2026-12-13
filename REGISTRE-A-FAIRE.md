@@ -1001,3 +1001,7 @@ Ma collection : fiches personnelles avec photos et saisie manuelle des modèles/
 
 ### JEUX-005 — V1.10.84 — intégré, validation smartphone attendue
 Pétanque/Mölkky : boutons Annuler et Nouvelle partie côte à côte, scores et marges compactés, clavier Mölkky 7+6, touches 44px minimum, styles isolés, règles repliées. Moteurs scores et retour inchangés. Cache actualisé avec catalogue Scalextric. Anti-Base64 fichiers modifiés réussi. Commits 8f77485/af0db1b/72d2561/abd07a5. Tests syntaxe, Actions, rendu sans scroll et non-régression à vérifier. Reprise : lire registres, vérifier dépôt et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1184.
+
+
+### JEUX-006 — V1.10.85 — intégré, validation smartphone attendue
+Sudoku compact : niveaux sur une ligne, clavier 5×2 (effacement ⌫ accessible), grille carrée adaptative à 100dvh, couleurs palette, bouton Vérifier pleine largeur, texte indicatif supprimé. Moteur et retour inchangés. Cache versionné. Anti-Base64 fichiers modifiés réussi. Commits 943e1f0/aa23992/2c90123/8d43595. Tests syntaxe, Actions, rendu sans scroll et non-régression à vérifier. Anomalie version ancienne observée sur téléphone (V1.10.81 puis V1.10.83), déploiement à contrôler avant conclusion cache. Reprise : lire registres, vérifier dépôt et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1185.
