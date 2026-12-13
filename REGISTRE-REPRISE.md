@@ -1170,3 +1170,6 @@ SCALEX-003 V1.10.106 : mini-portail 4 cartes, SVG indépendants, collection filt
 
 
 SCALEX-003 V1.10.107 : colorisation des quatre illustrations par masque luminance SVG inversé et CSS --main, fond --surface, nuances préservées, cache versionné 1207. Contrôles statiques des quatre ressources, chemins/cache et absence encodage dans fichiers concernés effectués. Rendu réel des huit palettes (dont Nuit étoilée), compatibilité Android, CI et non-régression globale restent à valider. Reprise : vérifier https://didoun31770-ui.github.io/ispagnac-demo/?v=1207 et Actions ; ne pas modifier les travaux Work.
+
+
+UI-DIALOG-001 priorité haute — V1.10.108 : remplacement des appels natifs alert/confirm/prompt dans app.js, scalextric.js, family-ideas.js, house-checklist-shared.js par portalNotice/Confirm/Prompt de help.js, adaptation callbacks async. Contrôle statique absence appels natifs non qualifiés et images Base64 dans ces quatre fichiers. Audit autres pages et contrôle automatisé global à faire ; syntaxe, CI, smartphone et annulation/confirmation à tester. Reprise : vérifier https://didoun31770-ui.github.io/ispagnac-demo/?v=1208 et Actions.
