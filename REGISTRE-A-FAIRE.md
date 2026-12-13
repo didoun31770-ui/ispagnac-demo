@@ -1025,3 +1025,7 @@ Ajout ciblé de 16 références documentées 1966–1968, sources Collector Guid
 
 ### SCALEX-002-D — V1.10.90 — structure fiches intégrée, validation attendue
 Mosaïque par défaut, liste alternative, fiches modales avec référence, année documentée, source et emplacement image. Pictogramme externe existant en attente de photos autorisées; aucune photo réelle intégrée. Sélections locales conservées. Photos personnelles, droits des visuels, variantes et Firebase à réaliser. Anti-Base64 fichiers modifiés et présence SVG contrôlés; syntaxe, rendu, liens documentaires et non-régression à tester. Reprise : lire registres, vérifier Actions et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1190.
+
+
+### SCALEX-003 — P1 — À FAIRE — Paramétrage préalable du plateau
+Exigence utilisateur : dimensions du plateau modifiables avant conception et pendant édition. Proposition : rectangle longueur/largeur en cm, défaut 400 × 300 cm, quadrillage 10/25/50 cm, échelle réelle, zoom, conservation des rails lors du redimensionnement, signalement des dépassements sans suppression automatique. Formes en L et obstacles à envisager ultérieurement. Maquette conversationnelle uniquement, aucun code applicatif livré. Reprise : lire les deux registres, vérifier le dépôt, commencer le concepteur par le paramétrage du plateau puis intégrer la bibliothèque géométrique des rails documentés.
