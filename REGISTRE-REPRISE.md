@@ -1133,3 +1133,7 @@ Publication des règles familyIdeas confirmée par Sylvain le 13/12/2026, non v�
 
 ### ENTRETIEN-001 — V1.10.100 — prototype en test
 Refonte Gestion en Entretien & checklists : six rubriques repliables, 22 cases exemples, compteur et réinitialisation par rubrique, stockage local indépendant. Ancien d.tasks préservé mais non affiché. Consignes à valider avec Bruno, aucun emplacement de clé ni secret dans dépôt public. À faire : édition des consignes, données privées Firebase, historique par séjour/auteur, migration si pertinente, tests syntaxe/CI/mobile/intégrité/non-régression. Anti-Base64 fichiers modifiés réussi. Commits 543cb0f/03fc2e7/71ba886/cc7517d/108c8c8. Reprise : lire registres, vérifier main et Actions, tester V1.10.100 puis poursuivre Nos idées et Livre d’or. https://didoun31770-ui.github.io/ispagnac-demo/?v=1200
+
+
+### ENTRETIEN-002 — priorité haute — architecture hybride
+Décision utilisateur : checklist d’usage strictement personnel, aucune remontée des coches, aucun historique collectif ni notification. Référentiel commun souhaité : création/renommage/suppression de rubriques et ajout/modification/suppression/réorganisation des consignes via Firebase privé. Coches et réinitialisation locales uniquement, identifiants stables pour éviter décalage après édition. Remplace la proposition d’historique collaboratif ENTRETIEN-001. Droits d’édition à confirmer (tous membres ou référents), règles serveur à préparer, migration des exemples et tests deux comptes à faire. Aucun code ni règle modifié dans cette étape.
