@@ -1116,3 +1116,6 @@ IDEES-001 V1.10.102 : utilisateur demande suppression des anciennes idées local
 
 
 IDEES-002 — priorité haute, proposition à valider : mini-forum par idée, votes nominatifs favorable/défavorable uniques par UID, modifiables/retirables, compteurs et noms, commentaires plats nominatifs datés, auteur seul modifie/supprime ses commentaires, discussions repliées, statuts à discuter/retenue/réalisée par auteur, réalisées repliées, aucune notification ni majorité automatique. Préparer règles Firebase additives, gestion suppression idée et données associées, tests deux comptes. Aucun code applicatif modifié.
+
+
+IDEES-002 validé utilisateur. Règles candidates firebase-ideas-forum-addition.rules : sous-collections votes/{uid}, comments/{commentId}, statut optionnel sur idée. Suppression par auteur de l'idée des données associées uniquement lors suppression globale (interface), risque orphelins concurrents à traiter, tests règles requis. Attente bloc intégral actuel fourni par utilisateur selon procédure habituelle avant publication et intégration. Portail inchangé.
