@@ -1105,3 +1105,7 @@ Recherche libre normalisée, année exacte, constructeur, filtres complémentair
 
 ### SCALEX-WISH-001 — Liste de souhaits — À FAIRE, priorité haute
 Demande utilisateur : liste de souhaits pour faciliter les cadeaux à Bruno. Proposition : onglet dédié alimenté par Je recherche, distinct des favoris; priorité, variante/couleur, état, boîte, liens de recherche eBay/Leboncoin. Partage Firebase, réservation cadeau confidentielle entre autres membres, invisible à Bruno via règles serveur et documents séparés, prévention doublons; proposition de réservation à valider. Aucun développement effectué. Reprise : lire les deux registres, vérifier dépôt et catalogue, concevoir droits Firebase avant implémentation.
+
+
+### SCALEX-WISH-001 — Rectification de conception utilisateur
+Remplace la proposition Liste de souhaits/cadeaux : onglet sobre « Mes recherches », alimenté par Je recherche, outil personnel de collectionneur consultable par la famille. Supprimer priorité, formulations de sollicitation, cadeaux et réservation cadeau du périmètre actuel. Partage Firebase envisagé, écriture Bruno et lecture membres autorisés ; droits à vérifier. À FAIRE, priorité haute. Aucun code modifié.
