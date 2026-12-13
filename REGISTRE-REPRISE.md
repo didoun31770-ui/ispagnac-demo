@@ -995,3 +995,7 @@ Utilisateur valide option 5 « Duel de voitures » : deux voitures de compétiti
 
 ### V1.10.75 — MAISON-005/006 première intégration
 Nos jeux dans vie de la maison, SVG duel de voitures validé remplace nav-jeux, moteurs existants pétanque/Mölkky/sudoku/mots mêlés/quiz conservés, onglet Scalextric à définir avec Bruno. Guide remplace raccourci entretien et renvoie vers Gestion existante, anecdote cerisier intégrée. Commits c668d5d/7440f47. Syntaxe JS vérifiée par compilation, anti-Base64 JS/index réussi, SVG séparé. Tests navigateur, thème, intégrité globale et déploiement à vérifier. MAISON-004 recettes et MAISON-007 contacts restent à développer avec règles Firestore dédiées ; stockage photos privé à arbitrer. Aucun changement Firebase. https://didoun31770-ui.github.io/ispagnac-demo/?v=1175
+
+
+### V1.10.76 — MAISON-005 agrandissement pictogramme
+Capture utilisateur V1.10.75 confirme affichage accueil mais voitures trop petites. SVG recadré 90×76, voitures rapprochées, trait 3,8, roues élargies, lignes décoratives supprimées ; CSS ciblé Jeux scale 1,35 sans modification dimensions tuiles, cache SVG 1176 et CSS 12. Commits 2f147de/8a951b4/9ac6ee7/0cad8d7. Syntaxe JS et anti-Base64 fichiers modifiés réussis. Rendu smartphone, éventuel chevauchement, thèmes, déploiement et non-régression globale à vérifier. https://didoun31770-ui.github.io/ispagnac-demo/?v=1176
