@@ -1029,3 +1029,7 @@ Mosaïque par défaut, liste alternative, fiches modales avec référence, anné
 
 ### SCALEX-003 — P1 — À FAIRE — Paramétrage préalable du plateau
 Exigence utilisateur : dimensions du plateau modifiables avant conception et pendant édition. Proposition : rectangle longueur/largeur en cm, défaut 400 × 300 cm, quadrillage 10/25/50 cm, échelle réelle, zoom, conservation des rails lors du redimensionnement, signalement des dépassements sans suppression automatique. Formes en L et obstacles à envisager ultérieurement. Maquette conversationnelle uniquement, aucun code applicatif livré. Reprise : lire les deux registres, vérifier le dépôt, commencer le concepteur par le paramétrage du plateau puis intégrer la bibliothèque géométrique des rails documentés.
+
+
+### SCALEX-003 — V1.10.91 — plateau initial intégré, validation attendue
+Dimensions 30–3000 cm, défaut 400×300, quadrillage 10/25/50/100 cm, zoom 50–300 %, nom et sauvegarde locale d'un plateau (clé ispagnac-slot-board-v1). Catalogue inchangé. Rails, collisions, sauvegarde multicircuit et géométrie à intégrer après livraison Work. Contrôle anti-Base64 fichiers modifiés réussi; syntaxe et tests navigateur/CI non exécutés. Reprise : lire registres, vérifier Actions et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1191 puis intégrer bibliothèque de rails.
