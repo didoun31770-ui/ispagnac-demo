@@ -1396,3 +1396,7 @@ Réalisé : miniatures carrées en liste Explorer (DATAtourisme et Nos petits co
 
 ### EXP-155 — V1.10.155
 Réalisé : hébergements décochés par défaut dans Explorer DATAtourisme, préférence locale mémorisée lors des changements explicites, réinitialisation revient au défaut. Catégories mixtes restent visibles via autres groupes actifs. Source familiale, agenda et données mutualisées inchangés. Contrôles statiques et anti-Base64 ; syntaxe, CI, déploiement, tests Android et non-régression à confirmer. Repli 1d872b858a8ffdc5986eb291d29ae6b6f2fedd1a. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1255 puis cocher hébergements et recharger.
+
+
+### COMPTE-156 — V1.10.156
+Réalisé : langue française imposée au moteur Firebase Authentication (auth.languageCode = "fr"), renouvellement des références cache du parcours compte. Aucun changement de compte, UID ou données. Contrôle statique et anti-Base64 des fichiers modifiés. Langue effective des e-mails et pages hébergées, modèles console Firebase, déploiement et tests réels à vérifier. Repli 9ee5ce94373de8620bd54ccd5accd943a7cca153. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1256 puis demander une réinitialisation sans changer le mot de passe.
