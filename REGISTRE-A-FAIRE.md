@@ -1324,3 +1324,7 @@ Interface compacte : titres supprimés, onglets, filtres sur une ligne, tri dire
 
 ### RECETTES-147 — préparation
 Priorité haute, en cours : répertoire images/recettes créé pour import manuel des 150 WebP. Catalogue et application inchangés. À faire : vérifier les fichiers importés, intégrer JSON, contrôler identifiants, liens, crédits, absence de Base64 et non-régression avant V147. Repli : a0d00beb67e19f9d701316da2f301cb617629118.
+
+
+### RECETTES-147 — V1.10.147
+Intégration réalisée : 150 recettes et 150 chemins locaux présents, 150 ID uniques, 40 anciens ID/titres préservés, catégories compatibles, champs essentiels présents, anti-Base64 OK. Cache catalogue renouvelé. 50 photos approximatives signalées en fiche, à remplacer progressivement (priorité normale, ouvert). Firebase, annotations et courses inchangés. Tests navigateur, intégrité binaire, liens externes, CI et validation utilisateur restent à effectuer. Repli avant publication : 905544a8556f5bdc574fc730676638803b4e0ff8. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1247 puis contrôler mosaïque, fiches, portions, courses et annotations.
