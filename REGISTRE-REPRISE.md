@@ -1057,3 +1057,7 @@ Refonte catalogue : onglets Ma collection/Mes circuits (ce dernier réservé au 
 
 ### SCALEX-002-C — V1.10.89 — 37 références, validation attendue
 Ajout ciblé de 16 références documentées 1966–1968, sources Collector Guide par référence, sans copie de photos ni extraction intégrale. Identifiants existants conservés, JSON valide, unicité et anti-Base64 fichiers modifiés contrôlés. Variantes de livrée, années 1970–2020 et droits d'extraction étendue restent à étudier. Tests navigateur et déploiement à confirmer. Reprise : lire registres, vérifier Actions et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1189.
+
+
+### SCALEX-002-D — V1.10.90 — structure fiches intégrée, validation attendue
+Mosaïque par défaut, liste alternative, fiches modales avec référence, année documentée, source et emplacement image. Pictogramme externe existant en attente de photos autorisées; aucune photo réelle intégrée. Sélections locales conservées. Photos personnelles, droits des visuels, variantes et Firebase à réaliser. Anti-Base64 fichiers modifiés et présence SVG contrôlés; syntaxe, rendu, liens documentaires et non-régression à tester. Reprise : lire registres, vérifier Actions et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1190.
