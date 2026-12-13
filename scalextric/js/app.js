@@ -133,7 +133,7 @@ export async function mount(host,opt={}){
   $('#sync').textContent='Enregistrement…'
   queue=queue.then(()=>store.save(snapshot)).then(()=>{if(!signal.aborted)$('#sync').textContent=opt.storage?'Enregistré':'Sur cet appareil'}).catch(e=>{if(!signal.aborted){$('#sync').textContent='Échec de sauvegarde';toast(e.message)}})
  }
- root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css?v=141')}"><div class="shell${opt.integrated?' integrated'+(opt.settings?' settings-only':'') :''}">
+ root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css?v=142')}"><div class="shell${opt.integrated?' integrated'+(opt.settings?' settings-only':'') :''}">
  <header><div class="bar">${opt.onExit?btn('exit',opt.integrated?'‹':'‹ Retour','exit','aria-label="Retour aux jeux"'):''}<div class="brand"><i></i>Scalextric <small title="Atelier v1.0.2">1:32</small></div>
  <small id="sync">${editable?(opt.storage?'Connecté':'Sur cet appareil'):'Consultation'}</small>${editable&&opt.integrated?btn('preferences','⚙','','aria-label="Préférences"'):''}${editable?btn('backup',opt.integrated?'⇩':'Sauvegardes','backup','aria-label="Sauvegardes"'):''}</div>
  <nav>${[0,3,1,2].map(i=>!family||i===1?btn('tab'+i,opt.integrated?`<span class="tab-icon tab-icon-${i}" aria-hidden="true"></span><span>${['Catalogue','Envies','Circuits','Collection'][i]}</span>`:tabs[i]):'').join('')}</nav></header>
@@ -190,6 +190,27 @@ export async function mount(host,opt={}){
   $('#results').innerHTML=a.slice(page*36,page*36+36).map(card).join('')||'<p>Aucun modèle dans cette sélection. '+(tab===1?'Cochez « Je recherche » dans le catalogue.':tab===3?'Cochez « Je possède » dans le catalogue.':'Essayez de réinitialiser les filtres.')+'</p>'
   $('#pages').innerHTML=a.length>36?btn('prev','‹ Précédent','',page?'':'disabled')+`<span>${page+1} / ${Math.ceil(a.length/36)}</span>`+btn('next','Suivant ›','',page*36+36<a.length?'':'disabled'):''
  }
+ const filterNames={brand:'Constructeur',year:'Année',decade:'Décennie',min:'De',max:'À',media:'Visuels',ref:'Référence',cat:'Catégorie',technology:'Technologie',color:'Couleur',series:'Gamme',mechanical:'Mécanique',electric:'Électrique'}
+ function filterDialog(){
+  const source=main.querySelector('#filters'),draft={...filter}
+  const field=k=>source.querySelector('[name="'+k+'"]').closest('label').outerHTML
+  const years=[...source.querySelector('[name=year]').options].filter(o=>o.value).map(o=>['y:'+o.value,o.textContent])
+  const decades=[...source.querySelector('[name=decade]').options].filter(o=>o.value&&o.value!=='?').map(o=>['d:'+o.value,o.textContent])
+  const period=filter.min||filter.max?'custom':filter.year?'y:'+filter.year:filter.decade?'d:'+filter.decade:''
+  modal('Filtres du catalogue',`<div class="filter-dialog"><div class="fields">${field('brand')}<label>Période<select name="period">${options([['','Toutes les années'],...decades,['custom','Période personnalisée'],...years],period)}</select></label><div class="fields period-range" ${period==='custom'?'':'hidden'}>${field('min')+field('max')}</div>${field('media')}</div><details><summary>Recherche avancée</summary><div class="fields">${['ref','cat','technology','color','series','mechanical','electric'].map(field).join('')}</div></details><div class="row filter-actions">${btn('filterReset','Réinitialiser')}${btn('filterApply','Afficher','primary')}</div></div>`,action=>{
+   if(action==='filterReset'){body.querySelectorAll('.filter-dialog input,.filter-dialog select').forEach(el=>el.value='');body.querySelector('.period-range').hidden=true;return}
+   if(action!=='filterApply')return
+   for(const k of Object.keys(filterNames))delete draft[k]
+   body.querySelectorAll('.filter-dialog [name]').forEach(el=>{if(el.name!=='period'&&el.value)draft[el.name]=el.value})
+   const p=body.querySelector('[name=period]').value
+   if(p!=='custom'){delete draft.min;delete draft.max}
+   if(p.startsWith('y:'))draft.year=p.slice(2)
+   if(p.startsWith('d:'))draft.decade=p.slice(2)
+   if(draft.min&&draft.max&&+draft.min>+draft.max)return toast('La période de début doit précéder la fin.')
+   filter=draft;page=0;catalogue();back()
+  })
+  body.querySelector('[name=period]').addEventListener('change',e=>{body.querySelector('.period-range').hidden=e.target.value!=='custom'})
+ }
  function catalogue(){
   function select(k,l,values){
    const choices=values||[...new Set(cars.map(c=>c[k]).filter(Boolean))].sort(new Intl.Collator('fr',{numeric:true}).compare).map(x=>[x,x])
@@ -198,10 +219,11 @@ export async function mount(host,opt={}){
   const input=(k,l,t='text')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(filter[k])}"></label>`
   main.innerHTML=`<section class="summary"><h1>${tab===1?'Mes envies':tab===3?'Ma collection':'Catalogue'}</h1><span id="stats"></span></section>
   ${tab||opt.integrated?'':`<div class="row chips">${[['','Toutes'],['owned','✓ Possédées'],['wanted','◎ Recherchées'],['fav','♥ Favoris']].map(([k,l])=>btn('state:'+k,l,(filter.state||'')===k?'primary':'')).join('')}</div>`}
-  <section class="tools"><div class="row"><input aria-label="Rechercher" type="search" name="q" placeholder="Modèle ou référence…" value="${esc(filter.q)}">${btn('filters',opt.integrated?'<span class="catalog-icon icon-filter"></span>':'Filtres','', 'aria-label="Filtres" title="Filtres"')}${opt.integrated?(tab===0?btn('state:'+((filter.state||'')==='fav'?'':'fav'),'♥',(filter.state||'')==='fav'?'primary':'','aria-label="Favoris"'):''):btn('reset','Effacer')}${opt.integrated?`<span class="compact-sort"><span class="catalog-icon icon-sort" aria-hidden="true"></span><select name="sort" aria-label="Trier">${options([['','Photos d’abord'],['year','Année ↑'],['recent','Année ↓'],['brand','Constructeur'],['model','Modèle'],['ref','Référence']],filter.sort)}</select></span>${btn('view',`<span class="catalog-icon ${list?'icon-grid':'icon-list'}"></span>`,'',`aria-label="${list?'Mosaïque':'Liste'}" title="${list?'Mosaïque':'Liste'}"`)}`:''}</div>
-  <div id="filters" ${opened?'':'hidden'}>${opt.integrated?btn('reset','Effacer les filtres'):''}<div class="fields"><label>Visuels<select name="media">${options([['','Tous'],['direct','Lien image direct'],['photo','Photographie liée'],['art','Illustration du guide'],['page','Planche de catalogue'],['source','Fiche source seule'],['local','Photo locale'],['check','À vérifier'],['none','Sans lien visuel']],filter.media)}</select></label>${input('ref','Référence')+select('brand','Constructeur')+select('year','Année')+select('decade','Décennie')+input('min','De','number')+input('max','À','number')}</div>
+  <section class="tools"><div class="row"><input aria-label="Rechercher" type="search" name="q" placeholder="Rechercher…" value="${esc(filter.q)}">${btn('filters',opt.integrated?'<span class="catalog-icon icon-filter"></span>':'Filtres','', 'aria-label="Filtres" title="Filtres"')}${opt.integrated?(tab===0?btn('state:'+((filter.state||'')==='fav'?'':'fav'),'♥',(filter.state||'')==='fav'?'primary':'','aria-label="Favoris"'):''):btn('reset','Effacer')}${opt.integrated?`<span class="compact-sort"><span class="catalog-icon icon-sort" aria-hidden="true"></span><select name="sort" aria-label="Trier">${options([['','Photos d’abord'],['year','Année ↑'],['recent','Année ↓'],['brand','Constructeur'],['model','Modèle'],['ref','Référence']],filter.sort)}</select></span>${btn('view',`<span class="catalog-icon ${list?'icon-grid':'icon-list'}"></span>`,'',`aria-label="${list?'Mosaïque':'Liste'}" title="${list?'Mosaïque':'Liste'}"`)}`:''}</div>
+  <div id="filters" ${!opt.integrated&&opened?'':'hidden'}>${opt.integrated?btn('reset','Effacer les filtres'):''}<div class="fields"><label>Visuels<select name="media">${options([['','Tous'],['direct','Lien image direct'],['photo','Photographie liée'],['art','Illustration du guide'],['page','Planche de catalogue'],['source','Fiche source seule'],['local','Photo locale'],['check','À vérifier'],['none','Sans lien visuel']],filter.media)}</select></label>${input('ref','Référence')+select('brand','Constructeur')+select('year','Année')+select('decade','Décennie')+input('min','De','number')+input('max','À','number')}</div>
   <details><summary>Autres critères</summary><div class="fields">${select('cat','Catégorie indicative')+select('technology','Technologie',[['Analogique','Analogique'],['Numérique','Numérique'],['Analogique, pré-équipée pour conversion numérique','Pré-équipée pour conversion'],['DPR','Digital Plug Ready']])+select('color','Couleur')+select('series','Gamme')+select('mechanical','Piste · mécanique')+select('electric','Piste · électrique')}</div>
   <p>Catégorie suggérée par le libellé. Compatibilités et DPR non précisés dans cette édition.</p></details></div></section>
+  ${opt.integrated?`<div class="active-filters">${Object.entries(filterNames).filter(([k])=>filter[k]).map(([k,l])=>btn("clearFilter:"+k,esc(l+" : "+filter[k])+" ×","",`aria-label="Supprimer ${esc(l)}"`)).join("")}</div>`:""}
   <div class="row sort"><b id="count"></b>${opt.integrated?'<span id="sortLabel"></span>':`${configurable?btn('online','Photos'+(grants.size?' •':''),'','aria-label="Photos en ligne"'):''}<select name="sort" aria-label="Trier">${options([['','Photos d’abord'],['year','Année ↑'],['recent','Année ↓'],['brand','Constructeur'],['model','Modèle'],['ref','Référence']],filter.sort)}</select>${btn('view',list?'▦ Mosaïque':'☰ Liste')}`}</div>
   <div id="results"></div><div class="row pages" id="pages"></div>`
   main.oninput=e=>{if(e.target.name){filter[e.target.name]=e.target.value;if(e.target.name==='sort'){display.sort=e.target.value;rememberDisplay();if($('#sortLabel'))$('#sortLabel').textContent=e.target.selectedOptions[0].textContent}page=0;results()}}
@@ -308,7 +330,8 @@ export async function mount(host,opt={}){
    }
    if(track)return track.action(a)
    if(op==='car')return show(byId.get(key))
-   if(a==='filters'){opened=!opened;$('#filters').hidden=!opened;return}
+   if(op==='clearFilter'&&Object.hasOwn(filterNames,key)){delete filter[key];page=0;return catalogue()}
+   if(a==='filters'){if(opt.integrated)return filterDialog();opened=!opened;$('#filters').hidden=!opened;return}
    if(a==='view'){list=!list;display.list=list;rememberDisplay()}
    if(a==='reset'){filter={sort:display.sort};page=0}
    if(op==='state'){filter.state=key;page=0}

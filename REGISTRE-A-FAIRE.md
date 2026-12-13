@@ -1300,3 +1300,7 @@ Studio immersif à l’ouverture d’un plan : iframe plein viewport, bandeaux p
 
 ### SCALEXTRIC-012 — V1.10.141
 Catalogue : barre unique, pictogrammes SVG séparés, tri et affichage mémorisés localement, crédits et sources dans réglages photo, attribution détaillée conservée, légendes de vignettes distantes masquées. Onglets principaux et moteur circuits inchangés. Contrôle anti-Base64 OK ; syntaxe applicative et tests navigateur/Android, CI et publication à confirmer. Repli V140 284a26a6ea37d9bb23540a56e22a545964203c12. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1241 avant reprise Studio.
+
+
+### SCALEXTRIC-013 — V1.10.142
+Filtres intégrés en dialogue, constructeur/période/visuels, années et décennies fusionnées, intervalle conditionnel, critères avancés et référence conservés, étiquettes supprimables, recherche raccourcie et cœur agrandi. Types de visuels existants conservés pour ne pas modifier la sémantique du moteur. Contrôle anti-Base64 OK ; syntaxe applicative, CI, déploiement et tests Android à confirmer. Repli V141 77de5c4af90ce56ca25d1c9007c7a3e7f5d8eb8c. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1242 avant reprise Studio.
