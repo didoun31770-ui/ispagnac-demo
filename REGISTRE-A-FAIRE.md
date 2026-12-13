@@ -923,3 +923,7 @@ Utilisateur rappelle UX-FAM-013 : gris #d4d4d4 confirmé, ambre #f2d59b souhait�
 
 ### EXP-016-B — V1.10.72 — correction ergonomique
 Capture utilisateur V1.10.70 : tri sur seconde ligne, grille CSS fixe à cinq colonnes. Correction explorer.css : flex sans retour, catégorie flexible avec ellipse, boutons 34px, rayon max 76px, éléments masqués hors flux. Commit a645256. Cache CSS 6, iframe 1015, portail 1172. Anti-Base64 fichiers modifiés réussi. Rendu smartphone, intégrité globale et déploiement à vérifier. Aucun changement moteur de tri ni Firebase. https://didoun31770-ui.github.io/ispagnac-demo/?v=1172
+
+
+### UX-TAB-001 — Priorité normale — Après stabilisation smartphone
+Demande utilisateur : campagne ergonomique approfondie tablette après version smartphone aboutie, notamment cartographie et confort de lecture. Proposition : application unique, CSS responsive conditionnel selon largeur disponible/orientation, préserver rendu smartphone validé, carte et fiches côte à côte en paysage, mosaïque 3/4 colonnes, calendrier agrandi, navigation à étudier. UX-ACCESS-001 : réglage facultatif taille textes 100/115/130/150 %, local par appareil, respect zoom natif et tests débordement/accessibilité. Avant modifications : figer référence smartphone, vérifier état dépôt, tester portrait/paysage Android/iPad et non-régression smartphone. Aucun développement applicatif ni choix définitif de seuils effectué.
