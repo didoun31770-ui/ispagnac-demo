@@ -923,3 +923,7 @@ Génération session pour invalider lectures/abonnements obsolètes, arrêt abon
 
 ### EXP-015 — Haute — V1.10.67 — correction à valider
 Test utilisateur V1.10.66 : catégories DATAtourisme normales mais résultats semblant limités aux coins familiaux. Cause exacte non reproduite. Correction défensive : source explicite au rendu, réinitialisation recherche/catégorie/classement membre et cadrage carte au changement de source, exclusion filtre favoris en mode famille. Commit 98954e3. Anti-Base64 fichiers modifiés réussi. Tests navigateur, déploiement et non-régression à vérifier. Aucun changement Firebase. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1167
+
+
+### EXP-015 — Retour utilisateur
+Anomalie de filtrage suspectée non confirmée lors des essais utilisateur ; comportement apparemment normal. V1.10.67 conservée, aucun nouveau changement applicatif. Clôture du signalement sous réserve de réapparition ; protocole complet de validation Explorer toujours en cours. Ne pas considérer la non-régression globale comme validée.
