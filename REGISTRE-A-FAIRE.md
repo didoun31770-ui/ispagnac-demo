@@ -1424,3 +1424,7 @@ Priorité normale : sous-menu et bloc recherche/filtres/tri/compteur collants da
 
 ### RAILS-170 — V1.10.170
 Bibliothèque rails intégrée en page liste, recherche collante, miniatures existantes visibles, caractéristiques, notes et sources repliables, retour historique ; import masqué uniquement en intégration ISPAGNAC. Fiches depuis éditeur conservées en modal pour ne pas perdre le travail. Visuels absents signalés. Contrôles statiques anti-Base64 ; tests navigateur et retour à faire. Repli 804980b7616839b81860ac10f9845bb33a323679. Reprise : lire registres, vérifier main, tester ?v=1270. Partage touristique et externalisation SVG Souvenirs en attente.
+
+
+### RAILS-171 — V1.10.171
+Statut : développé, validation smartphone en attente. Maquette utilisateur validée : filtres génération Classic/Sport/Digital, catégorie, rayon, angle, compatibilités ; tri référence/catégorie/génération ; fiches harmonisées, visuels existants agrandis et sources repliables. Pas de dessin coté inventé, ni stock. Concepteur inchangé. Contrôle anti-Base64 fichiers modifiés. Repli 241b3b2df96bb75d17ccda348f18aec1d9d64ab2. Reprise : lire registres, vérifier main, tester ?v=1271 et filtres sur données réelles, retour Android, sticky et concepteur. Partage touristique et externalisation SVG Souvenirs en attente.
