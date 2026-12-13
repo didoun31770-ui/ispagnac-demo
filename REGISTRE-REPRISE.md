@@ -1400,3 +1400,7 @@ Réalisé : hébergements décochés par défaut dans Explorer DATAtourisme, pr�
 
 ### COMPTE-156 — V1.10.156
 Réalisé : langue française imposée au moteur Firebase Authentication (auth.languageCode = "fr"), renouvellement des références cache du parcours compte. Aucun changement de compte, UID ou données. Contrôle statique et anti-Base64 des fichiers modifiés. Langue effective des e-mails et pages hébergées, modèles console Firebase, déploiement et tests réels à vérifier. Repli 9ee5ce94373de8620bd54ccd5accd943a7cca153. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1256 puis demander une réinitialisation sans changer le mot de passe.
+
+
+### VISUELS-157 — V1.10.157
+Réalisé : miniatures Explorer en liste agrandies (30vw, plafond 130px), Scalextric intégré en liste avec photo sur moitié de fiche, proportions conservées, commandes en bas à droite. Mosaïque et données inchangées. Contrôles statiques et anti-Base64 ; rendu réel Android, hauteur, chevauchements, CI et déploiement à confirmer. Repli c36838444235fad8be23cc2a44438efaf411ede1. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1257 dans Explorer et Atelier.
