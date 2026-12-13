@@ -1041,3 +1041,7 @@ Pétanque/Mölkky : boutons Annuler et Nouvelle partie côte à côte, scores et
 
 ### JEUX-006 — V1.10.85 — intégré, validation smartphone attendue
 Sudoku compact : niveaux sur une ligne, clavier 5×2 (effacement ⌫ accessible), grille carrée adaptative à 100dvh, couleurs palette, bouton Vérifier pleine largeur, texte indicatif supprimé. Moteur et retour inchangés. Cache versionné. Anti-Base64 fichiers modifiés réussi. Commits 943e1f0/aa23992/2c90123/8d43595. Tests syntaxe, Actions, rendu sans scroll et non-régression à vérifier. Anomalie version ancienne observée sur téléphone (V1.10.81 puis V1.10.83), déploiement à contrôler avant conclusion cache. Reprise : lire registres, vérifier dépôt et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1185.
+
+
+### SOUV-001 — V1.10.86 — intégré, validation smartphone attendue
+Souvenirs : marges réduites, trois onglets sur une ligne, champs texte compacts, boutons 44px minimum, formulaire album compact. Historique défilable, données et fonctions inchangées. Cache versionné. Anti-Base64 fichiers modifiés réussi. Commits 573d3dc/c7e29b8/d15cf3d/7c2e952. Tests syntaxe, Actions, rendu sans scroll des commandes et non-régression à vérifier. Reprise : lire registres, vérifier dépôt et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1186.
