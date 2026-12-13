@@ -1448,3 +1448,7 @@ Priorité haute ; ergonomie validée par Sylvain, implémentation : ajout dans l
 
 ### MOB-GPS-176 — V1.10.176
 Priorité haute, implémenté : message box commune en français pour refus, indisponibilité et délai GPS, carburants et recharge. Actions Annuler, Réessayer, Autour de la maison ; vérification de navigation et requête courante. PWA : aucun accès direct garanti aux réglages Android, instructions réglages rapides et autorisation Chrome. Aucun changement de données ou API. Contrôle statique anti-Base64 ; syntaxe, CI, déploiement et tests Android GPS refusé/activé, repli maison et autres dialogues à vérifier. Repli 7578327b43c6bea1de14b051c045db2f27335de8. Reprise : lire registres, vérifier main et Actions, tester ?v=1276.
+
+
+### CONTACTS-177 — V1.10.177
+Priorité haute : interface annuaire, urgences, catégories, recherche, favoris locaux par UID, actions appel/SMS/WhatsApp/itinéraire, formulaire et moteur Firestore familyContacts intégrés. BLOQUANT : règles Firestore familyContacts à fusionner avec règles actives et tester avant activation ; aucun stockage privé public ni repli local. Catalogue public local à vérifier et intégrer, icônes à harmoniser avec huit palettes, tests navigateur/CI et validation utilisateur en attente. Repli 1ee508f89d1a6502f39c10e8ec6b94119559dd9b. Reprise : lire registres, vérifier main, tester ?v=1277, obtenir règles actives, sécuriser collection et vérifier coordonnées publiques.
