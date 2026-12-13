@@ -1218,3 +1218,7 @@ Catalogue découverte étendu de 12 à 24 recettes, adaptations originales non t
 
 ### MAISON-004 — V1.10.126
 Modes mosaïque/liste, préférence locale, compteur filtré, barre compacte sticky, miniatures et fiche commune. Syntaxe et anti-Base64 vérifiés. Rendu mobile, offset sticky et palette à tester. Documentation 13/40, photos 0/40 inchangées, règles annotations à publier. Reprise : lire registres, vérifier main et Actions, https://didoun31770-ui.github.io/ispagnac-demo/?v=1226.
+
+
+### MAISON-004 — V1.10.127
+Décision utilisateur : images HTTPS distantes sans copie locale ni licence explicite systématique, sous réserve d'intégration autorisée ; embeddingAllowed:false exclut la photo. Stockage local uniquement avec licence renseignée. Crédit/source, photo détaillée cliquable, repli sur pictogramme, referrerPolicy no-referrer. Six tests simulés URL, syntaxe et anti-Base64 réussis ; aucun ajout de photo, tests navigateur et déploiement à faire. Priorité : enrichir les 40 fiches et publier règles annotations. Reprise : lire les deux registres, vérifier main et Actions, https://didoun31770-ui.github.io/ispagnac-demo/?v=1227.
