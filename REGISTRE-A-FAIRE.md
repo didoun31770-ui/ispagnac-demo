@@ -1061,3 +1061,7 @@ Choix C validé utilisateur : cartes équipes teintées selon thème, contour et
 
 ### SCALEX — V1.10.96 — essai images distantes
 Archive Work inspectée dans le conteneur. Cinq fiches existantes C.51/C.52/C.54/C.55/C.56 enrichies avec URL exactes extraites du JSON (Commons et Scalextric Guide), visuels indicatifs, fallback et lazy loading. Catalogue 37 fiches conservé, clés de sélection inchangées. Transfert intégral du JSON 3,28 Mo du conteneur vers connecteur GitHub non disponible directement : intégration complète reportée. Vérifier affichage et conditions de réutilisation, puis transférer catalogue complet et gérer variantes. Anti-Base64 statique réussi; tests navigateur/CI non exécutés. Reprise : lire registres, tester ?v=1196.
+
+
+### SCALEX — V1.10.97 — filtres validés, socle intégré
+Recherche libre normalisée, année exacte, constructeur, filtres complémentaires dynamiques si données textuelles présentes, tri, réinitialisation, trois indicateurs indépendants via clé personnelle v2 avec lecture historique v1. Catalogue complet Work toujours à transférer ; 37 fiches actuelles, constructeur et critères complémentaires potentiellement vides. Restent décennie/période, cœur graphique, édition fiche détaillée, pagination, cadeaux Firebase, migration variantes explicite. Anti-Base64 statique réussi, tests syntaxe et navigateur/CI non exécutés. Reprise : lire registres, tester ?v=1197 puis importer catalogue complet.
