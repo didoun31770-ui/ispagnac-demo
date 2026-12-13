@@ -1149,3 +1149,6 @@ ENTRETIEN-002 V1.10.101 : utilisateur confirme publication règles. Moteur parta
 
 
 IDEES-001 V1.10.102 : utilisateur demande suppression des anciennes idées locales. Bloc retiré, d.suggestions vidé et sauvegardé à l’ouverture de Suggestions, aucune suppression Firebase. Index/SW 1202 ; anti-Base64 modification OK, tests CI/mobile et persistance à vérifier. Reprise : vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1202 puis valider checklists et idées.
+
+
+IDEES-002 — priorité haute, proposition à valider : mini-forum par idée, votes nominatifs favorable/défavorable uniques par UID, modifiables/retirables, compteurs et noms, commentaires plats nominatifs datés, auteur seul modifie/supprime ses commentaires, discussions repliées, statuts à discuter/retenue/réalisée par auteur, réalisées repliées, aucune notification ni majorité automatique. Préparer règles Firebase additives, gestion suppression idée et données associées, tests deux comptes. Aucun code applicatif modifié.
