@@ -1119,3 +1119,6 @@ IDEES-002 — priorité haute, proposition à valider : mini-forum par idée, vo
 
 
 IDEES-002 validé utilisateur. Règles candidates firebase-ideas-forum-addition.rules : sous-collections votes/{uid}, comments/{commentId}, statut optionnel sur idée. Suppression par auteur de l'idée des données associées uniquement lors suppression globale (interface), risque orphelins concurrents à traiter, tests règles requis. Attente bloc intégral actuel fourni par utilisateur selon procédure habituelle avant publication et intégration. Portail inchangé.
+
+
+IDEES-002 V1.10.103 : règles publiées confirmées utilisateur ; votes UID, réponses, statuts et archive réalisés intégrés. Suppression groupée par batch, risque concurrence orphelins et limite batch à tester. Actualisation manuelle, contrôles syntaxe/CI/mobile/deux comptes non effectués ; anti-Base64 module OK. Nettoyage des idées de démonstration autorisé mais à effectuer dans console Firebase (aucun accès direct). Reprise : vérifier Actions et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1203.
