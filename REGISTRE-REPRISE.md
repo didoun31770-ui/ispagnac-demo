@@ -1524,3 +1524,7 @@ js/contacts-next.js contient le raccordement au moteur public, non chargé par i
 
 ### CONTACTS-181 — catalogue final préparé
 26 fiches, objectif 50 abandonné sur décision utilisateur. Dix ajouts issus des sources municipales, touristiques, syndicat déchets et annuaire cartographique consultés. Catalogue familial masqué hors connexion membre pour éviter réapparition des suppressions. Les 16 anciennes fiches restent à contrôler pour les sources non confirmées. Activation bloquée par publication règles Firebase 181 et tests. Repli cc314cc1b5dd57a9272dddcef1404bb5ef00266b.
+
+
+### CONTACTS-181 — collecte close
+Six artisans supplémentaires confirmés dans annuaire cartographique, 32 fiches au total, 9 artisans. Trois candidats précédents non reconfirmés écartés. Identifiants uniques et anti-Base64 contrôlés. Publication Firebase et activation restent à faire.

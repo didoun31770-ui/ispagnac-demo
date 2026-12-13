@@ -258,5 +258,65 @@
     "source": "https://www.google.com/maps/search/?api=1&query=Causses+Cevennes+paysagiste+Florac",
     "public": true,
     "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-rocoplan",
+    "name": "Julien Rocoplan — plomberie",
+    "category": "Artisans et dépannage",
+    "phone": "06 85 64 61 45",
+    "address": "1 route Neuve, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=Julien%20Rocoplan%20%E2%80%94%20plomberie&query_place_id=ChIJDeoyAuN3sxIRE8UzfNucBzc",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-gineste-didier",
+    "name": "Didier Gineste — maçonnerie",
+    "category": "Artisans et dépannage",
+    "phone": "04 66 44 23 95",
+    "address": "Chemin des Plots, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=Didier%20Gineste%20%E2%80%94%20ma%C3%A7onnerie&query_place_id=ChIJjcToDk52sxIROmEGtm2OyaA",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-bonhomme",
+    "name": "Assistance Dépannage 48 — remorquage",
+    "category": "Artisans et dépannage",
+    "phone": "04 66 44 27 73",
+    "address": "Cheyrousses, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=Assistance%20D%C3%A9pannage%2048%20%E2%80%94%20remorquage&query_place_id=ChIJTzdUtA50sxIRAPsUGtFx3tw",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-socapa",
+    "name": "Socapa — ramonage et clés",
+    "category": "Artisans et dépannage",
+    "phone": "04 66 45 16 41",
+    "address": "16 rue du Pêcher, 48400 Florac Trois Rivières",
+    "source": "https://www.google.com/maps/search/?api=1&query=Socapa%20%E2%80%94%20ramonage%20et%20cl%C3%A9s&query_place_id=ChIJh9-Xb8eCsxIRZrhz9JX0ln8",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-bouteille",
+    "name": "Laurent Bouteille — maçonnerie",
+    "category": "Artisans et dépannage",
+    "phone": "04 66 44 20 73",
+    "address": "Route de Salanson, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=Laurent%20Bouteille%20%E2%80%94%20ma%C3%A7onnerie&query_place_id=ChIJFXgJSg93sxIROmABOtB_rts",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-clean-ramonage",
+    "name": "Les Pros du Ramonage",
+    "category": "Artisans et dépannage",
+    "phone": "04 66 32 88 94",
+    "address": "47 zone artisanale Inos, 48500 Massegros Causses Gorges",
+    "source": "https://www.google.com/maps/search/?api=1&query=Les%20Pros%20du%20Ramonage&query_place_id=ChIJfRk6Hg8EsxIRCHpV6LgpGSM",
+    "public": true,
+    "verifiedOn": "2026-12-13"
   }
 ]
