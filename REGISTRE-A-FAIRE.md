@@ -1540,3 +1540,7 @@ Priorité faible, statut À FAIRE (prochaine mise à jour fonctionnelle). Demand
 
 ### UI-GUIDE-002 — Suppression du bouton Actualiser
 Priorité moyenne, statut À FAIRE lors de la prochaine mise à jour fonctionnelle, avec UI-HEADER-001. Accord Sylvain : supprimer la flèche circulaire, conserver crayon et plus ; assurer actualisation automatique à l'ouverture et après écriture, examiner écoute temps réel avec désabonnement à la sortie, préserver cases locales et édition. Tester deux comptes, navigation et non-régression. V188 affichée sur smartphone, accès direct et absence de recherche confirmés visuellement ; ouverture des fiches non encore confirmée.
+
+
+### UI-GUIDE-003 — Barre des procédures réduite au bouton plus
+Priorité moyenne, statut À FAIRE en V1.10.189 avec UI-GUIDE-002 et UI-HEADER-001. Décision Sylvain : supprimer également le crayon général (classement), ne laisser que le plus pour créer une procédure. Conserver édition individuelle dans chaque fiche ; préserver ordre existant, ne pas supprimer données ni fonctions de modification des étapes. Arbitrer ultérieurement un accès au classement si nécessaire. Aucun changement fonctionnel à ce stade.
