@@ -1420,3 +1420,7 @@ Correction candidate : identifiants découverte numériques positifs sans plafon
 
 ### AGENDA-160 — V1.10.160
 Priorité haute, réalisé : activation du composant existant de miniatures en liste dans Agenda, même CSS adaptatif et crédits que Explorer, date et favoris conservés. Cause : exclusion explicite agendaMode. Cache renouvelé. Contrôle statique et anti-Base64 ; déploiement, rendu Android, photos et non-régression fonctionnelle à confirmer. Repli c75f9eba41ade95fbc11295453b94e07b6a43ecc. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1260 dans Sorties et Explorer. Audit Firebase distinct toujours en attente de confirmation de publication et tests.
+
+
+### JEUX-161 — V1.10.161
+Priorité normale, réalisé : notices Pétanque et Mölkky détaillées, exemples SVG externes, rubrique Comment jouer ? fermée par défaut. Validation utilisateur de la proposition acquise ; moteur de score inchangé. Contrôle statique anti-Base64 et chemins ; tests navigateur et déploiement à confirmer. Repli abba4cdba172fdfe4664374fcbc6acfa10349cb1. Reprise : lire registres, vérifier main, tester les deux jeux sur Android via ?v=1261.
