@@ -1384,3 +1384,7 @@ Priorité haute : ergonomie compte compacte, en-tête horizontal, retour en haut
 
 ### COMPTE-152 — V1.10.152
 Priorité haute : notifications Mon compte complétées (erreurs connexion et réseau, Firebase indisponible, profil/habilitation indisponibles, résultat vérification, adresse manquante). Dialogues natifs, états permanents et validation native des formulaires conservés. Firebase et données inchangés. Contrôles statiques IDs et anti-Base64 ; syntaxe, CI, déploiement et tests Android à confirmer. Audit des autres rubriques du portail à faire séparément. Repli a32b3b46a06cce98c678e1179e54717c6445a7c2. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1252.
+
+
+### COMPTE-153 — V1.10.153
+Réalisé : visibilité temporaire des cinq champs de mot de passe, boutons accessibles et deux SVG séparés, masquage par défaut et après soumission/fermeture ou passage en arrière-plan. Aucun stockage supplémentaire, Firebase inchangé. Contrôles statiques des cinq champs, ressources et anti-Base64 ; syntaxe, CI, déploiement, tests Android et validation utilisateur à confirmer. Repli 6f3228c8925155c28bce3f58ef0ceeeded666c89. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1253.
