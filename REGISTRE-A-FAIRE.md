@@ -1281,3 +1281,6 @@ Refonte première passe : suppression titre/cadre Jeux, bandeaux compacts, ongle
 
 
 **SCALEXTRIC-007 — V135 validée utilisateur (clics et fiche). V136 :** fiche dédiée dans iframe, retour historique et scroll, champs inconnus masqués, sources repliables, actions explicites, préférences locales (date/prix masqués par défaut), pictogrammes agrandis. Syntaxe et anti-Base64 OK. Tests réels fiche, retour, photos, préférences et publication en attente. Droits collaboratifs non encore implémentés. Base V135 conservée.
+
+
+**SCALEXTRIC-008 — V137 :** bandeau portail spécifique Atelier de Bruno, barre secondaire masquée dans iframe, onglets courts, liens visuels retirés des cartes (conservés fiches), paramètres généraux rubrique Atelier Scalextric avec iframe dédiée préférences/photos/sauvegardes. Syntaxe et anti-Base64 OK. Validation mobile, retour Android, réglages et publication nécessaires. Pictogrammes d'action existants conservés à ce stade ; droits Firebase reportés. V136 conservée dans historique.
