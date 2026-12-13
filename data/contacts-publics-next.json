@@ -1,0 +1,162 @@
+[
+  {
+    "id": "public-pharmacie-ispagnac",
+    "name": "Pharmacie d’Ispagnac",
+    "category": "Santé",
+    "phone": "04 66 44 20 68",
+    "address": "16 chemin Royal, 48320 Ispagnac",
+    "source": "https://www.pharmacie-ispagnac.fr/fr/contact",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-medecins-ispagnac",
+    "name": "Médecins – maison médicale La Guerinière",
+    "category": "Santé",
+    "phone": "04 66 44 20 42",
+    "address": "Ispagnac, 48320",
+    "source": "https://www.cevennes-gorges-du-tarn.com/app/uploads/2025/07/plan-ispagnac-2025-v2.pdf",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-infirmiers-ispagnac",
+    "name": "Cabinet infirmier d’Ispagnac",
+    "category": "Santé",
+    "phone": "04 66 44 25 80",
+    "address": "Ispagnac, 48320",
+    "source": "https://www.cevennes-gorges-du-tarn.com/app/uploads/2025/07/plan-ispagnac-2025-v2.pdf",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-msp-florac",
+    "name": "Maison de santé de Florac",
+    "category": "Santé",
+    "phone": "04 66 31 31 81",
+    "address": "4 place de la Gare, 48400 Florac Trois Rivières",
+    "source": "https://chflorac.e-monsite.com/pages/informations-pratiques.html",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-hopital-florac",
+    "name": "Centre hospitalier de Florac – standard",
+    "category": "Santé",
+    "phone": "04 66 49 63 00",
+    "address": "6 place de l’ancienne gare, 48400 Florac Trois Rivières",
+    "source": "https://chflorac.e-monsite.com/pages/informations-pratiques.html",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-mairie-ispagnac",
+    "name": "Mairie d’Ispagnac",
+    "category": "Commerces et services",
+    "phone": "04 66 44 20 50",
+    "address": "Place Jules Laget, 48320 Ispagnac",
+    "source": "https://www.ispagnac.fr/contact/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-gineste",
+    "name": "Florent Gineste — maçonnerie",
+    "category": "Artisans et dépannage",
+    "phone": "04 66 44 29 13",
+    "address": "6 route de Molines, 48320 Ispagnac",
+    "source": "https://www.ispagnac.fr/entreprises/gineste-florent/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-couverture",
+    "name": "Gévaudan Couverture",
+    "category": "Artisans et dépannage",
+    "phone": "06 60 51 76 52",
+    "address": "Salanson, 48320 Ispagnac",
+    "source": "https://www.ispagnac.fr/entreprises/gevaudan-couverture/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-ateliers",
+    "name": "Ateliers municipaux",
+    "category": "Maison et entretien",
+    "phone": "04 66 44 22 89",
+    "address": "48320 Ispagnac",
+    "source": "https://www.ispagnac.fr/service-municipaux/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-boucherie",
+    "name": "Boucherie Veyssade",
+    "category": "Commerces et services",
+    "phone": "04 66 44 20 54",
+    "address": "3 chemin Royal, 48320 Ispagnac",
+    "source": "https://www.ispagnac.fr/entreprises/boucherie/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-boulangerie",
+    "name": "Le Fournil",
+    "category": "Commerces et services",
+    "phone": "",
+    "address": "1 route Neuve, 48320 Ispagnac",
+    "source": "https://www.ispagnac.fr/entreprises/boulangerie/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-vival",
+    "name": "Vival — épicerie",
+    "category": "Commerces et services",
+    "phone": "04 66 44 21 54",
+    "address": "4 route Neuve, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=Vival+Ispagnac",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-poste",
+    "name": "La Poste",
+    "category": "Commerces et services",
+    "phone": "09 70 82 36 31",
+    "address": "Place de l’Église, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=La+Poste+Ispagnac",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-ecureuil",
+    "name": "L’Écureuil — produits locaux",
+    "category": "Commerces et services",
+    "phone": "06 71 77 52 59",
+    "address": "11 place Jules Laget, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=L%27ecureuil+Ispagnac",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-gaec",
+    "name": "GAEC d’Ispagnac",
+    "category": "Commerces et services",
+    "phone": "04 66 44 25 32",
+    "address": "Chemin du Rejal, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=GAEC+Ispagnac",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-montmirat",
+    "name": "Boutique de Montmirat",
+    "category": "Commerces et services",
+    "phone": "04 66 65 72 86",
+    "address": "2 Montmirat, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=Boutique+Montmirat",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  }
+]

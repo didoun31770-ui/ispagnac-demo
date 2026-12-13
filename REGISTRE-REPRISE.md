@@ -1516,3 +1516,7 @@ Module js/public-contacts.js préparé : fusion catalogue/surcharges, transactio
 
 ### CONTACTS-181 — raccordement préparé
 js/contacts-next.js contient le raccordement au moteur public, non chargé par index.html. Contrôle des huit ancres de remplacement et anti-Base64 ; syntaxe et tests Firebase/navigateur non exécutés. Catalogue enrichi, publication des règles, activation et recette restent à faire. Repli 66254a41f3253cbed22285f29fe26c9161aead0e.
+
+
+### CONTACTS-181 — catalogue préparatoire
+16 fiches dont 10 nouvelles enregistrées dans data/contacts-publics-next.json ; sources municipales et annuaire cartographique, six anciennes conservées sans nouvelle validation exhaustive. Objectif 48–67 non atteint ; Florac, santé et entretien à compléter. Catalogue non activé. Reprise : lire registres, compléter et contrôler catalogue, tester moteur et règles, publier avant activation. Repli 966525b98862ea81bedcdd6cff5805395d126c37.
