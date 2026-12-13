@@ -1352,3 +1352,7 @@ Priorité normale. Retour utilisateur V143 : accueil trop comprimé, réserve de
 
 ### ACCUEIL-145 — V1.10.145
 Priorité normale — réalisé, validation utilisateur en attente. Libellé accueil « Nos coups de cœur », titre destination et navigation inchangés. Quatre cartes de hauteur identique, retour à la ligne autorisé si nécessaire pour accessibilité. Raccourcis V144 inchangés. Contrôle statique : remplacement unique, aucune nouvelle ressource, anti-Base64 OK. Rendu Android, absence de scroll, CI et publication à vérifier. Repli V144 35b44b6ceef895ce61064920b6be122795ec014e. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1245 puis reprendre Studio.
+
+
+### MOBILITE-146 — V1.10.146
+Interface compacte : titres supprimés, onglets, filtres sur une ligne, tri direct, carte/liste, prix sur carte, préférences locales. Recherche manuelle et moteurs existants conservés ; adresse conditionnelle. MOBILITE-147 (à faire) : recherche automatique, mémorisation de la vue et éventuelles économies sur plein. Contrôle anti-Base64 sources modifiées OK ; icône carte existante vérifiée. Syntaxe applicative, CI, déploiement, tests Android et API à confirmer. Repli V145 53e36218211f8dd7fbb3022af5c9945aff1093f0. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1246.
