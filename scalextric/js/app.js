@@ -10,6 +10,7 @@ const glyph={owned:'✓',wanted:'◎',fav:'♥'}
 const tabs=['Catalogue','Mes envies','Mes circuits','Ma collection']
 const placeholder=url('images/icones/auto.svg')
 const fields={quantity:'Quantité',condition:'État général',mechanics:'Fonctionnement mécanique',box:'Boîte d’origine',date:'Acquisition',price:'Prix (€)',notes:'Notes personnelles'}
+const fieldDefaults={date:false,price:false};
 const types={quantity:'number',price:'number',date:'date'}
 async function encode(file){
  const im=await createImageBitmap(file),c=document.createElement('canvas'),s=Math.min(1,1200/Math.max(im.width,im.height))
@@ -27,7 +28,8 @@ export async function mount(host,opt={}){
  const family=opt.permissions?.wantedOnly===true
  const editable=write&&!family
  const allowed=k=>editable||k==='wanted'&&opt.permissions?.writeWanted===true
- const photos=new Map()
+ const photos=new Map();const prefKey='scalextric.fields.v1.'+(opt.user?.uid||'local');let fieldPrefs={...fieldDefaults};try{fieldPrefs={...fieldPrefs,...JSON.parse(localStorage.getItem(prefKey)||'{}')}}catch{}
+ function fieldSettings(){modal('Préférences Scalextric',Object.entries({...fields,photos:'Photos personnelles'}).map(([k,l])=>`<label class="field-pref"><input type="checkbox" value="${k}" ${fieldPrefs[k]!==false?'checked':''}>${l}</label>`).join('')+btn('saveFields','Enregistrer','primary'),a=>{if(a!=='saveFields')return;body.querySelectorAll('.field-pref input').forEach(e=>fieldPrefs[e.value]=e.checked);try{localStorage.setItem(prefKey,JSON.stringify(fieldPrefs))}catch{toast('Préférences non enregistrées');return}back()})}
  async function exportProfile(name,v){
   const copy=structuredClone(v)
   for(const f of Object.values(copy.cars))if(f.photos)f.photos=await Promise.all(f.photos.map(async p=>p instanceof Blob?[...new Uint8Array(await p.arrayBuffer())]:p))
@@ -131,10 +133,10 @@ export async function mount(host,opt={}){
   $('#sync').textContent='Enregistrement…'
   queue=queue.then(()=>store.save(snapshot)).then(()=>{if(!signal.aborted)$('#sync').textContent=opt.storage?'Enregistré':'Sur cet appareil'}).catch(e=>{if(!signal.aborted){$('#sync').textContent='Échec de sauvegarde';toast(e.message)}})
  }
- root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css')}"><div class="shell${opt.integrated?' integrated':''}">
- <header><div class="bar">${opt.onExit?btn('exit','‹ Retour'):''}<div class="brand"><i></i>Scalextric <small title="Atelier v1.0.2">1:32</small></div>
- <small id="sync">${editable?(opt.storage?'Connecté':'Sur cet appareil'):'Consultation'}</small>${editable?btn('backup','Sauvegardes','backup'):''}</div>
- <nav>${[0,3,1,2].map(i=>!family||i===1?btn('tab'+i,tabs[i]):'').join('')}</nav></header>
+ root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css?v=131')}"><div class="shell${opt.integrated?' integrated':''}">
+ <header><div class="bar">${opt.onExit?btn('exit','‹','compact-action','aria-label="Retour aux jeux"'):''}<div class="brand"><i></i>Scalextric <small title="Atelier v1.0.2">1:32</small></div>
+ <small id="sync">${editable?(opt.storage?'Connecté':'Sur cet appareil'):'Consultation'}</small>${editable?btn('preferences','⚙','compact-action','aria-label="Préférences Scalextric"')+btn('backup','⇩','compact-action','aria-label="Sauvegardes"'):''}</div>
+ <nav>${[0,3,1,2].map(i=>!family||i===1?btn('tab'+i,`<span class="tab-symbol" aria-hidden="true">${['▤','♡','⤾','▣'][i]}</span><span>${tabs[i]}</span>`):'').join('')}</nav></header>
  <main></main><dialog><div class="dialogBody"></div></dialog><div class="toast" role="status" hidden></div></div>`
  function theme(values){for(const k of ['main','accent','ink','muted','bg','surface','border','soft','on-main'])if(values?.[k])$('.shell').style.setProperty('--'+k,values[k])}
  theme(opt.palette)
@@ -167,7 +169,7 @@ export async function mount(host,opt={}){
  }
  function flags(c,long=false){
   const f=state.cars[c.variantId]||{}
-  return `<div class="flags">${Object.entries(labels).filter(([k])=>!family||k==='wanted').map(([k,l])=>btn('flag:'+c.variantId+':'+k,glyph[k]+(long?' '+l:''),'',`aria-label="${l}" title="${l}" aria-pressed="${!!f[k]}" ${allowed(k)?'':'disabled'}`)).join('')}</div>`
+  return `<div class="flags">${Object.entries(labels).filter(([k])=>!family||k==='wanted').map(([k,l])=>btn('flag:'+c.variantId+':'+k,long?(k==='owned'?(f[k]?'✓ Dans ma collection':'+ Ajouter à ma collection'):k==='wanted'?(f[k]?'✓ Dans mes envies':'+ Ajouter à mes envies'):(f[k]?'♥ Favori':'♡ Favori')):glyph[k],'',`aria-label="${l}" title="${l}" aria-pressed="${!!f[k]}" ${allowed(k)?'':'disabled'}`)).join('')}</div>`
  }
  function card(c){
   const sub=[!state.cars[c.variantId]?.photos?.length&&({'C.51':'À gauche · restaurée','C.52':'À droite · restaurée','C3021W':'Référence non visible'})[c.ref],c.color,c.livery,c.raceNumber?'N° '+c.raceNumber:''].filter(Boolean).join(' · ')
@@ -191,9 +193,9 @@ export async function mount(host,opt={}){
   }
   const input=(k,l,t='text')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(filter[k])}"></label>`
   main.innerHTML=`<section class="summary"><h1>${tab===1?'Mes envies':tab===3?'Ma collection':'Catalogue'}</h1><span id="stats"></span></section>
-  ${tab?'':`<div class="row chips">${[['','Toutes'],['owned','✓ Possédées'],['wanted','◎ Recherchées'],['fav','♥ Favoris']].map(([k,l])=>btn('state:'+k,l,(filter.state||'')===k?'primary':'')).join('')}</div>`}
-  <section class="tools"><div class="row"><input aria-label="Rechercher" type="search" name="q" placeholder="Modèle ou référence…" value="${esc(filter.q)}">${btn('filters','Filtres'+(Object.keys(filter).some(k=>!['q','sort','state'].includes(k)&&filter[k])?' •':''))}${btn('reset','Effacer')}</div>
-  <div id="filters" ${opened?'':'hidden'}><div class="fields"><label>Visuels<select name="media">${options([['','Tous'],['direct','Lien image direct'],['photo','Photographie liée'],['art','Illustration du guide'],['page','Planche de catalogue'],['source','Fiche source seule'],['local','Photo locale'],['check','À vérifier'],['none','Sans lien visuel']],filter.media)}</select></label>${input('ref','Référence')+select('brand','Constructeur')+select('year','Année')+select('decade','Décennie')+input('min','De','number')+input('max','À','number')}</div>
+  
+  <section class="tools"><div class="row"><input aria-label="Rechercher" type="search" name="q" placeholder="Modèle ou référence…" value="${esc(filter.q)}">${btn('filters','Filtres'+(Object.keys(filter).some(k=>!['q','sort','state'].includes(k)&&filter[k])?' •':''))}${tab===0?btn('state:'+((filter.state||'')==='fav'?'':'fav'),'♥',(filter.state||'')==='fav'?'primary':'','aria-label="Favoris"'):''}</div>
+  <div id="filters" ${opened?'':'hidden'}>${btn('reset','Effacer les filtres')}<div class="fields"><label>Visuels<select name="media">${options([['','Tous'],['direct','Lien image direct'],['photo','Photographie liée'],['art','Illustration du guide'],['page','Planche de catalogue'],['source','Fiche source seule'],['local','Photo locale'],['check','À vérifier'],['none','Sans lien visuel']],filter.media)}</select></label>${input('ref','Référence')+select('brand','Constructeur')+select('year','Année')+select('decade','Décennie')+input('min','De','number')+input('max','À','number')}</div>
   <details><summary>Autres critères</summary><div class="fields">${select('cat','Catégorie indicative')+select('technology','Technologie',[['Analogique','Analogique'],['Numérique','Numérique'],['Analogique, pré-équipée pour conversion numérique','Pré-équipée pour conversion'],['DPR','Digital Plug Ready']])+select('color','Couleur')+select('series','Gamme')+select('mechanical','Piste · mécanique')+select('electric','Piste · électrique')}</div>
   <p>Catégorie suggérée par le libellé. Compatibilités et DPR non précisés dans cette édition.</p></details></div></section>
   <div class="row sort"><b id="count"></b>${configurable?btn('online','Photos'+(grants.size?' •':''),'','aria-label="Photos en ligne"'):''}<select name="sort" aria-label="Trier">${options([['','Photos d’abord'],['year','Année ↑'],['recent','Année ↓'],['brand','Constructeur'],['model','Modèle'],['ref','Référence']],filter.sort)}</select>${btn('view',list?'▦ Mosaïque':'☰ Liste')}</div>
@@ -208,8 +210,8 @@ export async function mount(host,opt={}){
   modal(c.model,`${figure(c,true)}${links(c)}
   <p>${esc(c.ref)} · ${c.year||'Année inconnue'} · ${esc(c.color)} ${c.raceNumber?'n° '+esc(c.raceNumber):''}</p>
   <div id="toggles">${flags(c,true)}</div>
-  ${!family?`<details id="private"><summary>Ma fiche personnelle</summary><div class="fields">${Object.entries(fields).map(([k,l])=>`<label>${l}${k==='notes'?`<textarea name="notes">${esc(f.notes)}</textarea>`:`<input type="${types[k]||'text'}" name="${k}" value="${esc(f[k])}" min="${k==='quantity'?1:0}" step="${k==='price'?'.01':'1'}">`}</label>`).join('')}</div>
-  <label>Photos personnelles<input type="file" accept="image/*" multiple id="upload"></label><div class="row">${(f.photos||[]).map((bytes,i)=>{const u=photoUrl(bytes);return btn('delphoto:'+i,`<img width="74" src="${u}" alt="Photo ${i+1}"> ×`)}).join('')}</div><small>Enregistrement automatique</small></details>`:''}
+  ${!family?`<details id="private"><summary>Ma fiche personnelle</summary><div class="fields">${Object.entries(fields).filter(([k])=>fieldPrefs[k]!==false).map(([k,l])=>`<label>${l}${k==='notes'?`<textarea name="notes">${esc(f.notes)}</textarea>`:`<input type="${types[k]||'text'}" name="${k}" value="${esc(f[k])}" min="${k==='quantity'?1:0}" step="${k==='price'?'.01':'1'}">`}</label>`).join('')}</div>
+  <label ${fieldPrefs.photos===false?'hidden':''}>Photos personnelles<input type="file" accept="image/*" multiple id="upload"></label><div class="row" ${fieldPrefs.photos===false?'hidden':''}>${(f.photos||[]).map((bytes,i)=>{const u=photoUrl(bytes);return btn('delphoto:'+i,`<img width="74" src="${u}" alt="Photo ${i+1}"> ×`)}).join('')}</div><small>Enregistrement automatique</small></details>`:''}
   <p>${link('https://www.ebay.fr/sch/i.html?_nkw='+q,'eBay')} · ${link('https://www.leboncoin.fr/recherche?text='+q,'Leboncoin')}</p>
   ${esc(c.description)}<dl>${Object.entries(data).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v||'Inconnu')}</dd>`).join('')}</dl>
   <h3>Visuels et crédits</h3>${c.images.map(m=>`<p>${link(m.source,m.kind)} ${link(m.imageUrl,'Visuel')} · ${esc(note(m)+m.match)} · ${esc(m.credit)} ${link(m.licenseUrl,m.license)||esc(m.license)}</p>`).join('')||'Aucun visuel documenté'}
@@ -276,6 +278,7 @@ export async function mount(host,opt={}){
    if(dialog.open)return modalAction?.(a)
    if(a==='exit')return opt.onExit()
    if(a==='online'&&configurable)return photoSettings()
+   if(a==='preferences'&&editable)return fieldSettings()
    if(a==='backup'&&editable)return backup()
    if(a.startsWith('tab')&&!family){
     const n=+a.at(-1)
