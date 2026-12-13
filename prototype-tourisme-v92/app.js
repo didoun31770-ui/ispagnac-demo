@@ -159,7 +159,7 @@ function familySelection(rows){
  return result;
 }
 function applyExplorerSource(){updateFamilyControls();records=explorerSource==="family"?sharedRecords().filter(r=>!r.location||r.location.distanceKm<=Number($("radius").value)):tourRecords;enabled=new Set(records.flatMap(r=>r.taxonomy.groups));activeGroups=new Set(enabled);excludedTypes.clear();expandedGroups.clear();for(const id of ["sub","theme","audience","pets","internet"])$(id).value="";$("favorites").checked=false;categories();refreshFacets();paintShortcuts();limit=40;render()}
-function selectExplorerSource(source){explorerSource=source;$("favoriteToggle").hidden=source==="family";$("sourceTour").setAttribute("aria-pressed",String(source==="tour"));$("sourceFamily").setAttribute("aria-pressed",String(source==="family"));applyExplorerSource();if(source==="tour")expand()}
+function selectExplorerSource(source){if(source!==explorerSource){mapInitialized=false;$("query").value="";$("category").value="";familyMemberFilter="";familyTop="";}explorerSource=source;$("favoriteToggle").hidden=source==="family";$("sourceTour").setAttribute("aria-pressed",String(source==="tour"));$("sourceFamily").setAttribute("aria-pressed",String(source==="family"));applyExplorerSource();if(source==="tour")expand()}
 
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 let originMarker, originZone, map,markers,visibleRecords=[],mapZone="";let photoObserver,photoCache=new Map();
@@ -188,9 +188,10 @@ function render(){
  refreshFavoriteDetail();
  const fav=ownFavorites();
  $("dates").hidden=true;if($("dates").hidden){$("from").value="";$("to").value="";}
- const options={query:$("query").value,category:$("category").value,radius:Number($("radius").value),favoritesOnly:$("favorites").checked,favorites:fav};
+ const options={query:$("query").value,category:$("category").value,radius:Number($("radius").value),favoritesOnly:explorerSource!=="family"&&$("favorites").checked,favorites:fav};
  if(!$("dates").hidden){options.from=$("from").value;options.to=$("to").value}
- const list=familySelection(filterRecords(records,options).filter(r=>!agendaMode||eventDate(r,agendaFrom,agendaTo)).sort((a,b)=>agendaMode?eventDate(a,agendaFrom,agendaTo).localeCompare(eventDate(b,agendaFrom,agendaTo)):0));visibleRecords=list;drawMap();
+ const sourceRows=explorerMode&&!agendaMode?(explorerSource==="family"?sharedRecords().filter(r=>!r.location||r.location.distanceKm<=options.radius):tourRecords):records;
+ const list=familySelection(filterRecords(sourceRows,options).filter(r=>!agendaMode||eventDate(r,agendaFrom,agendaTo)).sort((a,b)=>agendaMode?eventDate(a,agendaFrom,agendaTo).localeCompare(eventDate(b,agendaFrom,agendaTo)):0));visibleRecords=list;drawMap();
  $("count").textContent=(explorerSource==="family"&&familyTop?"Les incontournables de la famille · ":"")+list.length+(agendaMode?" événement(s)":" résultat(s)");
  photoObserver?.disconnect();$("results").replaceChildren();
  for(const r of list.slice(0,limit)){
