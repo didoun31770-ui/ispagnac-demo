@@ -1037,3 +1037,7 @@ Dimensions 30–3000 cm, défaut 400×300, quadrillage 10/25/50/100 cm, zoom 50�
 
 ### SCALEX-004 — P1 — V1.10.92 — édition générique intégrée, à tester
 Paramètres repliables, placement au toucher de droites et courbes génériques (350 mm et rayon 300 mm, largeur 150 mm, valeurs provisoires non Scalextric), sélection, rotation 45°, suppression, annuler/rétablir, sauvegarde locale des pièces avec plateau. SVG géométrique dynamique, aucune image encodée. Anti-Base64 fichiers modifiés réussi. Tests navigateur, syntaxe et CI à confirmer. Restent raccordement magnétique, déplacement des pièces, collisions, multicircuit, import/export et bibliothèque Work. Reprise : lire registres, vérifier Actions et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1192.
+
+
+### SCALEX-005 — P1 — Bibliothèque multicircuit — À FAIRE
+Exigence utilisateur : enregistrer les circuits générés et les retrouver individuellement. Prévoir création, ouverture, modification, renommage, duplication, suppression avec confirmation, sauvegarde des dimensions, rails, positions, orientations et paramètres. Migration sans perte de la sauvegarde locale V1.10.92. Export/import JSON pour sauvegarde indépendante ; synchronisation Firebase à étudier, non validée. Aucun développement multicircuit effectué à cette étape.
