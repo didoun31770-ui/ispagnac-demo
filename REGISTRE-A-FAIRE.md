@@ -1500,3 +1500,7 @@ Huit fiches supplémentaires issues des annuaires consultés le 13/12/2026, 40 f
 
 ### V1.10.181 — activation GitHub
 40 fiches activées, moteur collaboratif raccordé, cache 1281. Règles Firebase 181 à publier manuellement (fragment firebase-public-contacts-rules-181.txt) ; sans elles catalogue public masqué avec avertissement, contacts personnels conservés. Tests statiques identifiants, version, anti-Base64 ; tests syntaxe, navigateur, Firebase et déploiement non confirmés. Repli ae1295102dd0c2017273b3f9a748674bc1c4e055 (V1.10.180). Reprise : lire les registres, vérifier publication règles, tester sur deux comptes, vérifier coordonnées non reconfirmées et déploiement Pages.
+
+
+### V1.10.181 — confirmation Firebase
+Publication des règles complètes 181 confirmée par Sylvain le 13/12/2026. Tests fonctionnels sur smartphone et synchronisation entre deux membres restent à réaliser ; aucune validation fonctionnelle présumée.
