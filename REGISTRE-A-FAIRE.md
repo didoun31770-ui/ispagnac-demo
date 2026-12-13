@@ -903,3 +903,7 @@ Protocole transmis sous référence V1.10.66 : ouverture Explorer, anciens favor
 
 ### EXP-017 — V1.10.68 — correction à valider
 Capture utilisateur V1.10.67 : Le petit pont, fiche familiale mosaïque déformée. Cause identifiée CSS dernier bouton traité comme cœur alors que fiche familiale ne contient que bouton nom. Sélecteurs explicites .name/.star, zone sans photo 4:3. Commits 6631122 et c31c235. Anti-Base64 fichiers modifiés réussi. Validation navigateur/mobile et déploiement à vérifier. EXP-016 tri toujours en attente. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1168
+
+
+### PROF-001 — Photo de profil membre — Priorité normale — À concevoir
+Idée utilisateur : photo de profil facultative pour tous les membres. Proposition : import galerie/appareil photo, recadrage carré, compression, avatar rond, initiale de secours, modification/suppression par propriétaire, accès réservé membres actifs. Réutilisation dans gestion membres, détails séjours, recommandations, commentaires, livre d'or et signalements ; conserver couleurs carte/calendrier. Stockage binaire privé séparé du code et des métadonnées, sans Base64 ni Data URI ; étudier solution compatible Firebase Spark et coûts avant choix, pas de photos dans GitHub public. Mutualiser avec futur stockage médias privés. Aucun développement effectué.
