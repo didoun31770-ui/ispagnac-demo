@@ -1456,3 +1456,7 @@ Priorité normale ; refonte ergonomique validée : suppression du titre redondan
 
 ### SCALEXTRIC-169 — V1.10.169
 Priorité normale : sous-menu et bloc recherche/filtres/tri/compteur collants dans catalogue intégré, liste et mosaïque, collection et envies. CSS limité au catalogue intégré ; moteur, données, splash et éditeur inchangés. Versions iframe et ressources 144. Contrôle statique anti-Base64 et chemins ; test scroll Android et publication à confirmer. Repli 53a5995ef70757835304312e3fe7f0d100fa2fd4. Reprise : lire registres, vérifier main, tester ?v=1269, défilement, filtres, fiches, retour et circuits. Partage touristique et externalisation SVG Souvenirs restent à faire.
+
+
+### RAILS-170 — V1.10.170
+Bibliothèque rails intégrée en page liste, recherche collante, miniatures existantes visibles, caractéristiques, notes et sources repliables, retour historique ; import masqué uniquement en intégration ISPAGNAC. Fiches depuis éditeur conservées en modal pour ne pas perdre le travail. Visuels absents signalés. Contrôles statiques anti-Base64 ; tests navigateur et retour à faire. Repli 804980b7616839b81860ac10f9845bb33a323679. Reprise : lire registres, vérifier main, tester ?v=1270. Partage touristique et externalisation SVG Souvenirs en attente.

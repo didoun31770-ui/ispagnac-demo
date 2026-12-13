@@ -24,15 +24,15 @@ function svg(b,r,view,sel,chosen,mesh='mesh'){
 }
 const boardBox=b=>box([0,0,b.w,b.h])
 export function circuits(ctx){
- const {main,$,state,db,tracks,save,toast,modal,confirm,back,editable,push}=ctx
- let b,r,view,sel=-1,chosen=-1,reverse=false,undo=[],redo=[],allow=false,drag
+ const {main,$,state,db,tracks,save,toast,modal,confirm,back,editable,push,integrated,pushLibrary}=ctx
+ let libraryOpen=false,b,r,view,sel=-1,chosen=-1,reverse=false,undo=[],redo=[],allow=false,drag
  const boards=state.boards
  const enabled=editable?'':'disabled'
  const edit=(a,t,cl='')=>btn(a,t,cl,enabled)
  const file=b=>download('circuit-'+b.id+'.json',{format:'scalextric-circuit-v1',board:b})
  function library(){
   main.innerHTML=`<section class="summary"><h1>Mes circuits</h1><span>${boards.length} plan${boards.length===1?'':'s'}</span></section>
-  <div class="row">${edit('new','＋ Nouveau circuit','primary')}${edit('import','Importer')}${btn('docs','216 rails')}<input type="file" id="import" accept=".json" hidden></div>
+  <div class="row">${edit('new','＋ Nouveau circuit','primary')}${integrated?'':edit('import','Importer')}${btn('docs',integrated?'Bibliothèque de rails ('+tracks.items.length+')':tracks.items.length+' rails')}${integrated?'':'<input type="file" id="import" accept=".json" hidden>'}</div>
   <div class="plans">${boards.map((v,i)=>{
    const m=analyze(v,db)
    return `<article class="plan">${btn('open:'+i,svg(v,m,v.pieces.length?box(m.box):boardBox(v),null,null,"plan"+i)+`<strong>${esc(v.name)}</strong>`,'preview')}
@@ -40,7 +40,7 @@ export function circuits(ctx){
    <p>${stats(m)}</p><small>Créé le ${new Date(v.created).toLocaleDateString('fr')} · Modifié le ${new Date(v.modified).toLocaleDateString('fr')}</small>
    <div class="row">${btn('open:'+i,'Ouvrir','primary')+edit('rename:'+i,'Renommer')+edit('copy:'+i,'Dupliquer')+btn('export:'+i,'JSON')+edit('delete:'+i,'Supprimer')}</div></article>`
   }).join('')||'<p>Créez un plateau vide ou essayez un ovale Sport pour découvrir les outils.</p>'}</div>`
-  $('#import').onchange=async e=>{
+  if($('#import'))$('#import').onchange=async e=>{
    try{
     const v=JSON.parse(await e.target.files[0].text())
     if(v.format!=='scalextric-circuit-v1'||!validBoard(v.board,db,usable))throw Error()
@@ -88,6 +88,10 @@ export function circuits(ctx){
  function palette(){
   const q=$('#query').value.toLowerCase()
   $('#palette').innerHTML=[...db.values()].filter(t=>usable(t)&&(allow||t.autoAssembly)&&(t.ref+' '+t.name+' '+t.generation).toLowerCase().includes(q)).sort((a,b)=>Number(b.autoAssembly)-Number(a.autoAssembly)||['C8205','C8206'].indexOf(b.ref)-['C8205','C8206'].indexOf(a.ref)).map(t=>edit('add:'+t.id,`<i style="mask-image:url('${url(t.icon)}')"></i><b>${t.ref}${t.autoAssembly?'':' *'}</b><small>${esc(t.name)}</small>`)).join('')||'Aucun tracé disponible. Voir Fiches.'
+ }
+ function railLibrary(){
+  libraryOpen=true;pushLibrary();main.innerHTML='<div class="rail-library-head"><div class="row"><button data-do="back">‹ Circuits</button><strong>Bibliothèque de rails</strong></div><input id="railFind" type="search" aria-label="Rechercher un rail" placeholder="Référence, Classic, Digital…"><small id="railCount"></small></div><div id="railResults"></div>';
+  const update=()=>{const q=$('#railFind').value.trim().toLowerCase();const items=tracks.items.filter(t=>[t.ref,t.name,t.generation,t.category,t.range].join(' ').toLowerCase().includes(q));$('#railCount').textContent=items.length+' références';$('#railResults').innerHTML=items.map(t=>`<article class="rail-card"><div class="rail-thumb">${t.icon?`<img loading="lazy" src="${esc(url(t.icon))}" alt="${esc(t.name)}">`:'<small>Visuel non disponible</small>'}</div><div class="rail-info"><small class="rail-ref">${esc(t.ref)} · ${esc(status[t.geometryStatus]||'Non renseigné')}</small><strong>${esc(t.name)}</strong><small>${esc(t.generation)} · ${[t.lengthMm!=null?t.lengthMm+' mm':'',t.centerRadiusMm!=null?'R '+t.centerRadiusMm+' mm':'',t.angleDeg!=null?t.angleDeg+'°':''].filter(Boolean).join(' · ')}</small><small>Analogique : ${esc(t.compatibility.analog)} · Digital : ${esc(t.compatibility.digital)}</small><details><summary>Notes et sources</summary><p>${esc(t.notes)} · ${esc(t.compatibility.connectorFamilies.join(' / '))}</p>${t.sources.map(k=>link(tracks.sourceIndex[k]?.url,k)).join(' ')}</details></div></article>`).join('')||'<p>Aucun rail trouvé.</p>'};$('#railFind').oninput=update;update();
  }
  function docs(){
   modal('Bibliothèque technique',`<input id="find" type="search" placeholder="C8222, Classic, Digital…"><div id="docs"></div><details><summary>Photos documentaires</summary>${tracks.media.map(m=>`<img loading="lazy" width="100%" src="${url(m.path)}"><p>${link(m.source,m.author)} · ${link(m.licenseUrl,m.license)}</p>`).join('')}</details>`)
@@ -163,7 +167,7 @@ export function circuits(ctx){
  }
  function action(a){
   const [op,n]=a.split(':'),v=boards[+n]
-  if(a==='docs')return docs()
+  if(a==='docs')return integrated&&!b?railLibrary():docs()
   if(a==='new')return settings()
   if(a==='import')return $('#import').click()
   if(op==='open')return editor(v)
@@ -200,5 +204,5 @@ export function circuits(ctx){
   chosen=-1;commit(1)
  }
  library()
- return {action,editing:()=>!!b,destroy(){drag=null}}
+ return {action,editing:()=>!!b||libraryOpen,destroy(){drag=null}}
 }

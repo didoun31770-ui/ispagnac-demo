@@ -1,4 +1,4 @@
-import {mount} from './app.js?v=144'
+import {mount} from './app.js?v=145'
 const host=document.querySelector('#atelier')
 const params=new URLSearchParams(location.search)
 const linked=params.get('ispagnac')==='1'
