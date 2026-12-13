@@ -1440,3 +1440,7 @@ Priorité normale, proposition utilisateur validée, intégration réalisée : s
 
 ### SOUVENIRS-165 — V1.10.165
 Priorité haute, correction réalisée : suppression de sa page personnelle avec confirmation portail, contrôle du nom et de la valeur avant suppression, persistance locale et restauration si erreur. Les autres pages sont conservées. Stockage existant local par nom, non synchronisé Firebase ; audit de partage et identité à prévoir si souhaité. Contrôle statique anti-Base64 ; test navigateur et publication à confirmer. Repli 0486653d83eb4ef1d85e7b49ae7debf0e6377722. Reprise : lire registres, vérifier main, tester création, annulation, suppression, rechargement via ?v=1265.
+
+
+### SOUVENIRS-166 — V1.10.166
+Décision utilisateur : suppression définitive de la rubrique Pages personnelles et de ses fonctions de création/suppression ; seuls Livre d’or et Albums restent. Annule le projet de synchronisation Firebase des pages personnelles. Anciennes données locales non purgées volontairement pour préserver le retour arrière. Contrôles statiques : absence des références obsolètes et anti-Base64 ; validation navigateur à faire. Repli 012133007f88c5a7a8f59ba1be69f51cdd365ff7. Reprise : lire registres, vérifier main, tester les deux onglets et raccourcis via ?v=1266.
