@@ -28,6 +28,8 @@ export async function mount(host,opt={}){
  const editable=write&&!family
  const allowed=k=>editable||k==='wanted'&&opt.permissions?.writeWanted===true
  const photos=new Map()
+ const prefKey='scalextric.fields.v1.'+(opt.user?.uid||'local');let prefs={date:false,price:false};try{prefs={...prefs,...JSON.parse(localStorage.getItem(prefKey)||'{}')}}catch{}
+ let detailScroll=0;function preferences(){modal('Préférences des fiches',Object.entries(fields).map(([k,l])=>`<label class="field-pref"><input type="checkbox" data-pref="${k}" ${prefs[k]!==false?'checked':''}> ${l}</label>`).join('')+btn('savePrefs','Enregistrer','primary'),a=>{if(a==='savePrefs'){body.querySelectorAll('[data-pref]').forEach(e=>prefs[e.dataset.pref]=e.checked);localStorage.setItem(prefKey,JSON.stringify(prefs));back()}})}
  async function exportProfile(name,v){
   const copy=structuredClone(v)
   for(const f of Object.values(copy.cars))if(f.photos)f.photos=await Promise.all(f.photos.map(async p=>p instanceof Blob?[...new Uint8Array(await p.arrayBuffer())]:p))
@@ -131,9 +133,9 @@ export async function mount(host,opt={}){
   $('#sync').textContent='Enregistrement…'
   queue=queue.then(()=>store.save(snapshot)).then(()=>{if(!signal.aborted)$('#sync').textContent=opt.storage?'Enregistré':'Sur cet appareil'}).catch(e=>{if(!signal.aborted){$('#sync').textContent='Échec de sauvegarde';toast(e.message)}})
  }
- root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css?v=135')}"><div class="shell${opt.integrated?' integrated':''}">
+ root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css?v=136')}"><div class="shell${opt.integrated?' integrated':''}">
  <header><div class="bar">${opt.onExit?btn('exit',opt.integrated?'‹':'‹ Retour','exit','aria-label="Retour aux jeux"'):''}<div class="brand"><i></i>Scalextric <small title="Atelier v1.0.2">1:32</small></div>
- <small id="sync">${editable?(opt.storage?'Connecté':'Sur cet appareil'):'Consultation'}</small>${editable?btn('backup',opt.integrated?'⇩':'Sauvegardes','backup','aria-label="Sauvegardes"'):''}</div>
+ <small id="sync">${editable?(opt.storage?'Connecté':'Sur cet appareil'):'Consultation'}</small>${editable&&opt.integrated?btn('preferences','⚙','','aria-label="Préférences"'):''}${editable?btn('backup',opt.integrated?'⇩':'Sauvegardes','backup','aria-label="Sauvegardes"'):''}</div>
  <nav>${[0,3,1,2].map(i=>!family||i===1?btn('tab'+i,opt.integrated?`<span class="tab-icon tab-icon-${i}" aria-hidden="true"></span><span>${tabs[i]}</span>`:tabs[i]):'').join('')}</nav></header>
  <main></main><dialog><div class="dialogBody"></div></dialog><div class="toast" role="status" hidden></div></div>`
  function theme(values){for(const k of ['main','accent','ink','muted','bg','surface','border','soft','on-main'])if(values?.[k])$('.shell').style.setProperty('--'+k,values[k])}
@@ -145,7 +147,8 @@ export async function mount(host,opt={}){
  const historyMode=!!opt.standalone
  function push(){if(historyMode)history.pushState({atelier:true},'');opt.navigation?.push?.()}
  function close(){
-  if(dialog.open){$('.shell').append($('.toast'));dialog.close();body.replaceChildren();detail=null;modalAction=null;return true}
+  if(dialog.open){$('.shell').append($('.toast'));dialog.close();body.replaceChildren();if(!opt.integrated)detail=null;modalAction=null;return true}
+  if(opt.integrated&&detail){detail=null;catalogue();window.scrollTo(0,detailScroll);return true}
   if(track?.editing()){render();window.scrollTo(0,scroll);return true}
   if(previous.length){const prior=previous.pop();tab=prior.tab;filter=prior.filter;page=prior.page;render();window.scrollTo(0,prior.y);return true}
   return false
@@ -167,7 +170,7 @@ export async function mount(host,opt={}){
  }
  function flags(c,long=false){
   const f=state.cars[c.variantId]||{}
-  return `<div class="flags">${Object.entries(labels).filter(([k])=>!family||k==='wanted').map(([k,l])=>btn('flag:'+c.variantId+':'+k,glyph[k]+(long?' '+l:''),'',`aria-label="${l}" title="${l}" aria-pressed="${!!f[k]}" ${allowed(k)?'':'disabled'}`)).join('')}</div>`
+  return `<div class="flags">${Object.entries(labels).filter(([k])=>!family||k==='wanted').map(([k,l])=>btn('flag:'+c.variantId+':'+k,glyph[k]+(long?' '+(opt.integrated?({owned:f.owned?'Dans ma collection':'Ajouter à ma collection',wanted:f.wanted?'Dans mes envies':'Ajouter à mes envies',fav:f.fav?'Favori enregistré':'Ajouter aux favoris'})[k]:l):''),'',`aria-label="${l}" title="${l}" aria-pressed="${!!f[k]}" ${allowed(k)?'':'disabled'}`)).join('')}</div>`
  }
  function card(c){
   const sub=[!state.cars[c.variantId]?.photos?.length&&({'C.51':'À gauche · restaurée','C.52':'À droite · restaurée','C3021W':'Référence non visible'})[c.ref],c.color,c.livery,c.raceNumber?'N° '+c.raceNumber:''].filter(Boolean).join(' · ')
@@ -202,28 +205,29 @@ export async function mount(host,opt={}){
   results()
  }
  function show(c){
+  if(opt.integrated&&detail!==c){detailScroll=window.scrollY;push()}
   detail=c
   const id=c.variantId,f=state.cars[id]||{},q=encodeURIComponent('Scalextric '+c.ref+' '+c.model)
   const data={'Référence':c.ref,'Variante':id,'Constructeur':c.brand,'Année miniature':c.year,'Justification':c.yearBasis,'Commercialisation':c.releaseYear,'Présences':c.years.join(', '),'Couleur':c.color,'Livrée':c.livery,'N° course':c.raceNumber,'Échelle':c.scale,'Gamme':c.series,'Technologie':c.technology,'Catégorie indicative':c.cat,'Piste mécanique':null,'Piste électrique':null}
-  modal(c.model,`${figure(c,true)}${links(c)}
+  const html=`${figure(c,true)}${links(c)}
   <p>${esc(c.ref)} · ${c.year||'Année inconnue'} · ${esc(c.color)} ${c.raceNumber?'n° '+esc(c.raceNumber):''}</p>
   <div id="toggles">${flags(c,true)}</div>
-  ${!family?`<details id="private"><summary>Ma fiche personnelle</summary><div class="fields">${Object.entries(fields).map(([k,l])=>`<label>${l}${k==='notes'?`<textarea name="notes">${esc(f.notes)}</textarea>`:`<input type="${types[k]||'text'}" name="${k}" value="${esc(f[k])}" min="${k==='quantity'?1:0}" step="${k==='price'?'.01':'1'}">`}</label>`).join('')}</div>
+  ${!family?`<details id="private"><summary>Ma fiche personnelle</summary><div class="fields">${Object.entries(fields).filter(([k])=>!opt.integrated||prefs[k]!==false).map(([k,l])=>`<label>${l}${k==='notes'?`<textarea name="notes">${esc(f.notes)}</textarea>`:`<input type="${types[k]||'text'}" name="${k}" value="${esc(f[k])}" min="${k==='quantity'?1:0}" step="${k==='price'?'.01':'1'}">`}</label>`).join('')}</div>
   <label>Photos personnelles<input type="file" accept="image/*" multiple id="upload"></label><div class="row">${(f.photos||[]).map((bytes,i)=>{const u=photoUrl(bytes);return btn('delphoto:'+i,`<img width="74" src="${u}" alt="Photo ${i+1}"> ×`)}).join('')}</div><small>Enregistrement automatique</small></details>`:''}
   <p>${link('https://www.ebay.fr/sch/i.html?_nkw='+q,'eBay')} · ${link('https://www.leboncoin.fr/recherche?text='+q,'Leboncoin')}</p>
-  ${esc(c.description)}<dl>${Object.entries(data).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v||'Inconnu')}</dd>`).join('')}</dl>
-  <h3>Visuels et crédits</h3>${c.images.map(m=>`<p>${link(m.source,m.kind)} ${link(m.imageUrl,'Visuel')} · ${esc(note(m)+m.match)} · ${esc(m.credit)} ${link(m.licenseUrl,m.license)||esc(m.license)}</p>`).join('')||'Aucun visuel documenté'}
-  <h3>Sources</h3>${c.sources.map((s,i)=>link(s,'Source '+(i+1))).join(' · ')}`,action=>{
-   if(action.startsWith('delphoto:')&&editable)confirm('Retirer cette photo ?',c.model,()=>{f.photos.splice(+action.split(':')[1],1);release();save();results()})
-  })
+  ${esc(c.description)}<dl>${Object.entries(data).filter(([k,v])=>!opt.integrated||v&&v!=='Inconnu').map(([k,v])=>`<dt>${k}</dt><dd>${esc(v||'Inconnu')}</dd>`).join('')}</dl>
+  <details><summary>Visuels et crédits</summary>${c.images.map(m=>`<p>${link(m.source,m.kind)} ${link(m.imageUrl,'Visuel')} · ${esc(note(m)+m.match)} · ${esc(m.credit)} ${link(m.licenseUrl,m.license)||esc(m.license)}</p>`).join('')||'Aucun visuel documenté'}
+  </details><details><summary>Sources</summary>${c.sources.map((s,i)=>link(s,'Source '+(i+1))).join(' · ')}</details>`;const actionHandler=action=>{
+   if(action.startsWith('delphoto:')&&editable)confirm('Retirer cette photo ?',c.model,()=>{f.photos.splice(+action.split(':')[1],1);release();save();if(opt.integrated)show(c);else results()})
+  };if(opt.integrated){main.oninput=null;main.innerHTML=`<article class="car-detail-page"><div class="row">${btn('back','‹ Retour au catalogue')}</div><h1>${esc(c.model)}</h1>${html}</article>`;modalAction=actionHandler;window.scrollTo(0,0)}else modal(c.model,html,actionHandler)
   if(!family){
    $('#private').querySelectorAll('input,textarea,button').forEach(e=>e.disabled=!editable)
-   $('#private').oninput=e=>{const t=e.target;if(editable&&t.name&&t.validity.valid){(state.cars[id]??={})[t.name]=t.value;save();stats()}}
+   $('#private').oninput=e=>{const t=e.target;if(editable&&t.name&&t.validity.valid){(state.cars[id]??={})[t.name]=t.value;save();if($('#stats'))stats()}}
    $('#upload').onchange=async e=>{try{
     const files=await Promise.all([...e.target.files].map(encode))
     if(!editable||signal.aborted)return
     const row=state.cars[id]??={};(row.photos??=[]).push(...files)
-    save();results();if(detail===c){show(c);$('#private').open=true}
+    save();if(!opt.integrated)results();if(detail===c){show(c);$('#private').open=true}
    }catch{toast('Image illisible')}}
   }
  }
@@ -269,14 +273,16 @@ export async function mount(host,opt={}){
   try{
    if(a==='back')return back()
    if(op==='flag'&&allowed(k)&&byId.has(key)){
-    const f=state.cars[key]??={};f[k]=!f[k];save();results()
-    if(detail)$('#toggles').innerHTML=flags(detail,true)
+    const f=state.cars[key]??={};f[k]=!f[k];save();if($('#results'))results()
+    if(detail&&$('#toggles'))$('#toggles').innerHTML=flags(detail,true)
     return
    }
    if(dialog.open)return modalAction?.(a)
    if(a==='exit')return opt.onExit()
    if(a==='online'&&configurable)return photoSettings()
+   if(a==='preferences'&&editable)return preferences()
    if(a==='backup'&&editable)return backup()
+   if(opt.integrated&&detail){if(a.startsWith('delphoto:'))return modalAction?.(a);return}
    if(a.startsWith('tab')&&!family){
     const n=+a.at(-1)
     if(track?.editing()){back();return}
