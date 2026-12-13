@@ -1085,3 +1085,7 @@ Autorisation utilisateur de poursuivre sans validations intermédiaires mineures
 
 ### IDEES-001 — priorité haute — anomalie V1.10.98
 Test utilisateur : Nos idées/Suggestions enregistre localement, pas de suppression. Finaliser partage Firestore membres autorisés, création, modification et suppression par auteur, date/prénom, libellé Publier mon idée, titre Nos idées. Préserver les idées locales et prévoir migration explicite. Vérifier règles serveur et test deux comptes. Sauvegarde préalable : branche sauvegarde-2026-12-13-avant-scalextric. À FAIRE, aucun code modifié.
+
+
+### FINAL-COLLAB-001 — priorité haute
+Finaliser avant intégration Scalextric autonome : Nos idées, Livre d’or, Alertes, Nos photos, Comptes, Entretien. Auditer stockage réel, réutiliser authentification Firebase, droits serveur, migration locale sans perte, tests deux comptes et non-régression. Photos : vérifier stockage et coût avant choix. Sauvegarde V1.10.98 dédiée intacte. En cours, audit initial.
