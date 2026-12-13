@@ -1,0 +1,29 @@
+// Ajouter dans match /databases/{database}/documents, avant le refus global.
+match /familyChecklistGroups/{groupId} {
+ allow read: if member();
+ allow create, update: if member()
+  && request.resource.data.keys().hasAll(['title','order','updatedAt'])
+  && request.resource.data.keys().hasOnly(['title','order','updatedAt'])
+  && request.resource.data.title is string
+  && request.resource.data.title.size() > 0
+  && request.resource.data.title.size() <= 150
+  && request.resource.data.order is int
+  && request.resource.data.order >= 0
+  && request.resource.data.updatedAt == request.time;
+ allow delete: if member();
+}
+match /familyChecklistItems/{itemId} {
+ allow read: if member();
+ allow create, update: if member()
+  && request.resource.data.keys().hasAll(['groupId','text','order','updatedAt'])
+  && request.resource.data.keys().hasOnly(['groupId','text','order','updatedAt'])
+  && request.resource.data.groupId is string
+  && existsAfter(/databases/$(database)/documents/familyChecklistGroups/$(request.resource.data.groupId))
+  && request.resource.data.text is string
+  && request.resource.data.text.size() > 0
+  && request.resource.data.text.size() <= 2000
+  && request.resource.data.order is int
+  && request.resource.data.order >= 0
+  && request.resource.data.updatedAt == request.time;
+ allow delete: if member();
+}
