@@ -30,7 +30,7 @@ async function render(){
  let state=read(key),busy=false;
  const save=next=>{localStorage.setItem(key,JSON.stringify(next));state=next};
  const action=async fn=>{if(busy||!current())return;busy=true;status.textContent='Enregistrement…';try{await fn();if(current())await render()}catch(e){if(current())status.textContent='Opération non confirmée : '+e.message}finally{busy=false}};
- const ask=(label,value,max)=>{const v=prompt(label,value);return v===null?null:v.trim().slice(0,max)||null};
+ const ask=async(label,value,max)=>{const v=await window.portalPrompt(label,value);return v===null?null:v.trim().slice(0,max)||null};
  const add=(col,data)=>setDoc(doc(col),{...data,updatedAt:serverTimestamp()});
  const nextOrder=a=>Math.max(-1,...a.map(x=>x.order))+1;
  const move=(col,a,b)=>runTransaction(db,async tx=>{const x=await tx.get(doc(col,a.id)),y=await tx.get(doc(col,b.id));if(!x.exists()||!y.exists()||x.data().order!==a.order||y.data().order!==b.order)throw Error('Ordre modifié, actualisez.');tx.update(x.ref,{order:b.order,updatedAt:serverTimestamp()});tx.update(y.ref,{order:a.order,updatedAt:serverTimestamp()})});
@@ -38,21 +38,21 @@ async function render(){
  status.textContent='Protocoles communs · cases privées sur cet appareil.';
  h.append(btn(editing?'Terminer':'Modifier',()=>{editing=!editing;render()}),btn('Actualiser',render));
  if(!groups.length&&!items.length&&!localStorage.getItem('ispagnac-checklist-initialized-'+u.uid)){
- h.append(btn('Installer les protocoles exemples',()=>{if(!confirm('Installer les six rubriques exemples pour toute la famille ?'))return;action(async()=>{const batch=writeBatch(db);defaults.forEach(([id,title,lines],order)=>{batch.set(doc(G,id),{title,order,updatedAt:serverTimestamp()});lines.forEach((text,i)=>batch.set(doc(I,id+'-'+i),{groupId:id,text,order:i,updatedAt:serverTimestamp()}))});await batch.commit();localStorage.setItem('ispagnac-checklist-initialized-'+u.uid,'1')})}));
+ h.append(btn('Installer les protocoles exemples',async()=>{if(!await window.portalConfirm('Installer les six rubriques exemples pour toute la famille ?'))return;action(async()=>{const batch=writeBatch(db);defaults.forEach(([id,title,lines],order)=>{batch.set(doc(G,id),{title,order,updatedAt:serverTimestamp()});lines.forEach((text,i)=>batch.set(doc(I,id+'-'+i),{groupId:id,text,order:i,updatedAt:serverTimestamp()}))});await batch.commit();localStorage.setItem('ispagnac-checklist-initialized-'+u.uid,'1')})}));
  }
  if(groups.length)localStorage.setItem('ispagnac-checklist-initialized-'+u.uid,'1');
  if(!localStorage.getItem(key)){const legacy=read('ispagnac-checklists-v1');for(const [id,,lines] of defaults)lines.forEach((_,i)=>{if(legacy[id]?.[i])state[id+'-'+i]=true});save(state)}
- if(editing)h.append(btn('Ajouter une rubrique',()=>{const title=ask('Titre de la rubrique','',150);if(title)action(()=>add(G,{title,order:nextOrder(groups)}))}));
+ if(editing)h.append(btn('Ajouter une rubrique',async()=>{const title=await ask('Titre de la rubrique','',150);if(title)action(()=>add(G,{title,order:nextOrder(groups)}))}));
  groups.forEach((g,gi)=>{
  const section=el('details'),summary=el('summary'),body=el('div'),lines=items.filter(x=>x.groupId===g.id);section.className='house-checklist';section.open=editing;section.append(summary,body);h.append(section);
  const refresh=()=>summary.textContent=g.title+' · '+lines.filter(x=>state[x.id]).length+'/'+lines.length;refresh();
- if(editing)body.append(...controls(G,groups,gi),btn('Renommer',()=>{const title=ask('Titre',g.title,150);if(title)action(()=>setDoc(doc(G,g.id),{title,updatedAt:serverTimestamp()},{merge:true}))}),btn('Supprimer la rubrique',()=>{if(confirm('Supprimer cette rubrique et ses consignes pour toute la famille ?'))action(async()=>{const b=writeBatch(db);lines.forEach(x=>b.delete(doc(I,x.id)));b.delete(doc(G,g.id));await b.commit()})}));
+ if(editing)body.append(...controls(G,groups,gi),btn('Renommer',async()=>{const title=await ask('Titre',g.title,150);if(title)action(()=>setDoc(doc(G,g.id),{title,updatedAt:serverTimestamp()},{merge:true}))}),btn('Supprimer la rubrique',async()=>{if(await window.portalConfirm('Supprimer cette rubrique et ses consignes pour toute la famille ?'))action(async()=>{const b=writeBatch(db);lines.forEach(x=>b.delete(doc(I,x.id)));b.delete(doc(G,g.id));await b.commit()})}));
  lines.forEach((x,i)=>{const row=el('div');row.className='checklist-line';body.append(row);
- if(editing){row.append(el('span',(i+1)+'. '+x.text),...controls(I,lines,i),btn('Modifier',()=>{const text=ask('Consigne',x.text,2000);if(text)action(()=>setDoc(doc(I,x.id),{text,updatedAt:serverTimestamp()},{merge:true}))}),btn('Supprimer',()=>{if(confirm('Supprimer cette consigne pour toute la famille ?'))action(()=>deleteDoc(doc(I,x.id)))}))}
- else{const label=el('label'),check=el('input');check.type='checkbox';check.checked=!!state[x.id];label.append(check,el('span',(i+1)+'. '+x.text));row.append(label);check.onchange=()=>{try{save({...state,[x.id]:check.checked});refresh()}catch{check.checked=!check.checked;alert('Enregistrement local impossible.')}}}
+ if(editing){row.append(el('span',(i+1)+'. '+x.text),...controls(I,lines,i),btn('Modifier',async()=>{const text=await ask('Consigne',x.text,2000);if(text)action(()=>setDoc(doc(I,x.id),{text,updatedAt:serverTimestamp()},{merge:true}))}),btn('Supprimer',async()=>{if(await window.portalConfirm('Supprimer cette consigne pour toute la famille ?'))action(()=>deleteDoc(doc(I,x.id)))}))}
+ else{const label=el('label'),check=el('input');check.type='checkbox';check.checked=!!state[x.id];label.append(check,el('span',(i+1)+'. '+x.text));row.append(label);check.onchange=()=>{try{save({...state,[x.id]:check.checked});refresh()}catch{check.checked=!check.checked;window.portalNotice('Enregistrement local impossible.')}}}
  });
- if(editing)body.append(btn('Ajouter une consigne',()=>{const text=ask('Nouvelle consigne','',2000);if(text)action(()=>add(I,{groupId:g.id,text,order:nextOrder(lines)}))}));
- else body.append(btn('Réinitialiser cette liste',()=>{if(!confirm('Décocher toutes les cases de cette rubrique ?'))return;try{const next={...state};lines.forEach(x=>delete next[x.id]);save(next);body.querySelectorAll('input').forEach(n=>n.checked=false);refresh()}catch{alert('Enregistrement local impossible.')}}));
+ if(editing)body.append(btn('Ajouter une consigne',async()=>{const text=await ask('Nouvelle consigne','',2000);if(text)action(()=>add(I,{groupId:g.id,text,order:nextOrder(lines)}))}));
+ else body.append(btn('Réinitialiser cette liste',async()=>{if(!await window.portalConfirm('Décocher toutes les cases de cette rubrique ?'))return;try{const next={...state};lines.forEach(x=>delete next[x.id]);save(next);body.querySelectorAll('input').forEach(n=>n.checked=false);refresh()}catch{window.portalNotice('Enregistrement local impossible.')}}));
  });
  }catch(e){if(current()){status.textContent='Protocoles indisponibles : '+e.message;h.append(btn('Réessayer',render))}}
 }
