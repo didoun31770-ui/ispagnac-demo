@@ -1137,3 +1137,6 @@ SCALEX-003 V1.10.107 : colorisation des quatre illustrations par masque luminanc
 
 
 UI-DIALOG-001 priorité haute — V1.10.108 : remplacement des appels natifs alert/confirm/prompt dans app.js, scalextric.js, family-ideas.js, house-checklist-shared.js par portalNotice/Confirm/Prompt de help.js, adaptation callbacks async. Contrôle statique absence appels natifs non qualifiés et images Base64 dans ces quatre fichiers. Audit autres pages et contrôle automatisé global à faire ; syntaxe, CI, smartphone et annulation/confirmation à tester. Reprise : vérifier https://didoun31770-ui.github.io/ispagnac-demo/?v=1208 et Actions.
+
+
+AGENDA-004 V1.10.109 : sélecteur unique dates, périodes prédéfinies et calendrier existant, lecture à la demande des séjours Firebase via readCalendar et noms familiaux. Aucun changement de règles ni données. Version iframe 1018, portail 1209. Contrôle anti-Base64 du JS modifié effectué ; syntaxe, CI, rendu mobile, accès Firebase et non-régression à vérifier. Reprise : https://didoun31770-ui.github.io/ispagnac-demo/?v=1209 ; vérifier Actions.
