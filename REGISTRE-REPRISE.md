@@ -1186,3 +1186,7 @@ SOUVENIRS-002 V1.10.111 : module familyGuestbook Firebase, lecture membres actif
 
 ### SOUVENIRS-002 — 13 décembre 2026 — règles publiées
 Publication des règles familyGuestbook confirmée par Sylvain. Vérification indépendante Firebase non disponible. Tests publication, persistance, suppression auteur, refus suppression autre membre et audit exhaustif des dialogues restent à faire. Procédure permanente Firebase : partir des règles de production transmises par Sylvain et restituer le bloc intégral fusionné prêt à copier-coller. V1.10.111 inchangée.
+
+
+### MAISON-004/007 — V1.10.112 — architecture A validée
+Réorganisation Vie de la maison : Partager et transmettre (photos, livre, idées), Profiter (recettes, jeux), Prendre soin (guide, contacts, alertes), Gestion discrète (documents et dépenses existants). WhatsApp accueil préservé. Pages recettes et contacts : exemples statiques identifiés, recherche fonctionnelle, détails, ajout désactivé ; aucun stockage ni modification Firebase. Icônes existantes réutilisées provisoirement. Syntaxe JS compilée, anti-Base64 JS/index et existence des SVG réutilisés vérifiés avant commit e9260904. CI, rendu mobile, retour, non-régression globale à vérifier. MAISON-004/007 restent à développer en collaboratif, droits et photos à arbitrer. Reprise : lire les deux registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1212 puis développer recettes et contacts avec règles complètes Firebase fournies par Sylvain.
