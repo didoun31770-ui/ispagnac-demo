@@ -1089,3 +1089,7 @@ Test utilisateur : Nos idées/Suggestions enregistre localement, pas de suppress
 
 ### FINAL-COLLAB-001 — priorité haute
 Finaliser avant intégration Scalextric autonome : Nos idées, Livre d’or, Alertes, Nos photos, Comptes, Entretien. Auditer stockage réel, réutiliser authentification Firebase, droits serveur, migration locale sans perte, tests deux comptes et non-régression. Photos : vérifier stockage et coût avant choix. Sauvegarde V1.10.98 dédiée intacte. En cours, audit initial.
+
+
+### IDEES-001 — V1.10.99 — en test
+Publication des règles familyIdeas confirmée par Sylvain le 13/12/2026, non vérifiée indépendamment. Module js/family-ideas.js : lecture serveur, publication, modification/suppression auteur, noms profils et dates, actualisation manuelle. Anciennes idées locales conservées en lecture séparée ; migration explicite automatisée reste à faire. Commits ed20389/c0a95a9/ffffeca/d9daeba. Contrôle anti-images encodées sur fichiers applicatifs modifiés réussi ; syntaxe, CI, intégrité, non-régression et tests deux comptes à vérifier. Reprise : lire registres, vérifier main et Actions, tester Nos idées et migration, puis Livre d’or. Ne pas republier firestore.rules historique. https://didoun31770-ui.github.io/ispagnac-demo/?v=1199
