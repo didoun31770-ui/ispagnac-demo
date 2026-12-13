@@ -907,3 +907,7 @@ Capture utilisateur V1.10.67 : Le petit pont, fiche familiale mosaïque déform�
 
 ### PROF-001 — Photo de profil membre — Priorité normale — À concevoir
 Idée utilisateur : photo de profil facultative pour tous les membres. Proposition : import galerie/appareil photo, recadrage carré, compression, avatar rond, initiale de secours, modification/suppression par propriétaire, accès réservé membres actifs. Réutilisation dans gestion membres, détails séjours, recommandations, commentaires, livre d'or et signalements ; conserver couleurs carte/calendrier. Stockage binaire privé séparé du code et des métadonnées, sans Base64 ni Data URI ; étudier solution compatible Firebase Spark et coûts avant choix, pas de photos dans GitHub public. Mutualiser avec futur stockage médias privés. Aucun développement effectué.
+
+
+### EXP-016 — V1.10.69 — intégré, validation mobile attendue
+Six tris Mosaïque/Liste, pictogramme SVG séparé dans quick-search, choix local par territoire/source, défaut distance DATAtourisme et A-Z famille, tri avant pagination, coordonnées absentes en fin, popularité par membres distincts. Carte et Agenda inchangés. Top famille sélectionné avant tri. Commits c27b197/bde70b5/d958561. Tests isolés comparateur et contrôle anti-Base64 fichiers modifiés ; navigateur, déploiement, largeur mobile et non-régression globale à vérifier. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1169
