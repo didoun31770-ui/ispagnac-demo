@@ -1436,3 +1436,7 @@ Priorité haute, correction réalisée : génération par retrait contrôlé, co
 
 ### BRUNO-164 — V1.10.164
 Priorité normale, proposition utilisateur validée, intégration réalisée : splash atelier 3 s, circuit SVG externe animé, huit phrases, entrée immédiate, iframe chargée derrière, progression par événement load iframe (pas garantie de disponibilité de toutes les photos), fermeture sur navigation, CSS séparé, réduction mouvement. Contrôles statiques anti-Base64 et chemins ; tests Android, retour, chargement réel et publication à confirmer. Repli 6b87377b8c6d8af67d203ab9e9816b2e1cb2c661. Reprise : lire registres, vérifier main, tester Jeux > Scalextric via ?v=1264, passage immédiat et retour.
+
+
+### SOUVENIRS-165 — V1.10.165
+Priorité haute, correction réalisée : suppression de sa page personnelle avec confirmation portail, contrôle du nom et de la valeur avant suppression, persistance locale et restauration si erreur. Les autres pages sont conservées. Stockage existant local par nom, non synchronisé Firebase ; audit de partage et identité à prévoir si souhaité. Contrôle statique anti-Base64 ; test navigateur et publication à confirmer. Repli 0486653d83eb4ef1d85e7b49ae7debf0e6377722. Reprise : lire registres, vérifier main, tester création, annulation, suppression, rechargement via ?v=1265.
