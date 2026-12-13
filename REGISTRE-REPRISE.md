@@ -1314,3 +1314,6 @@ Refonte première passe : suppression titre/cadre Jeux, bandeaux compacts, ongle
 
 
 **SCALEXTRIC-006 — V135 :** refonte compacte uniquement dans iframe, bandeau réduit, pictogrammes SVG existants (4 ressources vérifiées), suppression titre/statistiques redondants et chips, favoris et reset dans filtres, tri et photos conservés. Moteur événements/historique autonome inchangé. Syntaxe JS et anti-Base64 OK. Validation smartphone et publication en attente. Fiches et préférences V136, collaboration ultérieure. Reprise V134 possible via commit 19a1d36726bf1a17bbf12ddcef0216466bd9cbe7.
+
+
+**SCALEXTRIC-007 — V135 validée utilisateur (clics et fiche). V136 :** fiche dédiée dans iframe, retour historique et scroll, champs inconnus masqués, sources repliables, actions explicites, préférences locales (date/prix masqués par défaut), pictogrammes agrandis. Syntaxe et anti-Base64 OK. Tests réels fiche, retour, photos, préférences et publication en attente. Droits collaboratifs non encore implémentés. Base V135 conservée.
