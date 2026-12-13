@@ -56,3 +56,6 @@ body:has(.home-featured) .brand-home{height:44px;width:44px}
 .alert-delete{display:inline-flex;align-items:center;gap:6px;margin:6px 0 0 8px;color:#a43d3d;background:var(--surface);border:1px solid var(--border)}.alert-delete img{width:20px;height:20px}
 
 .explorer-page #app{padding:0 4px;display:flex;flex-direction:column;gap:4px}.explorer-frame{width:100%;height:calc(100dvh - 180px);min-height:300px;border:0;display:block}.explorer-legacy{font-size:12px;min-height:36px;margin:0 auto}
+
+/* MAISON-005: larger artwork without changing tile layout */
+.compact-tile[data-page="Jeux"] img,.essential-grid .compact-tile[data-page="Jeux"] img{padding:0;transform:scale(1.35);transform-origin:center;}
