@@ -1536,3 +1536,7 @@ Tuile Vie de la maison vers Gestion (liste des procédures), ancien accès et hi
 
 ### UI-HEADER-001 — Roue crantée intégrée au bandeau
 Priorité faible, statut À FAIRE (prochaine mise à jour fonctionnelle). Demande Sylvain : supprimer fond blanc, bordure et relief du bouton Réglages, agrandir le pictogramme seul, couleur du thème actif, conserver cible tactile accessible et bandeau commun. Ressource SVG externe si nécessaire, aucun Base64. Vérifier huit thèmes et Android. Ne pas déclencher une publication dédiée uniquement pour ce détail.
+
+
+### UI-GUIDE-002 — Suppression du bouton Actualiser
+Priorité moyenne, statut À FAIRE lors de la prochaine mise à jour fonctionnelle, avec UI-HEADER-001. Accord Sylvain : supprimer la flèche circulaire, conserver crayon et plus ; assurer actualisation automatique à l'ouverture et après écriture, examiner écoute temps réel avec désabonnement à la sortie, préserver cases locales et édition. Tester deux comptes, navigation et non-régression. V188 affichée sur smartphone, accès direct et absence de recherche confirmés visuellement ; ouverture des fiches non encore confirmée.
