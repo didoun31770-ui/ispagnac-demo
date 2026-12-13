@@ -975,3 +975,7 @@ Six tuiles 3×2, cinq SVG nouveaux et Scalextric existant, titre Nos jeux unique
 
 ### JEUX-002 — V1.10.79 — Retrait du quiz familial
 Décision utilisateur : supprimer le quiz familial pour limiter les rubriques prototypes. Menu cinq jeux (pétanque, Mölkky, sudoku, mots mêlés, Scalextric). Code et ressource quiz conservés pour retour arrière, sans accès par le menu. Scalextric maintenu à définir avec Bruno. Commits 76ed0cf/c935e6b. Syntaxe JS, liste de cinq entrées sans quiz et anti-Base64 vérifiés. Rendu smartphone, déploiement et non-régression globale à vérifier. https://didoun31770-ui.github.io/ispagnac-demo/?v=1179
+
+
+### JEUX-002-B — V1.10.80 — Nettoyage définitif du quiz
+Sur demande utilisateur, suppression du bloc quiz dans drawGame et du SVG game-quiz.svg. Décision remplace conservation du code en V1.10.79. Historique Git seul pour retour arrière. Commits dd474f2/da57b50/dcadfdb. Syntaxe JS, absence de référence quiz dans app.js et anti-Base64 fichiers modifiés vérifiés. Aucun changement des autres moteurs ni Firebase. Tests navigateur, audit global et déploiement à vérifier. https://didoun31770-ui.github.io/ispagnac-demo/?v=1180
