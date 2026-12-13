@@ -955,3 +955,7 @@ Précision utilisateur : aucun Internet ni Wi-Fi dans la maison. Autrefois, le m
 
 ### MAISON-005 — Validation du pictogramme
 Utilisateur valide option 5 « Duel de voitures » : deux voitures de compétition vues de dessus, décalées, monochromes et adaptées au thème actif. À réaliser en SVG séparé pour Nos jeux. Aucun changement applicatif dans ce tour.
+
+
+### V1.10.75 — MAISON-005/006 première intégration
+Nos jeux dans vie de la maison, SVG duel de voitures validé remplace nav-jeux, moteurs existants pétanque/Mölkky/sudoku/mots mêlés/quiz conservés, onglet Scalextric à définir avec Bruno. Guide remplace raccourci entretien et renvoie vers Gestion existante, anecdote cerisier intégrée. Commits c668d5d/7440f47. Syntaxe JS vérifiée par compilation, anti-Base64 JS/index réussi, SVG séparé. Tests navigateur, thème, intégrité globale et déploiement à vérifier. MAISON-004 recettes et MAISON-007 contacts restent à développer avec règles Firestore dédiées ; stockage photos privé à arbitrer. Aucun changement Firebase. https://didoun31770-ui.github.io/ispagnac-demo/?v=1175
