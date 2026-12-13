@@ -1293,3 +1293,6 @@ Priorité haute. V130 publiée, intégration et palette confirmées sur capture 
 
 ### SCALEXTRIC-004 — V1.10.131
 Refonte première passe : suppression titre/cadre Jeux, bandeaux compacts, onglets avec symboles provisoires, filtres sans doublons, favoris, boutons fiche explicites, préférences locales via engrenage atelier (prix/date masqués, données intactes), retour direct Jeux. Syntaxe JS et contrôle anti-Base64 des sources modifiées OK. Tests navigateur, sticky, retour, préférences et non-régression à effectuer. Pictogrammes définitifs et intégration des préférences aux paramètres généraux à affiner. Firebase collaboratif V132 non réalisé, pas de migration des tests. Reprise : lire registres, vérifier Pages V131, tester avant collaboration.
+
+
+**SCALEXTRIC-005 — Régression bloquante V131 :** capture utilisateur confirme affichage mais aucune commande atelier ne répond. V132 correctif candidat : écoute clic sur ShadowRoot en capture avec composedPath et AbortSignal, garde toggles, pointerEvents auto sur hôte, cache versionné. Syntaxe JS OK, cause exacte non démontrée, test smartphone impératif. Collaboration reportée après validation, prochaine version V133 ou ultérieure. Aucun changement données ni Firebase.
