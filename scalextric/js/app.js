@@ -133,7 +133,7 @@ export async function mount(host,opt={}){
   $('#sync').textContent='Enregistrement…'
   queue=queue.then(()=>store.save(snapshot)).then(()=>{if(!signal.aborted)$('#sync').textContent=opt.storage?'Enregistré':'Sur cet appareil'}).catch(e=>{if(!signal.aborted){$('#sync').textContent='Échec de sauvegarde';toast(e.message)}})
  }
- root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css?v=137')}"><div class="shell${opt.integrated?' integrated'+(opt.settings?' settings-only':'') :''}">
+ root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css?v=138')}"><div class="shell${opt.integrated?' integrated'+(opt.settings?' settings-only':'') :''}">
  <header><div class="bar">${opt.onExit?btn('exit',opt.integrated?'‹':'‹ Retour','exit','aria-label="Retour aux jeux"'):''}<div class="brand"><i></i>Scalextric <small title="Atelier v1.0.2">1:32</small></div>
  <small id="sync">${editable?(opt.storage?'Connecté':'Sur cet appareil'):'Consultation'}</small>${editable&&opt.integrated?btn('preferences','⚙','','aria-label="Préférences"'):''}${editable?btn('backup',opt.integrated?'⇩':'Sauvegardes','backup','aria-label="Sauvegardes"'):''}</div>
  <nav>${[0,3,1,2].map(i=>!family||i===1?btn('tab'+i,opt.integrated?`<span class="tab-icon tab-icon-${i}" aria-hidden="true"></span><span>${['Catalogue','Envies','Circuits','Collection'][i]}</span>`:tabs[i]):'').join('')}</nav></header>

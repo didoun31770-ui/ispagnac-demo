@@ -1320,3 +1320,7 @@ Refonte première passe : suppression titre/cadre Jeux, bandeaux compacts, ongle
 
 
 **SCALEXTRIC-008 — V137 :** bandeau portail spécifique Atelier de Bruno, barre secondaire masquée dans iframe, onglets courts, liens visuels retirés des cartes (conservés fiches), paramètres généraux rubrique Atelier Scalextric avec iframe dédiée préférences/photos/sauvegardes. Syntaxe et anti-Base64 OK. Validation mobile, retour Android, réglages et publication nécessaires. Pictogrammes d'action existants conservés à ce stade ; droits Firebase reportés. V136 conservée dans historique.
+
+
+### SCALEXTRIC-009 — V1.10.138
+Bandeau grille à largeur intrinsèque ISPAGNAC, quatre pictogrammes SVG linéaires dédiés, navigation compacte, photos 5:4 sans marge réservée si légende masquée, texte condensé et commandes tactiles 44px. Moteur, données, Firebase inchangés. Contrôle statique des ressources nouvelles et anti-Base64 sur sources modifiées ; tests navigateur, rendu Android, CI et publication à vérifier. Repli V137 : 7ac11316514a2790fc5924d61a5327e9457dada0. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1238 puis poursuivre ergonomie et collaboration séparément.
