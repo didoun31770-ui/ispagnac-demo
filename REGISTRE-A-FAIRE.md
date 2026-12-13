@@ -1186,3 +1186,7 @@ Notes privées par UID et commentaires partagés par recette, prénom/couleur pr
 
 ### MAISON-004 — V1.10.118 publication Firebase
 13/12/2026 : publication des règles annotations confirmée par Sylvain. Validation fonctionnelle et confidentialité entre deux comptes non encore testées. Vérifier également non-régression calendrier, recettes, favoris, forum, checklist et livre d’or ; comparaison exacte des anciennes règles avec version publiée à effectuer. Prochaine étape après tests : photos et import recettes.
+
+
+### LISTES-001 — V1.10.119 (13/12/2026)
+Anomalie prioritaire signalée sur Android : champ écrasé par bouton + et validation native. Corrigé via grille minmax(0,1fr)/44px, dimensions explicites, novalidate et focus sur saisie vide. Stockage inchangé. Tests simulés saisie vide, ajout indépendant et import courses réussis, syntaxe et anti-Base64 OK. Validation visuelle Android et CI à faire. Reprise : lire registres, vérifier main, https://didoun31770-ui.github.io/ispagnac-demo/?v=1219 ; tester les deux listes puis reprendre recettes.
