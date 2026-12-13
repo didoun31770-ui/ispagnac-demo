@@ -124,5 +124,101 @@
     "model": "Porsche",
     "year": 1965,
     "source": "https://www.phantomdrum.co.uk/scalexracer/pdf/scalextric-06-1965.pdf"
+  },
+  {
+    "ref": "C.78",
+    "model": "AC Cobra Race Tuned",
+    "year": 1966,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.78"
+  },
+  {
+    "ref": "C.81",
+    "model": "Cooper",
+    "year": 1966,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.81"
+  },
+  {
+    "ref": "C.82",
+    "model": "Lotus 25",
+    "year": 1966,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.82"
+  },
+  {
+    "ref": "C.83",
+    "model": "Sunbeam Tiger Race Tuned",
+    "year": 1966,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.83"
+  },
+  {
+    "ref": "C.84",
+    "model": "Triumph TR4A Race Tuned",
+    "year": 1966,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.84"
+  },
+  {
+    "ref": "C.86",
+    "model": "Porsche 804",
+    "year": 1966,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.86"
+  },
+  {
+    "ref": "C.87",
+    "model": "Vanwall Race Tuned",
+    "year": 1966,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.87"
+  },
+  {
+    "ref": "C.88",
+    "model": "Cooper T51 Race Tuned",
+    "year": 1966,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.88"
+  },
+  {
+    "ref": "C.90",
+    "model": "Ferrari 156 Race Tuned",
+    "year": 1966,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.90"
+  },
+  {
+    "ref": "C.91",
+    "model": "Jaguar D-Type Race Tuned",
+    "year": 1966,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.91"
+  },
+  {
+    "ref": "C.92",
+    "model": "Porsche Spyder Race Tuned",
+    "year": 1966,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.92"
+  },
+  {
+    "ref": "C.93",
+    "model": "Austin Healey 3000 Race Tuned",
+    "year": 1966,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.93"
+  },
+  {
+    "ref": "C.96",
+    "model": "Auto Union Type C Race Tuned",
+    "year": 1966,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.96"
+  },
+  {
+    "ref": "C.97",
+    "model": "Aston Martin GT 007",
+    "year": 1967,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.97"
+  },
+  {
+    "ref": "C.4",
+    "model": "Electra",
+    "year": 1968,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.4"
+  },
+  {
+    "ref": "C.99",
+    "model": "Fiat 600 Race Tuned",
+    "year": 1968,
+    "source": "https://www.scalextricguide.com/catalogue_number_details.asp?catno=C.99"
   }
 ]
