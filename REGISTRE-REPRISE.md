@@ -1340,3 +1340,7 @@ Catalogue : barre unique, pictogrammes SVG séparés, tri et affichage mémoris�
 
 ### SCALEXTRIC-013 — V1.10.142
 Filtres intégrés en dialogue, constructeur/période/visuels, années et décennies fusionnées, intervalle conditionnel, critères avancés et référence conservés, étiquettes supprimables, recherche raccourcie et cœur agrandi. Types de visuels existants conservés pour ne pas modifier la sémantique du moteur. Contrôle anti-Base64 OK ; syntaxe applicative, CI, déploiement et tests Android à confirmer. Repli V141 77de5c4af90ce56ca25d1c9007c7a3e7f5d8eb8c. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1242 avant reprise Studio.
+
+
+### ACCUEIL-143 — V1.10.143
+Accueil : Souvenirs (entrée Albums), Recettes, Courses, Notes ; raccourcis homogènes et espacements adaptatifs, formulaire album replié par défaut. SVG séparé. Scalextric inchangé. Contrôle statique des remplacements et anti-Base64 OK ; syntaxe, intégrité des liens existants, rendu Android, absence de scroll et création album à tester. Repli V142 bbd53aa6db43bfe2be3280fe41500b555c3f78ec. Reprise : lire les deux registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1243 puis reprendre Studio après validation.
