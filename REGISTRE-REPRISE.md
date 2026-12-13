@@ -1512,3 +1512,7 @@ Priorité haute, fragment firebase-public-contacts-rules-181.txt préparé, non 
 
 ### CONTACTS-181 — moteur de surcharge
 Module js/public-contacts.js préparé : fusion catalogue/surcharges, transactions, suppression persistante, commentaires individuels. Non raccordé à l’interface, non testé. Prochaines étapes : intégrer dans contacts.js, initialiser avant commentaire, traiter erreurs de lecture sans réafficher les suppressions, consolider catalogue et publier règles puis version. Repli d4f109e3a365ac4e1217f32b791ad63ace4ad1a6.
+
+
+### CONTACTS-181 — raccordement préparé
+js/contacts-next.js contient le raccordement au moteur public, non chargé par index.html. Contrôle des huit ancres de remplacement et anti-Base64 ; syntaxe et tests Firebase/navigateur non exécutés. Catalogue enrichi, publication des règles, activation et recette restent à faire. Repli 66254a41f3253cbed22285f29fe26c9161aead0e.
