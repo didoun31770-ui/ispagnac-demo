@@ -1,0 +1,42 @@
+// REVISION 181 — ajouter dans match /databases/{database}/documents.
+// Conserver intégralement familyContacts et les autres règles 178.
+match /familyPublicContacts/{id} {
+ function validPublicContact() {
+  let d = request.resource.data;
+  return id.matches('public-[a-z0-9-]{1,100}')
+   && d.keys().hasAll(['name','category','phone','address','notes','deleted','comments','updatedAt'])
+   && d.keys().hasOnly(['name','category','phone','address','notes','deleted','comments','updatedAt'])
+   && d.name is string && d.name.size()>0 && d.name.size()<=120
+   && d.category in ['Santé','Artisans et dépannage','Maison et entretien','Commerces et services','Voisinage']
+   && d.phone is string && d.phone.size()<=40
+   && d.address is string && d.address.size()<=300
+   && d.notes is string && d.notes.size()<=1000
+   && d.deleted is bool && d.comments is map && d.updatedAt is timestamp
+   && (!d.deleted || d.comments.size()==0);
+ }
+ function ownPublicComment() {
+  let uid=request.auth.uid;
+  let next=request.resource.data.comments;
+  return !resource.data.deleted && !request.resource.data.deleted
+   && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comments'])
+   && next.diff(resource.data.comments).affectedKeys().hasOnly([uid])
+   && (!(uid in next) || (next[uid] is map
+    && next[uid].keys().hasAll(['text','author','updatedAt'])
+    && next[uid].keys().hasOnly(['text','author','updatedAt'])
+    && next[uid].text is string && next[uid].text.size()>0 && next[uid].text.size()<=1000
+    && next[uid].author is string && next[uid].author.size()<=200
+    && next[uid].updatedAt==request.time));
+ }
+ allow read: if member();
+ allow create: if member() && validPublicContact()
+  && request.resource.data.comments.size()==0
+  && request.resource.data.updatedAt==request.time;
+ allow update: if member() && validPublicContact() && !resource.data.deleted
+  && (ownPublicComment() || (
+   request.resource.data.updatedAt==request.time
+   && ((!request.resource.data.deleted
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','category','phone','address','notes','updatedAt']))
+    || (request.resource.data.deleted
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleted','comments','updatedAt'])))));
+ allow delete: if false;
+}
