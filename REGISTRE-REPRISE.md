@@ -1556,3 +1556,7 @@ Moteur V101 retrouvé intact. Capture V181 : collections apparemment vides, inst
 
 ### V1.10.185 — refonte intégrale guide
 Liste recherchable, consultation individuelle, édition séparée, progression, pictogrammes externes, retour historique, modèles installables individuellement même si procédure Test existe. Données et règles Firebase conservées. V184 affichée sur smartphone confirmée. Contrôle statique anti-Base64 ; syntaxe et tests navigateur/écritures/retour Android à valider. Repli 678f2adefd6c26ece765a204772d0fbd4cc521f2. Reprise : lire registres, vérifier déploiement unique, tester guide et annuaire.
+
+
+### V1.10.186 — retrait Gestion des membres (prototype)
+Demande Sylvain : supprimer la rubrique des réglages. Tuile, écran de simulation, création/bascule de profils fictifs et invitation fictive retirés ; ancien accès go('Membres') redirigé vers Réglages. Authentification et données Firebase inchangées. Contrôle statique absence des anciens appels et Base64 réussi ; syntaxe, navigation et publication à vérifier. Repli 5230f5d44da60dc568440bd24832c072f516cec3. Reprise : lire registres, vérifier main et Pages, tester V185/V186, annuaire et guide.
