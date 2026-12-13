@@ -1176,3 +1176,6 @@ UI-DIALOG-001 priorité haute — V1.10.108 : remplacement des appels natifs ale
 
 
 AGENDA-004 V1.10.109 : sélecteur unique dates, périodes prédéfinies et calendrier existant, lecture à la demande des séjours Firebase via readCalendar et noms familiaux. Aucun changement de règles ni données. Version iframe 1018, portail 1209. Contrôle anti-Base64 du JS modifié effectué ; syntaxe, CI, rendu mobile, accès Firebase et non-régression à vérifier. Reprise : https://didoun31770-ui.github.io/ispagnac-demo/?v=1209 ; vérifier Actions.
+
+
+SOUVENIRS-001 V1.10.110 : suppression du mot par auteur local (nom d.name), corbeille existante, portalConfirm, contrôle auteur après confirmation et restauration si stockage échoue. Livre d’or encore local, identité non sécurisée par UID ; migration collaborative Firebase à faire. Anti-Base64 JS contrôlé ; syntaxe/CI/mobile/non-régression à valider. Reprise : vérifier Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1210.
