@@ -1320,3 +1320,7 @@ Priorité normale — réalisé, validation utilisateur en attente. Libellé acc
 
 ### MOBILITE-146 — V1.10.146
 Interface compacte : titres supprimés, onglets, filtres sur une ligne, tri direct, carte/liste, prix sur carte, préférences locales. Recherche manuelle et moteurs existants conservés ; adresse conditionnelle. MOBILITE-147 (à faire) : recherche automatique, mémorisation de la vue et éventuelles économies sur plein. Contrôle anti-Base64 sources modifiées OK ; icône carte existante vérifiée. Syntaxe applicative, CI, déploiement, tests Android et API à confirmer. Repli V145 53e36218211f8dd7fbb3022af5c9945aff1093f0. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1246.
+
+
+### RECETTES-147 — préparation
+Priorité haute, en cours : répertoire images/recettes créé pour import manuel des 150 WebP. Catalogue et application inchangés. À faire : vérifier les fichiers importés, intégrer JSON, contrôler identifiants, liens, crédits, absence de Base64 et non-régression avant V147. Repli : a0d00beb67e19f9d701316da2f301cb617629118.
