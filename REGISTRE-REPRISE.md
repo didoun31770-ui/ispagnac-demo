@@ -1015,3 +1015,7 @@ Décision utilisateur : supprimer le quiz familial pour limiter les rubriques pr
 
 ### JEUX-002-B — V1.10.80 — Nettoyage définitif du quiz
 Sur demande utilisateur, suppression du bloc quiz dans drawGame et du SVG game-quiz.svg. Décision remplace conservation du code en V1.10.79. Historique Git seul pour retour arrière. Commits dd474f2/da57b50/dcadfdb. Syntaxe JS, absence de référence quiz dans app.js et anti-Base64 fichiers modifiés vérifiés. Aucun changement des autres moteurs ni Firebase. Tests navigateur, audit global et déploiement à vérifier. https://didoun31770-ui.github.io/ispagnac-demo/?v=1180
+
+
+### JEUX-003 — V1.10.81 — Retour Android
+Anomalie utilisateur : retour depuis un jeu saute le menu. Entrée historique dédiée ispagnacGame lors de l'ouverture, restauration menu/jeu par popstate, bouton écran utilise history.back. Cinq moteurs conservés. Quiz déjà supprimé V1.10.80, absence dans app.js reconfirmée. Commits d1c87b9/0208aa6. Syntaxe JS et anti-Base64 fichiers modifiés réussis. Tests Android réel, navigation avant/arrière, intégrité globale et déploiement à vérifier. https://didoun31770-ui.github.io/ispagnac-demo/?v=1181
