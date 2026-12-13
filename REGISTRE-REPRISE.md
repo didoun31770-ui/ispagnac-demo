@@ -919,3 +919,7 @@ Firebase source unique des lieux en mode collaboratif, sauvegardes locales intac
 
 ### EXP-014 — V1.10.66 audit étape 3
 Génération session pour invalider lectures/abonnements obsolètes, arrêt abonnements et temporisation pagehide, reprise bornée 5 tentatives 2/4/8/16/30 secondes hors permission-denied/unauthenticated, protection toggle favori. Commit ea8555d et cache V1.10.66. Anti-Base64 fichiers modifiés réussi. Limites : création lieu à auditer pour génération session, reprise après épuisement par rechargement, tests syntaxe/ressources/CI/Firebase/mobile/non-régression/déploiement non effectués. Prochaine priorité tests réels avant nouveaux modules. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1166
+
+
+### EXP-015 — Haute — V1.10.67 — correction à valider
+Test utilisateur V1.10.66 : catégories DATAtourisme normales mais résultats semblant limités aux coins familiaux. Cause exacte non reproduite. Correction défensive : source explicite au rendu, réinitialisation recherche/catégorie/classement membre et cadrage carte au changement de source, exclusion filtre favoris en mode famille. Commit 98954e3. Anti-Base64 fichiers modifiés réussi. Tests navigateur, déploiement et non-régression à vérifier. Aucun changement Firebase. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1167
