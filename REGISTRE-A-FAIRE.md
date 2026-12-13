@@ -899,3 +899,7 @@ Demande utilisateur : tri Mosaïque/Liste pour DATAtourisme et Nos petits coins 
 
 ### EXP-014 — Validation utilisateur 8/8
 Protocole transmis sous référence V1.10.66 : ouverture Explorer, anciens favoris Sylvain, ajout favori DATAtourisme, apparition coins de paradis, retrait favori, création lieu avec commentaire, conservation lieu après retrait cœur, persistance après fermeture/réouverture : tous réussis selon utilisateur. Version exacte effectivement chargée non vérifiée indépendamment (V1.10.67 disponible). Validation mono-utilisateur, pas de certification multi-compte, reconnexion ou non-régression globale. EXP-016 tri compact reste en attente de validation de la proposition. Aucun changement applicatif.
+
+
+### EXP-017 — V1.10.68 — correction à valider
+Capture utilisateur V1.10.67 : Le petit pont, fiche familiale mosaïque déformée. Cause identifiée CSS dernier bouton traité comme cœur alors que fiche familiale ne contient que bouton nom. Sélecteurs explicites .name/.star, zone sans photo 4:3. Commits 6631122 et c31c235. Anti-Base64 fichiers modifiés réussi. Validation navigateur/mobile et déploiement à vérifier. EXP-016 tri toujours en attente. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1168
