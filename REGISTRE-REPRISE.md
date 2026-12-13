@@ -1230,3 +1230,7 @@ Anomalie prioritaire signalée sur Android : champ écrasé par bouton + et vali
 
 ### LISTES-002 — V1.10.120
 Corbeille permanente sur chaque ligne, suppression autorisée cochée ou non avec portalConfirm. Suppression groupée toujours limitée aux cochées. Test simulé suppression non cochée et affichage corbeilles OK, syntaxe et anti-Base64 OK. Validation mobile et CI en attente. Reprise : vérifier main et https://didoun31770-ui.github.io/ispagnac-demo/?v=1220 puis reprendre recettes.
+
+
+### LISTES-003 — V1.10.121
+Bouton Vider la liste dans courses et pense-bête, désactivé si vide, confirmation personnalisée, suppression de toutes les lignes de la liste courante uniquement. Tests simulés annulation, vidage mixte et isolation réussis ; syntaxe et anti-Base64 OK. Validation mobile et CI en attente. Reprise : vérifier main et https://didoun31770-ui.github.io/ispagnac-demo/?v=1221 puis reprendre recettes.
