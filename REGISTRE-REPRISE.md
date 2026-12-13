@@ -1364,3 +1364,7 @@ Priorité haute, en cours : répertoire images/recettes créé pour import manue
 
 ### RECETTES-147 — V1.10.147
 Intégration réalisée : 150 recettes et 150 chemins locaux présents, 150 ID uniques, 40 anciens ID/titres préservés, catégories compatibles, champs essentiels présents, anti-Base64 OK. Cache catalogue renouvelé. 50 photos approximatives signalées en fiche, à remplacer progressivement (priorité normale, ouvert). Firebase, annotations et courses inchangés. Tests navigateur, intégrité binaire, liens externes, CI et validation utilisateur restent à effectuer. Repli avant publication : 905544a8556f5bdc574fc730676638803b4e0ff8. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1247 puis contrôler mosaïque, fiches, portions, courses et annotations.
+
+
+### COMPTE-148 — V1.10.148
+Priorité haute, implémentation : accès Mon compte depuis Réglages, e-mail Firebase actif, réinitialisation par e-mail, connexion existante et déconnexion confirmée. Aucun changement UID, Firestore ou données locales. Tests statiques des ancres et anti-Base64 des sources modifiées ; tests syntaxe, navigateur, envoi réel, multi-appareils et publication à vérifier. Repli 379a9843a6997d788dcc47a09cbc2b1c684be9cc. Reprise : lire les deux registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1248 ; vérifier récupération avant déconnexion du téléphone. Harmonisation complète des dialogues et modification directe du mot de passe restent à vérifier.
