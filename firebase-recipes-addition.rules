@@ -1,0 +1,20 @@
+// Ajouter dans match /databases/{database}/documents ; ne pas remplacer les autres règles.
+match /familyRecipes/{id} {
+ function validRecipe() {
+  let d = request.resource.data;
+  return d.keys().hasAll(['title','category','servings','minutes','ingredients','preparation','tips','ownerUid','createdAt','updatedAt'])
+   && d.keys().hasOnly(['title','category','servings','minutes','ingredients','preparation','tips','ownerUid','createdAt','updatedAt'])
+   && d.title is string && d.title.size() > 0 && d.title.size() <= 120
+   && d.category in ['Entrée','Plat','Dessert','Apéritif','Autre']
+   && d.servings is int && d.servings >= 1 && d.servings <= 50
+   && d.minutes is int && d.minutes >= 0 && d.minutes <= 1440
+   && d.ingredients is list && d.ingredients.size() >= 1 && d.ingredients.size() <= 40
+   && d.preparation is string && d.preparation.size() > 0 && d.preparation.size() <= 12000
+   && d.tips is string && d.tips.size() <= 3000
+   && d.ownerUid == request.auth.uid && d.updatedAt == request.time;
+ }
+ allow read: if member();
+ allow create: if member() && validRecipe() && request.resource.data.createdAt == request.time;
+ allow update: if member() && resource.data.ownerUid == request.auth.uid && validRecipe() && request.resource.data.createdAt == resource.data.createdAt;
+ allow delete: if member() && resource.data.ownerUid == request.auth.uid;
+}
