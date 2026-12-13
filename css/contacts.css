@@ -2,3 +2,13 @@
 .contact-comments{margin:10px 0}.contact-comment{padding:8px 0;border-bottom:1px solid var(--border)}.contact-comment p{white-space:pre-wrap;overflow-wrap:anywhere}
 
 .contacts-add-category{display:block;width:100%;margin:16px 0;padding:14px;background:var(--main);color:var(--bg);font-weight:700;border-radius:12px;border:0}
+
+/* V183 compact contacts */
+#contactsDirectory .contacts-card{padding:10px 12px;margin:6px 0;display:grid;gap:4px}#contactsDirectory .contacts-card p{margin:0;font-size:.88rem;line-height:1.3}#contactsDirectory .contacts-card .contacts-bar{align-items:center}#contactsDirectory .contact-star{margin:0;padding:0;width:44px;height:44px;min-width:44px;font-size:22px}#contactsDirectory .contacts-links{border-top:1px solid var(--border);padding-top:4px;display:flex;gap:2px;justify-content:space-between;flex-wrap:wrap}#contactsDirectory .contact-icon-action{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 0 44px;min-height:44px;min-width:44px;gap:3px;margin:0;padding:3px 1px;border:0;background:transparent;color:var(--ink);text-decoration:none;font-size:.75rem}#contactsDirectory .contact-icon-action small{font-size:.68rem}#contactsDirectory .contact-action-icon{display:block;width:22px;height:22px;background:var(--main);mask-size:contain;mask-repeat:no-repeat;mask-position:center}#contactsDirectory .contact-comments[hidden]{display:none}#contactsDirectory .contact-info{font-size:.75rem;margin:0}#contactsDirectory .contact-info a{color:var(--main)}#contactsDirectory .contacts-emergency>div{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}#contactsDirectory .contacts-emergency a{padding:4px 1px;min-height:44px;align-content:center}#contactsDirectory .contacts-emergency b{font-size:17px}#contactsDirectory .contacts-emergency small{font-size:.65rem;overflow-wrap:anywhere;line-height:1.1}
+#contactsDirectory .icon-phone{mask-image:url('../images/icones/contact-action-phone.svg')}
+#contactsDirectory .icon-map{mask-image:url('../images/icones/contact-action-map.svg')}
+#contactsDirectory .icon-comment{mask-image:url('../images/icones/contact-action-comment.svg')}
+#contactsDirectory .icon-edit{mask-image:url('../images/icones/contact-action-edit.svg')}
+#contactsDirectory .icon-trash{mask-image:url('../images/icones/contact-action-trash.svg')}
+#contactsDirectory .icon-sms{mask-image:url('../images/icones/contact-action-sms.svg')}
+#contactsDirectory .icon-wa{mask-image:url('../images/icones/contact-action-wa.svg')}

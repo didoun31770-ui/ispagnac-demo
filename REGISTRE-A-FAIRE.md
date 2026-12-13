@@ -1508,3 +1508,7 @@ Publication des règles complètes 181 confirmée par Sylvain le 13/12/2026. Tes
 
 ### V1.10.182 — Vie de la maison
 Maquette validée par Sylvain : grille 2 colonnes, 4/2/4 tuiles, gestion de la maison intégrée, accès WhatsApp restauré dans ce menu, droits existants conservés. CSS ciblée, pictogrammes existants vérifiés, versions app/CSS/cache 1282. Contrôle statique anti-Base64 des ajouts ; tests navigateur et publication Pages à confirmer. V181 encore non affichée sur smartphone : vérifier déploiement/cache. Repli 30e38f09f629904338f83f8077f0e80ff8565ce1. Reprise : lire registres, vérifier Pages, tester navigation et annuaire 181.
+
+
+### V1.10.183 — fiches contacts compactes
+Maquette validée, téléphone visible, actions pictogrammes SVG externes masqués couleur thème, commentaires repliés, source et notes dans détails, urgences cinq colonnes. Autorisations et transactions conservées. Contrôles statiques ressources et anti-Base64 ; syntaxe et navigateur à vérifier. Capture utilisateur confirme affichage V181 et boutons, pas les écritures. Repli 23a041041effaff58ff3f102f7642dbd22ea0913. Reprise : lire registres, vérifier Pages, tester V182/V183 et écritures Firebase.
