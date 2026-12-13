@@ -947,3 +947,7 @@ Idée utilisateur : photo de profil facultative pour tous les membres. Propositi
 
 ### EXP-016 — V1.10.69 — intégré, validation mobile attendue
 Six tris Mosaïque/Liste, pictogramme SVG séparé dans quick-search, choix local par territoire/source, défaut distance DATAtourisme et A-Z famille, tri avant pagination, coordonnées absentes en fin, popularité par membres distincts. Carte et Agenda inchangés. Top famille sélectionné avant tri. Commits c27b197/bde70b5/d958561. Tests isolés comparateur et contrôle anti-Base64 fichiers modifiés ; navigateur, déploiement, largeur mobile et non-régression globale à vérifier. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1169
+
+
+### CAL-INT-016 — V1.10.70 — intégré, validation attendue
+Capture V1.10.67 : prénom trop bas, angles trop peu arrondis, légende incohérente. Rayon SVG 10→25 unités borné par demi-segment, prénom remonté 12→24% max borné par demi-hauteur, souhait fond 35% et contour pointillé couleur membre, légende couleur membre connecté. Aucun changement métier/Firebase. Commits b201e65 et 766426b. Contrôle anti-Base64 JS/index réussi, tests visuels et chevauchements, intégrité globale et déploiement non vérifiés. Lien https://didoun31770-ui.github.io/ispagnac-demo/?v=1170
