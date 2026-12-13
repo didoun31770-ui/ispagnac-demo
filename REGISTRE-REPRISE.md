@@ -1049,3 +1049,7 @@ Souvenirs : marges réduites, trois onglets sur une ligne, champs texte compacts
 
 ### JEUX-007 — V1.10.87 — intégré, validation attendue
 Suppression bouton retour redondant dans les quatre jeux; historique Android et navigation basse conservés. Pétanque/Mölkky : scores et espacements adaptatifs, touches minimum 44px, règles dépliables. Anti-Base64 fichiers modifiés réussi. Commits 128c0f9/3830ddc/1324af4/2f0fe8c. Vérifier retour Android, navigation basse, absence de scroll règles fermées, accessibilité et non-régression. V1.10.86 observée sur smartphone. Reprise : lire registres, vérifier Actions et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1187.
+
+
+### SCALEX-002-B — V1.10.88 — intégré, validation attendue
+Refonte catalogue : onglets Ma collection/Mes circuits (ce dernier réservé au futur concepteur), filtres sur une ligne, fiches compactes, cases alignées, compteur recherchées, couleurs thème, stockage local existant conservé. Script versionné v2 et cache 1188. Anti-Base64 fichiers modifiés réussi. Commits 943ebab/823fa49/395c0b1/4b01659. Tests navigateur, syntaxe, Actions et non-régression à confirmer. Photos, extension catalogue, Firebase et concepteur restent à faire. Reprise : lire registres, vérifier Actions et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1188.
