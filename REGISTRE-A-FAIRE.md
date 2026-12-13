@@ -971,3 +971,7 @@ Navigation basse sans relief ni fond actif, icônes pleines actives (10 SVG sép
 
 ### JEUX-001 — V1.10.78 — Refonte menu validée
 Six tuiles 3×2, cinq SVG nouveaux et Scalextric existant, titre Nos jeux unique, ouverture individuelle et retour menu, moteurs existants conservés, réinitialisation score lors du changement de jeu conformément au comportement antérieur. Commits 6e3d713/77ef206/7998e80. Syntaxe JS et anti-Base64 fichiers modifiés réussis. Tests des six jeux, navigation Android, thèmes, déploiement et non-régression globale restent à vérifier. https://didoun31770-ui.github.io/ispagnac-demo/?v=1178
+
+
+### JEUX-002 — V1.10.79 — Retrait du quiz familial
+Décision utilisateur : supprimer le quiz familial pour limiter les rubriques prototypes. Menu cinq jeux (pétanque, Mölkky, sudoku, mots mêlés, Scalextric). Code et ressource quiz conservés pour retour arrière, sans accès par le menu. Scalextric maintenu à définir avec Bruno. Commits 76ed0cf/c935e6b. Syntaxe JS, liste de cinq entrées sans quiz et anti-Base64 vérifiés. Rendu smartphone, déploiement et non-régression globale à vérifier. https://didoun31770-ui.github.io/ispagnac-demo/?v=1179
