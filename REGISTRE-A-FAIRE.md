@@ -931,3 +931,7 @@ Demande utilisateur : campagne ergonomique approfondie tablette après version s
 
 ### UX-ACCESS-001 — Arbitrage
 Priorité aux réglages natifs de taille de texte et zoom, audit responsive et unités relatives lors de la campagne tablette. Sélecteur interne uniquement si besoin démontré. Reprise finalisation smartphone V1.10.72, validation barre de tri et calendrier avant nouveaux développements.
+
+
+### EXP-018 — V1.10.73 — correction à valider
+Capture utilisateur V1.10.72 : lieu familial Le petit pont, favori comptabilisé mais bouton absent en liste. Cause confirmée condition if(!r.family) excluant bouton. Affichage désormais aussi pour lieux familiaux en mode collaboratif, réutilisation gestionnaire existant, liste et mosaïque. Commit 353f3bd. Anti-Base64 fichiers applicatifs modifiés réussi. Tests navigateur/mobile, intégrité globale et déploiement non vérifiés. Aucun changement Firebase. https://didoun31770-ui.github.io/ispagnac-demo/?v=1173
