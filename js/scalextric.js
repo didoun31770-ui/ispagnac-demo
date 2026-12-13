@@ -4,15 +4,52 @@ function scalextricBoard(host){
  let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
  const valid=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
  let board={...defaults,...saved};
+ let pieces=Array.isArray(board.pieces)?board.pieces.filter(p=>p&&['straight','curve'].includes(p.type)&&[p.x,p.y,p.angle].every(Number.isFinite)):[];let undo=[],redo=[],selected=-1,tool='straight';
  for(const k of ['length','width'])if(!valid(board[k],30,3000))board[k]=defaults[k];
  if(![10,25,50,100].includes(board.grid))board.grid=50;
  if(!valid(board.zoom,50,300))board.zoom=100;
- host.innerHTML='<section class="slot-board"><h3>Mon plateau</h3><label>Nom du circuit<input type="text" maxlength="80" data-board="name"></label><div class="slot-board-fields"><label>Longueur (cm)<input type="number" min="30" max="3000" step="1" data-board="length"></label><label>Largeur (cm)<input type="number" min="30" max="3000" step="1" data-board="width"></label></div><div class="slot-board-fields"><label>Quadrillage<select data-board="grid"><option value="10">10 cm</option><option value="25">25 cm</option><option value="50">50 cm</option><option value="100">100 cm</option></select></label><label>Zoom <output></output><input type="range" min="50" max="300" step="25" data-board="zoom"></label></div><p class="slot-board-area"></p><div class="slot-board-scroll" tabindex="0" aria-label="Plan du plateau"><div class="slot-board-plan"></div></div><div class="slot-board-fields"><button type="button" class="primary" data-save>Enregistrer</button><button type="button" data-reset>Réinitialiser le zoom</button></div><p role="status" class="slot-board-status"></p><p class="slot-note">Bibliothèque de rails en préparation.</p></section>';
+ host.innerHTML='<section class="slot-board"><h3>Mon circuit</h3><details class="slot-board-settings"><summary>Paramètres du plateau</summary><label>Nom du circuit<input type="text" maxlength="80" data-board="name"></label><div class="slot-board-fields"><label>Longueur (cm)<input type="number" min="30" max="3000" step="1" data-board="length"></label><label>Largeur (cm)<input type="number" min="30" max="3000" step="1" data-board="width"></label></div><div class="slot-board-fields"><label>Quadrillage<select data-board="grid"><option value="10">10 cm</option><option value="25">25 cm</option><option value="50">50 cm</option><option value="100">100 cm</option></select></label><label>Zoom <output></output><input type="range" min="50" max="300" step="25" data-board="zoom"></label></div><p class="slot-board-area"></p></details><div class="slot-board-tools"><button type="button" data-tool="straight">Droite</button><button type="button" data-tool="curve">Courbe</button><button type="button" data-tool="select">Sélection</button></div><div class="slot-board-scroll" tabindex="0" aria-label="Plan du plateau"><div class="slot-board-plan"></div></div><div class="slot-board-fields"><button type="button" class="primary" data-save>Enregistrer</button><button type="button" data-reset>Réinitialiser le zoom</button></div><p role="status" class="slot-board-status"></p><div class="slot-board-tools"><button type="button" data-edit="undo">Annuler</button><button type="button" data-edit="redo">Rétablir</button><button type="button" data-edit="rotate">Tourner</button><button type="button" data-edit="delete">Supprimer</button></div><p class="slot-board-count"></p><p class="slot-note">Éléments géométriques génériques provisoires, non homologués Scalextric.</p></section>';
  const fields=[...host.querySelectorAll('[data-board]')], plan=host.querySelector('.slot-board-plan'), status=host.querySelector('.slot-board-status');
  fields.forEach(e=>e.value=board[e.dataset.board]);
- function draw(){const ratio=board.length/board.width, z=board.zoom/100;plan.style.width=(Math.min(1,ratio)*100*z)+'%';plan.style.aspectRatio=String(ratio);plan.style.backgroundSize=(100*board.grid/board.length)+'% '+(100*board.grid/board.width)+'%';plan.textContent=board.length+' × '+board.width+' cm';host.querySelector('output').textContent=board.zoom+' %';host.querySelector('.slot-board-area').textContent='Surface : '+(board.length*board.width/10000).toLocaleString('fr-FR',{maximumFractionDigits:4})+' m²';}
+ function draw(){const ratio=board.length/board.width, z=board.zoom/100;plan.style.width=(Math.min(1,ratio)*100*z)+'%';plan.style.aspectRatio=String(ratio);plan.style.backgroundSize=(100*board.grid/board.length)+'% '+(100*board.grid/board.width)+'%';renderPieces();host.querySelector('output').textContent=board.zoom+' %';host.querySelector('.slot-board-area').textContent='Surface : '+(board.length*board.width/10000).toLocaleString('fr-FR',{maximumFractionDigits:4})+' m²';}
  fields.forEach(e=>e.addEventListener('input',()=>{const k=e.dataset.board;const n=k==='name'?e.value:Number(e.value);if((k==='length'||k==='width')&&!valid(n,30,3000)){status.textContent='Dimensions autorisées : 30 à 3 000 cm.';return}board[k]=n;status.textContent='Modifications non enregistrées';draw()}));
- host.querySelector('[data-save]').onclick=()=>{if(fields.some(e=>!e.checkValidity())){status.textContent='Vérifiez les dimensions.';return}try{localStorage.setItem(key,JSON.stringify(board));status.textContent='Plateau enregistré sur cet appareil.'}catch{status.textContent='Enregistrement impossible.'}};
+ host.querySelector('[data-save]').onclick=()=>{if(fields.some(e=>!e.checkValidity())){status.textContent='Vérifiez les dimensions.';return}try{localStorage.setItem(key,JSON.stringify({...board,pieces}));status.textContent='Plateau enregistré sur cet appareil.'}catch{status.textContent='Enregistrement impossible.'}};
  host.querySelector('[data-reset]').onclick=()=>{board.zoom=100;host.querySelector('[data-board="zoom"]').value=100;status.textContent='Modifications non enregistrées';draw()};
+
+ const ns='http://www.w3.org/2000/svg';
+ function svg(tag,attrs){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e}
+ function snapshot(){undo.push(JSON.stringify(pieces));if(undo.length>100)undo.shift();redo=[]}
+ function dirty(){status.textContent='Modifications non enregistrées';draw()}
+ function renderPieces(){
+  const scene=svg('svg',{viewBox:'0 0 '+board.length*10+' '+board.width*10,'aria-label':'Plan du circuit'});
+  scene.classList.add('slot-board-scene');
+  pieces.forEach((p,i)=>{
+   const group=svg('g',{transform:'translate('+p.x+' '+p.y+') rotate('+p.angle+')'});
+   const d=p.type==='straight'?'M0 0 H350':'M0 0 A300 300 0 0 1 300 300';
+   group.append(svg('path',{d,fill:'none',stroke:i===selected?'#568bc1':'#41464b','stroke-width':150}),svg('path',{d,fill:'none',stroke:'#ddd','stroke-width':3,'stroke-dasharray':'20 15'}));
+   group.addEventListener('click',e=>{if(tool==='select'){e.stopPropagation();selected=i;draw()}});
+   scene.append(group);
+  });
+  scene.addEventListener('click',e=>{
+   if(tool==='select'){selected=-1;draw();return}
+   const matrix=scene.getScreenCTM();if(!matrix)return;
+   const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
+   snapshot();pieces.push({type:tool,x:Math.round(pt.x),y:Math.round(pt.y),angle:0});selected=pieces.length-1;dirty();
+  });
+  plan.replaceChildren(scene);
+  host.querySelector('.slot-board-count').textContent=pieces.length+' éléments · Géométrie provisoire';
+  host.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===tool)));
+  host.querySelectorAll('[data-edit]').forEach(b=>b.disabled=b.dataset.edit==='undo'?!undo.length:b.dataset.edit==='redo'?!redo.length:selected<0);
+ }
+ host.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;draw()});
+ host.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
+  const action=b.dataset.edit;
+  if(action==='undo'&&undo.length){redo.push(JSON.stringify(pieces));pieces=JSON.parse(undo.pop());selected=-1}
+  else if(action==='redo'&&redo.length){undo.push(JSON.stringify(pieces));pieces=JSON.parse(redo.pop());selected=-1}
+  else if(selected>=0&&action==='rotate'){snapshot();pieces[selected].angle=(pieces[selected].angle+45)%360}
+  else if(selected>=0&&action==='delete'){snapshot();pieces.splice(selected,1);selected=-1}
+  dirty();
+ });
  draw();
 }
+
