@@ -947,3 +947,7 @@ Utilisateur valide pictogramme catégories formes géométriques. Trois SVG sép
 
 ### MAISON-004 à MAISON-007 — Feuille de route vie de la maison — À développer
 Arbitrages utilisateur : MAISON-004 Nos recettes collaboratives Firestore avec photos privées (stockage binaire à arbitrer avec PROF-001, aucun Base64/Data URI) ; MAISON-005 Nos jeux, réutiliser compteurs pétanque/Mölkky et générateur sudoku après vérification dépôt, clin d’œil Scalextric à définir avec Bruno après cadeau, pictogramme circuit/voiture à valider ; MAISON-006 Guide de la maison remplace raccourci Entretien et checklists, conserve ce module en sous-rubrique ; MAISON-007 Contacts utiles, annuaire privé collaboratif alimenté par tous les membres, Firestore, catégories et appels directs proposés. Liste de courses non retenue. Propositions de champs, catégories et droits de modification à préciser. Aucun développement applicatif dans ce tour. Priorité : terminer validation Explorer et chantiers collaboratifs en cours avant intégration progressive.
+
+
+### MAISON-006 — Le cerisier connecté
+Précision utilisateur : aucun Internet ni Wi-Fi dans la maison. Autrefois, le meilleur endroit pour téléphoner était sous le cerisier. Conserver une rubrique Téléphone et connexion dans le guide, avec cette anecdote familiale humoristique, sans garantir la réception actuelle. Proposition de titre : Le cerisier connecté. À intégrer lors du développement du guide ; aucun changement applicatif.
