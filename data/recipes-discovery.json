@@ -1,0 +1,448 @@
+[
+  {
+    "id": "decouverte-1",
+    "title": "Aligot de l’Aubrac",
+    "category": "Plat",
+    "servings": 4,
+    "minutes": 45,
+    "ingredients": [
+      {
+        "quantity": 1000,
+        "unit": "g",
+        "name": "Pommes de terre"
+      },
+      {
+        "quantity": 400,
+        "unit": "g",
+        "name": "Tome fraîche"
+      },
+      {
+        "quantity": 250,
+        "unit": "g",
+        "name": "Crème fraîche"
+      },
+      {
+        "quantity": 100,
+        "unit": "g",
+        "name": "Beurre"
+      },
+      {
+        "quantity": 2,
+        "unit": "gousses",
+        "name": "Ail"
+      }
+    ],
+    "preparation": "Cuire les pommes de terre à l’eau, égoutter et écraser. Incorporer beurre, crème et ail. Ajouter la tome en lamelles à feu doux et remuer jusqu’à obtenir une texture filante.",
+    "tips": "",
+    "source": "https://www.mende-coeur-lozere.fr/a-voir-et-a-faire/le-coin-des-gourmands/specialites-lozere/",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-2",
+    "title": "Truffade",
+    "category": "Plat",
+    "servings": 4,
+    "minutes": 35,
+    "ingredients": [
+      {
+        "quantity": 1000,
+        "unit": "g",
+        "name": "Pommes de terre"
+      },
+      {
+        "quantity": 400,
+        "unit": "g",
+        "name": "Tome fraîche"
+      },
+      {
+        "quantity": 150,
+        "unit": "g",
+        "name": "Lardons"
+      },
+      {
+        "quantity": 2,
+        "unit": "gousses",
+        "name": "Ail"
+      },
+      {
+        "quantity": 20,
+        "unit": "g",
+        "name": "Beurre"
+      }
+    ],
+    "preparation": "Faire dorer les pommes de terre en rondelles avec le beurre et les lardons. Ajouter l’ail puis la tome. Laisser fondre et servir chaud.",
+    "tips": "",
+    "source": "https://www.mende-coeur-lozere.fr/a-voir-et-a-faire/le-coin-des-gourmands/specialites-lozere/",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-3",
+    "title": "Farçous aveyronnais",
+    "category": "Entrée",
+    "servings": 4,
+    "minutes": 30,
+    "ingredients": [
+      {
+        "quantity": 200,
+        "unit": "g",
+        "name": "Feuilles de blettes"
+      },
+      {
+        "quantity": 2,
+        "unit": "",
+        "name": "Œufs"
+      },
+      {
+        "quantity": 100,
+        "unit": "g",
+        "name": "Farine"
+      },
+      {
+        "quantity": 150,
+        "unit": "ml",
+        "name": "Lait"
+      },
+      {
+        "quantity": 1,
+        "unit": "gousse",
+        "name": "Ail"
+      },
+      {
+        "quantity": 20,
+        "unit": "g",
+        "name": "Persil"
+      },
+      {
+        "quantity": 2,
+        "unit": "c. à s.",
+        "name": "Huile"
+      }
+    ],
+    "preparation": "Hacher les blettes, le persil et l’ail. Mélanger avec les œufs, la farine et le lait. Faire dorer de petites galettes à la poêle des deux côtés.",
+    "tips": "",
+    "source": "https://www.parc-naturel-aubrac.fr/voir-faire/deguster/gastronomie/",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-4",
+    "title": "Salade de pélardon chaud au miel",
+    "category": "Entrée",
+    "servings": 4,
+    "minutes": 20,
+    "ingredients": [
+      {
+        "quantity": 4,
+        "unit": "",
+        "name": "Pélardons"
+      },
+      {
+        "quantity": 4,
+        "unit": "tranches",
+        "name": "Pain"
+      },
+      {
+        "quantity": 150,
+        "unit": "g",
+        "name": "Salade"
+      },
+      {
+        "quantity": 2,
+        "unit": "c. à s.",
+        "name": "Miel"
+      },
+      {
+        "quantity": 2,
+        "unit": "c. à s.",
+        "name": "Huile"
+      }
+    ],
+    "preparation": "Déposer les fromages sur le pain, faire gratiner quelques minutes et servir sur la salade assaisonnée avec le miel.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-5",
+    "title": "Oignons doux des Cévennes farcis",
+    "category": "Plat",
+    "servings": 4,
+    "minutes": 55,
+    "ingredients": [
+      {
+        "quantity": 4,
+        "unit": "",
+        "name": "Oignons doux"
+      },
+      {
+        "quantity": 200,
+        "unit": "g",
+        "name": "Fromage de chèvre"
+      },
+      {
+        "quantity": 80,
+        "unit": "g",
+        "name": "Chapelure"
+      },
+      {
+        "quantity": 2,
+        "unit": "c. à s.",
+        "name": "Huile"
+      }
+    ],
+    "preparation": "Précuire les oignons 15 minutes à l’eau. Évider, hacher la chair et mélanger au chèvre et à la chapelure. Garnir et cuire 25 minutes à 180 °C.",
+    "tips": "",
+    "source": "https://delozere.fr/les-produits/filiere-agro-alimentaire/les-recettes/",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-6",
+    "title": "Truite aux amandes",
+    "category": "Plat",
+    "servings": 4,
+    "minutes": 25,
+    "ingredients": [
+      {
+        "quantity": 4,
+        "unit": "",
+        "name": "Truites vidées"
+      },
+      {
+        "quantity": 80,
+        "unit": "g",
+        "name": "Amandes effilées"
+      },
+      {
+        "quantity": 40,
+        "unit": "g",
+        "name": "Beurre"
+      },
+      {
+        "quantity": 1,
+        "unit": "",
+        "name": "Citron"
+      }
+    ],
+    "preparation": "Dorer les amandes à sec. Cuire les truites au beurre jusqu’à ce que la chair soit opaque et atteigne 63 °C à cœur. Servir avec citron et amandes.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-7",
+    "title": "Omelette aux cèpes",
+    "category": "Plat",
+    "servings": 4,
+    "minutes": 25,
+    "ingredients": [
+      {
+        "quantity": 8,
+        "unit": "",
+        "name": "Œufs"
+      },
+      {
+        "quantity": 300,
+        "unit": "g",
+        "name": "Cèpes comestibles identifiés"
+      },
+      {
+        "quantity": 20,
+        "unit": "g",
+        "name": "Beurre"
+      },
+      {
+        "quantity": 1,
+        "unit": "gousse",
+        "name": "Ail"
+      }
+    ],
+    "preparation": "Nettoyer et cuire soigneusement les cèpes à la poêle avec le beurre et l’ail. Ajouter les œufs battus et cuire selon la texture souhaitée.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-8",
+    "title": "Coupétade lozérienne",
+    "category": "Dessert",
+    "servings": 4,
+    "minutes": 65,
+    "ingredients": [
+      {
+        "quantity": 330,
+        "unit": "ml",
+        "name": "Lait"
+      },
+      {
+        "quantity": 3,
+        "unit": "",
+        "name": "Œufs"
+      },
+      {
+        "quantity": 4,
+        "unit": "tranches",
+        "name": "Pain rassis"
+      },
+      {
+        "quantity": 40,
+        "unit": "g",
+        "name": "Sucre"
+      },
+      {
+        "quantity": 8,
+        "unit": "",
+        "name": "Pruneaux dénoyautés"
+      },
+      {
+        "quantity": 30,
+        "unit": "g",
+        "name": "Raisins secs"
+      }
+    ],
+    "preparation": "Répartir les fruits secs dans un plat, couvrir de pain. Mélanger lait, œufs et sucre, verser sur le pain. Cuire environ 50 minutes à 180 °C.",
+    "tips": "",
+    "source": "https://www.mende-coeur-lozere.fr/a-voir-et-a-faire/le-coin-des-gourmands/specialites-lozere/",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-9",
+    "title": "Clafoutis aux cerises",
+    "category": "Dessert",
+    "servings": 6,
+    "minutes": 50,
+    "ingredients": [
+      {
+        "quantity": 500,
+        "unit": "g",
+        "name": "Cerises"
+      },
+      {
+        "quantity": 3,
+        "unit": "",
+        "name": "Œufs"
+      },
+      {
+        "quantity": 100,
+        "unit": "g",
+        "name": "Farine"
+      },
+      {
+        "quantity": 250,
+        "unit": "ml",
+        "name": "Lait"
+      },
+      {
+        "quantity": 80,
+        "unit": "g",
+        "name": "Sucre"
+      }
+    ],
+    "preparation": "Répartir les cerises dans un plat beurré. Fouetter les autres ingrédients, verser sur les fruits et cuire 35 à 40 minutes à 180 °C.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-10",
+    "title": "Moelleux aux châtaignes",
+    "category": "Dessert",
+    "servings": 6,
+    "minutes": 45,
+    "ingredients": [
+      {
+        "quantity": 150,
+        "unit": "g",
+        "name": "Farine de châtaigne"
+      },
+      {
+        "quantity": 3,
+        "unit": "",
+        "name": "Œufs"
+      },
+      {
+        "quantity": 100,
+        "unit": "g",
+        "name": "Sucre"
+      },
+      {
+        "quantity": 100,
+        "unit": "g",
+        "name": "Beurre"
+      },
+      {
+        "quantity": 5,
+        "unit": "g",
+        "name": "Levure chimique"
+      }
+    ],
+    "preparation": "Fouetter œufs et sucre, ajouter le beurre fondu puis la farine et la levure. Cuire environ 30 minutes à 175 °C.",
+    "tips": "",
+    "source": "https://delozere.fr/les-produits/filiere-agro-alimentaire/les-recettes/",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-11",
+    "title": "Tarte aux pommes",
+    "category": "Dessert",
+    "servings": 6,
+    "minutes": 45,
+    "ingredients": [
+      {
+        "quantity": 1,
+        "unit": "",
+        "name": "Pâte brisée"
+      },
+      {
+        "quantity": 4,
+        "unit": "",
+        "name": "Pommes"
+      },
+      {
+        "quantity": 30,
+        "unit": "g",
+        "name": "Sucre"
+      },
+      {
+        "quantity": 20,
+        "unit": "g",
+        "name": "Beurre"
+      }
+    ],
+    "preparation": "Étaler la pâte, disposer les pommes en lamelles, ajouter sucre et beurre. Cuire 30 à 35 minutes à 180 °C.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  },
+  {
+    "id": "decouverte-12",
+    "title": "Crêpes maison",
+    "category": "Dessert",
+    "servings": 6,
+    "minutes": 40,
+    "ingredients": [
+      {
+        "quantity": 250,
+        "unit": "g",
+        "name": "Farine"
+      },
+      {
+        "quantity": 3,
+        "unit": "",
+        "name": "Œufs"
+      },
+      {
+        "quantity": 500,
+        "unit": "ml",
+        "name": "Lait"
+      },
+      {
+        "quantity": 20,
+        "unit": "g",
+        "name": "Beurre"
+      }
+    ],
+    "preparation": "Mélanger farine et œufs, incorporer le lait progressivement puis le beurre fondu. Laisser reposer si possible et cuire à la poêle.",
+    "tips": "",
+    "source": "",
+    "origin": "Recette de découverte — adaptation proposée"
+  }
+]
