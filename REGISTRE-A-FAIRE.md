@@ -1392,3 +1392,7 @@ Priorité normale, réalisé : notices Pétanque et Mölkky détaillées, exempl
 
 ### JEUX-162 — V1.10.162
 Priorité normale ; notice Sudoku validée par utilisateur, intégrée avec trois SVG externes et exercice interactif indépendant, repliée par défaut. Moteur inchangé. Anomalie à auditer séparément : générateur ne garantit pas unicité et vérification compare à solution initiale. Contrôles statiques anti-Base64 et chemins ; tests navigateur et publication à confirmer. Repli eef31120c5ebf4b569035c5b7964a91a531072ba. Reprise : lire registres, vérifier main, tester Sudoku via ?v=1262, puis auditer unicité et validation des grilles.
+
+
+### JEUX-163 — V1.10.163
+Priorité haute, correction réalisée : génération par retrait contrôlé, comptage des solutions limité à deux, unicité et résolution logique (candidats uniques au facile, uniques visibles/cachés aux autres niveaux), validation des 27 unités, remise à zéro des saisies. Cibles 30/40/48 trous, moins si nécessaire ; difficulté non calibrée finement. Tests moteur JS : 60 grilles, unicité, logique, indices, solutions valides, rejet grilles vides et répétitions ; résultats [{"level":30,"min":30,"max":30},{"level":40,"min":40,"max":40},{"level":48,"min":48,"max":48}]. Tests navigateur et validation utilisateur à faire. Repli e40e6f8b9dd8a4cb7e21bec74d09e13d3a29d616. Reprise : lire registres, vérifier main, tester les trois niveaux via ?v=1263, notamment performance Android et ergonomie.
