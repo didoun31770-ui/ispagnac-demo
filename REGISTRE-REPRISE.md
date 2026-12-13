@@ -1278,3 +1278,7 @@ Les dix emplacements de dépôt sont créés via .gitkeep : scalextric/, css/, d
 
 ### SCALEXTRIC-001 — V1.10.129
 Dépôt manuel confirmé par Sylvain. Présence vérifiée index, CSS, assets, neuf scripts et deux catalogues. Raccord openGame vers scalextric/ avec neuf variables CSS et mode sombre ; syntaxe JS et anti-Base64 du code modifié OK. Pas de modification des catalogues ni de Firebase. Déploiement Pages et tests navigateur/retour/palettes à vérifier ; inventaire exhaustif des 91 fichiers non contrôlé. Recettes Work : intégration reportée à version suivante. Reprise : vérifier Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1229, lire registres.
+
+
+### SCALEXTRIC-002 — V1.10.130
+V129 publiée et ouverture/palettes validées par Sylvain ; retour et bandeau à corriger. V130 monte le moteur Shadow DOM dans Jeux, conserve stockage local et photos distantes, quatre onglets, bandeau secondaire sticky. Navigation historique intégrée ; syntaxe JS vérifiée, tests réels en attente (retour, sticky, sauvegarde, palettes, collection, autres jeux). Refonte fine des filtres et pictogrammes à poursuivre après validation. Aucun changement catalogue/Firebase. Reprise : lire registres, vérifier Pages V130 et tester sur mobile.
