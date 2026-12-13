@@ -1,0 +1,14 @@
+// À intégrer dans match /databases/{database}/documents, sans remplacer les autres règles.
+match /familyGuestbook/{id} {
+ allow read: if member();
+ allow create: if member()
+ && request.resource.data.keys().hasAll(['ownerUid','text','createdAt'])
+ && request.resource.data.keys().hasOnly(['ownerUid','text','createdAt'])
+ && request.resource.data.ownerUid == request.auth.uid
+ && request.resource.data.text is string
+ && request.resource.data.text.size() > 0
+ && request.resource.data.text.size() <= 3000
+ && request.resource.data.createdAt == request.time;
+ allow delete: if member() && resource.data.ownerUid == request.auth.uid;
+ allow update: if false;
+}
