@@ -1560,3 +1560,7 @@ Liste recherchable, consultation individuelle, édition séparée, progression, 
 
 ### V1.10.186 — retrait Gestion des membres (prototype)
 Demande Sylvain : supprimer la rubrique des réglages. Tuile, écran de simulation, création/bascule de profils fictifs et invitation fictive retirés ; ancien accès go('Membres') redirigé vers Réglages. Authentification et données Firebase inchangées. Contrôle statique absence des anciens appels et Base64 réussi ; syntaxe, navigation et publication à vérifier. Repli 5230f5d44da60dc568440bd24832c072f516cec3. Reprise : lire registres, vérifier main et Pages, tester V185/V186, annuaire et guide.
+
+
+### V1.10.187 — Guide de la maison
+Suppression recherche, navigation sur données déjà chargées pour le même UID, protection de pushState, actualisation serveur conservée pour écritures et bouton Actualiser. Cause exacte du clic non reproduite ; hypothèses historique/rechargement. Contrôle statique anti-Base64 et références ; tests navigateur, Firebase, Android et Pages à confirmer. Repli 3bd932e95a7ba8c03c2e47e94fb41bafdb651c70. Audit poids et nettoyage tourisme reportés ; conserver V186 fonctionnelle. Reprise : lire registres, vérifier main/Pages, tester ouverture, retour, cases et édition.

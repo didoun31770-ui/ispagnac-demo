@@ -1,1 +1,1 @@
-const HouseChecklist={mount(host){if(!host)return;host.textContent='Chargement…';import('./house-checklist-shared.js?v=1285').then(m=>{if(host.isConnected)m.mount(host)}).catch(()=>{if(host.isConnected)host.textContent='Protocoles indisponibles. Réessayez.'})}};
+const HouseChecklist={mount(host){if(!host)return;host.textContent='Chargement…';import('./house-checklist-shared.js?v=1287').then(m=>{if(host.isConnected)m.mount(host)}).catch(()=>{if(host.isConnected)host.textContent='Protocoles indisponibles. Réessayez.'})}};
