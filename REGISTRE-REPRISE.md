@@ -1117,3 +1117,7 @@ Onglets Catalogue / Mes recherches / Mes circuits. Mes recherches filtre automat
 
 ### SCALEX-FINAL — feuille de route avant Noël 2026
 Autorisation utilisateur de poursuivre sans validations intermédiaires mineures. Ordre : 1 import catalogue Work, pagination, filtres, migration des sélections; 2 Mes recherches et collection Firebase, écriture Bruno et lecture famille autorisée; 3 bibliothèque rails Work, géométrie nominale, raccords, longueurs, nomenclature, fermeture, sauvegardes. Reporter 3D, ponts complexes, estimation de valeur. Préserver V1.10.98 et tester smartphone, CI et anti-Base64. Archives reçues scalextric-catalogue-ispagnac.zip et scalextric-tracks-v1.0.0.zip. Reprise : lire registres, vérifier main, inspecter archives, importer sans écraser données personnelles. Priorité haute, en cours; aucune intégration des archives à ce stade.
+
+
+### IDEES-001 — priorité haute — anomalie V1.10.98
+Test utilisateur : Nos idées/Suggestions enregistre localement, pas de suppression. Finaliser partage Firestore membres autorisés, création, modification et suppression par auteur, date/prénom, libellé Publier mon idée, titre Nos idées. Préserver les idées locales et prévoir migration explicite. Vérifier règles serveur et test deux comptes. Sauvegarde préalable : branche sauvegarde-2026-12-13-avant-scalextric. À FAIRE, aucun code modifié.
