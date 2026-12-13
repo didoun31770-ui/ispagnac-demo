@@ -1158,3 +1158,6 @@ IDEES-002 validé utilisateur. Règles candidates firebase-ideas-forum-addition.
 
 
 IDEES-002 V1.10.103 : règles publiées confirmées utilisateur ; votes UID, réponses, statuts et archive réalisés intégrés. Suppression groupée par batch, risque concurrence orphelins et limite batch à tester. Actualisation manuelle, contrôles syntaxe/CI/mobile/deux comptes non effectués ; anti-Base64 module OK. Nettoyage des idées de démonstration autorisé mais à effectuer dans console Firebase (aucun accès direct). Reprise : vérifier Actions et tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1203.
+
+
+ALBUM-002 V1.10.104 : calendrier unique arrivée/départ, mois précédent/suivant, dates passées et futures, même jour permis selon validation existante, départ antérieur redémarre sélection, fermeture après départ, effacement, couleur thème. Stockage album inchangé. Anti-Base64 ajout OK ; syntaxe, CI, mobile, changement de mois et non-régression à vérifier. Reprise : vérifier Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1204.
