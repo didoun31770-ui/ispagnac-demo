@@ -1266,3 +1266,6 @@ Refonte première passe : suppression titre/cadre Jeux, bandeaux compacts, ongle
 
 
 **SCALEXTRIC-005 — V133 : échec confirmé sur smartphone.** Retour au code V130 sans effet sur blocage des commandes. Diagnostic suivant : comparer le module autonome avec l'intégration Shadow DOM, sans nouvelle modification applicative avant résultat. Refonte V131 conservée dans historique.
+
+
+**SCALEXTRIC-005 — Diagnostic utilisateur :** mode autonome fonctionnel (fiches et onglets). Blocage spécifique au montage intégré V130–133 ; mécanisme exact non établi. Proposition : iframe même origine, comme DATAtourisme, palette transmise, bandeaux portail conservés, coordination retour et navigation à tester. Réintroduire refonte V131 après validation. Aucun changement applicatif dans cette étape.
