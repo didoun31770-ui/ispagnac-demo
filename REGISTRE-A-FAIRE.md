@@ -1556,3 +1556,7 @@ Réalisé : roue crantée SVG externe 30px sans fond ni bordure, cible 44px ; cl
 
 ### UI-FINANCE-001 — Refonte gestion de la maison
 À FAIRE, conception en cours. Page unique Documents / Dépenses, facture comme justificatif facultatif de dépense, documents non financiers indépendants. Demande Sylvain : sensibilisation explicite au stockage limité, portail principalement de consultation, éviter PDF lourds et accumulation de documents/photos. Propositions à valider : conserver plafond existant 1 Mo, compression photo, liens externes avec droits, indicateur volume si mesurable. Stockage actuel local, partage Firebase non réalisé ; ne pas présenter comme collaboratif avant validation. Préserver données existantes.
+
+
+### UI-FINANCE-001 — Orientation retenue : registre familial des dépenses
+À FAIRE. Remplace la refonte documentaire initiale : tuile Dépenses, accès direct, registre collaboratif Firestore des dépenses textuelles (libellé, catégorie, montant en centimes, date, payeur, auteur authentifié). Sensibiliser aux coûts réels et efforts de chacun, sans dette ni obligation calculée. Aucun dépôt de fichier/photo/PDF ; prévoir extension future facultative sans migration destructive. Préserver anciennes données locales et code documentaire en réserve ; arbitrer migration, règles Firestore et tests deux comptes avant validation. Texte proposé : Une maison que nous partageons. Aucun changement fonctionnel effectué.
