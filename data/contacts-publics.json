@@ -58,5 +58,353 @@
     "source": "https://www.ispagnac.fr/contact/",
     "public": true,
     "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-gineste",
+    "name": "Florent Gineste — maçonnerie",
+    "category": "Artisans et dépannage",
+    "phone": "04 66 44 29 13",
+    "address": "6 route de Molines, 48320 Ispagnac",
+    "source": "https://www.ispagnac.fr/entreprises/gineste-florent/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-couverture",
+    "name": "Gévaudan Couverture",
+    "category": "Artisans et dépannage",
+    "phone": "06 60 51 76 52",
+    "address": "Salanson, 48320 Ispagnac",
+    "source": "https://www.ispagnac.fr/entreprises/gevaudan-couverture/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-ateliers",
+    "name": "Ateliers municipaux",
+    "category": "Maison et entretien",
+    "phone": "04 66 44 22 89",
+    "address": "48320 Ispagnac",
+    "source": "https://www.ispagnac.fr/service-municipaux/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-boucherie",
+    "name": "Boucherie Veyssade",
+    "category": "Commerces et services",
+    "phone": "04 66 44 20 54",
+    "address": "3 chemin Royal, 48320 Ispagnac",
+    "source": "https://www.ispagnac.fr/entreprises/boucherie/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-boulangerie",
+    "name": "Le Fournil",
+    "category": "Commerces et services",
+    "phone": "",
+    "address": "1 route Neuve, 48320 Ispagnac",
+    "source": "https://www.ispagnac.fr/entreprises/boulangerie/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-vival",
+    "name": "Vival — épicerie",
+    "category": "Commerces et services",
+    "phone": "04 66 44 21 54",
+    "address": "4 route Neuve, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=Vival+Ispagnac",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-poste",
+    "name": "La Poste",
+    "category": "Commerces et services",
+    "phone": "09 70 82 36 31",
+    "address": "Place de l’Église, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=La+Poste+Ispagnac",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-ecureuil",
+    "name": "L’Écureuil — produits locaux",
+    "category": "Commerces et services",
+    "phone": "06 71 77 52 59",
+    "address": "11 place Jules Laget, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=L%27ecureuil+Ispagnac",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-gaec",
+    "name": "GAEC d’Ispagnac",
+    "category": "Commerces et services",
+    "phone": "04 66 44 25 32",
+    "address": "Chemin du Rejal, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=GAEC+Ispagnac",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-montmirat",
+    "name": "Boutique de Montmirat",
+    "category": "Commerces et services",
+    "phone": "04 66 65 72 86",
+    "address": "2 Montmirat, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=Boutique+Montmirat",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-infirmiers-florac",
+    "name": "Cabinet infirmier de Florac",
+    "category": "Santé",
+    "phone": "04 66 45 17 09",
+    "address": "4 place de la Gare, 48400 Florac Trois Rivières",
+    "source": "https://www.cevennes-gorges-du-tarn.com/organiser-mon-sejour/infos-pratiques-et-locales/services-medicaux/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-podologue-florac",
+    "name": "Alexandra Durand — podologue",
+    "category": "Santé",
+    "phone": "04 66 31 12 53",
+    "address": "4 place de la Gare, 48400 Florac Trois Rivières",
+    "source": "https://www.cevennes-gorges-du-tarn.com/organiser-mon-sejour/infos-pratiques-et-locales/services-medicaux/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-kine-florac",
+    "name": "Gaëlle Nore — kinésithérapeute",
+    "category": "Santé",
+    "phone": "07 88 28 19 29",
+    "address": "4 place de la Gare, 48400 Florac Trois Rivières",
+    "source": "https://www.cevennes-gorges-du-tarn.com/organiser-mon-sejour/infos-pratiques-et-locales/services-medicaux/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-pharmacie-florac",
+    "name": "Pharmacie Trois-Rivières",
+    "category": "Santé",
+    "phone": "04 66 45 07 12",
+    "address": "58 avenue Jean Monestier, 48400 Florac Trois Rivières",
+    "source": "https://www.bedoues-cocures.fr/sante/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-dentiste-florac",
+    "name": "Marie Vuillermoz — dentiste",
+    "category": "Santé",
+    "phone": "04 66 45 00 22",
+    "address": "2 rue de la Serve, 48400 Florac Trois Rivières",
+    "source": "https://www.bedoues-cocures.fr/sante/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-ambulances-florac",
+    "name": "Ambulances Blanc Frères",
+    "category": "Santé",
+    "phone": "04 66 45 00 44",
+    "address": "1B avenue Jean Monestier, 48400 Florac Trois Rivières",
+    "source": "https://www.bedoues-cocures.fr/sante/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-decheterie-florac",
+    "name": "Déchèterie de Florac",
+    "category": "Maison et entretien",
+    "phone": "04 66 45 03 51",
+    "address": "Saint Julien du Gourg, 48400 Florac Trois Rivières",
+    "source": "https://environnementsudlozere.fr/ou-deposer-mes-dechets/horaires-des-decheteries/",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-armand-florac",
+    "name": "Armand — plomberie chauffage",
+    "category": "Artisans et dépannage",
+    "phone": "04 66 45 15 24",
+    "address": "1 rue des Aires, 48400 Florac Trois Rivières",
+    "source": "https://www.google.com/maps/search/?api=1&query=Armand+plomberie+Florac",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-briconautes-florac",
+    "name": "Briconautes — bricolage et jardin",
+    "category": "Maison et entretien",
+    "phone": "04 48 64 00 80",
+    "address": "21 route de Mende, 48400 Florac Trois Rivières",
+    "source": "https://www.google.com/maps/search/?api=1&query=Briconautes+Florac",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-paysage-florac",
+    "name": "Causses et Cévennes — paysagiste",
+    "category": "Maison et entretien",
+    "phone": "04 66 45 08 59",
+    "address": "Le Viala, 48400 Florac Trois Rivières",
+    "source": "https://www.google.com/maps/search/?api=1&query=Causses+Cevennes+paysagiste+Florac",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-rocoplan",
+    "name": "Julien Rocoplan — plomberie",
+    "category": "Artisans et dépannage",
+    "phone": "06 85 64 61 45",
+    "address": "1 route Neuve, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=Julien%20Rocoplan%20%E2%80%94%20plomberie&query_place_id=ChIJDeoyAuN3sxIRE8UzfNucBzc",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-gineste-didier",
+    "name": "Didier Gineste — maçonnerie",
+    "category": "Artisans et dépannage",
+    "phone": "04 66 44 23 95",
+    "address": "Chemin des Plots, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=Didier%20Gineste%20%E2%80%94%20ma%C3%A7onnerie&query_place_id=ChIJjcToDk52sxIROmEGtm2OyaA",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-bonhomme",
+    "name": "Assistance Dépannage 48 — remorquage",
+    "category": "Artisans et dépannage",
+    "phone": "04 66 44 27 73",
+    "address": "Cheyrousses, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=Assistance%20D%C3%A9pannage%2048%20%E2%80%94%20remorquage&query_place_id=ChIJTzdUtA50sxIRAPsUGtFx3tw",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-socapa",
+    "name": "Socapa — ramonage et clés",
+    "category": "Artisans et dépannage",
+    "phone": "04 66 45 16 41",
+    "address": "16 rue du Pêcher, 48400 Florac Trois Rivières",
+    "source": "https://www.google.com/maps/search/?api=1&query=Socapa%20%E2%80%94%20ramonage%20et%20cl%C3%A9s&query_place_id=ChIJh9-Xb8eCsxIRZrhz9JX0ln8",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-bouteille",
+    "name": "Laurent Bouteille — maçonnerie",
+    "category": "Artisans et dépannage",
+    "phone": "04 66 44 20 73",
+    "address": "Route de Salanson, 48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=Laurent%20Bouteille%20%E2%80%94%20ma%C3%A7onnerie&query_place_id=ChIJFXgJSg93sxIROmABOtB_rts",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-clean-ramonage",
+    "name": "Les Pros du Ramonage",
+    "category": "Artisans et dépannage",
+    "phone": "04 66 32 88 94",
+    "address": "47 zone artisanale Inos, 48500 Massegros Causses Gorges",
+    "source": "https://www.google.com/maps/search/?api=1&query=Les%20Pros%20du%20Ramonage&query_place_id=ChIJfRk6Hg8EsxIRCHpV6LgpGSM",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-valery",
+    "name": "Philippe Valéry",
+    "category": "Maison et entretien",
+    "phone": "06 78 16 00 20",
+    "address": "48320 Ispagnac",
+    "source": "https://www.google.com/maps/search/?api=1&query=Philippe+Valery+Ispagnac&query_place_id=ChIJRTJd-0N2sxIRjqdool80YBU",
+    "notes": "Taille, élagage, débroussaillage.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-amatuzzi",
+    "name": "Pierre Amatuzzi",
+    "category": "Maison et entretien",
+    "phone": "04 66 44 22 21",
+    "address": "Route de Salenson, 48320 Ispagnac",
+    "source": "https://entreprisepaysagiste.com/departement/lozere-48/",
+    "notes": "Paysagiste.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-nr-cloture",
+    "name": "NR Clôture espaces verts",
+    "category": "Maison et entretien",
+    "phone": "07 88 25 55 84",
+    "address": "",
+    "source": "https://fpi-occitanie.fr/jardiniers-paysagistes/lozere/florac-trois-rivieres/",
+    "notes": "Secteur Florac/Mende : tonte, haies, clôtures.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-larguier",
+    "name": "Stéphane Larguier",
+    "category": "Maison et entretien",
+    "phone": "04 66 45 25 41",
+    "address": "Lotissement Lou Castagnet, 48400 La Salle-Prunet",
+    "source": "https://annuaire-paysagistes-france.fr/paysagiste/quezac/",
+    "notes": "Paysagiste.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-bonicel",
+    "name": "Bonicel élagage Lozère",
+    "category": "Maison et entretien",
+    "phone": "06 48 31 45 60",
+    "address": "48400 Bédouès-Cocurès",
+    "source": "https://fpi-occitanie.fr/jardiniers-paysagistes/lozere/florac-trois-rivieres/",
+    "notes": "Élagage et entretien paysager.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-herisson",
+    "name": "Le Jardin du Hérisson",
+    "category": "Maison et entretien",
+    "phone": "07 73 19 99 67",
+    "address": "Le Village, 48400 Vebron",
+    "source": "https://annuaire-paysagistes-france.fr/paysagiste/quezac/",
+    "notes": "Paysagiste.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-hermabessiere",
+    "name": "Hermabessière Paysage",
+    "category": "Maison et entretien",
+    "phone": "04 66 65 29 29",
+    "address": "1 rue de la Tendelle, 48000 Mende",
+    "source": "https://www.pagesjaunes.fr/pros/01524562",
+    "notes": "Entretien et aménagement ; secteur Florac.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
+  },
+  {
+    "id": "public-lucas-jardinier",
+    "name": "Lucas — Cmonjardinier",
+    "category": "Maison et entretien",
+    "phone": "09 77 21 52 18",
+    "address": "Rue Mgr de Ligonnès, 48000 Mende",
+    "source": "https://entreprisepaysagiste.com/departement/lozere-48/",
+    "notes": "Entretien courant et tonte ; déplacement à confirmer.",
+    "public": true,
+    "verifiedOn": "2026-12-13"
   }
 ]
