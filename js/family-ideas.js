@@ -41,21 +41,21 @@ async function mount(){
     const voters=vs.docs.filter(v=>v.data().value===value);
     const b=button(label+' '+voters.length,()=>action(()=>mine===value?deleteDoc(doc(votes,user.uid)):setDoc(doc(votes,user.uid),{value,updatedAt:serverTimestamp()})));
     b.setAttribute('aria-pressed',String(mine===value));if(mine===value)b.style.outline='2px solid var(--main)';
-    row.append(b,button('Voir les avis '+label,()=>alert(voters.map(v=>names[v.id]||'Membre').join(', ')||'Aucun avis')));
+    row.append(b,button('Voir les avis '+label,()=>window.portalNotice(voters.map(v=>names[v.id]||'Membre').join(', ')||'Aucun avis')));
    }
    card.append(row);
    const thread=element('details');thread.open=opened.has(entry.id);thread.ontoggle=()=>{if(thread.open)opened.add(entry.id);else opened.delete(entry.id);};
    thread.append(element('summary',cs.size+' réponse(s)'));
    for(const item of cs.docs.sort((a,b)=>(a.data().createdAt?.seconds||0)-(b.data().createdAt?.seconds||0))){
     const v=item.data(),line=element('div');line.append(element('strong',names[v.ownerUid]||'Membre'),element('p',v.createdAt?.toDate().toLocaleString('fr-FR')||''),element('p',v.text));
-    if(v.ownerUid===user.uid)line.append(button('Modifier',()=>{const t=prompt('Modifier votre réponse',v.text);if(t?.trim()&&t.trim().length<=4000)action(()=>updateDoc(item.ref,{text:t.trim(),updatedAt:serverTimestamp()}));}),button('Supprimer',()=>{if(confirm('Supprimer cette réponse ?'))action(()=>deleteDoc(item.ref));}));
+    if(v.ownerUid===user.uid)line.append(button('Modifier',async()=>{const t=await window.portalPrompt('Modifier votre réponse',v.text);if(t?.trim()&&t.trim().length<=4000)action(()=>updateDoc(item.ref,{text:t.trim(),updatedAt:serverTimestamp()}));}),button('Supprimer',async()=>{if(await window.portalConfirm('Supprimer cette réponse ?'))action(()=>deleteDoc(item.ref));}));
     thread.append(line);
    }
    const reply=element('textarea');reply.placeholder='Donner mon avis…';reply.maxLength=4000;
    thread.append(reply,button('Répondre',()=>{const text=reply.value.trim();if(text)action(()=>addDoc(comments,{ownerUid:user.uid,text,createdAt:serverTimestamp(),updatedAt:serverTimestamp()}));}));card.append(thread);
    if(data.ownerUid===user.uid){
     const select=element('select');for(const [key,label] of Object.entries(states)){const opt=element('option',label);opt.value=key;select.append(opt);}select.value=data.status||'discussion';select.onchange=()=>action(()=>updateDoc(ref,{status:select.value,updatedAt:serverTimestamp()}));card.append(select);
-    card.append(button('Modifier',()=>{const edit=element('textarea');edit.value=data.text;edit.maxLength=4000;card.replaceChildren(edit,button('Enregistrer',()=>{const text=edit.value.trim();if(text)action(()=>updateDoc(doc(ideas,entry.id),{text,updatedAt:serverTimestamp()}));}),button('Annuler',mount));}),button('Supprimer',()=>{if(confirm('Supprimer cette idée ?'))action(async()=>{const [v,c]=await Promise.all([getDocsFromServer(votes),getDocsFromServer(comments)]);const batch=writeBatch(db);for(const item of [...v.docs,...c.docs])batch.delete(item.ref);batch.delete(ref);await batch.commit();});}));
+    card.append(button('Modifier',()=>{const edit=element('textarea');edit.value=data.text;edit.maxLength=4000;card.replaceChildren(edit,button('Enregistrer',()=>{const text=edit.value.trim();if(text)action(()=>updateDoc(doc(ideas,entry.id),{text,updatedAt:serverTimestamp()}));}),button('Annuler',mount));}),button('Supprimer',async()=>{if(await window.portalConfirm('Supprimer cette idée ?'))action(async()=>{const [v,c]=await Promise.all([getDocsFromServer(votes),getDocsFromServer(comments)]);const batch=writeBatch(db);for(const item of [...v.docs,...c.docs])batch.delete(item.ref);batch.delete(ref);await batch.commit();});}));
    }
    (data.status==='realized'?archive:host).append(card);
   }
