@@ -1146,3 +1146,6 @@ ENTRETIEN-002 — complément utilisateur : réorganisation des consignes par fl
 
 
 ENTRETIEN-002 V1.10.101 : utilisateur confirme publication règles. Moteur partagé intégré js/house-checklist-shared.js, wrapper classique, index et SW 1201. Ajout/édition/suppression, flèches transactionnelles, installation explicite exemples, actualisation manuelle, coches locales par UID, migration ancienne position vers identifiants exemples. Anti-Base64 moteur réussi. À vérifier : CI, syntaxe, mobile, deux comptes, concurrence initialisation et suppression, égalité des ordres en création concurrente, migration sur appareil partagé (ancien état non nominatif), accès hors ligne. Aucun test opérationnel confirmé. Reprise : lire registres, vérifier main/Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1201 puis corriger avant validation.
+
+
+IDEES-001 V1.10.102 : utilisateur demande suppression des anciennes idées locales. Bloc retiré, d.suggestions vidé et sauvegardé à l’ouverture de Suggestions, aucune suppression Firebase. Index/SW 1202 ; anti-Base64 modification OK, tests CI/mobile et persistance à vérifier. Reprise : vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1202 puis valider checklists et idées.
