@@ -35,7 +35,7 @@ async function searchFuel(gps){let out=$('fuelResults'),fuel=val('fuel'),radius=
 let game='petanque', scores=[0,0],turn=0,history=[],miss=[0,0],winner=-1, puzzle=[],solution=[],selected=-1;
 let gameMenuOpen=true;
 const gameMenuItems=[['petanque','Pétanque'],['molkky','Mölkky'],['sudoku','Sudoku'],['scalextric','Scalextric']];
-function games(){if(!gameMenuOpen)return '<section><button onclick="backToGames()">‹ Nos jeux</button><div id="gameBody"></div></section>';return '<section class="games-menu"><div class="compact-grid games-grid">'+gameMenuItems.map(([k,t])=>'<button class="compact-tile" onclick="openGame(\''+k+'\')"><span class="game-icon game-icon-'+k+'" aria-hidden="true"></span><span>'+t+'</span></button>').join('')+'</div></section>'}
+function games(){if(!gameMenuOpen)return '<section><div id="gameBody"></div></section>';return '<section class="games-menu"><div class="compact-grid games-grid">'+gameMenuItems.map(([k,t])=>'<button class="compact-tile" onclick="openGame(\''+k+'\')"><span class="game-icon game-icon-'+k+'" aria-hidden="true"></span><span>'+t+'</span></button>').join('')+'</div></section>'}
 function openGame(k){if(!gameMenuItems.some(x=>x[0]===k))return;if(gameMenuOpen)window.history.pushState({ispagnacPage:'Jeux',ispagnacGame:k},'');gameMenuOpen=false;const changed=game!==k;game=k;render();if(changed&&(k==='petanque'||k==='molkky'))resetScore();scrollTo(0,0)}
 function backToGames(){if(window.history.state?.ispagnacGame){window.history.back();return}gameMenuOpen=true;render();scrollTo(0,0)}
 function switchGame(k){let changed=game!==k;game=k;if(changed&&(k==='petanque'||k==='molkky'))resetScore();else drawGame()}
