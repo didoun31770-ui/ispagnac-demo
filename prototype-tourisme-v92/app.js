@@ -133,24 +133,23 @@ async function connectFamily(user){
 }
 async function initShared(){if(!collaborative())return;try{sharedApi=await import("../js/firebase-family-favorites.js?v=1158");placesApi=await import("../js/firebase-family-places.js?v=1161");const auth=await import("../js/firebase-auth.js");auth.observeIdentity(user=>{retryCount=0;connectFamily(user)})}catch(e){$("status").textContent="Favoris familiaux indisponibles : "+e.message}}
 let familyMemberFilter="",familyTop="",familyControls=null;
+function compactIcon(button,name){const img=document.createElement("img");img.src="assets/icons/"+name+".svg";img.alt="";button.replaceChildren(img)}
 function updateFamilyControls(){
- 
  if(!collaborative())return;
  if(!familyControls){
-  const bar=el("div","");bar.className="family-ranking-controls";
-  const member=el("select",""), trophy=el("button","🏆"),top=el("select","");
-  member.setAttribute("aria-label","Recommandations par membre");top.setAttribute("aria-label","Nombre d’incontournables");trophy.type="button";trophy.title="Les incontournables de la famille";trophy.setAttribute("aria-label",trophy.title);
-  for(const [v,t] of [["5","Top 5"],["10","Top 10"],["20","Top 20"],["all","Tous"]]){const o=el("option",t);o.value=v;top.append(o)}
-  member.onchange=()=>{familyMemberFilter=member.value;limit=40;render()};
-  trophy.onclick=()=>{familyTop=familyTop?"":"10";top.value=familyTop||"10";updateFamilyControls();limit=40;render()};
-  top.onchange=()=>{familyTop=top.value;limit=40;render()};
-  bar.append(member,trophy,top);$("explorerSources").after(bar);familyControls={bar,member,trophy,top};
+  const member=el("button",""),trophy=el("button",""),menu=el("dialog","");
+  member.id="familyMemberToggle";trophy.id="familyTopToggle";menu.id="familyFilterMenu";
+  for(const [button,name,label] of [[member,"members","Recommandations par membre"],[trophy,"trophy","Les incontournables de la famille"]]){button.type="button";button.setAttribute("aria-label",label);compactIcon(button,name)}
+  document.body.append(menu);document.querySelector(".quick-search").append(member,trophy);
+  function choose(title,options,selected,apply){menu.replaceChildren(el("h3",title));menu.setAttribute("aria-label",title);for(const [value,label] of options){const button=el("button",(value===selected?"✓  ":"")+label);button.type="button";button.setAttribute("aria-pressed",String(value===selected));button.onclick=()=>{apply(value);menu.close();updateFamilyControls();limit=40;render()};menu.append(button)}const close=el("button","Fermer");close.type="button";close.onclick=()=>menu.close();menu.append(close);menu.showModal()}
+  member.onclick=()=>choose("Recommandations par membre",[["","Tous les membres"],...sharedProfiles.slice().sort((a,b)=>a.firstName.localeCompare(b.firstName,"fr")).map(p=>[p.uid,p.firstName])],familyMemberFilter,v=>familyMemberFilter=v);
+  trophy.onclick=()=>choose("Les incontournables de la famille",[["","Désactiver le classement"],["5","Top 5"],["10","Top 10"],["20","Top 20"],["all","Tous"]],familyTop,v=>familyTop=v);
+  familyControls={member,trophy,menu};
  }
- const {bar,member,trophy,top}=familyControls;bar.hidden=!sharedReady||explorerSource!=="family";
- member.replaceChildren();const all=el("option","Tous les membres");all.value="";member.append(all);
- for(const p of [...sharedProfiles].sort((a,b)=>a.firstName.localeCompare(b.firstName,"fr"))){const o=el("option",p.firstName);o.value=p.uid;member.append(o)}
+ const {member,trophy,menu}=familyControls;const hidden=!sharedReady||explorerSource!=="family";member.hidden=trophy.hidden=hidden;if(hidden&&menu.open)menu.close();
  if(!sharedProfiles.some(p=>p.uid===familyMemberFilter))familyMemberFilter="";
- member.value=familyMemberFilter;trophy.setAttribute("aria-pressed",String(!!familyTop));top.hidden=!familyTop;top.value=familyTop||"10";
+ member.title="Membres : "+(sharedProfiles.find(p=>p.uid===familyMemberFilter)?.firstName||"Tous");member.setAttribute("aria-label",member.title);member.setAttribute("aria-pressed",String(!!familyMemberFilter));
+ trophy.title="Incontournables : "+(familyTop==="all"?"Tous":familyTop?"Top "+familyTop:"Désactivé");trophy.setAttribute("aria-label",trophy.title);trophy.setAttribute("aria-pressed",String(!!familyTop));
 }
 function familySelection(rows){
  if(!collaborative()||!sharedReady||explorerSource!=="family")return rows;
@@ -348,7 +347,7 @@ function paintShortcuts(){
  if(activeGroups.has(g)&&expandedGroups.has(g)){const children=el("div","");children.className="tree-children";for(const t of types){const l=el("label",""),c=document.createElement("input");c.type="checkbox";c.checked=!off.has(t);c.onchange=()=>{if(c.checked)off.delete(t);else off.add(t);excludedTypes.set(g,off);update()};l.append(c,document.createTextNode(typeLabels[t]||t));children.append(l)}panel.append(children)}
  }
  const close=el("button","Afficher les résultats");close.className="tree-close";close.onclick=()=>{$("others").hidden=true;$("otherToggle").setAttribute("aria-expanded","false");if(map)requestAnimationFrame(()=>map.invalidateSize())};panel.append(close);
- $("otherToggle").textContent="Catégories ("+(activeGroups.size===enabled.size&&!excludedTypes.size?"Toutes":activeGroups.size)+")";subtypes();
+ const categoryButton=$("otherToggle"),categoryActive=activeGroups.size!==enabled.size||!!excludedTypes.size;const categoryLabel="Catégories ("+(categoryActive?activeGroups.size:"Toutes")+")";if(explorerMode&&!agendaMode){compactIcon(categoryButton,"categories");categoryButton.title=categoryLabel;categoryButton.setAttribute("aria-label",categoryLabel);categoryButton.setAttribute("aria-pressed",String(categoryActive))}else categoryButton.textContent=categoryLabel;subtypes();
 }
 $("otherToggle").onclick=()=>{$("others").hidden=!$("others").hidden};
 function setView(v){view=v;document.body.dataset.view=v;$("map").hidden=v!=="map";$("results").hidden=v==="map";document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===v)));render()}
