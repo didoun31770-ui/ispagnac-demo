@@ -184,14 +184,30 @@ function drawMap(){
  else if(!mapInitialized){mapInitialized=true;map.setView(o.coords,10)}
 }
 $("mapToggle").onclick=()=>{if(!window.L){$("status").textContent="Carte indisponible : bibliothèque non chargée.";return}const show=$("map").hidden;$("map").hidden=!show;$("mapToggle").textContent=show?"Masquer la carte":"Afficher la carte";$("mapToggle").setAttribute("aria-expanded",String(show));if(show)drawMap()};
+const sortLabels={near:"Du plus proche au plus éloigné",far:"Du plus éloigné au plus proche",az:"Ordre alphabétique A → Z",za:"Ordre alphabétique Z → A",fav:"Mes favoris en premier",popular:"Les plus recommandés"};
+let sortButton=null,sortMenu=null;
+function sortKey(){return "tourisme:sort:v1:"+$("zone").value+":"+explorerSource}
+function selectedSort(){try{const v=localStorage.getItem(sortKey());if(Object.hasOwn(sortLabels,v))return v}catch{}return explorerSource==="family"?"az":"near"}
+function sortExplorerRows(rows,mode,fav,counts){
+ const alpha=(a,b)=>a.label.localeCompare(b.label,"fr",{sensitivity:"base",numeric:true})||String(a.id).localeCompare(String(b.id));
+ const distance=(a,b,dir)=>{const x=a.location?.distanceKm,y=b.location?.distanceKm,ax=Number.isFinite(x),by=Number.isFinite(y);return ax&&by?dir*(x-y):ax?-1:by?1:0};
+ return [...rows].sort((a,b)=>{switch(mode){case "near":return distance(a,b,1)||alpha(a,b);case "far":return distance(a,b,-1)||alpha(a,b);case "za":return -alpha(a,b);case "fav":return Number(fav.has(b.id))-Number(fav.has(a.id))||alpha(a,b);case "popular":return (counts.get(b.id)||0)-(counts.get(a.id)||0)||alpha(a,b);default:return alpha(a,b)}});
+}
+function updateSortControl(){if(!sortButton)return;sortButton.hidden=view==="map";if(view==="map"&&sortMenu.open)sortMenu.close();sortButton.title="Tri : "+sortLabels[selectedSort()]}
+function setupSortControl(){
+ if(!explorerMode||agendaMode)return;
+ sortButton=el("button","");sortButton.type="button";sortButton.id="sortToggle";sortButton.setAttribute("aria-label","Trier les résultats");const img=document.createElement("img");img.src="assets/icons/sort.svg";img.alt="";sortButton.append(img);document.querySelector(".quick-search").append(sortButton);
+ sortMenu=el("dialog","");sortMenu.id="sortMenu";sortMenu.setAttribute("aria-label","Trier les résultats");document.body.append(sortMenu);
+ sortButton.onclick=()=>{sortMenu.replaceChildren(el("h3","Trier les résultats"));for(const [mode,label] of Object.entries(sortLabels)){const b=el("button",(mode===selectedSort()?"✓  ":"")+label);b.type="button";b.setAttribute("aria-pressed",String(mode===selectedSort()));b.onclick=()=>{try{localStorage.setItem(sortKey(),mode)}catch{}sortMenu.close();limit=40;render()};sortMenu.append(b)}const close=el("button","Fermer");close.onclick=()=>sortMenu.close();sortMenu.append(close);sortMenu.showModal()};updateSortControl();
+}
 function render(){
- refreshFavoriteDetail();
+ updateSortControl();refreshFavoriteDetail();
  const fav=ownFavorites();
  $("dates").hidden=true;if($("dates").hidden){$("from").value="";$("to").value="";}
  const options={query:$("query").value,category:$("category").value,radius:Number($("radius").value),favoritesOnly:explorerSource!=="family"&&$("favorites").checked,favorites:fav};
  if(!$("dates").hidden){options.from=$("from").value;options.to=$("to").value}
  const sourceRows=explorerMode&&!agendaMode?(explorerSource==="family"?sharedRecords().filter(r=>!r.location||r.location.distanceKm<=options.radius):tourRecords):records;
- const list=familySelection(filterRecords(sourceRows,options).filter(r=>!agendaMode||eventDate(r,agendaFrom,agendaTo)).sort((a,b)=>agendaMode?eventDate(a,agendaFrom,agendaTo).localeCompare(eventDate(b,agendaFrom,agendaTo)):0));visibleRecords=list;drawMap();
+ let list=familySelection(filterRecords(sourceRows,options).filter(r=>!agendaMode||eventDate(r,agendaFrom,agendaTo)).sort((a,b)=>agendaMode?eventDate(a,agendaFrom,agendaTo).localeCompare(eventDate(b,agendaFrom,agendaTo)):0));if(explorerMode&&!agendaMode&&view!=="map"){const counts=new Map();for(const e of sharedEntries){if(!counts.has(e.placeId))counts.set(e.placeId,new Set());counts.get(e.placeId).add(e.ownerUid)}list=sortExplorerRows(list,selectedSort(),fav,new Map([...counts].map(([id,uids])=>[id,uids.size])))}visibleRecords=list;drawMap();
  $("count").textContent=(explorerSource==="family"&&familyTop?"Les incontournables de la famille · ":"")+list.length+(agendaMode?" événement(s)":" résultat(s)");
  photoObserver?.disconnect();$("results").replaceChildren();
  for(const r of list.slice(0,limit)){
@@ -378,6 +394,6 @@ if(agendaMode){
  summary.onclick=openCalendar;const oldPreset=preset.onchange;preset.onchange=()=>{if(preset.value==="custom")openCalendar();else{oldPreset();stay.value="";syncSummary()}};const oldStay=stay.onchange;stay.onchange=()=>{oldStay();syncSummary()};syncSummary();bar.append(preset,stay,summary);document.body.append(cal);$("explorerSources").after(bar);setView("grid");
 }
 
-initShared();
+setupSortControl();initShared();
 window.addEventListener('pagehide',()=>stopFamilySession());
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
