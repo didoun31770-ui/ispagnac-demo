@@ -1109,3 +1109,7 @@ Demande utilisateur : liste de souhaits pour faciliter les cadeaux à Bruno. Pro
 
 ### SCALEX-WISH-001 — Rectification de conception utilisateur
 Remplace la proposition Liste de souhaits/cadeaux : onglet sobre « Mes recherches », alimenté par Je recherche, outil personnel de collectionneur consultable par la famille. Supprimer priorité, formulations de sollicitation, cadeaux et réservation cadeau du périmètre actuel. Partage Firebase envisagé, écriture Bruno et lecture membres autorisés ; droits à vérifier. À FAIRE, priorité haute. Aucun code modifié.
+
+
+### V1.10.98 — SCALEX-WISH-001 — interface locale intégrée
+Onglets Catalogue / Mes recherches / Mes circuits. Mes recherches filtre automatiquement wanted, sans notion cadeau ni priorité, réutilise stockage v2 et lecture v1, filtres et mosaïque. Partage Firebase et droits Bruno/famille non réalisés, restent prioritaires; catalogue complet également en attente. Anti-Base64 statique réussi; syntaxe, navigateur et CI non vérifiés. Reprise : lire registres, tester ?v=1198, intégrer partage authentifié et catalogue Work.
