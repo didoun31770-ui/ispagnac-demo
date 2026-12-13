@@ -1143,3 +1143,6 @@ ENTRETIEN-002 : droits édition tous membres validés. Bloc additif firebase-che
 
 
 ENTRETIEN-002 — complément utilisateur : réorganisation des consignes par flèches haut/bas en mode édition, numérotation dynamique, ordre partagé Firestore via champ order déjà prévu. Échange des positions atomique (transaction), identifiants immuables et coches locales conservées. Prévoir également réorganisation des rubriques. À développer et tester sur smartphone et deux comptes ; aucune modification applicative ni règle supplémentaire nécessaire à ce stade.
+
+
+ENTRETIEN-002 V1.10.101 : utilisateur confirme publication règles. Moteur partagé intégré js/house-checklist-shared.js, wrapper classique, index et SW 1201. Ajout/édition/suppression, flèches transactionnelles, installation explicite exemples, actualisation manuelle, coches locales par UID, migration ancienne position vers identifiants exemples. Anti-Base64 moteur réussi. À vérifier : CI, syntaxe, mobile, deux comptes, concurrence initialisation et suppression, égalité des ordres en création concurrente, migration sur appareil partagé (ancien état non nominatif), accès hors ligne. Aucun test opérationnel confirmé. Reprise : lire registres, vérifier main/Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1201 puis corriger avant validation.
