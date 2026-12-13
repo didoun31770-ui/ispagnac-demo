@@ -1572,3 +1572,7 @@ Tuile Vie de la maison vers Gestion (liste des procédures), ancien accès et hi
 
 ### V1.10.189 — UI-HEADER-001 / UI-GUIDE-002 / UI-GUIDE-003
 Réalisé : roue crantée SVG externe 30px sans fond ni bordure, cible 44px ; classement par flèches externes, actualisation manuelle retirée, lecture serveur à l'ouverture de liste et après écriture, navigation fiche sur snapshot. Pas d'écoute temps réel permanente (reportée, éviter perturbation édition) ; test deux comptes à faire. Contrôle statique références et anti-Base64 ; syntaxe navigateur, huit thèmes, Android et Pages à confirmer. Repli 834f62f4dd1c2f9d458f9a22f5fb42bcce8e1983. Reprise : lire registres, vérifier main/Pages, tester guide et bandeau. DATAtourisme inchangé.
+
+
+### V1.10.190 — UI-FINANCE-001
+Code registre partagé ajouté, anciennes données locales conservées sans migration, anciens accès redirigés. Règles additionnelles dans firebase-expenses-r190.rules.txt ; règles R181 actives fournies par Sylvain dans la conversation, fichier racine incomplet à ne pas publier. Compilation Firebase, tests deux comptes, syntaxe navigateur et Pages non validés. Repli 624a5db5a5387b4a269dfcabb50716b87b38081d. Reprise : lire registres, vérifier main, fournir règles complètes R181 + bloc R190, publier dans console et tester CRUD, refus non-membre, calendrier et guide.

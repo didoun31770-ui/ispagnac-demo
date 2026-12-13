@@ -1560,3 +1560,7 @@ Réalisé : roue crantée SVG externe 30px sans fond ni bordure, cible 44px ; cl
 
 ### UI-FINANCE-001 — Orientation retenue : registre familial des dépenses
 À FAIRE. Remplace la refonte documentaire initiale : tuile Dépenses, accès direct, registre collaboratif Firestore des dépenses textuelles (libellé, catégorie, montant en centimes, date, payeur, auteur authentifié). Sensibiliser aux coûts réels et efforts de chacun, sans dette ni obligation calculée. Aucun dépôt de fichier/photo/PDF ; prévoir extension future facultative sans migration destructive. Préserver anciennes données locales et code documentaire en réserve ; arbitrer migration, règles Firestore et tests deux comptes avant validation. Texte proposé : Une maison que nous partageons. Aucun changement fonctionnel effectué.
+
+
+### V1.10.190 — UI-FINANCE-001
+Code registre partagé ajouté, anciennes données locales conservées sans migration, anciens accès redirigés. Règles additionnelles dans firebase-expenses-r190.rules.txt ; règles R181 actives fournies par Sylvain dans la conversation, fichier racine incomplet à ne pas publier. Compilation Firebase, tests deux comptes, syntaxe navigateur et Pages non validés. Repli 624a5db5a5387b4a269dfcabb50716b87b38081d. Reprise : lire registres, vérifier main, fournir règles complètes R181 + bloc R190, publier dans console et tester CRUD, refus non-membre, calendrier et guide.
