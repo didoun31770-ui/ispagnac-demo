@@ -1432,3 +1432,7 @@ Statut : développé, validation smartphone en attente. Maquette utilisateur val
 
 ### JEUX-172 — V1.10.172
 Priorité normale ; développé, validation smartphone en attente. Titre Nos jeux cliquable avec chevron pour Mölkky, pétanque, Sudoku ; réutilisation de backToGames et historique existant. Sélecteur et Scalextric inchangés. Aucun reset ajouté ; comportement existant lors du changement de jeu conservé. CSS dédié, contrôle anti-Base64 fichiers modifiés. Repli e170b7a0fd225f653023cbbfcb80f784acc536d7. Reprise : lire registres, vérifier main, tester ?v=1272, titre et retour Android pour les trois jeux, conservation de partie lors du retour au même jeu. Partage touristique et externalisation SVG Souvenirs en attente.
+
+
+### GEO-173 — V1.10.173
+Priorité haute ; développé, validation smartphone et collecte en attente. Maison 10 route Neuve, 44.371538, 3.534206. Migration unique du repère local, réglage manuel ultérieur conservé. Mobilité maison, météo, Explorer, Agenda, favoris et trois scripts de collecte/indexation corrigés. Distances touristiques historiques conservées jusqu'à collecte suivante ; pas de refonte dynamique. Autres territoires inchangés. Repli c1503d4b3c5ace8514dd1fa2afd329b3b5a927bf. Reprise : lire registres, vérifier main, tester ?v=1273, repère, recentrage, itinéraire, carburants/recharge maison et GPS, météo, agenda, prochaine collecte. Contrôle statique anti-Base64 des sources modifiées ; tests navigateur non réalisés.
