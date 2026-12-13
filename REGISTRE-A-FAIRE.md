@@ -1472,3 +1472,7 @@ Bouton pleine largeur dans catégorie, présélection existante, six contacts pu
 
 ### CONTACTS-181 — préparation sécurité
 Priorité haute, fragment firebase-public-contacts-rules-181.txt préparé, non déployé et non testé en émulateur. Catalogue, intégration JS, tests et publication restent à faire. V1.10.180 conservée. Reprise : lire registres, vérifier main, intégrer collection familyPublicContacts et catalogue vérifié, tester règles avant publication. Ne pas remplacer les règles actives par le fichier firestore.rules obsolète.
+
+
+### CONTACTS-181 — moteur de surcharge
+Module js/public-contacts.js préparé : fusion catalogue/surcharges, transactions, suppression persistante, commentaires individuels. Non raccordé à l’interface, non testé. Prochaines étapes : intégrer dans contacts.js, initialiser avant commentaire, traiter erreurs de lecture sans réafficher les suppressions, consolider catalogue et publier règles puis version. Repli d4f109e3a365ac4e1217f32b791ad63ace4ad1a6.
