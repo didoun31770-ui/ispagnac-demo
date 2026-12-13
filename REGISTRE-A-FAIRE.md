@@ -1552,3 +1552,7 @@ Décision Sylvain : conserver le classement des procédures et remplacer le cray
 
 ### V1.10.189 — UI-HEADER-001 / UI-GUIDE-002 / UI-GUIDE-003
 Réalisé : roue crantée SVG externe 30px sans fond ni bordure, cible 44px ; classement par flèches externes, actualisation manuelle retirée, lecture serveur à l'ouverture de liste et après écriture, navigation fiche sur snapshot. Pas d'écoute temps réel permanente (reportée, éviter perturbation édition) ; test deux comptes à faire. Contrôle statique références et anti-Base64 ; syntaxe navigateur, huit thèmes, Android et Pages à confirmer. Repli 834f62f4dd1c2f9d458f9a22f5fb42bcce8e1983. Reprise : lire registres, vérifier main/Pages, tester guide et bandeau. DATAtourisme inchangé.
+
+
+### UI-FINANCE-001 — Refonte gestion de la maison
+À FAIRE, conception en cours. Page unique Documents / Dépenses, facture comme justificatif facultatif de dépense, documents non financiers indépendants. Demande Sylvain : sensibilisation explicite au stockage limité, portail principalement de consultation, éviter PDF lourds et accumulation de documents/photos. Propositions à valider : conserver plafond existant 1 Mo, compression photo, liens externes avec droits, indicateur volume si mesurable. Stockage actuel local, partage Firebase non réalisé ; ne pas présenter comme collaboratif avant validation. Préserver données existantes.
