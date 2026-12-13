@@ -1214,3 +1214,7 @@ Formulaire familial, création/édition/suppression auteur, catalogue mixte et r
 
 ### MAISON-004 — Publication Firebase confirmée le 13/12/2026
 Sylvain confirme la publication des règles intégrales incluant familyRecipes et validation individuelle des 40 ingrédients. Publication déclarée par utilisateur, non vérifiée indépendamment. Tests réels création, lecture second compte, édition/suppression auteur, refus non-auteur et transfert courses à réaliser. Reprise : vérifier dépôt et Actions, ouvrir https://didoun31770-ui.github.io/ispagnac-demo/?v=1217 et tester une recette temporaire.
+
+
+### MAISON-004 — V1.10.118 annotations culinaires
+Notes privées par UID et commentaires partagés par recette, prénom/couleur profil, édition/suppression auteur, dialogues personnalisés. Module js/recipe-annotations.js, complément firebase-recipe-annotations-addition.rules. Clés distinctes discovery/family. Syntaxe hors imports et anti-Base64 OK. Règles à fusionner intégralement avec production et publier ; tests deux comptes, confidentialité, CI et mobile en attente. Suppression recette rend annotations inaccessibles mais ne purge pas les documents : prévoir politique de nettoyage. Reprise : lire registres, vérifier main et Actions, https://didoun31770-ui.github.io/ispagnac-demo/?v=1218 ; finaliser règles et tests.
