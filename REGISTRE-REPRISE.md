@@ -1488,3 +1488,7 @@ Priorité haute, implémenté : message box commune en français pour refus, ind
 
 ### CONTACTS-177 — V1.10.177
 Priorité haute : interface annuaire, urgences, catégories, recherche, favoris locaux par UID, actions appel/SMS/WhatsApp/itinéraire, formulaire et moteur Firestore familyContacts intégrés. BLOQUANT : règles Firestore familyContacts à fusionner avec règles actives et tester avant activation ; aucun stockage privé public ni repli local. Catalogue public local à vérifier et intégrer, icônes à harmoniser avec huit palettes, tests navigateur/CI et validation utilisateur en attente. Repli 1ee508f89d1a6502f39c10e8ec6b94119559dd9b. Reprise : lire registres, vérifier main, tester ?v=1277, obtenir règles actives, sécuriser collection et vérifier coordonnées publiques.
+
+
+### CONTACTS-178 — V1.10.178
+Commentaires intégrés dans le document contact, un commentaire modifiable par membre et par fiche (choix technique), suppression individuelle auteur, suppression atomique fiche et commentaires par créateur avec transaction et confirmation Oui/Non. Fragment firebase-contacts-rules-fragment.txt à fusionner dans règles Firebase actives, pas de remplacement global ; règles non déployées, tests émulateur et Android en attente. Catalogue public et harmonisation pictogrammes encore à faire. Repli e2c41b349fd3cd5650f7ffca1716e20e2ab6b7f4. Reprise : lire registres, vérifier main, obtenir règles actives, fusionner et tester le fragment, tester ?v=1278 avec deux comptes.

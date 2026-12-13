@@ -1,0 +1,32 @@
+// À fusionner dans match /databases/{database}/documents des règles ACTIVES.
+// Ne pas remplacer les règles existantes. Vérifier en émulateur avant publication.
+function contactsMember() {
+ return request.auth != null && request.auth.token.email_verified == true
+ && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+ && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.active == true;
+}
+match /familyContacts/{id} {
+ function validContact() {
+  let d=request.resource.data;
+  return d.keys().hasOnly(['name','category','phone','address','notes','ownerUid','createdAt','updatedAt','comments'])
+  && d.name is string && d.name.size()>0 && d.name.size()<=120
+  && d.category in ['Santé','Artisans et dépannage','Maison et entretien','Commerces et services','Voisinage']
+  && d.phone is string && d.phone.size()<=40 && d.address is string && d.address.size()<=300
+  && d.notes is string && d.notes.size()<=1000 && d.comments is map;
+ }
+ function ownCommentChange() {
+  let old=resource.data.get('comments',{});
+  let next=request.resource.data.comments;
+  let uid=request.auth.uid;
+  return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comments'])
+   && next.diff(old).affectedKeys().hasOnly([uid])
+   && (!(uid in next) || (next[uid] is map && next[uid].keys().hasOnly(['text','author','updatedAt'])
+   && next[uid].text is string && next[uid].text.size()>0 && next[uid].text.size()<=1000
+   && next[uid].author is string && next[uid].author.size()<=200 && next[uid].updatedAt==request.time));
+ }
+ allow read: if contactsMember();
+ allow create: if contactsMember() && validContact() && request.resource.data.ownerUid==request.auth.uid && request.resource.data.comments.size()==0;
+ allow update: if contactsMember() && validContact() && (ownCommentChange() ||
+ (resource.data.ownerUid==request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','category','phone','address','notes','updatedAt'])));
+ allow delete: if contactsMember() && resource.data.ownerUid==request.auth.uid;
+}
