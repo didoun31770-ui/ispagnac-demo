@@ -1476,3 +1476,7 @@ Priorité haute ; développé, validation smartphone et collecte en attente. Mai
 
 ### LOGO-174 — V1.10.174
 Priorité haute ; intégré, validation smartphone en attente. SVG transparent fourni, sans redessin, masque CSS externe couleur --main ; bandeau, splash, raccourci Rentrer et éditeur de raccourcis. Anciennes ressources conservées. Cache actualisé. PWA icône système non modifiée. Contrôle statique des nouvelles ressources et références ; tests navigateur et huit palettes à effectuer. Repli 7f3599f3e97f916a560f15821e218e32351b7552. Reprise : lire les deux registres, vérifier main, tester ?v=1274, splash, bandeau, Rentrer et huit palettes ; vérifier les autres occurrences éventuelles de porte ouverte.
+
+
+### RECETTES-175 — V1.10.175
+Priorité haute ; ergonomie validée par Sylvain, implémentation : ajout dans le titre, catégories compactes, recherche déployable, terroir et modes par pictogrammes SVG externes, barre collante, mosaïque par défaut et préférence existante conservée. Catalogue, Firebase, fiches, courses et annotations inchangés. Contrôle statique anti-Base64 et références des nouvelles ressources ; syntaxe et tests navigateur/CI, publication et validation smartphone à confirmer. Repli 2e3c785a7ab4b298b742fd306a649acce7ba0969. Reprise : lire registres, vérifier main et Actions, tester ?v=1275, filtres combinés, recherche, modes, ajout, fiche et retour.
