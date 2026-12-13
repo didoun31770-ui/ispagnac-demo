@@ -927,3 +927,7 @@ Test utilisateur V1.10.66 : catégories DATAtourisme normales mais résultats se
 
 ### EXP-015 — Retour utilisateur
 Anomalie de filtrage suspectée non confirmée lors des essais utilisateur ; comportement apparemment normal. V1.10.67 conservée, aucun nouveau changement applicatif. Clôture du signalement sous réserve de réapparition ; protocole complet de validation Explorer toujours en cours. Ne pas considérer la non-régression globale comme validée.
+
+
+### EXP-016 — Priorité normale — À valider
+Demande utilisateur : tri Mosaïque/Liste pour DATAtourisme et Nos petits coins de paradis, pictogramme compact sur ligne existante. Proposition : distance croissante/décroissante, A-Z/Z-A, favoris personnels en premier, recommandations familiales décroissantes. Préserver filtres, choix indépendant par source, lieux sans coordonnées en fin, tri avant pagination, aucun effet sur Carte. Ergonomie et valeurs par défaut à valider. Aucun développement effectué.
