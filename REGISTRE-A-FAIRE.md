@@ -1253,3 +1253,7 @@ Priorité haute. V130 publiée, intégration et palette confirmées sur capture 
 
 
 **SCALEXTRIC-003 — Arbitrage utilisateur :** aucune migration des données locales de test Scalextric nécessaire. Démarrer les collections, envies et circuits collaboratifs vides. Ne pas effacer les données des autres modules ni les catalogues documentaires. Les anciennes données locales peuvent rester isolées dans le mode autonome ; aucune suppression globale du stockage navigateur. Migration retirée des travaux obligatoires.
+
+
+### SCALEXTRIC-004 — V1.10.131
+Refonte première passe : suppression titre/cadre Jeux, bandeaux compacts, onglets avec symboles provisoires, filtres sans doublons, favoris, boutons fiche explicites, préférences locales via engrenage atelier (prix/date masqués, données intactes), retour direct Jeux. Syntaxe JS et contrôle anti-Base64 des sources modifiées OK. Tests navigateur, sticky, retour, préférences et non-régression à effectuer. Pictogrammes définitifs et intégration des préférences aux paramètres généraux à affiner. Firebase collaboratif V132 non réalisé, pas de migration des tests. Reprise : lire registres, vérifier Pages V131, tester avant collaboration.
