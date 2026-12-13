@@ -999,3 +999,7 @@ Nos jeux dans vie de la maison, SVG duel de voitures validé remplace nav-jeux, 
 
 ### V1.10.76 — MAISON-005 agrandissement pictogramme
 Capture utilisateur V1.10.75 confirme affichage accueil mais voitures trop petites. SVG recadré 90×76, voitures rapprochées, trait 3,8, roues élargies, lignes décoratives supprimées ; CSS ciblé Jeux scale 1,35 sans modification dimensions tuiles, cache SVG 1176 et CSS 12. Commits 2f147de/8a951b4/9ac6ee7/0cad8d7. Syntaxe JS et anti-Base64 fichiers modifiés réussis. Rendu smartphone, éventuel chevauchement, thèmes, déploiement et non-régression globale à vérifier. https://didoun31770-ui.github.io/ispagnac-demo/?v=1176
+
+
+### NAV-001 — V1.10.77 — Option 7 validée et intégrée
+Navigation basse sans relief ni fond actif, icônes pleines actives (10 SVG séparés), point actif, libellés normaux sauf actif, porte ouverte Rentrer. Personnalisation et actions conservées. Commits JS 4c3d953, CSS 30e47a5, index d7fcbaa, porte 8833179. Syntaxe JS et anti-Base64 fichiers modifiés vérifiés. Contraste des huit thèmes, rendu smartphone, hauteur effective, intégrité globale et déploiement à vérifier. https://didoun31770-ui.github.io/ispagnac-demo/?v=1177
