@@ -1552,3 +1552,7 @@ Maquette validée, téléphone visible, actions pictogrammes SVG externes masqu�
 
 ### V1.10.184 — restauration ergonomique des procédures
 Moteur V101 retrouvé intact. Capture V181 : collections apparemment vides, installation proposée. Affichage des six modèles repliables même avant installation, création directe, installation volontaire transactionnelle refusant écrasement des IDs existants, suppression du blocage local de réinstallation. Ordre, édition et coches locales UID conservés. Consignes techniques et clés à valider sur place ; aucun secret ajouté. Contrôle statique anti-Base64 ; compilation, Pages, transactions et tests smartphone à confirmer. Repli fb70867099145fa0767847db6468f71c78783e13. Reprise : lire registres, vérifier main, tester installation et déplacements, puis annuaire V183.
+
+
+### V1.10.185 — refonte intégrale guide
+Liste recherchable, consultation individuelle, édition séparée, progression, pictogrammes externes, retour historique, modèles installables individuellement même si procédure Test existe. Données et règles Firebase conservées. V184 affichée sur smartphone confirmée. Contrôle statique anti-Base64 ; syntaxe et tests navigateur/écritures/retour Android à valider. Repli 678f2adefd6c26ece765a204772d0fbd4cc521f2. Reprise : lire registres, vérifier déploiement unique, tester guide et annuaire.

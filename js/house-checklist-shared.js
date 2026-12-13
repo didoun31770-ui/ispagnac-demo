@@ -12,7 +12,7 @@ export const defaults=[
 ];
 
 const db=getFirestore(app), G=collection(db,'familyChecklistGroups'), I=collection(db,'familyChecklistItems');
-let user=null,ready=false,host=null,epoch=0,editing=false;
+let user=null,ready=false,host=null,epoch=0,editing=false,selected=null,query='';
 const el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
 const btn=(t,fn,disabled=false)=>{const n=el('button',t);n.type='button';n.onclick=fn;n.disabled=disabled;return n};
 const sorted=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
@@ -34,29 +34,35 @@ async function render(){
  const add=(col,data)=>setDoc(doc(col),{...data,updatedAt:serverTimestamp()});
  const nextOrder=a=>Math.max(-1,...a.map(x=>x.order))+1;
  const move=(col,a,b)=>runTransaction(db,async tx=>{const x=await tx.get(doc(col,a.id)),y=await tx.get(doc(col,b.id));if(!x.exists()||!y.exists()||x.data().order!==a.order||y.data().order!==b.order)throw Error('Ordre modifié, actualisez.');tx.update(x.ref,{order:b.order,updatedAt:serverTimestamp()});tx.update(y.ref,{order:a.order,updatedAt:serverTimestamp()})});
- const controls=(col,list,i)=>[btn('↑',()=>action(()=>move(col,list[i],list[i-1])),i===0),btn('↓',()=>action(()=>move(col,list[i],list[i+1])),i===list.length-1)];
- status.textContent='Protocoles communs · cases privées sur cet appareil.';
- const toolbar=el('div');toolbar.className='checklist-toolbar';toolbar.append(btn(editing?'Terminer':'Modifier',()=>{editing=!editing;render()}),btn('Actualiser',render));h.append(toolbar);
- if(!groups.length&&!items.length){
- const empty=el('section');empty.className='checklist-empty';empty.append(el('strong','Guide de la maison'),el('p','Aucune procédure partagée. Vous pouvez installer les modèles ou créer vos propres procédures.'));
- const previews=el('div');previews.className='checklist-preview';defaults.forEach(([,title,lines])=>{const d=el('details');d.append(el('summary',title+' · '+lines.length+' étapes'));lines.forEach(text=>d.append(el('p',text)));previews.append(d)});empty.append(previews);
- empty.append(btn('Installer les procédures proposées',async()=>{if(!await window.portalConfirm('Installer les modèles pour toute la famille ? Les consignes techniques devront être validées sur place.'))return;action(async()=>{await runTransaction(db,async tx=>{const targets=defaults.flatMap(([id,,lines])=>[doc(G,id),...lines.map((_,j)=>doc(I,id+'-'+j))]);const existing=await Promise.all(targets.map(x=>tx.get(x)));if(existing.some(x=>x.exists()))throw Error('Des procédures existent déjà. Actualisez.');defaults.forEach(([id,title,lines],order)=>{tx.set(doc(G,id),{title,order,updatedAt:serverTimestamp()});lines.forEach((text,j)=>tx.set(doc(I,id+'-'+j),{groupId:id,text,order:j,updatedAt:serverTimestamp()}))})});localStorage.setItem('ispagnac-checklist-initialized-'+u.uid,'1')})}));h.append(empty);
+ const icon=(name,label,fn,disabled=false)=>{const b=btn('',fn,disabled);b.className='guide-icon';b.title=label;b.setAttribute('aria-label',label);const n=el('span');n.className='guide-symbol guide-'+name;n.setAttribute('aria-hidden','true');b.append(n);return b};
+ const controls=(col,list,j)=>[icon('up','Monter',()=>action(()=>move(col,list[j],list[j-1])),j===0),icon('down','Descendre',()=>action(()=>move(col,list[j],list[j+1])),j===list.length-1)];
+ const navigate=(id,edit=false)=>{selected=id;editing=edit;history.pushState({...history.state,ispagnacChecklist:id,ispagnacChecklistEdit:edit},'');render();window.scrollTo(0,0)};
+ const back=()=>{if(history.state?.ispagnacChecklist||history.state?.ispagnacChecklistEdit)history.back();else{selected=null;editing=false;render()}};
+ if(!localStorage.getItem(key)){const legacy=read('ispagnac-checklists-v1');for(const [id,,lines] of defaults)lines.forEach((_,j)=>{if(legacy[id]?.[j])state[id+'-'+j]=true});save(state)}
+ status.className='guide-status';status.textContent='';status.setAttribute('role','status');
+ const g=groups.find(x=>x.id===selected);
+ const bar=el('div');bar.className='guide-bar';h.append(bar);
+ const create=async()=>{const title=await ask('Nom de la procédure','',150);if(title)action(()=>add(G,{title,order:nextOrder(groups)}))};
+ if(!g){
+ bar.append(el('span','Procédures familiales'),icon('refresh','Actualiser',render),icon('edit',editing?'Terminer le classement':'Classer les procédures',()=>{editing=!editing;render()}),icon('plus','Créer une procédure',create));
+ const search=el('input');search.type='search';search.placeholder='Rechercher une procédure';search.value=query;search.className='guide-search';search.setAttribute('aria-label','Rechercher une procédure');h.append(search);
+ const list=el('div');list.className='guide-list';h.append(list);
+ const draw=()=>{list.replaceChildren();groups.forEach((group,j)=>{if(!group.title.toLocaleLowerCase().includes(query.toLocaleLowerCase()))return;const lines=items.filter(x=>x.groupId===group.id),count=lines.filter(x=>state[x.id]).length;const row=el('div');row.className='guide-card';const open=btn('',()=>navigate(group.id));open.className='guide-open';const info=el('span');info.append(el('strong',group.title),el('small',count+' / '+lines.length+' étapes'));open.append(info,el('span','›'));row.append(open);if(editing)row.append(...controls(G,groups,j));list.append(row)});if(!list.children.length)list.append(el('p',groups.length?'Aucun résultat.':'Aucune procédure enregistrée.'))};search.oninput=()=>{query=search.value;draw()};draw();
+ const missing=defaults.filter(([id])=>!groups.some(x=>x.id===id));
+ if(missing.length){const models=el('details');models.className='guide-models';models.append(el('summary','Modèles de procédures disponibles ('+missing.length+')'));missing.forEach(([id,title,lines])=>{const row=el('div');row.className='guide-card';row.append(el('strong',title),btn('Ajouter',async()=>{if(!await window.portalConfirm('Ajouter ce modèle à la famille ? Les consignes restent à valider sur place.'))return;action(()=>runTransaction(db,async tx=>{const refs=[doc(G,id),...lines.map((_,j)=>doc(I,id+'-'+j))];const snaps=await Promise.all(refs.map(ref=>tx.get(ref)));if(snaps.some(x=>x.exists()))throw Error('Modèle déjà présent ou données existantes.');tx.set(refs[0],{title,order:nextOrder(groups),updatedAt:serverTimestamp()});lines.forEach((text,j)=>tx.set(refs[j+1],{groupId:id,text,order:j,updatedAt:serverTimestamp()}))}))}));models.append(row)});h.append(models)}
+ }else{
+ const lines=items.filter(x=>x.groupId===g.id);bar.append(icon('back','Retour aux procédures',back),el('strong',editing?'Modifier la procédure':g.title),icon(editing?'check':'edit',editing?'Terminer':'Modifier',()=>editing?back():navigate(g.id,true)));
+ if(editing){const title=btn(g.title,async()=>{const v=await ask('Nom de la procédure',g.title,150);if(v)action(()=>setDoc(doc(G,g.id),{title:v,updatedAt:serverTimestamp()},{merge:true}))});title.className='guide-title-edit';h.append(title)}
+ const progress=el('div');progress.className='guide-progress';const label=el('small'),meter=el('progress');meter.max=Math.max(1,lines.length);progress.append(label,meter);if(!editing)h.append(progress);
+ const refresh=()=>{const count=lines.filter(x=>state[x.id]).length;label.textContent=count+' / '+lines.length+' étapes réalisées';meter.value=count};refresh();
+ const body=el('div');body.className='guide-steps';h.append(body);
+ lines.forEach((x,j)=>{const row=el('div');row.className='guide-step';body.append(row);if(editing){const text=el('span',(j+1)+'. '+x.text);text.className='guide-step-text';row.append(text,...controls(I,lines,j),icon('edit','Modifier l’étape',async()=>{const v=await ask('Consigne',x.text,2000);if(v)action(()=>setDoc(doc(I,x.id),{text:v,updatedAt:serverTimestamp()},{merge:true}))}),icon('trash','Supprimer l’étape',async()=>{if(await window.portalConfirm('Supprimer cette étape pour toute la famille ?'))action(()=>deleteDoc(doc(I,x.id)))}))}else{const l=el('label'),check=el('input');check.type='checkbox';check.checked=!!state[x.id];l.append(check,el('span',x.text));row.append(l);check.onchange=()=>{try{save({...state,[x.id]:check.checked});refresh()}catch{check.checked=!check.checked;window.portalNotice('Enregistrement local impossible.')}}}});
+ if(!lines.length)body.append(el('p','Aucune étape.'));
+ const footer=el('div');footer.className='guide-footer';h.append(footer);
+ if(editing){footer.append(btn('+ Ajouter une étape',async()=>{const text=await ask('Nouvelle consigne','',2000);if(text)action(()=>add(I,{groupId:g.id,text,order:nextOrder(lines)}))}),btn('Supprimer la procédure',async()=>{if(await window.portalConfirm('Supprimer cette procédure et ses étapes pour toute la famille ?'))action(async()=>{const b=writeBatch(db);lines.forEach(x=>b.delete(doc(I,x.id)));b.delete(doc(G,g.id));await b.commit();selected=null;editing=false;history.replaceState({...history.state,ispagnacChecklist:null,ispagnacChecklistEdit:false},'')})}));}
+ else footer.append(btn('Réinitialiser la checklist',async()=>{if(!await window.portalConfirm('Décocher toutes les cases ?'))return;try{const next={...state};lines.forEach(x=>delete next[x.id]);save(next);body.querySelectorAll('input').forEach(n=>n.checked=false);refresh()}catch{window.portalNotice('Enregistrement local impossible.')}}));
  }
- if(groups.length)localStorage.setItem('ispagnac-checklist-initialized-'+u.uid,'1');
- if(!localStorage.getItem(key)){const legacy=read('ispagnac-checklists-v1');for(const [id,,lines] of defaults)lines.forEach((_,i)=>{if(legacy[id]?.[i])state[id+'-'+i]=true});save(state)}
- if(editing||!groups.length)h.append(btn('+ Créer une procédure',async()=>{const title=await ask('Titre de la rubrique','',150);if(title)action(()=>add(G,{title,order:nextOrder(groups)}))}));
- groups.forEach((g,gi)=>{
- const section=el('details'),summary=el('summary'),body=el('div'),lines=items.filter(x=>x.groupId===g.id);section.className='house-checklist';section.open=editing;section.append(summary,body);h.append(section);
- const refresh=()=>summary.textContent=g.title+' · '+lines.filter(x=>state[x.id]).length+'/'+lines.length;refresh();
- if(editing)body.append(...controls(G,groups,gi),btn('Renommer',async()=>{const title=await ask('Titre',g.title,150);if(title)action(()=>setDoc(doc(G,g.id),{title,updatedAt:serverTimestamp()},{merge:true}))}),btn('Supprimer la rubrique',async()=>{if(await window.portalConfirm('Supprimer cette rubrique et ses consignes pour toute la famille ?'))action(async()=>{const b=writeBatch(db);lines.forEach(x=>b.delete(doc(I,x.id)));b.delete(doc(G,g.id));await b.commit()})}));
- lines.forEach((x,i)=>{const row=el('div');row.className='checklist-line';body.append(row);
- if(editing){row.append(el('span',(i+1)+'. '+x.text),...controls(I,lines,i),btn('Modifier',async()=>{const text=await ask('Consigne',x.text,2000);if(text)action(()=>setDoc(doc(I,x.id),{text,updatedAt:serverTimestamp()},{merge:true}))}),btn('Supprimer',async()=>{if(await window.portalConfirm('Supprimer cette consigne pour toute la famille ?'))action(()=>deleteDoc(doc(I,x.id)))}))}
- else{const label=el('label'),check=el('input');check.type='checkbox';check.checked=!!state[x.id];label.append(check,el('span',(i+1)+'. '+x.text));row.append(label);check.onchange=()=>{try{save({...state,[x.id]:check.checked});refresh()}catch{check.checked=!check.checked;window.portalNotice('Enregistrement local impossible.')}}}
- });
- if(editing)body.append(btn('+ Ajouter une étape',async()=>{const text=await ask('Nouvelle consigne','',2000);if(text)action(()=>add(I,{groupId:g.id,text,order:nextOrder(lines)}))}));
- else body.append(btn('Réinitialiser cette liste',async()=>{if(!await window.portalConfirm('Décocher toutes les cases de cette rubrique ?'))return;try{const next={...state};lines.forEach(x=>delete next[x.id]);save(next);body.querySelectorAll('input').forEach(n=>n.checked=false);refresh()}catch{window.portalNotice('Enregistrement local impossible.')}}));
- });
  }catch(e){if(current()){status.textContent='Protocoles indisponibles : '+e.message;h.append(btn('Réessayer',render))}}
 }
-export function mount(h){host=h;editing=false;render()}
-observeIdentity(u=>{user=u;ready=true;editing=false;render()});
+export function mount(h){host=h;selected=history.state?.ispagnacChecklist||null;editing=!!history.state?.ispagnacChecklistEdit;query='';render()}
+observeIdentity(u=>{user=u;ready=true;render()});
