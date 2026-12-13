@@ -1269,3 +1269,6 @@ Refonte première passe : suppression titre/cadre Jeux, bandeaux compacts, ongle
 
 
 **SCALEXTRIC-005 — Diagnostic utilisateur :** mode autonome fonctionnel (fiches et onglets). Blocage spécifique au montage intégré V130–133 ; mécanisme exact non établi. Proposition : iframe même origine, comme DATAtourisme, palette transmise, bandeaux portail conservés, coordination retour et navigation à tester. Réintroduire refonte V131 après validation. Aucun changement applicatif dans cette étape.
+
+
+**SCALEXTRIC-005 — V134 :** iframe même origine intégrée dans Jeux, palette transmise, moteur autonome V130 conservé, retour par postMessage vérifié origine et fenêtre source, suppression titre/cadre externe. Syntaxe et anti-Base64 sources modifiées OK. Tests tactiles, hauteur, rotation, retour Android, publication à confirmer. Refonte V131 et collaboration différées. Aucun changement données/Firebase.
