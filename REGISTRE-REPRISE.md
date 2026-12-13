@@ -1472,3 +1472,7 @@ Priorité normale ; développé, validation smartphone en attente. Titre Nos jeu
 
 ### GEO-173 — V1.10.173
 Priorité haute ; développé, validation smartphone et collecte en attente. Maison 10 route Neuve, 44.371538, 3.534206. Migration unique du repère local, réglage manuel ultérieur conservé. Mobilité maison, météo, Explorer, Agenda, favoris et trois scripts de collecte/indexation corrigés. Distances touristiques historiques conservées jusqu'à collecte suivante ; pas de refonte dynamique. Autres territoires inchangés. Repli c1503d4b3c5ace8514dd1fa2afd329b3b5a927bf. Reprise : lire registres, vérifier main, tester ?v=1273, repère, recentrage, itinéraire, carburants/recharge maison et GPS, météo, agenda, prochaine collecte. Contrôle statique anti-Base64 des sources modifiées ; tests navigateur non réalisés.
+
+
+### LOGO-174 — V1.10.174
+Priorité haute ; intégré, validation smartphone en attente. SVG transparent fourni, sans redessin, masque CSS externe couleur --main ; bandeau, splash, raccourci Rentrer et éditeur de raccourcis. Anciennes ressources conservées. Cache actualisé. PWA icône système non modifiée. Contrôle statique des nouvelles ressources et références ; tests navigateur et huit palettes à effectuer. Repli 7f3599f3e97f916a560f15821e218e32351b7552. Reprise : lire les deux registres, vérifier main, tester ?v=1274, splash, bandeau, Rentrer et huit palettes ; vérifier les autres occurrences éventuelles de porte ouverte.
