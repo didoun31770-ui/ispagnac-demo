@@ -1081,3 +1081,7 @@ Exigence utilisateur : enregistrer les circuits générés et les retrouver indi
 
 ### SCALEX-005 — V1.10.93 — implémenté, validation attendue
 Bibliothèque locale, création, ouverture, renommage, duplication, suppression confirmée, export/import JSON, sauvegarde automatique des modifications et migration de la clé historique conservée. Pas de Firebase ni aperçu miniature pour le moment. Anti-Base64 statique réussi; tests syntaxe, navigateur, migration et CI à confirmer. Reprise : lire registres, vérifier Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1193 puis raccordement magnétique et bibliothèque Work.
+
+
+### SCALEX-004 — V1.10.94 — raccordement générique
+Aimantation de l'entrée à une extrémité libre dans un rayon de 150 mm, orientation automatique, déplacement par sélection puis toucher destination, extrémités libres visibles, dépassements potentiels estimés par échantillonnage et marge conservatrice. Pas de validation de fermeture topologique ni collision. Géométrie provisoire. Anti-Base64 statique réussi; tests syntaxe/navigateur/CI non exécutés. Reprise : lire registres, vérifier Actions et tester ?v=1194, puis intégrer géométrie Work et validation topologique.
