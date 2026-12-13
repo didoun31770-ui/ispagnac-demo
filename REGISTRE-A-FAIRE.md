@@ -1260,3 +1260,6 @@ Refonte première passe : suppression titre/cadre Jeux, bandeaux compacts, ongle
 
 
 **SCALEXTRIC-005 — Régression bloquante V131 :** capture utilisateur confirme affichage mais aucune commande atelier ne répond. V132 correctif candidat : écoute clic sur ShadowRoot en capture avec composedPath et AbortSignal, garde toggles, pointerEvents auto sur hôte, cache versionné. Syntaxe JS OK, cause exacte non démontrée, test smartphone impératif. Collaboration reportée après validation, prochaine version V133 ou ultérieure. Aucun changement données ni Firebase.
+
+
+**SCALEXTRIC-005 — V132 échec confirmé utilisateur. V133 diagnostic par retour arrière :** restauration des trois sources js/app.js, scalextric/js/app.js, scalextric/css/app.css depuis commit V130 3bb2ff3115682f6efd69d1a2cba2802fdcf58a63, cache versionné 133. Refonte V131 temporairement retirée, conservée dans historique Git. V130 affichage confirmé mais fonctionnement des clics non formellement validé. Syntaxe et anti-Base64 OK. Tester clics V133 ; si échec comparer mode autonome V129, isoler intégration. Aucun changement catalogue, données ou Firebase. Refonte et collaboration restent à faire après validation.
