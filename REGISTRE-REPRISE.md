@@ -1324,3 +1324,7 @@ Refonte première passe : suppression titre/cadre Jeux, bandeaux compacts, ongle
 
 ### SCALEXTRIC-009 — V1.10.138
 Bandeau grille à largeur intrinsèque ISPAGNAC, quatre pictogrammes SVG linéaires dédiés, navigation compacte, photos 5:4 sans marge réservée si légende masquée, texte condensé et commandes tactiles 44px. Moteur, données, Firebase inchangés. Contrôle statique des ressources nouvelles et anti-Base64 sur sources modifiées ; tests navigateur, rendu Android, CI et publication à vérifier. Repli V137 : 7ac11316514a2790fc5924d61a5327e9457dada0. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1238 puis poursuivre ergonomie et collaboration séparément.
+
+
+### SCALEXTRIC-010 — V1.10.139
+Navigation directe depuis une fiche : onglet courant ferme la fiche via historique ; autre onglet réutilise l’entrée historique de la fiche et conserve l’onglet, filtres, page et scroll d’origine pour le retour. Sauvegarde automatique inchangée. Bouton retour adapté à l’onglet d’origine. Contrôle statique anti-Base64 OK ; tests réels Android, persistance, historique et CI/publication à effectuer. Repli V138 cf63ca28c051c5e0f65d5d4a86b507ca843a497c. Reprise : lire registres, vérifier main et Actions, tester https://didoun31770-ui.github.io/ispagnac-demo/?v=1239 ; poursuivre ergonomie progressivement.

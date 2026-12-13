@@ -133,7 +133,7 @@ export async function mount(host,opt={}){
   $('#sync').textContent='Enregistrement…'
   queue=queue.then(()=>store.save(snapshot)).then(()=>{if(!signal.aborted)$('#sync').textContent=opt.storage?'Enregistré':'Sur cet appareil'}).catch(e=>{if(!signal.aborted){$('#sync').textContent='Échec de sauvegarde';toast(e.message)}})
  }
- root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css?v=138')}"><div class="shell${opt.integrated?' integrated'+(opt.settings?' settings-only':'') :''}">
+ root.innerHTML=`<link rel="stylesheet" href="${url('css/app.css?v=139')}"><div class="shell${opt.integrated?' integrated'+(opt.settings?' settings-only':'') :''}">
  <header><div class="bar">${opt.onExit?btn('exit',opt.integrated?'‹':'‹ Retour','exit','aria-label="Retour aux jeux"'):''}<div class="brand"><i></i>Scalextric <small title="Atelier v1.0.2">1:32</small></div>
  <small id="sync">${editable?(opt.storage?'Connecté':'Sur cet appareil'):'Consultation'}</small>${editable&&opt.integrated?btn('preferences','⚙','','aria-label="Préférences"'):''}${editable?btn('backup',opt.integrated?'⇩':'Sauvegardes','backup','aria-label="Sauvegardes"'):''}</div>
  <nav>${[0,3,1,2].map(i=>!family||i===1?btn('tab'+i,opt.integrated?`<span class="tab-icon tab-icon-${i}" aria-hidden="true"></span><span>${['Catalogue','Envies','Circuits','Collection'][i]}</span>`:tabs[i]):'').join('')}</nav></header>
@@ -219,7 +219,7 @@ export async function mount(host,opt={}){
   <details><summary>Visuels et crédits</summary>${c.images.map(m=>`<p>${link(m.source,m.kind)} ${link(m.imageUrl,'Visuel')} · ${esc(note(m)+m.match)} · ${esc(m.credit)} ${link(m.licenseUrl,m.license)||esc(m.license)}</p>`).join('')||'Aucun visuel documenté'}
   </details><details><summary>Sources</summary>${c.sources.map((s,i)=>link(s,'Source '+(i+1))).join(' · ')}</details>`;const actionHandler=action=>{
    if(action.startsWith('delphoto:')&&editable)confirm('Retirer cette photo ?',c.model,()=>{f.photos.splice(+action.split(':')[1],1);release();save();if(opt.integrated)show(c);else results()})
-  };if(opt.integrated){main.oninput=null;main.innerHTML=`<article class="car-detail-page"><div class="row">${btn('back','‹ Retour au catalogue')}</div><h1>${esc(c.model)}</h1>${html}</article>`;modalAction=actionHandler;window.scrollTo(0,0)}else modal(c.model,html,actionHandler)
+  };if(opt.integrated){main.oninput=null;main.innerHTML=`<article class="car-detail-page"><div class="row">${btn('back','‹ Retour à '+({0:'la liste',1:'mes envies',3:'ma collection'}[tab]||'la liste'))}</div><h1>${esc(c.model)}</h1>${html}</article>`;modalAction=actionHandler;window.scrollTo(0,0)}else modal(c.model,html,actionHandler)
   if(!family){
    $('#private').querySelectorAll('input,textarea,button').forEach(e=>e.disabled=!editable)
    $('#private').oninput=e=>{const t=e.target;if(editable&&t.name&&t.validity.valid){(state.cars[id]??={})[t.name]=t.value;save();if($('#stats'))stats()}}
@@ -283,7 +283,15 @@ export async function mount(host,opt={}){
    if(a==='online'&&configurable)return photoSettings()
    if(a==='preferences'&&editable)return preferences()
    if(a==='backup'&&editable)return backup()
-   if(opt.integrated&&detail){if(a.startsWith('delphoto:'))return modalAction?.(a);return}
+   if(opt.integrated&&detail){
+    if(a.startsWith('delphoto:'))return modalAction?.(a)
+    if(!/^tab[0-3]$/.test(a)||family)return
+    const n=+a.at(-1)
+    if(n===tab)return back()
+    // Reuse the detail history entry for the destination tab.
+    previous.push({tab,page,filter,y:detailScroll})
+    detail=null;modalAction=null;tab=n;page=0;filter={};render();window.scrollTo(0,0);return
+   }
    if(a.startsWith('tab')&&!family){
     const n=+a.at(-1)
     if(track?.editing()){back();return}
