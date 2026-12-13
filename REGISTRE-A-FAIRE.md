@@ -1128,3 +1128,6 @@ ALBUM-002 V1.10.104 : calendrier unique arrivée/départ, mois précédent/suiva
 
 
 JEUX-003 V1.10.105 : victoires locales indépendantes par jeu, annulation victoire, reset confirmé, animation dialog 5 s canvas procédural, fermeture manuelle, réduction mouvement, Mölkky élimination adverse distinguée. JS/CSS séparés, cache 1205. Quilles décoratives (5 fixe, pas encore calcul dernier lancer), aucun son. Anti-Base64 nouveaux fichiers OK ; syntaxe/CI/mobile/offline/non-régression à vérifier. Reprise : vérifier Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1205.
+
+
+SCALEX-003 V1.10.106 : mini-portail 4 cartes, SVG indépendants, collection filtrée owned, recherches wanted, circuits existants, retour Scalextric. Stockages inchangés. SVG monochromes gris (colorisation thème complète à finaliser), dessins adaptés des maquettes. Work indépendant, aucune intégration de ses livrables. Tests syntaxe/CI/mobile/navigation Android et anti-Base64 global à faire. Reprise : vérifier Actions et https://didoun31770-ui.github.io/ispagnac-demo/?v=1206.
