@@ -1448,3 +1448,7 @@ Décision utilisateur : suppression définitive de la rubrique Pages personnelle
 
 ### BRUNO-167 — V1.10.167
 Priorité haute ; maquette WebGL et interactions validées par utilisateur. Intégration dédiée à Scalextric : suppression temporisation, circuit Lotus, huit phrases, rotation et zoom tactile 75–250 %, bouton indépendant, repli SVG si WebGL indisponible, libération GPU à fermeture. Historique Jeux existant conservé : popstate déclenche render/dispose, retour depuis sas vers menu Jeux. Splash général inchangé. Catalogue iframe préchargé normalement, sans garantie toutes photos. Contrôles statiques des chemins et absence Base64 sur fichiers modifiés ; tests réels Android, retour, WebGL, déploiement et non-régression à effectuer. Repli 322e97c1f22ad5257852973faf13c2de1d6a0fb2. Reprise : lire registres, vérifier main, tester ?v=1267 ; partage des fiches Explorer/Agenda/favoris familiaux reste à réaliser séparément.
+
+
+### SOUVENIRS-168 — V1.10.168
+Priorité normale ; refonte ergonomique validée : suppression du titre redondant, slogan discret, onglets symétriques avec pictogrammes SVG, création album compacte, état vide. Fonctions et données existantes conservées, CSS dédié palette active. Contrôle statique anti-Base64 et références ; tests navigateur et publication à confirmer. Repli 75a4f677e7b4187d33dad9fa1a8ab5c99579ad96. Reprise : lire les deux registres, vérifier main, tester les onglets, création et albums existants via ?v=1268. Partage touristique toujours à faire.
