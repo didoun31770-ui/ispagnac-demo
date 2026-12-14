@@ -1,0 +1,39 @@
+name: Diagnostic IRVE
+on:
+  push:
+    paths:
+      - '.github/workflows/irve-diagnostic.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe API with actual coordinates
+        run: |
+          python - <<'PY'
+          import json, urllib.request, urllib.parse
+          base = 'https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/bornes-irve/records'
+          checks = {
+              'baseline': '',
+              'geo': "within_distance(geo_point_borne, geom'POINT(3.535 44.37)', 50 km)",
+              'numeric': 'consolidated_latitude >= 44.0 AND consolidated_latitude <= 44.7 AND consolidated_longitude >= 3.0 AND consolidated_longitude <= 4.1'
+          }
+          success = False
+          for name, where in checks.items():
+              try:
+                  params = {'limit': 3}
+                  if where: params['where'] = where
+                  req = urllib.request.Request(base + '?' + urllib.parse.urlencode(params), headers={'Origin':'https://ispagnac.latelierdescuriosites.fr','User-Agent':'Ispagnac-IRVE-Diagnostic/1.0'})
+                  with urllib.request.urlopen(req,timeout=25) as response:
+                      data = json.load(response)
+                      print(name, 'HTTP', response.status, 'CORS', response.headers.get('Access-Control-Allow-Origin'), 'total', data.get('total_count'))
+                      for row in data.get('results', []):
+                          print({k: row.get(k) for k in ['nom_station','geo_point_borne','consolidated_latitude','consolidated_longitude','puissance_nominale']})
+                      if name != 'baseline' and data.get('total_count',0)>0: success=True
+              except Exception as e:
+                  print(name, str(e))
+                  if hasattr(e,'read'): print(e.read(1000).decode(errors='replace'))
+          if not success: raise SystemExit('No working geographical query')
+          PY
