@@ -1592,3 +1592,5 @@ Validation utilisateur du 14/12/2026 — AUTH-SPLASH-001 : « Bonjour Sylvain »
 
 ## PWA-ICON-001 — V1.10.193 — 14 décembre 2026
 Harmonisation icônes avec le tracé existant images/logos/maison-ispagnac.svg, bleu ardoise #34495e sur crème #f5f0e5. SVG, PNG 192/512, PNG maskable 512, Apple Touch, favicon, manifeste et cache 1293, aperçu splash aligné sur splash principal déjà correct. Commit atomique eb48e1dd3745733aa66a64e75f705f1a8cb67963 sur main. Contrôle anti-Base64 des sources modifiées réussi ; PNG binaires séparés. Validation visuelle Android, publication Pages et non-régression globale en attente. Ancienne version conservée dans historique Git. Ne pas désinstaller ancienne PWA avant contrôle données locales. Reprise : vérifier Pages, installer nouveau domaine et confirmer icône et salutation.
+
+Validation utilisateur 14/12/2026 : publication V1.10.193 confirmée, étape installation et identité graphique PWA smartphone validée par Sylvain. PWA-ICON-001 clôturée. Non-régression globale et HTTPS obligatoire restent à confirmer séparément. Prochaine étape : carte NFC Bruno.
