@@ -1592,3 +1592,7 @@ Priorité haute, anomalie bloquante avant livraison Bruno. Sylvain confirme carb
 
 ### MOB-EV-001 — V1.10.195
 Correction ciblée : champ ODRÉ geo_point_borne documenté, lecture de ses coordonnées avec repli sur latitude/longitude consolidées, puissance inconnue distincte de zéro. Carburants, Firebase, interface et ressources graphiques inchangés. Version et cache 1295 synchronisés. Contrôle automatisé textuel anti-Base64 des sources modifiées et cohérence références réussi. Réponse API réelle non accessible depuis outil web ; syntaxe exécutée et tests navigateur/non-régression complète non confirmés. Validation requise : trois origines, puissance, carte/liste, carburants, publication Pages. Repli d446724f76f7e45a61b03e6d13c2f18dabd1f149. Statut : correctif préparé, validation en attente.
+
+
+## REC-NAV-002 — V1.10.196 — 14/12/2026
+Priorité haute. Régression signalée par Sylvain : clic fiche recette sans effet après REC-NAV-001. Protection de pushState par try/catch et référence explicite window.history ; ouverture indépendante de l'échec historique, retour interne de secours vers catalogue. Cause exacte non reproduite, hypothèse exception historique. Correctif recharge V195 préservé. Version/cache 1296 synchronisés. Contrôle textuel automatisé anti-Base64 et cohérence références ; syntaxe navigateur, clic réel, retour Android, filtres, recettes familiales, publication et non-régression globale non validés. Repli f703dc29f39e48aa8089aadfd8b7d1b24b284cee. Statut : correctif préparé, validation utilisateur et navigateur requise.
