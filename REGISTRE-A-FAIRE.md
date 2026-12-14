@@ -1584,3 +1584,7 @@ Validation utilisateur 14/12/2026 : publication V1.10.193 confirmée, étape ins
 
 ## REC-NAV-001 — V1.10.194 — 14/12/2026
 Priorité haute. Retour Android depuis une fiche recette : ajout d'un état historique enfant Nos recettes, retour interne par history.back(), restauration recherche/catégorie/terroir et défilement après remontage, navigation avant vers fiche via identifiant. Carte NFC et QR validés par Sylvain. Contrôle anti-Base64 des sources modifiées ; tests navigateur et publication à confirmer. Reprise : vérifier retour fiche → catalogue → page précédente, filtres, retour interne, navigation avant, recettes familiales et autres modules. Ne pas modifier Firebase.
+
+
+## MOB-EV-001 — 14/12/2026 — Recherche recharge électrique
+Priorité haute, anomalie bloquante avant livraison Bruno. Sylvain confirme carburants fonctionnels ; recharge sans résultats pour adresse, Ispagnac et GPS. Code js/mobility.js interroge ODRÉ bornes-irve avec coordonneesxy ; vérifier type géographique geo_point_borne, réponse API réelle et coordonnées consolidées. Cause non confirmée : accès API direct non vérifiable dans cet échange. Préserver moteur carburants, Firebase et données. Tester trois origines, filtre puissance, distance, carte/liste, erreur réseau et non-régression carburants ; contrôle anti-Base64, intégrité, version/cache et publication avant validation. Statut : diagnostic en cours, correctif non livré.
