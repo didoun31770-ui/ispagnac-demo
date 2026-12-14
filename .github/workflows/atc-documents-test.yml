@@ -1,0 +1,20 @@
+name: ATC Documents laboratoire
+on:
+  push:
+    paths:
+      - 'atc-documents-server/**'
+      - '.github/workflows/atc-documents-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check atc-documents-server/server.mjs && node --test atc-documents-server/policy.test.mjs
+      - run: |
+          if grep -REi 'data:image/[^;]+;base64,' atc-documents-server --exclude-dir=node_modules; then exit 1; fi
