@@ -1,0 +1,27 @@
+name: Validation mobilité routière
+on:
+  push:
+    paths:
+      - 'js/mobility.js'
+      - '.github/workflows/mobility-route.yml'
+      - 'tools/test-mobility-route.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check js/mobility.js && node tools/test-mobility-route.cjs
+      - name: Sonde réelle OSRM
+        run: |
+          python - <<'PY'
+          import json, urllib.request
+          url='https://routing.openstreetmap.de/routed-car/table/v1/driving/3.535,44.37;3.60,44.33?sources=0&destinations=1&annotations=distance,duration'
+          req=urllib.request.Request(url,headers={'User-Agent':'Ispagnac-family-test/1.0','Origin':'https://ispagnac.latelierdescuriosites.fr'})
+          with urllib.request.urlopen(req,timeout=25) as r:
+              d=json.load(r)
+              print('CORS',r.headers.get('Access-Control-Allow-Origin'),'code',d.get('code'),'distances',d.get('distances'),'durations',d.get('durations'))
+              assert d['code']=='Ok' and d['distances'][0][0]>0 and d['durations'][0][0]>0
+          PY
