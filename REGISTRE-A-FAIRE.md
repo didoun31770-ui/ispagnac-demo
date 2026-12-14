@@ -1588,3 +1588,7 @@ Priorité haute. Retour Android depuis une fiche recette : ajout d'un état hist
 
 ## MOB-EV-001 — 14/12/2026 — Recherche recharge électrique
 Priorité haute, anomalie bloquante avant livraison Bruno. Sylvain confirme carburants fonctionnels ; recharge sans résultats pour adresse, Ispagnac et GPS. Code js/mobility.js interroge ODRÉ bornes-irve avec coordonneesxy ; vérifier type géographique geo_point_borne, réponse API réelle et coordonnées consolidées. Cause non confirmée : accès API direct non vérifiable dans cet échange. Préserver moteur carburants, Firebase et données. Tester trois origines, filtre puissance, distance, carte/liste, erreur réseau et non-régression carburants ; contrôle anti-Base64, intégrité, version/cache et publication avant validation. Statut : diagnostic en cours, correctif non livré.
+
+
+### MOB-EV-001 — V1.10.195
+Correction ciblée : champ ODRÉ geo_point_borne documenté, lecture de ses coordonnées avec repli sur latitude/longitude consolidées, puissance inconnue distincte de zéro. Carburants, Firebase, interface et ressources graphiques inchangés. Version et cache 1295 synchronisés. Contrôle automatisé textuel anti-Base64 des sources modifiées et cohérence références réussi. Réponse API réelle non accessible depuis outil web ; syntaxe exécutée et tests navigateur/non-régression complète non confirmés. Validation requise : trois origines, puissance, carte/liste, carburants, publication Pages. Repli d446724f76f7e45a61b03e6d13c2f18dabd1f149. Statut : correctif préparé, validation en attente.
