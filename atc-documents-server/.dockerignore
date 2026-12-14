@@ -1,0 +1,9 @@
+node_modules
+.env
+.env.*
+*.pem
+*.json
+!package.json
+!package-lock.json
+credentials*
+.git
