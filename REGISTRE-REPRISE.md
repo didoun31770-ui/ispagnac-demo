@@ -1614,3 +1614,7 @@ Priorité haute. Régression signalée par Sylvain : clic fiche recette sans eff
 
 ### MOB-EV-001 — réouverture après test V195/V196
 Sylvain confirme recharge toujours inutilisable. Documentation ODRÉ : geo_point_borne parfois nul malgré coordonnées consolidées. Diagnostic GitHub Actions dédié : requête simple, requête géographique et rectangle numérique autour d’Ispagnac, codes HTTP, CORS et échantillons bornés. Aucun changement applicatif, version V196 conservée. Attendre résultats réels avant nouveau correctif. Statut : bloquant, non résolu.
+
+
+### MOB-EV-001 — V1.10.197 — 14/12/2026
+Diagnostic réel Actions 49380936922 réussi : API HTTP 200, CORS *, 154725 enregistrements ; recherche geo_point_borne 0, rectangle numérique 379 (rectangle de test, pas rayon exact). Coordonnées consolidées présentes, champ géographique nul dans échantillons. Correctif : rectangle englobant le rayon choisi calculé depuis origine, requête consolidated_latitude/longitude, distance à vol d’oiseau et filtre puissance existants conservés ; priorité aux coordonnées consolidées. Carburants et recettes V196 préservés. Cache/version 1297. Contrôle automatisé textuel anti-Base64 et cohérence références ; tests navigateur, recherche exacte par trois origines et non-régression globale restent à valider. Repli 29c9cf8c78807c6add3eb2d91cdd54fc6d866623. Statut : correction préparée sur résultats réels, validation en attente.
