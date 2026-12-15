@@ -29,7 +29,15 @@ async function request(action){
  if(res.status===403){show("HTTP 403 — Accès propriétaire refusé.");return;}
  if(res.status===404){show("HTTP 404 — Extension OAuth pas encore déployée.");return;}
  if(res.status===409){show(action==="probe"?"HTTP 409 — Autorisation Google non établie.":"HTTP 409 — Autorisation déjà en cours. Attends son expiration avant un nouvel essai.");return;}
- if(!res.ok){show("HTTP "+res.status+" — Raccordement indisponible. Aucun document modifié.");return;}
+ if(!res.ok){
+  let detail="";
+  if(action==="probe"&&res.status===503){
+   const labels={"credential-read":"Lecture du raccordement","credential-decrypt":"Déchiffrement du raccordement","refresh-token":"Renouvellement Google","account-check":"Vérification du compte Google","folder-check":"Vérification du dossier Drive"};
+   const d=await res.json().catch(()=>null);
+   if(d&&Object.hasOwn(labels,d.stage))detail=" Étape : "+labels[d.stage]+(Number.isInteger(d.upstreamStatus)&&d.upstreamStatus>=300&&d.upstreamStatus<=599?" (Google HTTP "+d.upstreamStatus+").":".");
+  }
+  show("HTTP "+res.status+" — Raccordement indisponible."+detail+" Aucun document modifié.");return;
+ }
  const data=await res.json();
  if(rev!==revision)return;
  if(action==="start"){
