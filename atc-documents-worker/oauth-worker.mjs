@@ -7,6 +7,8 @@ const SCOPE = "https://www.googleapis.com/auth/drive.file";
 const TTL = 300000;
 const FOLDER_NAME = "ATC Documents – Ispagnac";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
+const PILOT_NAME = "Document-pilote-Ispagnac.pdf";
+const PILOT_MAX = 5000000;
 const FILE_ID = /^[A-Za-z0-9_-]{1,256}$/;
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -72,6 +74,57 @@ async function driveFolder(id, access) {
 function isPrivateFolder(f) {
   return f?.mimeType===FOLDER_MIME && f.trashed===false && f.ownedByMe===true && f.shared===false;
 }
+// Limit the actual bytes read, regardless of the advertised Content-Length.
+async function boundedBytes(message, max=PILOT_MAX) {
+  const claimed=message.headers.get("Content-Length");
+  if(claimed!==null && (!/^\d+$/.test(claimed) || Number(claimed)>max)) throw new Error("size");
+  if(!message.body) throw new Error("size");
+  const reader=message.body.getReader(), chunks=[];
+  let size=0;
+  try {
+    while(true){
+      const {done,value}=await reader.read();
+      if(done) break;
+      size+=value.byteLength;
+      if(size>max){await reader.cancel();throw new Error("size");}
+      chunks.push(value);
+    }
+  } finally {reader.releaseLock();}
+  const bytes=new Uint8Array(size);
+  let offset=0;
+  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+  return bytes;
+}
+const fileHash=async bytes=>hex(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)));
+const isPdf=bytes=>bytes.length>=5 && dec.decode(bytes.subarray(0,5))==="%PDF-";
+async function pilotMetadata(id, access){
+  return upstream("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(id)+"?fields=id,name,mimeType,trashed,ownedByMe,shared,parents,size,capabilities(canDownload)",{headers:{Authorization:"Bearer "+access}});
+}
+function validPilot(f, record){
+  return f?.id===record.id && f.name===PILOT_NAME && f.mimeType==="application/pdf" &&
+    f.trashed===false && f.ownedByMe===true && f.shared===false &&
+    Array.isArray(f.parents) && f.parents.length===1 && f.parents[0]===record.folder &&
+    f.size===String(record.size) && f.capabilities?.canDownload===true;
+}
+async function createPilot(record, bytes, access){
+  const boundary="atc_"+random();
+  const metadata={id:record.id,name:PILOT_NAME,mimeType:"application/pdf",parents:[record.folder]};
+  const body=new Blob([
+    "--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n",
+    "--"+boundary+"\r\nContent-Type: application/pdf\r\n\r\n",bytes,"\r\n--"+boundary+"--\r\n"
+  ]);
+  return upstream("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",{
+    method:"POST",headers:{Authorization:"Bearer "+access,"Content-Type":"multipart/related; boundary="+boundary},body
+  });
+}
+async function verifyPilot(record,access){
+  const res=await fetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(record.id)+"?alt=media",{
+    headers:{Authorization:"Bearer "+access},redirect:"manual",signal:AbortSignal.timeout(12000)
+  });
+  if(!res.ok) throw new UpstreamError(res.status);
+  const bytes=await boundedBytes(res,record.size);
+  return bytes.length===record.size && await fileHash(bytes)===record.hash;
+}
 async function encrypt(env, value, context="atc-drive-v1") {
   const key=await crypto.subtle.importKey("raw",fromHex(env.ATC_TOKEN_KEY),"AES-GCM",false,["encrypt"]);
   const iv=crypto.getRandomValues(new Uint8Array(12));
@@ -85,8 +138,8 @@ async function decrypt(env, value, context="atc-drive-v1") {
 export default {
   async fetch(request,env) {
     const url=new URL(request.url);
-    if(!["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.4",mode:"oauth-lab",drive:false});
+    if(!["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder","/oauth/pilot"].includes(url.pathname)) {
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.5",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -104,6 +157,15 @@ export default {
       }
       const store=env.OAUTH_STORE.get(env.OAUTH_STORE.idFromName("atc-owner-v1"));
       const path=url.pathname.split("/").pop();
+      if(path==="pilot"){
+        if(request.headers.get("Content-Type")!=="application/pdf") return response(415,{error:"PDF requis"},cors);
+        let bytes;
+        try { bytes=await boundedBytes(request); } catch {return response(413,{error:"Fichier trop volumineux ou illisible"},cors);}
+        if(!isPdf(bytes)) return response(415,{error:"PDF requis"},cors);
+        const result=await store.fetch("https://internal/pilot",{method:"POST",
+          headers:{Authorization:request.headers.get("Authorization"),"Content-Type":"application/pdf"},body:bytes});
+        return response(result.status,await result.json(),cors);
+      }
       let payload=(path==="start"||path==="folder")?{authorization:request.headers.get("Authorization")}:{ };
       if(callback) {
         const state=url.searchParams.get("state"), code=url.searchParams.get("code");
@@ -178,6 +240,58 @@ export class OAuthStore {
         });
         return saved?response(200,{authorized:true,folderVerified:false}):response(409,{error:"Autorisation expiree"});
       }
+      if(path==="/pilot"){
+        const recheck=async()=>{
+          try{return await owner(request,e);}catch{return false;}
+        };
+        if(!await recheck()) return response(403,{error:"Proprietaire requis"});
+        if(request.headers.get("Content-Type")!=="application/pdf") return response(415,{error:"PDF requis"});
+        let bytes;
+        try{bytes=await boundedBytes(request);}catch{return response(413,{error:"Fichier trop volumineux ou illisible"});}
+        if(!isPdf(bytes)) return response(415,{error:"PDF requis"});
+        const hash=await fileHash(bytes),size=bytes.length;
+        const credential=await s.get("credential"),folder=await s.get("managedFolderId");
+        if(!credential || !folder) return response(409,{error:"Dossier prive non configure"});
+        const refresh=await decrypt(e,credential);
+        const t=await token(e,{grant_type:"refresh_token",refresh_token:refresh});
+        if(typeof t.access_token!=="string" || (t.scope && t.scope!==SCOPE) || t.token_type?.toLowerCase()!=="bearer") return response(403,{error:"Autorisation insuffisante"});
+        const access=t.access_token;
+        await account(e,access);
+        if(!isPrivateFolder(await driveFolder(folder,access))) return response(403,{error:"Dossier non conforme"});
+        let record=await s.get("documentPilotV1");
+        if(!record){
+          const ids=await upstream("https://www.googleapis.com/drive/v3/files/generateIds?count=1&space=drive",{headers:{Authorization:"Bearer "+access}});
+          const id=ids.ids?.[0];
+          if(typeof id!=="string" || !FILE_ID.test(id)) throw new Error("file-id");
+          if(!await recheck())return response(403,{error:"Proprietaire requis"});
+          record=await s.transaction(async tx=>{
+            const existing=await tx.get("documentPilotV1");
+            if(existing!==undefined)return existing;
+            const candidate={id,folder,hash,size,complete:false};
+            await tx.put("documentPilotV1",candidate);
+            return candidate;
+          });
+        }
+        if(!FILE_ID.test(record.id) || record.folder!==folder || record.hash!==hash || record.size!==size)
+          return response(409,{error:"Autre document pilote deja reserve"});
+        let meta;
+        try{meta=await pilotMetadata(record.id,access);}
+        catch(err){
+          if(!(err instanceof UpstreamError) || err.status!==404 || record.complete)throw err;
+          if(!await recheck())return response(403,{error:"Proprietaire requis"});
+          try{await createPilot(record,bytes,access);}
+          catch(createErr){if(!(createErr instanceof UpstreamError)||createErr.status!==409)throw createErr;}
+          meta=await pilotMetadata(record.id,access);
+        }
+        if(!validPilot(meta,record) || !await verifyPilot(record,access))return response(409,{error:"Integrite ou confidentialite non verifiee"});
+        if(!await recheck())return response(403,{error:"Proprietaire requis"});
+        await s.transaction(async tx=>{
+          const current=await tx.get("documentPilotV1");
+          if(current?.id!==record.id||current.hash!==hash||current.folder!==folder||current.size!==size)throw new Error("pilot-state");
+          await tx.put("documentPilotV1",{...current,complete:true});
+        });
+        return response(200,{uploaded:true,verified:true,bytes:size});
+      }
       if(path==="/probe"||path==="/folder"){
         let authorization;
         const recheck=async()=>{
@@ -251,8 +365,10 @@ export class OAuthStore {
       }
       return response(404,{error:"Introuvable"});
     } catch(err) {
+      if(path==="/pilot") return response(503,{error:"Transfert pilote indisponible"});
       if(path==="/probe"||path==="/folder") return response(503,{error:"Operation OAuth indisponible",stage:probeStage,...(err instanceof UpstreamError && Number.isInteger(err.status) && err.status>=300 && err.status<=599?{upstreamStatus:err.status}:{})});
       return response(503,{error:"Operation OAuth indisponible"});
     }
   }
 }
+
