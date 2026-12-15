@@ -1930,3 +1930,7 @@ Sylvain confirme via wrangler deployments list : V0.6.4 active à 100 %, ID d2a4
 
 ### DOC-007-B.21 — Compilation à blanc V0.6.5 réussie, 15/12/2026
 Sylvain confirme sortie Wrangler 4.173.1 dry-run : Total Upload 28,83 KiB / gzip 6,94 KiB ; OAUTH_STORE (OAuthStore) reconnu ; --dry-run: exiting now, aucune erreur. V0.6.4 active d2a4fd8d-1b2f-492b-83db-97ff142af7c2, point de restauration consigné ; V0.6.5 non encore déployée. Prochaine commande npx wrangler deploy --config wrangler.jsonc, relever ID/version et résultat, puis page propriétaire et PDF réel non confidentiel. Ne pas renouveler OAuth ni recréer dossier, aucune nouvelle migration ou secret.
+
+
+### DOC-007-B.21 — Worker V0.6.5 déployé, 15/12/2026
+Sylvain confirme déploiement Wrangler 4.173.1 réussi, Total Upload 28,83 KiB / gzip 6,94 KiB, OAUTH_STORE reconnu, upload 6,45 s, déploiement 1,83 s, ID actif d0c8b472-d194-4aa6-b7de-9224e4f828ff. Repli immédiat V0.6.4 d2a4fd8d-1b2f-492b-83db-97ff142af7c2 conservé. Déploiement seul validé ; premier transfert réel non effectué. Prochaine action : ouvrir https://ispagnac.latelierdescuriosites.fr/atc-oauth-admin.html, Ctrl+F5, sélectionner PDF non confidentiel de 5 Mo maximum et cliquer Transférer et vérifier le document ; résultat attendu HTTP 200 vérifié. Vérifier ensuite présence et ouverture dans vrai Drive. Ne pas renouveler autorisation ni recréer dossier ; contrôles différés inchangés.
