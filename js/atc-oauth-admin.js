@@ -6,6 +6,12 @@ const identity=document.getElementById("identity"),status=document.getElementByI
 const pilot=document.getElementById("pilot"),fileInput=document.getElementById("pilot-file"),pilotStatus=document.getElementById("pilot-status");
 const docFile=document.getElementById("doc-file"),docCategory=document.getElementById("doc-category"),docUpload=document.getElementById("doc-upload"),docList=document.getElementById("doc-list"),docStatus=document.getElementById("doc-status"),docQuota=document.getElementById("doc-quota"),documents=document.getElementById("documents");
 const categories={notices:"Notices et garanties",factures:"Factures",maison:"Maison et entretien",autres:"Autres documents",pilote:"Pilote"};
+const albumName=document.getElementById("album-name"),albumSelect=document.getElementById("album-select"),albumCreate=document.getElementById("album-create"),photoFile=document.getElementById("photo-file"),photoUpload=document.getElementById("photo-upload"),photoList=document.getElementById("photo-list"),photoStatus=document.getElementById("photo-status"),photoQuota=document.getElementById("photo-quota"),photoItems=document.getElementById("photo-items"),photoPreview=document.getElementById("photo-preview"),photoImage=document.getElementById("photo-image"),photoClose=document.getElementById("photo-close");
+let photoData={albums:[],photos:[]},previewUrl=null;
+const photoMimes={"jpg":"image/jpeg","jpeg":"image/jpeg","png":"image/png","webp":"image/webp"};
+const photoMime=f=>{const m=f?.name.split(".").pop().toLowerCase();return m&&Object.hasOwn(photoMimes,m)?photoMimes[m]:null;};
+const validPhoto=f=>f&&f.size>=16&&f.size<=5000000&&photoMime(f);
+const validKey=id=>typeof id==="string"&&/^[a-f0-9]{64}$/.test(id);
 let user=null,revision=0,busy=false;
 const validFile=f=>f && f.size>=5 && f.size<=5000000 && /\.pdf$/i.test(f.name);
 const showPilot=m=>{pilotStatus.textContent=m;};
@@ -15,6 +21,12 @@ const update=()=>{
  docFile.disabled=docCategory.disabled=docList.disabled=fileInput.disabled;
  docUpload.disabled=docFile.disabled||!validFile(docFile.files[0]);
  for(const b of documents.querySelectorAll("button"))b.disabled=busy||!user;
+ const off=busy||!user||location.origin!==ORIGIN;
+ photoList.disabled=albumName.disabled=albumSelect.disabled=off;
+ albumCreate.disabled=off||!albumName.value.trim();
+ photoFile.disabled=off||!validKey(albumSelect.value);
+ photoUpload.disabled=photoFile.disabled||!validPhoto(photoFile.files[0]);
+ for(const b of photoItems.querySelectorAll("button"))b.disabled=off;
 
 };
 const show=m=>{status.textContent=m;};
@@ -154,9 +166,93 @@ async function downloadDoc(d){
  }catch{if(rev===revision)showDoc("Téléchargement indisponible.");}
  finally{busy=false;update();}
 }
+const showPhoto=m=>{photoStatus.textContent=m;};
+function clearPreview(){
+ if(previewUrl)URL.revokeObjectURL(previewUrl);
+ previewUrl=null;photoImage.removeAttribute("src");photoPreview.hidden=true;
+}
+function clearPhotos(){
+ clearPreview();photoData={albums:[],photos:[]};albumName.value="";photoFile.value="";
+ albumSelect.replaceChildren(new Option("Choisir un album",""));photoItems.replaceChildren();photoQuota.textContent="";showPhoto("En attente.");
+}
+async function photoRequest(action,token,headers={},body){
+ return fetch(HOST+"/oauth/photo-"+action,{method:"POST",headers:{Authorization:"Bearer "+token,...headers},body,credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(120000)});
+}
+function renderPhotoItems(){
+ photoItems.replaceChildren();
+ const selected=albumSelect.value;
+ for(const p of photoData.photos.filter(p=>p.album===selected)){
+  const li=document.createElement("li"),name=document.createElement("strong"),meta=document.createElement("span");
+  name.textContent=p.name;meta.className="doc-meta";meta.textContent=p.width+" × "+p.height+" · "+readableSize(p.size)+(p.complete===true?" · Original vérifié":" · Transfert à reprendre");
+  li.append(name,meta);
+  if(p.complete===true)for(const mode of ["preview","download"]){
+   const b=document.createElement("button");b.type="button";b.textContent=mode==="preview"?"Aperçu":"Télécharger";b.disabled=busy||!user;b.addEventListener("click",()=>readPhoto(p,mode));li.append(b);
+  }
+  photoItems.append(li);
+ }
+}
+async function loadPhotos(token,rev,selected=albumSelect.value){
+ const res=await photoRequest("list",token);if(rev!==revision)return false;
+ if(!res.ok){showPhoto("HTTP "+res.status+" — Albums indisponibles.");return false;}
+ const d=await res.json();if(rev!==revision)return false;
+ if(!Array.isArray(d.albums)||d.albums.length>10||!Array.isArray(d.photos)||d.photos.length>30||!d.quota)throw Error("Albums");
+ if(!d.albums.every(a=>validKey(a.id)&&typeof a.name==="string"&&a.name.length<=120))throw Error("Album");
+ if(!d.photos.every(p=>validKey(p.id)&&d.albums.some(a=>a.id===p.album)&&typeof p.name==="string"&&p.name.length<=180&&Object.values(photoMimes).includes(p.mime)&&Number.isSafeInteger(p.size)&&p.size>=16&&p.size<=5000000&&Number.isSafeInteger(p.width)&&Number.isSafeInteger(p.height)&&p.width>0&&p.height>0&&p.width*p.height<=40000000))throw Error("Photo");
+ const q=d.quota;if(![q.albums,q.maxAlbums,q.count,q.maxCount,q.bytes,q.maxBytes].every(Number.isSafeInteger))throw Error("Quota");
+ photoData=d;albumSelect.replaceChildren(new Option("Choisir un album",""));
+ for(const a of d.albums)albumSelect.append(new Option(a.name,a.id));
+ albumSelect.value=d.albums.some(a=>a.id===selected)?selected:d.albums[0]?.id??"";
+ photoQuota.textContent=q.albums+" / "+q.maxAlbums+" albums · "+q.count+" / "+q.maxCount+" photos · "+readableSize(q.bytes)+" / "+readableSize(q.maxBytes)+" (réservations incluses)";
+ renderPhotoItems();return true;
+}
+async function photoOperation(action){
+ if(busy||!user||location.origin!==ORIGIN)return;
+ const f=photoFile.files[0],name=albumName.value.trim(),album=albumSelect.value;
+ if(action==="album"&&!name||action==="upload"&&(!validKey(album)||!validPhoto(f)))return;
+ const current=user,rev=revision;busy=true;update();showPhoto(action==="upload"?"Transfert et vérification de l’original…":"Chargement…");
+ try{
+ const tok=await current.getIdToken(true);if(rev!==revision)return;
+ if(action==="list"){if(await loadPhotos(tok,rev)&&rev===revision)showPhoto("Albums actualisés.");return;}
+ const res=action==="album"?await photoRequest(action,tok,{"X-Album-Name":encodeURIComponent(name)}):await photoRequest(action,tok,{"Content-Type":photoMime(f),"X-Album-Id":album,"X-Photo-Name":encodeURIComponent(f.name)},f);
+ if(rev!==revision)return;
+ if(!res.ok){
+ const messages={400:"Nom, album ou format refusé.",403:"Accès propriétaire refusé.",404:"Fonction indisponible.",409:"Vérification refusée.",413:"Photo supérieure à 5 Mo.",415:"Format ou dimensions refusés.",429:"Limite provisoire atteinte."};
+ showPhoto("HTTP "+res.status+" — "+(messages[res.status]??"Résultat non confirmé. Reprends la même photo sans doublon."));return;
+ }
+ const data=await res.json();if(rev!==revision)return;
+ let selection=album,msg;
+ if(action==="album"){
+ if(!validKey(data.album?.id))throw Error("Album");albumName.value="";selection=data.album.id;msg=data.duplicate===true?"Album déjà existant.":"Album créé.";
+ }else{
+ if(data.verified!==true||data.photo?.complete!==true||data.photo.size!==f.size||!validKey(data.photo.album))throw Error("Photo");
+ photoFile.value="";selection=data.photo.album;
+ msg=data.duplicate===true?"HTTP 200 — Photo déjà présente ou transfert repris. Aucun doublon.":"HTTP 200 — Photo originale transférée et vérifiée.";
+ }
+ showPhoto(msg);clearPreview();
+ try{if(await loadPhotos(tok,rev,selection)&&rev===revision)showPhoto(msg);else if(rev===revision)showPhoto(msg+" Liste à actualiser.");}catch{if(rev===revision)showPhoto(msg+" Liste à actualiser.");}
+ }catch{if(rev===revision)showPhoto("Résultat non confirmé. Actualise les albums ou reprends la même photo.");}
+ finally{busy=false;update();}
+}
+async function readPhoto(p,mode){
+ if(busy||!user||location.origin!==ORIGIN)return;
+ const current=user,rev=revision;busy=true;update();clearPreview();showPhoto("Relecture et vérification de l’original…");
+ try{
+ const tok=await current.getIdToken(true);if(rev!==revision)return;
+ const res=await photoRequest("read",tok,{"X-Photo-Id":p.id});if(rev!==revision)return;
+ if(!res.ok||res.headers.get("Content-Type")!==p.mime){showPhoto("HTTP "+res.status+" — Photo indisponible.");return;}
+ const blob=await res.blob();if(rev!==revision)return;if(blob.size!==p.size)throw Error("Taille");
+ const url=URL.createObjectURL(blob);
+ if(mode==="preview"){
+  previewUrl=url;photoImage.src=url;photoImage.alt=p.name;photoPreview.hidden=false;showPhoto("Original vérifié. Aperçu privé.");
+ }else{
+  const a=document.createElement("a");a.href=url;a.download=p.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);showPhoto("Original vérifié et téléchargement lancé.");
+ }
+ }catch{if(rev===revision)showPhoto("Photo indisponible.");}
+ finally{busy=false;update();}
+}
 if(location.origin!==ORIGIN){identity.textContent="Origine incorrecte : utilise le domaine officiel Ispagnac.";}
 else{
- observeIdentity(value=>{user=value;revision++;fileInput.value="";docFile.value="";documents.replaceChildren();docQuota.textContent="";showDoc("En attente.");showPilot("Aucun document sélectionné.");identity.textContent=user?"Session Ispagnac détectée. Droits propriétaire à vérifier côté serveur.":"Aucune session Ispagnac. Connecte-toi puis reviens ici.";show("En attente.");update();});
+ observeIdentity(value=>{user=value;revision++;clearPhotos();fileInput.value="";docFile.value="";documents.replaceChildren();docQuota.textContent="";showDoc("En attente.");showPilot("Aucun document sélectionné.");identity.textContent=user?"Session Ispagnac détectée. Droits propriétaire à vérifier côté serveur.":"Aucune session Ispagnac. Connecte-toi puis reviens ici.";show("En attente.");update();});
  start.addEventListener("click",()=>request("start"));
  probe.addEventListener("click",()=>request("probe"));
  folder.addEventListener("click",()=>request("folder"));
@@ -165,6 +261,16 @@ else{
  docFile.addEventListener("change",update);
  docUpload.addEventListener("click",uploadDocument);
  docList.addEventListener("click",refreshDocuments);
+ photoList.addEventListener("click",()=>photoOperation("list"));
+ albumName.addEventListener("input",update);
+ albumCreate.addEventListener("click",()=>photoOperation("album"));
+ albumSelect.addEventListener("change",()=>{clearPreview();renderPhotoItems();update();});
+ photoFile.addEventListener("change",update);
+ photoUpload.addEventListener("click",()=>photoOperation("upload"));
+ photoClose.addEventListener("click",clearPreview);
+ photoImage.addEventListener("error",()=>{if(previewUrl){clearPreview();showPhoto("Image illisible dans le navigateur.");}});
+ window.addEventListener("pagehide",clearPreview);
 }
+
 
 

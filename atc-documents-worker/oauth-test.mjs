@@ -57,7 +57,8 @@ globalThis.fetch=async (input,opts={})=>{
   const parts=raw.toString('latin1').split('--'+boundary);
   const meta=JSON.parse(Buffer.from(parts[1].split('\r\n\r\n')[1].trim(),'latin1').toString('utf8'));
   const bytes=Buffer.from(parts[2].split('\r\n\r\n')[1].slice(0,-2),'latin1');
-  assert.equal(meta.mimeType,'application/pdf');
+  assert.ok(['application/pdf','image/jpeg','image/png','image/webp'].includes(meta.mimeType));
+  assert.ok(parts[2].startsWith('\r\nContent-Type: '+meta.mimeType+'\r\n'));
   if(docMode){
     if(docFiles.has(meta.id))return Response.json({}, {status:409});
     docCreates++;docFiles.set(meta.id,{meta,bytes});
@@ -323,4 +324,81 @@ test('multi-doc: revocation during Google exchange blocks upload and delivery',a
   const a=await (await l.req('upload',{bytes:pdf})).json();
   revokeOnGoogle=true;assert.equal((await l.req('download',{id:a.document.id})).status,403);
  }finally{revoked=false;revokeOnGoogle=false;docMode=false;pilotMode=false;}
+});
+
+
+// Synthetic format headers exercising the bounded parser, not real photographs.
+function pngHeader(w=24,h=16,tail=0){
+ const b=Buffer.alloc(40);Buffer.from([137,80,78,71,13,10,26,10]).copy(b);b.writeUInt32BE(13,8);b.write('IHDR',12);b.writeUInt32BE(w,16);b.writeUInt32BE(h,20);b[24]=8;b[25]=2;b[39]=tail;return b;
+}
+const jpegHeader=Buffer.from([255,216,255,192,0,11,8,0,16,0,24,1,1,17,0,255,217]);
+function webpHeader(){
+ const b=Buffer.alloc(30);b.write('RIFF',0);b.writeUInt32LE(22,4);b.write('WEBPVP8X',8);b.writeUInt32LE(10,16);b[24]=23;b[27]=15;return b;
+}
+async function photoLab(){
+ const l=await docLab();
+ const e={...env,OAUTH_STORE:{idFromName:()=>1,get:()=>({fetch:(url,opts)=>l.store.fetch(new Request(url,opts))})}};
+ const req=(action,{auth=authorization,origin=ORIGIN,bytes,name='Vacances.png',mime='image/png',album,id}={})=>{
+  const headers={Authorization:auth,Origin:origin};
+  if(action==='album')headers['X-Album-Name']=encodeURIComponent(name);
+  if(action==='upload')Object.assign(headers,{'Content-Type':mime,'X-Photo-Name':encodeURIComponent(name),'X-Album-Id':album??'invalid'});
+  if(action==='read')headers['X-Photo-Id']=id??'invalid';
+  return worker.fetch(new Request(HOST+'/oauth/photo-'+action,{method:'POST',headers,body:bytes}),e);
+ };
+ return {...l,photo:req};
+}
+test('photos: albums, PNG JPEG WebP original bytes, private list and read, duplicate across albums',async()=>{
+ const l=await photoLab(),n=docCreates;
+ try{
+  const a=await l.photo('album',{name:'Noël 2026'});assert.equal(a.status,200);const album=(await a.json()).album;
+  const b=await (await l.photo('album',{name:'NOËL 2026'})).json();assert.equal(b.duplicate,true);assert.equal(b.album.id,album.id);
+  const c=await (await l.photo('album',{name:'Été 2027'})).json();
+  const formats=[{bytes:pngHeader(),name:'Église.png',mime:'image/png'},{bytes:jpegHeader,name:'Maison.jpg',mime:'image/jpeg'},{bytes:webpHeader(),name:'Jardin.webp',mime:'image/webp'}];
+  for(const f of formats){
+   const u=await l.photo('upload',{...f,album:album.id});assert.equal(u.status,200);
+   const p=(await u.json()).photo;assert.equal(p.name,f.name);assert.equal(p.width,24);assert.equal(p.height,16);assert.equal(p.mime,f.mime);
+   const r=await l.photo('read',{id:p.id});assert.equal(r.status,200);assert.equal(r.headers.get('Content-Type'),f.mime);assert.equal(r.headers.get('Cache-Control'),'no-store');assert.deepEqual(Buffer.from(await r.arrayBuffer()),f.bytes);
+  }
+  const duplicate=await (await l.photo('upload',{...formats[0],album:c.album.id,name:'Autre.png'})).json();assert.equal(duplicate.duplicate,true);assert.equal(duplicate.photo.album,album.id);assert.equal(docCreates,n+3);
+  const list=await (await l.photo('list')).json();assert.equal(list.albums.length,2);assert.equal(list.photos.length,3);assert.equal(list.quota.count,3);assert.ok(!JSON.stringify(list).includes('new-file-'));assert.ok(!JSON.stringify(list).includes('hash'));
+  assert.equal((await l.photo('read',{id:'ab'.repeat(32)})).status,404);
+  pilotShared=true;assert.equal((await l.photo('read',{id:list.photos[0].id})).status,409);pilotShared=false;
+  pilotCorrupt=true;assert.notEqual((await l.photo('read',{id:list.photos[0].id})).status,200);pilotCorrupt=false;
+ }finally{docMode=false;pilotMode=false;pilotShared=false;pilotCorrupt=false;}
+});
+test('photos: owner-only, format spoof, pixel limits, quotas and invalid album rejected',async()=>{
+ const l=await photoLab(),n=docCreates;
+ try{
+  for(const action of ['list','album','upload','read'])assert.equal((await l.photo(action,{auth:'invalid'})).status,403);
+  assert.equal((await l.photo('list',{origin:'https://other.invalid'})).status,403);
+  assert.equal((await l.photo('album',{name:'../album'})).status,400);
+  const album=(await (await l.photo('album',{name:'Test'})).json()).album;
+  assert.equal((await l.photo('upload',{bytes:pngHeader(),album:'ab'.repeat(32)})).status,400);
+  assert.equal((await l.photo('upload',{bytes:pngHeader(),album:album.id,name:'x.jpg',mime:'image/jpeg'})).status,415);
+  assert.equal((await l.photo('upload',{bytes:pngHeader(12000,12000),album:album.id})).status,415);
+  assert.equal((await l.photo('upload',{bytes:Buffer.alloc(5000001),album:album.id})).status,413);
+  const idx=l.data.get('photoIndexV1');
+  for(let i=1;i<10;i++)idx.albums.push({key:String(i).padStart(64,'0'),folder:l.data.get('managedFolderId'),name:'Album '+i});
+  l.data.set('photoIndexV1',idx);
+  assert.equal((await l.photo('album',{name:'Quota'})).status,429);
+  idx.photos=Array.from({length:20},(_,i)=>({id:'fake'+i,key:String(i).padStart(64,'0'),folder:l.data.get('managedFolderId'),album:album.id,hash:'fake'+i,size:5000000,complete:false,name:'Image.png',mime:'image/png'}));
+  l.data.set('photoIndexV1',idx);
+  assert.equal((await l.photo('upload',{bytes:pngHeader(),album:album.id})).status,429);
+  assert.equal(docCreates,n);
+ }finally{docMode=false;pilotMode=false;}
+});
+test('photos: response lost, resume same original, concurrency and revoked owner',async()=>{
+ const l=await photoLab(),n=docCreates;
+ try{
+  const album=(await (await l.photo('album',{name:'Test'})).json()).album;
+  const f={bytes:pngHeader(),album:album.id};
+  docLost=true;assert.equal((await l.photo('upload',f)).status,503);
+  const pending=(await (await l.photo('list')).json()).photos[0];assert.equal(pending.complete,false);assert.equal((await l.photo('read',{id:pending.id})).status,404);
+  assert.equal((await l.photo('upload',f)).status,200);assert.equal(docCreates,n+1);
+  const second={...f,bytes:pngHeader(25,16)};
+  const both=await Promise.all([l.photo('upload',second),l.photo('upload',second)]);
+  assert.deepEqual(both.map(r=>r.status),[200,200]);assert.equal(docCreates,n+2);
+  revokeOnGoogle=true;assert.equal((await l.photo('upload',{...f,bytes:pngHeader(26,16)})).status,403);assert.equal(docCreates,n+2);
+  assert.equal((await l.photo('read',{id:pending.id})).status,403);
+ }finally{docMode=false;pilotMode=false;docLost=false;revoked=false;revokeOnGoogle=false;}
 });

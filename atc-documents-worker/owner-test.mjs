@@ -35,3 +35,6 @@ test("wrong origin rejected before upstream",async()=>{const n=calls;assert.deep
 
 
 test("document routes reject a member who is not owner",async()=>{for(const path of ["/oauth/doc-list","/oauth/doc-upload","/oauth/doc-download"]){assert.equal((await run({path,user:{...profile,localId:"other"}})).status,403);assert.equal((await run({path,authorization:""})).status,403);}});
+
+
+test("photo routes reject non-owner members",async()=>{for(const path of ["/oauth/photo-list","/oauth/photo-album","/oauth/photo-upload","/oauth/photo-read"]){assert.equal((await run({path,user:{...profile,localId:"other"}})).status,403);assert.equal((await run({path,authorization:""})).status,403);}});
