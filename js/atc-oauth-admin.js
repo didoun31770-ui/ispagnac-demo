@@ -292,7 +292,7 @@ async function readPhoto(p,mode){
 }
 if(location.origin!==ORIGIN){identity.textContent="Origine incorrecte : utilise le domaine officiel Ispagnac.";}
 else{
- observeIdentity(value=>{user=value;revision++;clearPhotos();fileInput.value="";docFile.value="";documents.replaceChildren();docQuota.textContent="";showDoc("En attente.");showPilot("Aucun document sélectionné.");identity.textContent=user?"Session Ispagnac détectée. Droits propriétaire à vérifier côté serveur.":"Aucune session Ispagnac. Connecte-toi puis reviens ici.";show("En attente.");update();});
+ observeIdentity(value=>{user=value;revision++;clearPhotos();fileInput.value="";docFile.value="";documents.replaceChildren();docQuota.textContent="";showDoc("En attente.");showPilot("Aucun document sélectionné.");identity.textContent=user?("Compte Ispagnac connecté : "+(user.email||"adresse non disponible")+". Adresse "+(user.emailVerified?"vérifiée":"non vérifiée")+". Droits propriétaire à vérifier côté serveur."):"Aucune session Ispagnac. Connecte-toi puis reviens ici.";show("En attente.");update();});
  start.addEventListener("click",()=>request("start"));
  probe.addEventListener("click",()=>request("probe"));
  folder.addEventListener("click",()=>request("folder"));
