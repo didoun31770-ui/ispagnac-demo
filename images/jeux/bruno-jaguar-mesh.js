@@ -1,4 +1,4 @@
-(function(){const v=[], ivory=[.96,.95,.89], chrome=[.76,.81,.84], rubber=[.08,.085,.09], glass=[.15,.23,.27], red=[.55,.025,.035];
+window.createJaguarMesh=function(){const v=[], ivory=[.96,.95,.89], chrome=[.76,.81,.84], rubber=[.08,.085,.09], glass=[.15,.23,.27], red=[.55,.025,.035];
 function poly(p,c){for(let i=1;i<p.length-1;i++){let a=p[0],b=p[i],d=p[i+1],u=b.map((x,j)=>x-a[j]),w=d.map((x,j)=>x-a[j]),n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...n)||1,s=.65+.35*Math.abs((n[1]+.3*n[2])/l)/1.045;for(const q of [a,b,d])v.push(...q,...c.map(x=>x*s));}}
 function loft(r,c,N=48){let p=r.map(([x,y,w,h])=>Array.from({length:N},(_,i)=>{let t=2*Math.PI*i/N;return [x,y+h*Math.sin(t),w*Math.cos(t)]}));for(let j=0;j<p.length-1;j++)for(let i=0;i<N;i++){let k=(i+1)%N;poly([p[j][i],p[j][k],p[j+1][k],p[j+1][i]],c)}poly(p[0],c);poly(p.at(-1),c)}
 function ell(x,y,z,a,b,c,col,skip){let p=(t,s)=>[x+a*Math.cos(t)*Math.cos(s),y+b*Math.sin(s),z+c*Math.sin(t)*Math.cos(s)];for(let j=0;j<24;j++)for(let i=0;i<48;i++){let t=i*Math.PI/24,T=(i+1)*Math.PI/24,s=-Math.PI/2+j*Math.PI/24,S=s+Math.PI/24;let q=[p(t,s),p(T,s),p(T,S),p(t,S)];if(!skip||!skip(q))poly(q,col)}}
@@ -13,4 +13,4 @@ ell(1.82,.74,z*.56,.095,.15,.15,chrome);ell(1.89,.74,z*.56,.045,.12,.12,[.83,.87
 // split windscreen and rear window
 for(let z of [-1,1]){poly([[.35,1.36,0],[.35,1.36,z*.30],[.66,.99,z*.43],[.66,.99,0]],glass);tube([.35,1.36,0],[.66,.99,0],.014,chrome)}poly([[-.84,1.10,-.31],[-.84,1.10,.31],[-.67,1.29,.29],[-.67,1.29,-.29]],glass);
 ell(2.035,.62,0,.045,.29,.205,chrome);ell(2.066,.62,0,.025,.26,.18,rubber);for(let z=-.15;z<=.151;z+=.025){let h=.25*Math.sqrt(1-(z/.18)**2);tube([2.085,.62-h,z],[2.085,.62+h,z],.007,chrome)}
-window.jaguarMesh=new Float32Array(v);})();
+return new Float32Array(v);};
