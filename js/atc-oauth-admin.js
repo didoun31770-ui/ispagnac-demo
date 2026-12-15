@@ -1,3 +1,4 @@
+import { photoMime, photoIssue, optimizePhoto, BATCH_MAX } from "./atc-photo-optimize.mjs?v=1";
 import { observeIdentity } from "./firebase-auth.js?v=1256";
 const ORIGIN="https://ispagnac.latelierdescuriosites.fr";
 const HOST="https://atc-documents.wispy-dust-cc1c.workers.dev";
@@ -9,8 +10,10 @@ const categories={notices:"Notices et garanties",factures:"Factures",maison:"Mai
 const albumName=document.getElementById("album-name"),albumSelect=document.getElementById("album-select"),albumCreate=document.getElementById("album-create"),photoFile=document.getElementById("photo-file"),photoUpload=document.getElementById("photo-upload"),photoList=document.getElementById("photo-list"),photoStatus=document.getElementById("photo-status"),photoQuota=document.getElementById("photo-quota"),photoItems=document.getElementById("photo-items"),photoPreview=document.getElementById("photo-preview"),photoImage=document.getElementById("photo-image"),photoClose=document.getElementById("photo-close");
 let photoData={albums:[],photos:[]},previewUrl=null;
 const photoMimes={"jpg":"image/jpeg","jpeg":"image/jpeg","png":"image/png","webp":"image/webp"};
-const photoMime=f=>{const m=f?.name.split(".").pop().toLowerCase();return m&&Object.hasOwn(photoMimes,m)?photoMimes[m]:null;};
-const validPhoto=f=>f&&f.size>=16&&f.size<=5000000&&photoMime(f);
+const photoMode=document.getElementById("photo-mode"),photoModeInfo=document.getElementById("photo-mode-info");
+let prepared=new Map();
+const selectedPhotos=()=>Array.from(photoFile.files);
+const validSelection=()=>selectedPhotos().length>0&&selectedPhotos().length<=BATCH_MAX&&!selectedPhotos().some(f=>photoIssue(f,photoMode.value));
 const validKey=id=>typeof id==="string"&&/^[a-f0-9]{64}$/.test(id);
 let user=null,revision=0,busy=false;
 const validFile=f=>f && f.size>=5 && f.size<=5000000 && /\.pdf$/i.test(f.name);
@@ -24,8 +27,8 @@ const update=()=>{
  const off=busy||!user||location.origin!==ORIGIN;
  photoList.disabled=albumName.disabled=albumSelect.disabled=off;
  albumCreate.disabled=off||!albumName.value.trim();
- photoFile.disabled=off||!validKey(albumSelect.value);
- photoUpload.disabled=photoFile.disabled||!validPhoto(photoFile.files[0]);
+ photoMode.disabled=photoFile.disabled=off||!validKey(albumSelect.value);
+ photoUpload.disabled=photoFile.disabled||!validSelection();
  for(const b of photoItems.querySelectorAll("button"))b.disabled=off;
 
 };
@@ -172,7 +175,7 @@ function clearPreview(){
  previewUrl=null;photoImage.removeAttribute("src");photoPreview.hidden=true;
 }
 function clearPhotos(){
- clearPreview();photoData={albums:[],photos:[]};albumName.value="";photoFile.value="";
+ clearPreview();photoData={albums:[],photos:[]};albumName.value="";photoFile.value="";prepared.clear();
  albumSelect.replaceChildren(new Option("Choisir un album",""));photoItems.replaceChildren();photoQuota.textContent="";showPhoto("En attente.");
 }
 async function photoRequest(action,token,headers={},body){
@@ -183,7 +186,7 @@ function renderPhotoItems(){
  const selected=albumSelect.value;
  for(const p of photoData.photos.filter(p=>p.album===selected)){
   const li=document.createElement("li"),name=document.createElement("strong"),meta=document.createElement("span");
-  name.textContent=p.name;meta.className="doc-meta";meta.textContent=p.width+" × "+p.height+" · "+readableSize(p.size)+(p.complete===true?" · Original vérifié":" · Transfert à reprendre");
+  name.textContent=p.name;meta.className="doc-meta";meta.textContent=p.width+" × "+p.height+" · "+readableSize(p.size)+(p.complete===true?" · Fichier vérifié":" · Transfert à reprendre");
   li.append(name,meta);
   if(p.complete===true)for(const mode of ["preview","download"]){
    const b=document.createElement("button");b.type="button";b.textContent=mode==="preview"?"Aperçu":"Télécharger";b.disabled=busy||!user;b.addEventListener("click",()=>readPhoto(p,mode));li.append(b);
@@ -205,37 +208,74 @@ async function loadPhotos(token,rev,selected=albumSelect.value){
  photoQuota.textContent=q.albums+" / "+q.maxAlbums+" albums · "+q.count+" / "+q.maxCount+" photos · "+readableSize(q.bytes)+" / "+readableSize(q.maxBytes)+" (réservations incluses)";
  renderPhotoItems();return true;
 }
+function selectionChanged(){
+ prepared.clear();
+ photoModeInfo.textContent=photoMode.value==="optimized"?"Copie JPEG de 2 560 px maximum et 2 Mo maximum, orientation appliquée par le navigateur. Les métadonnées et la transparence ne sont pas conservées ; une animation devient une image fixe. L’original reste sur ton appareil.":"Original : fichier inchangé, 40 mégapixels maximum.";
+ const files=selectedPhotos(),errors=files.map(f=>[f,photoIssue(f,photoMode.value)]).filter(([,issue])=>issue);
+ showPhoto(files.length>BATCH_MAX?"Sélectionne 10 photos maximum.":errors.length?errors.map(([f,issue])=>f.name+" — "+issue).join("\n"):files.length?files.length+" photo(s) prête(s) · "+readableSize(files.reduce((n,f)=>n+f.size,0))+" avant transfert.":"Aucune photo sélectionnée.");
+ update();
+}
+async function uploadPhotos(){
+ if(busy||!user||location.origin!==ORIGIN||!validKey(albumSelect.value)||!validSelection())return;
+ const current=user,rev=revision,album=albumSelect.value,mode=photoMode.value,files=selectedPhotos();
+ busy=true;update();clearPreview();
+ let added=0,duplicates=0,processed=0,problem="";
+ try{
+  for(const source of files){
+   if(rev!==revision)return;
+   showPhoto("Photo "+(processed+1)+" / "+files.length+" : "+source.name+" — "+(mode==="optimized"?"optimisation locale…":"préparation…"));
+   let f=source;
+   if(mode==="optimized"){
+    try{if(!prepared.has(source)){const optimized=await optimizePhoto(source);if(rev!==revision)return;prepared.set(source,optimized);}f=prepared.get(source);}
+    catch(e){problem=source.name+" — "+e.message;break;}
+   }
+   if(rev!==revision)return;
+   showPhoto("Photo "+(processed+1)+" / "+files.length+" : "+f.name+" — transfert de "+readableSize(f.size)+" et vérification…");
+   const tok=await current.getIdToken(true);if(rev!==revision)return;
+   const res=await photoRequest("upload",tok,{"Content-Type":photoMime(f),"X-Album-Id":album,"X-Photo-Name":encodeURIComponent(f.name)},f);
+   if(rev!==revision)return;
+   if(!res.ok){
+    const messages={400:"Nom, album ou format refusé.",403:"Accès propriétaire refusé.",404:"Fonction indisponible.",409:"Vérification refusée.",413:"Photo supérieure à 5 Mo.",415:"Format ou dimensions refusés.",429:"Limite provisoire atteinte."};
+    problem=source.name+" — HTTP "+res.status+" — "+(messages[res.status]??"Résultat non confirmé.");break;
+   }
+   const data=await res.json();if(rev!==revision)return;
+   if(data.verified!==true||data.photo?.complete!==true||data.photo.size!==f.size||!validKey(data.photo.album))throw Error("Vérification");
+   if(data.duplicate===true)duplicates++;else added++;
+   processed++;
+  }
+ }catch{problem="Résultat non confirmé. Tu peux reprendre la même sélection.";}
+ finally{
+  if(rev===revision){
+   const msg=added+" photo(s) transférée(s) et vérifiée(s), "+duplicates+" déjà présente(s) ou reprise(s)."+(mode==="optimized"?" Copies optimisées.":"")+(problem?"\nArrêt : "+problem+"\nLes photos suivantes n’ont pas été envoyées.":"");
+   if(!problem&&processed===files.length){photoFile.value="";prepared.clear();}
+   try{const tok=await current.getIdToken(true);if(rev===revision){const ok=await loadPhotos(tok,rev,album);if(rev===revision)showPhoto(msg+(ok?"":" Liste à actualiser."));}}catch{if(rev===revision)showPhoto(msg+" Liste à actualiser.");}
+  }
+  busy=false;update();
+ }
+}
 async function photoOperation(action){
+ if(action==="upload")return uploadPhotos();
  if(busy||!user||location.origin!==ORIGIN)return;
- const f=photoFile.files[0],name=albumName.value.trim(),album=albumSelect.value;
- if(action==="album"&&!name||action==="upload"&&(!validKey(album)||!validPhoto(f)))return;
- const current=user,rev=revision;busy=true;update();showPhoto(action==="upload"?"Transfert et vérification de l’original…":"Chargement…");
+ const name=albumName.value.trim(),album=albumSelect.value;
+ if(action==="album"&&!name)return;
+ const current=user,rev=revision;busy=true;update();showPhoto("Chargement…");
  try{
  const tok=await current.getIdToken(true);if(rev!==revision)return;
  if(action==="list"){if(await loadPhotos(tok,rev)&&rev===revision)showPhoto("Albums actualisés.");return;}
- const res=action==="album"?await photoRequest(action,tok,{"X-Album-Name":encodeURIComponent(name)}):await photoRequest(action,tok,{"Content-Type":photoMime(f),"X-Album-Id":album,"X-Photo-Name":encodeURIComponent(f.name)},f);
+ const res=await photoRequest("album",tok,{"X-Album-Name":encodeURIComponent(name)});
  if(rev!==revision)return;
- if(!res.ok){
- const messages={400:"Nom, album ou format refusé.",403:"Accès propriétaire refusé.",404:"Fonction indisponible.",409:"Vérification refusée.",413:"Photo supérieure à 5 Mo.",415:"Format ou dimensions refusés.",429:"Limite provisoire atteinte."};
- showPhoto("HTTP "+res.status+" — "+(messages[res.status]??"Résultat non confirmé. Reprends la même photo sans doublon."));return;
- }
+ if(!res.ok){showPhoto("HTTP "+res.status+" — Création d’album non confirmée.");return;}
  const data=await res.json();if(rev!==revision)return;
- let selection=album,msg;
- if(action==="album"){
- if(!validKey(data.album?.id))throw Error("Album");albumName.value="";selection=data.album.id;msg=data.duplicate===true?"Album déjà existant.":"Album créé.";
- }else{
- if(data.verified!==true||data.photo?.complete!==true||data.photo.size!==f.size||!validKey(data.photo.album))throw Error("Photo");
- photoFile.value="";selection=data.photo.album;
- msg=data.duplicate===true?"HTTP 200 — Photo déjà présente ou transfert repris. Aucun doublon.":"HTTP 200 — Photo originale transférée et vérifiée.";
- }
+ if(!validKey(data.album?.id))throw Error("Album");
+ albumName.value="";const msg=data.duplicate===true?"Album déjà existant.":"Album créé.";
  showPhoto(msg);clearPreview();
- try{if(await loadPhotos(tok,rev,selection)&&rev===revision)showPhoto(msg);else if(rev===revision)showPhoto(msg+" Liste à actualiser.");}catch{if(rev===revision)showPhoto(msg+" Liste à actualiser.");}
- }catch{if(rev===revision)showPhoto("Résultat non confirmé. Actualise les albums ou reprends la même photo.");}
+ try{if(await loadPhotos(tok,rev,data.album.id)&&rev===revision)showPhoto(msg);else if(rev===revision)showPhoto(msg+" Liste à actualiser.");}catch{if(rev===revision)showPhoto(msg+" Liste à actualiser.");}
+ }catch{if(rev===revision)showPhoto("Résultat non confirmé. Actualise les albums.");}
  finally{busy=false;update();}
 }
 async function readPhoto(p,mode){
  if(busy||!user||location.origin!==ORIGIN)return;
- const current=user,rev=revision;busy=true;update();clearPreview();showPhoto("Relecture et vérification de l’original…");
+ const current=user,rev=revision;busy=true;update();clearPreview();showPhoto("Relecture et vérification du fichier…");
  try{
  const tok=await current.getIdToken(true);if(rev!==revision)return;
  const res=await photoRequest("read",tok,{"X-Photo-Id":p.id});if(rev!==revision)return;
@@ -243,9 +283,9 @@ async function readPhoto(p,mode){
  const blob=await res.blob();if(rev!==revision)return;if(blob.size!==p.size)throw Error("Taille");
  const url=URL.createObjectURL(blob);
  if(mode==="preview"){
-  previewUrl=url;photoImage.src=url;photoImage.alt=p.name;photoPreview.hidden=false;showPhoto("Original vérifié. Aperçu privé.");
+  previewUrl=url;photoImage.src=url;photoImage.alt=p.name;photoPreview.hidden=false;showPhoto("Fichier vérifié. Aperçu privé.");
  }else{
-  const a=document.createElement("a");a.href=url;a.download=p.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);showPhoto("Original vérifié et téléchargement lancé.");
+  const a=document.createElement("a");a.href=url;a.download=p.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);showPhoto("Fichier vérifié et téléchargement lancé.");
  }
  }catch{if(rev===revision)showPhoto("Photo indisponible.");}
  finally{busy=false;update();}
@@ -265,12 +305,14 @@ else{
  albumName.addEventListener("input",update);
  albumCreate.addEventListener("click",()=>photoOperation("album"));
  albumSelect.addEventListener("change",()=>{clearPreview();renderPhotoItems();update();});
- photoFile.addEventListener("change",update);
+ photoFile.addEventListener("change",selectionChanged);
+ photoMode.addEventListener("change",selectionChanged);
  photoUpload.addEventListener("click",()=>photoOperation("upload"));
  photoClose.addEventListener("click",clearPreview);
  photoImage.addEventListener("error",()=>{if(previewUrl){clearPreview();showPhoto("Image illisible dans le navigateur.");}});
- window.addEventListener("pagehide",clearPreview);
+ window.addEventListener("pagehide",()=>{clearPreview();prepared.clear();revision++;});
 }
+
 
 
 
