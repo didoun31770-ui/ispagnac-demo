@@ -9,6 +9,11 @@ const docFile=document.getElementById("doc-file"),docCategory=document.getElemen
 const categories={notices:"Notices et garanties",factures:"Factures",maison:"Maison et entretien",autres:"Autres documents",pilote:"Pilote"};
 const albumName=document.getElementById("album-name"),albumSelect=document.getElementById("album-select"),albumCreate=document.getElementById("album-create"),photoFile=document.getElementById("photo-file"),photoUpload=document.getElementById("photo-upload"),photoList=document.getElementById("photo-list"),photoStatus=document.getElementById("photo-status"),photoQuota=document.getElementById("photo-quota"),photoItems=document.getElementById("photo-items"),photoPreview=document.getElementById("photo-preview"),photoImage=document.getElementById("photo-image"),photoClose=document.getElementById("photo-close");
 let photoData={albums:[],photos:[]},previewUrl=null;
+const albumYear=document.getElementById("album-year"),albumYears=document.getElementById("album-years"),albumYearInfo=document.getElementById("album-year-info");
+const currentYear=new Date().getFullYear();
+albumYear.value=String(currentYear);albumYear.max=String(currentYear+1);
+const validYear=y=>Number.isSafeInteger(y)&&y>=1800&&y<=currentYear+1;
+const selectedReady=()=>photoData.albums.some(a=>a.id===albumSelect.value&&a.folderReady!==false);
 const photoMimes={"jpg":"image/jpeg","jpeg":"image/jpeg","png":"image/png","webp":"image/webp"};
 const photoMode=document.getElementById("photo-mode"),photoModeInfo=document.getElementById("photo-mode-info");
 let prepared=new Map();
@@ -26,8 +31,10 @@ const update=()=>{
  for(const b of documents.querySelectorAll("button"))b.disabled=busy||!user;
  const off=busy||!user||location.origin!==ORIGIN;
  photoList.disabled=albumName.disabled=albumSelect.disabled=off;
- albumCreate.disabled=off||!albumName.value.trim();
- photoMode.disabled=photoFile.disabled=off||!validKey(albumSelect.value);
+ albumYear.disabled=off||photoData.albumYearVersion!==1;
+ albumCreate.disabled=off||photoData.albumYearVersion!==1||!albumName.value.trim()||!validYear(Number(albumYear.value));
+ photoMode.disabled=photoFile.disabled=off||!validKey(albumSelect.value)||!selectedReady();
+ for(const b of albumYears.querySelectorAll("button"))b.disabled=off;
  photoUpload.disabled=photoFile.disabled||!validSelection();
  for(const b of photoItems.querySelectorAll("button"))b.disabled=off;
 
@@ -176,7 +183,7 @@ function clearPreview(){
 }
 function clearPhotos(){
  clearPreview();photoData={albums:[],photos:[]};albumName.value="";photoFile.value="";prepared.clear();
- albumSelect.replaceChildren(new Option("Choisir un album",""));photoItems.replaceChildren();photoQuota.textContent="";showPhoto("En attente.");
+ albumSelect.replaceChildren(new Option("Choisir un album",""));albumYears.replaceChildren();albumYear.value=String(currentYear);albumYearInfo.textContent="Actualise les albums pour créer un dossier annuel.";photoItems.replaceChildren();photoQuota.textContent="";showPhoto("En attente.");
 }
 async function photoRequest(action,token,headers={},body){
  return fetch(HOST+"/oauth/photo-"+action,{method:"POST",headers:{Authorization:"Bearer "+token,...headers},body,credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(120000)});
@@ -194,17 +201,43 @@ function renderPhotoItems(){
   photoItems.append(li);
  }
 }
+function renderAlbumYears(selected){
+ const groups=new Map();
+ for(const a of photoData.albums){
+  const key=a.year??0;if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(a);
+ }
+ const opened=new Set([...albumYears.querySelectorAll("details[open]")].map(d=>d.dataset.year));
+ const fresh=albumYears.children.length===0;
+ albumYears.replaceChildren();albumSelect.replaceChildren(new Option("Choisir un album",""));
+ for(const [year,albums] of [...groups].sort(([a],[b])=>b-a)){
+  const label=year?String(year):"À dater (anciens albums)";
+  const details=document.createElement("details"),summary=document.createElement("summary"),optgroup=document.createElement("optgroup");
+  details.dataset.year=String(year);details.open=opened.has(String(year))||albums.some(a=>a.id===selected)||(fresh&&albumYears.children.length===0);
+  summary.textContent=label+" · "+albums.length+" album(s)";details.append(summary);optgroup.label=label;
+  for(const a of albums.slice().sort((x,y)=>String(y.createdAt).localeCompare(String(x.createdAt)))){
+   const pending=a.folderReady===false?" · dossier à terminer":"";
+   optgroup.append(new Option(a.name+pending,a.id));
+   const b=document.createElement("button");b.type="button";b.textContent=a.name+" · "+photoData.photos.filter(p=>p.album===a.id).length+" photo(s)"+pending;
+   b.setAttribute("aria-current",String(a.id===selected));
+   b.addEventListener("click",()=>{albumSelect.value=a.id;clearPreview();renderAlbumYears(a.id);renderPhotoItems();update();});details.append(b);
+  }
+  albumYears.append(details);albumSelect.append(optgroup);
+ }
+ albumSelect.value=selected;
+}
 async function loadPhotos(token,rev,selected=albumSelect.value){
  const res=await photoRequest("list",token);if(rev!==revision)return false;
  if(!res.ok){showPhoto("HTTP "+res.status+" — Albums indisponibles.");return false;}
  const d=await res.json();if(rev!==revision)return false;
  if(!Array.isArray(d.albums)||d.albums.length>10||!Array.isArray(d.photos)||d.photos.length>30||!d.quota)throw Error("Albums");
- if(!d.albums.every(a=>validKey(a.id)&&typeof a.name==="string"&&a.name.length<=120))throw Error("Album");
+ if(!d.albums.every(a=>validKey(a.id)&&typeof a.name==="string"&&a.name.length<=120&&(a.year==null||validYear(a.year))&&(a.folderReady===undefined||typeof a.folderReady==="boolean")))throw Error("Album");
  if(!d.photos.every(p=>validKey(p.id)&&d.albums.some(a=>a.id===p.album)&&typeof p.name==="string"&&p.name.length<=180&&Object.values(photoMimes).includes(p.mime)&&Number.isSafeInteger(p.size)&&p.size>=16&&p.size<=5000000&&Number.isSafeInteger(p.width)&&Number.isSafeInteger(p.height)&&p.width>0&&p.height>0&&p.width*p.height<=40000000))throw Error("Photo");
  const q=d.quota;if(![q.albums,q.maxAlbums,q.count,q.maxCount,q.bytes,q.maxBytes].every(Number.isSafeInteger))throw Error("Quota");
- photoData=d;albumSelect.replaceChildren(new Option("Choisir un album",""));
- for(const a of d.albums)albumSelect.append(new Option(a.name,a.id));
- albumSelect.value=d.albums.some(a=>a.id===selected)?selected:d.albums[0]?.id??"";
+ photoData=d;
+ const selection=d.albums.some(a=>a.id===selected)?selected:[...d.albums].sort((a,b)=>(b.year??0)-(a.year??0))[0]?.id??"";
+ renderAlbumYears(selection);
+ albumYearInfo.textContent=d.albumYearVersion===1?"Les dossiers annuels et albums datés sont créés automatiquement sur Drive. Pour reprendre un dossier incomplet, recrée le même nom et la même année.":"Classement annuel en attente du nouveau Worker. Les albums existants restent consultables.";
  photoQuota.textContent=q.albums+" / "+q.maxAlbums+" albums · "+q.count+" / "+q.maxCount+" photos · "+readableSize(q.bytes)+" / "+readableSize(q.maxBytes)+" (réservations incluses)";
  renderPhotoItems();return true;
 }
@@ -216,7 +249,7 @@ function selectionChanged(){
  update();
 }
 async function uploadPhotos(){
- if(busy||!user||location.origin!==ORIGIN||!validKey(albumSelect.value)||!validSelection())return;
+ if(busy||!user||location.origin!==ORIGIN||!validKey(albumSelect.value)||!selectedReady()||!validSelection())return;
  const current=user,rev=revision,album=albumSelect.value,mode=photoMode.value,files=selectedPhotos();
  busy=true;update();clearPreview();
  let added=0,duplicates=0,processed=0,problem="";
@@ -257,17 +290,17 @@ async function photoOperation(action){
  if(action==="upload")return uploadPhotos();
  if(busy||!user||location.origin!==ORIGIN)return;
  const name=albumName.value.trim(),album=albumSelect.value;
- if(action==="album"&&!name)return;
+ if(action==="album"&&(!name||photoData.albumYearVersion!==1||!validYear(Number(albumYear.value))))return;
  const current=user,rev=revision;busy=true;update();showPhoto("Chargement…");
  try{
  const tok=await current.getIdToken(true);if(rev!==revision)return;
  if(action==="list"){if(await loadPhotos(tok,rev)&&rev===revision)showPhoto("Albums actualisés.");return;}
- const res=await photoRequest("album",tok,{"X-Album-Name":encodeURIComponent(name)});
+ const res=await photoRequest("album",tok,{"X-Album-Name":encodeURIComponent(name),"X-Album-Year":String(Number(albumYear.value))});
  if(rev!==revision)return;
  if(!res.ok){showPhoto("HTTP "+res.status+" — Création d’album non confirmée.");return;}
  const data=await res.json();if(rev!==revision)return;
  if(!validKey(data.album?.id))throw Error("Album");
- albumName.value="";const msg=data.duplicate===true?"Album déjà existant.":"Album créé.";
+ albumName.value="";const msg=data.duplicate===true?"Album déjà existant, dossier vérifié.":"Album et dossier annuel créés et vérifiés.";
  showPhoto(msg);clearPreview();
  try{if(await loadPhotos(tok,rev,data.album.id)&&rev===revision)showPhoto(msg);else if(rev===revision)showPhoto(msg+" Liste à actualiser.");}catch{if(rev===revision)showPhoto(msg+" Liste à actualiser.");}
  }catch{if(rev===revision)showPhoto("Résultat non confirmé. Actualise les albums.");}
@@ -303,8 +336,9 @@ else{
  docList.addEventListener("click",refreshDocuments);
  photoList.addEventListener("click",()=>photoOperation("list"));
  albumName.addEventListener("input",update);
+ albumYear.addEventListener("input",update);
  albumCreate.addEventListener("click",()=>photoOperation("album"));
- albumSelect.addEventListener("change",()=>{clearPreview();renderPhotoItems();update();});
+ albumSelect.addEventListener("change",()=>{const id=albumSelect.value;clearPreview();renderAlbumYears(id);renderPhotoItems();update();});
  photoFile.addEventListener("change",selectionChanged);
  photoMode.addEventListener("change",selectionChanged);
  photoUpload.addEventListener("click",()=>photoOperation("upload"));
@@ -312,6 +346,7 @@ else{
  photoImage.addEventListener("error",()=>{if(previewUrl){clearPreview();showPhoto("Image illisible dans le navigateur.");}});
  window.addEventListener("pagehide",()=>{clearPreview();prepared.clear();revision++;});
 }
+
 
 
 

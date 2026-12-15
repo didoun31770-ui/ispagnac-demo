@@ -28,7 +28,7 @@ const fromHex = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
 const equal = (a,b) => { if(typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false; let x=0; for(let i=0;i<a.length;i++) x |= a.charCodeAt(i)^b.charCodeAt(i); return x===0; };
 function response(status, data, cors=false) {
   const headers = {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'","Vary":"Origin"};
-  if(cors) Object.assign(headers,{"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type, X-Document-Name, X-Document-Category, X-Document-Id, X-Album-Name, X-Album-Id, X-Photo-Name, X-Photo-Id"});
+  if(cors) Object.assign(headers,{"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type, X-Document-Name, X-Document-Category, X-Document-Id, X-Album-Name, X-Album-Year, X-Album-Id, X-Photo-Name, X-Photo-Id"});
   return new Response(data===null?null:JSON.stringify(data),{status,headers});
 }
 function pdfResponse(bytes,cors=false){
@@ -81,6 +81,12 @@ function photoDimensions(b,mime){
   }
   return w>0&&h>0&&w<=12000&&h<=12000&&w*h<=40000000?{width:w,height:h}:null;
 }
+function albumYear(raw){
+  if(raw===null)return null; // Existing V0.6.7 clients create legacy logical albums.
+  if(!/^\d{4}$/.test(raw)||Number(raw)<1800||Number(raw)>new Date().getUTCFullYear()+1)return undefined;
+  return Number(raw);
+}
+function publicAlbum(a){return {id:a.key,name:a.name,year:a.year??null,createdAt:a.createdAt,folderReady:a.year==null||a.folderReady===true};}
 function publicPhoto(r){return {id:r.key,album:r.album,name:r.name,mime:r.mime,size:r.size,width:r.width,height:r.height,createdAt:r.createdAt,complete:r.complete===true};}
 function documentName(raw){
   if(typeof raw!=="string"||raw.length>1800)return null;
@@ -145,6 +151,49 @@ async function driveFolder(id, access) {
 }
 function isPrivateFolder(f) {
   return f?.mimeType===FOLDER_MIME && f.trashed===false && f.ownedByMe===true && f.shared===false;
+}
+// Separate stable reservations for new photo folders. No search/adoption of arbitrary Drive folders.
+async function photoFolder(storage,key,parent,name,access,recheck,create){
+  if(!FILE_ID.test(parent))throw Error("photo-folder-parent");
+  let ref=await storage.get(key);
+  if(!ref&&create){
+    const generated=await upstream("https://www.googleapis.com/drive/v3/files/generateIds?count=1&space=drive",{headers:{Authorization:"Bearer "+access}});
+    const id=generated.ids?.[0];if(typeof id!=="string"||!FILE_ID.test(id))throw Error("photo-folder-id");
+    if(!await recheck())throw Error("owner");
+    ref=await storage.transaction(async tx=>{
+      const existing=await tx.get(key);if(existing)return existing;
+      const candidate={id,parent,name,ready:false};await tx.put(key,candidate);return candidate;
+    });
+  }
+  if(!ref||!FILE_ID.test(ref.id)||ref.parent!==parent||ref.name!==name||(!create&&ref.ready!==true))throw Error("photo-folder-state");
+  const metadata=()=>upstream("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(ref.id)+"?fields=id,name,mimeType,trashed,ownedByMe,shared,parents",{headers:{Authorization:"Bearer "+access}});
+  let info;
+  try{info=await metadata();}
+  catch(err){
+    if(!(err instanceof UpstreamError)||err.status!==404||!create||ref.ready===true)throw err;
+    if(!await recheck())throw Error("owner");
+    try{await upstream("https://www.googleapis.com/drive/v3/files?fields=id",{method:"POST",headers:{Authorization:"Bearer "+access,"Content-Type":"application/json"},body:JSON.stringify({id:ref.id,name,mimeType:FOLDER_MIME,parents:[parent]})});}
+    catch(e){if(!(e instanceof UpstreamError)||e.status!==409)throw e;}
+    info=await metadata();
+  }
+  if(!isPrivateFolder(info)||info.id!==ref.id||info.name!==name||!Array.isArray(info.parents)||info.parents.length!==1||info.parents[0]!==parent)throw Error("photo-folder-private");
+  if(ref.ready!==true){
+    if(!await recheck())throw Error("owner");
+    await storage.transaction(async tx=>{
+      const current=await tx.get(key);
+      if(current?.id!==ref.id||current.parent!==parent||current.name!==name)throw Error("photo-folder-state");
+      await tx.put(key,{...current,ready:true});
+    });
+  }
+  return ref.id;
+}
+async function albumParent(storage,root,album,access,recheck,create=false){
+  if(album.year==null)return root;
+  if(album.folder!==root||!PUBLIC_ID.test(album.key)||albumYear(String(album.year))!==album.year)throw Error("album-folder-state");
+  const prefix="photoFoldersV1:"+root+":";
+  const photos=await photoFolder(storage,prefix+"photos",root,"Photographies",access,recheck,create);
+  const year=await photoFolder(storage,prefix+"year:"+album.year,photos,String(album.year),access,recheck,create);
+  return photoFolder(storage,prefix+"album:"+album.key,year,album.name,access,recheck,create);
 }
 // Limit the actual bytes read, regardless of the advertised Content-Length.
 async function boundedBytes(message, max=PILOT_MAX) {
@@ -213,7 +262,7 @@ export default {
   async fetch(request,env) {
     const url=new URL(request.url);
     if(!["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder","/oauth/pilot","/oauth/doc-upload","/oauth/doc-list","/oauth/doc-download","/oauth/photo-album","/oauth/photo-list","/oauth/photo-upload","/oauth/photo-read"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.7",mode:"oauth-lab",drive:false});
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.9",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -236,6 +285,9 @@ export default {
         if(path==="photo-album"){
           const name=request.headers.get("X-Album-Name");if(!labelName(name))return response(400,{error:"Nom album invalide"},cors);
           headers["X-Album-Name"]=name;
+          const rawYear=request.headers.get("X-Album-Year");
+          if(albumYear(rawYear)===undefined)return response(400,{error:"Annee invalide"},cors);
+          if(rawYear!==null)headers["X-Album-Year"]=rawYear;
         }else if(path==="photo-upload"){
           const name=request.headers.get("X-Photo-Name"),album=request.headers.get("X-Album-Id"),mime=request.headers.get("Content-Type");
           if(!PUBLIC_ID.test(album||"")||!photoName(name,mime))return response(400,{error:"Nom ou album invalide"},cors);
@@ -317,22 +369,37 @@ export class OAuthStore {
     const read=async()=>(await s.get(PHOTO_INDEX))??empty();
     if(path==="/photo-list"){
       const idx=await read();
-      return response(200,{albums:idx.albums.filter(a=>a.folder===folder).map(a=>({id:a.key,name:a.name,createdAt:a.createdAt})),photos:idx.photos.filter(p=>p.folder===folder).map(publicPhoto),quota:{albums:idx.albums.length,maxAlbums:PHOTO_ALBUMS,count:idx.photos.length,maxCount:PHOTO_COUNT,bytes:idx.photos.reduce((n,r)=>n+r.size,0),maxBytes:PHOTO_BYTES}});
+      return response(200,{albums:idx.albums.filter(a=>a.folder===folder).map(publicAlbum),albumYearVersion:1,photos:idx.photos.filter(p=>p.folder===folder).map(publicPhoto),quota:{albums:idx.albums.length,maxAlbums:PHOTO_ALBUMS,count:idx.photos.length,maxCount:PHOTO_COUNT,bytes:idx.photos.reduce((n,r)=>n+r.size,0),maxBytes:PHOTO_BYTES}});
     }
     if(path==="/photo-album"){
-      const name=labelName(request.headers.get("X-Album-Name"));if(!name)return response(400,{error:"Nom album invalide"});
+      const name=labelName(request.headers.get("X-Album-Name")),year=albumYear(request.headers.get("X-Album-Year"));if(!name||year===undefined)return response(400,{error:"Nom ou annee album invalide"});
       if(!await recheck())return response(403,{error:"Proprietaire requis"});
       const result=await s.transaction(async tx=>{
         const idx=(await tx.get(PHOTO_INDEX))??empty();
-        const old=idx.albums.find(a=>a.folder===folder&&a.name.toLowerCase()===name.toLowerCase());
+        const old=idx.albums.find(a=>a.folder===folder&&(a.year??null)===year&&a.name.toLowerCase()===name.toLowerCase());
         if(old)return {album:old,duplicate:true};
         if(idx.albums.length>=PHOTO_ALBUMS)return null;
-        const album={key:random(),folder,name,createdAt:new Date().toISOString()};
+        const album={key:random(),folder,name,year,createdAt:new Date().toISOString()};
         await tx.put(PHOTO_INDEX,{...idx,albums:[...idx.albums,album]});
         return {album,duplicate:false};
       });
       if(!result)return response(429,{error:"Quota albums atteint"});
-      return response(200,{album:{id:result.album.key,name:result.album.name,createdAt:result.album.createdAt},duplicate:result.duplicate});
+      if(year!==null){
+        const credential=await s.get("credential");if(!credential)return response(409,{error:"OAuth non configure"});
+        const t=await token(e,{grant_type:"refresh_token",refresh_token:await decrypt(e,credential)});
+        if(typeof t.access_token!=="string"||(t.scope&&t.scope!==SCOPE)||t.token_type?.toLowerCase()!=="bearer")return response(403,{error:"Autorisation insuffisante"});
+        const access=t.access_token;await account(e,access);
+        if(!isPrivateFolder(await driveFolder(folder,access))||!await recheck())return response(403,{error:"Dossier non conforme"});
+        await albumParent(s,folder,result.album,access,recheck,true);
+        if(!await recheck())return response(403,{error:"Proprietaire requis"});
+        await s.transaction(async tx=>{
+          const index=(await tx.get(PHOTO_INDEX))??empty();
+          if(!index.albums.some(a=>a.key===result.album.key&&a.folder===folder&&a.year===year))throw Error("album-state");
+          await tx.put(PHOTO_INDEX,{...index,albums:index.albums.map(a=>a.key===result.album.key?{...a,folderReady:true}:a)});
+        });
+        result.album.folderReady=true;
+      }
+      return response(200,{album:publicAlbum(result.album),duplicate:result.duplicate});
     }
     let record,bytes,hash,album,name,mime,dims;
     const idx=await read();
@@ -355,6 +422,9 @@ export class OAuthStore {
     if(!isPrivateFolder(await driveFolder(folder,access)))return response(403,{error:"Dossier non conforme"});
     let duplicate=!!record;
     if(!record){
+      const target=idx.albums.find(a=>a.key===album&&a.folder===folder);
+      if(!target||target.year!=null&&target.folderReady!==true)return response(409,{error:"Dossier album a terminer"});
+      const parent=await albumParent(s,folder,target,access,recheck);
       const ids=await upstream("https://www.googleapis.com/drive/v3/files/generateIds?count=1&space=drive",{headers:{Authorization:"Bearer "+access}});
       const id=ids.ids?.[0];if(typeof id!=="string"||!FILE_ID.test(id))throw new Error("file-id");
       if(!await recheck())return response(403,{error:"Proprietaire requis"});
@@ -364,7 +434,7 @@ export class OAuthStore {
         if(existing)return {record:existing,duplicate:true};
         if(!index.albums.some(a=>a.key===album&&a.folder===folder))throw new Error("album");
         if(index.photos.length>=PHOTO_COUNT||index.photos.reduce((n,r)=>n+r.size,0)+bytes.length>PHOTO_BYTES)return null;
-        const candidate={id,key:random(),folder,album,hash,name,mime,size:bytes.length,...dims,createdAt:new Date().toISOString(),complete:false};
+        const candidate={id,key:random(),folder,...(parent!==folder?{parent}:{}),album,hash,name,mime,size:bytes.length,...dims,createdAt:new Date().toISOString(),complete:false};
         await tx.put(PHOTO_INDEX,{...index,photos:[...index.photos,candidate]});
         return {record:candidate,duplicate:false};
       });
@@ -373,15 +443,25 @@ export class OAuthStore {
     }
     if(!FILE_ID.test(record.id)||record.folder!==folder||!PHOTO_MIMES.has(record.mime)||!Number.isSafeInteger(record.size)||record.size<16||record.size>PILOT_MAX||
       (bytes&&(record.hash!==hash||record.size!==bytes.length||record.mime!==mime)))return response(409,{error:"Photo non conforme"});
+    // A stored child parent is verified against the complete reserved folder chain.
+    // Older photos remain in the root, including records without the parent field.
+    let driveRecord=record;
+    if(record.parent!==undefined){
+      const currentAlbum=(await read()).albums.find(a=>a.key===record.album&&a.folder===folder&&a.folderReady===true);
+      if(!currentAlbum||currentAlbum.year==null)return response(409,{error:"Album non conforme"});
+      const parent=await albumParent(s,folder,currentAlbum,access,recheck);
+      if(parent!==record.parent)return response(409,{error:"Dossier album non conforme"});
+      driveRecord={...record,folder:parent};
+    }
     let meta;try{meta=await pilotMetadata(record.id,access);}
     catch(err){
       if(!(err instanceof UpstreamError)||err.status!==404||record.complete||path!=="/photo-upload")throw err;
       if(!await recheck())return response(403,{error:"Proprietaire requis"});
       if(!isPrivateFolder(await driveFolder(folder,access)))return response(403,{error:"Dossier non conforme"});
-      try{await createPilot(record,bytes,access);}catch(e){if(!(e instanceof UpstreamError)||e.status!==409)throw e;}
+      try{await createPilot(driveRecord,bytes,access);}catch(e){if(!(e instanceof UpstreamError)||e.status!==409)throw e;}
       meta=await pilotMetadata(record.id,access);
     }
-    if(!validPilot(meta,record))return response(409,{error:"Photo non conforme"});
+    if(!validPilot(meta,driveRecord))return response(409,{error:"Photo non conforme"});
     const reread=await verifiedBytes(record,access);
     if(!reread||!photoDimensions(reread,record.mime))return response(409,{error:"Integrite non verifiee"});
     if(!await recheck())return response(403,{error:"Proprietaire requis"});
@@ -663,6 +743,7 @@ export class OAuthStore {
     }
   }
 }
+
 
 
 

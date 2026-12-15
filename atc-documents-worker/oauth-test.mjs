@@ -29,6 +29,7 @@ let refreshStatus=200, accountStatus=200, folderStatus=200;
 let docMode=false,docFiles=new Map(),docCreates=0,docLost=false;
 let pilotMode=false,pilotFile=null,pilotCreates=0,pilotLost=false,pilotCorrupt=false,pilotShared=false;
 let folderCreates=0, generatedIds=0, createdFolder=null, lostCreateResponse=false;
+let photoFolders=new Map(),photoFolderCreates=0,photoFolderLost=false;
 let revoked=false, revokeOnGoogle=false, identity='owner@example.invalid', shared=false, wrongScope=false, calls=0, refreshSeen=false;
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async (input,opts={})=>{
@@ -46,7 +47,15 @@ globalThis.fetch=async (input,opts={})=>{
  if(u.hostname==='www.googleapis.com' && u.pathname==='/drive/v3/about'){if(revokeOnGoogle)revoked=true;if(accountStatus!==200)return Response.json({private:'not returned'},{status:accountStatus});return Response.json({user:{emailAddress:identity}});}
  if(u.hostname==='www.googleapis.com' && u.pathname==='/drive/v3/files/generateIds'){generatedIds++;return Response.json({ids:[(pilotMode?'new-file-':'new-folder-')+generatedIds]});}
  if(u.hostname==='www.googleapis.com' && u.pathname==='/drive/v3/files' && opts.method==='POST'){
-  const body=JSON.parse(opts.body);assert.equal(body.name,'ATC Documents – Ispagnac');assert.equal(body.mimeType,'application/vnd.google-apps.folder');assert.match(body.id,/^new-folder-/);
+  const body=JSON.parse(opts.body);
+  if(body.parents){
+    assert.equal(body.mimeType,'application/vnd.google-apps.folder');assert.equal(body.parents.length,1);
+    if(photoFolders.has(body.id))return Response.json({}, {status:409});
+    photoFolderCreates++;photoFolders.set(body.id,{...body,trashed:false,ownedByMe:true,shared:false});
+    if(photoFolderLost){photoFolderLost=false;throw Error('response lost');}
+    return Response.json({id:body.id});
+  }
+  assert.equal(body.name,'ATC Documents – Ispagnac');assert.equal(body.mimeType,'application/vnd.google-apps.folder');assert.match(body.id,/^new-folder-/);
   if(createdFolder===body.id)return Response.json({}, {status:409});
   folderCreates++;createdFolder=body.id;if(lostCreateResponse){lostCreateResponse=false;throw Error('response lost');}return Response.json({id:body.id});
  }
@@ -71,6 +80,7 @@ globalThis.fetch=async (input,opts={})=>{
   if(pilotLost){pilotLost=false;throw Error('response lost');}
   return Response.json({id:meta.id});
  }
+ if(u.hostname==='www.googleapis.com' && u.pathname.startsWith('/drive/v3/files/')&&photoFolders.has(u.pathname.split('/').pop()))return Response.json(photoFolders.get(u.pathname.split('/').pop()));
  if(u.hostname==='www.googleapis.com' && u.pathname.startsWith('/drive/v3/files/new-file-')){
   const id=u.pathname.split('/').pop();
   const file=docMode&&docFiles.has(id)?docFiles.get(id):pilotFile?.meta.id===id?pilotFile:null;
@@ -338,9 +348,9 @@ function webpHeader(){
 async function photoLab(){
  const l=await docLab();
  const e={...env,OAUTH_STORE:{idFromName:()=>1,get:()=>({fetch:(url,opts)=>l.store.fetch(new Request(url,opts))})}};
- const req=(action,{auth=authorization,origin=ORIGIN,bytes,name='Vacances.png',mime='image/png',album,id}={})=>{
+ const req=(action,{auth=authorization,origin=ORIGIN,bytes,name='Vacances.png',mime='image/png',album,id,year}={})=>{
   const headers={Authorization:auth,Origin:origin};
-  if(action==='album')headers['X-Album-Name']=encodeURIComponent(name);
+  if(action==='album'){headers['X-Album-Name']=encodeURIComponent(name);if(year!==undefined)headers['X-Album-Year']=String(year);}
   if(action==='upload')Object.assign(headers,{'Content-Type':mime,'X-Photo-Name':encodeURIComponent(name),'X-Album-Id':album??'invalid'});
   if(action==='read')headers['X-Photo-Id']=id??'invalid';
   return worker.fetch(new Request(HOST+'/oauth/photo-'+action,{method:'POST',headers,body:bytes}),e);
@@ -401,4 +411,44 @@ test('photos: response lost, resume same original, concurrency and revoked owner
   revokeOnGoogle=true;assert.equal((await l.photo('upload',{...f,bytes:pngHeader(26,16)})).status,403);assert.equal(docCreates,n+2);
   assert.equal((await l.photo('read',{id:pending.id})).status,403);
  }finally{docMode=false;pilotMode=false;docLost=false;revoked=false;revokeOnGoogle=false;}
+});
+
+
+test('dated albums: private physical tree, same name across years, legacy root preserved',async()=>{
+ const l=await photoLab(),n=photoFolderCreates;
+ try{
+  const legacy=(await (await l.photo('album',{name:'Archives'})).json()).album;
+  const old=(await (await l.photo('upload',{album:legacy.id,bytes:pngHeader()})).json()).photo;
+  const a=await l.photo('album',{name:'Vacances',year:2012});assert.equal(a.status,200);const album=(await a.json()).album;
+  assert.equal(album.year,2012);assert.equal(album.folderReady,true);assert.equal(photoFolderCreates,n+3);
+  const retry=await (await l.photo('album',{name:'VACANCES',year:2012})).json();assert.equal(retry.duplicate,true);assert.equal(retry.album.id,album.id);assert.equal(photoFolderCreates,n+3);
+  const b=await (await l.photo('album',{name:'Vacances',year:2013})).json();assert.notEqual(b.album.id,album.id);assert.equal(photoFolderCreates,n+5);
+  const c=await (await l.photo('album',{name:'Noël',year:2012})).json();assert.equal(c.album.year,2012);assert.equal(photoFolderCreates,n+6);
+  assert.equal((await l.photo('album',{name:'Invalide',year:1600})).status,400);
+  const up=await l.photo('upload',{album:album.id,bytes:pngHeader(25,16)});assert.equal(up.status,200);
+  const p=(await up.json()).photo;
+  const rec=l.data.get('photoIndexV1').photos.find(x=>x.key===p.id);
+  const child=photoFolders.get(rec.parent),year=photoFolders.get(child.parents[0]),parent=photoFolders.get(year.parents[0]);
+  assert.equal(child.name,'Vacances');assert.equal(year.name,'2012');assert.equal(parent.name,'Photographies');assert.deepEqual(parent.parents,[l.data.get('managedFolderId')]);
+  assert.deepEqual(docFiles.get(rec.id).meta.parents,[rec.parent]);
+  assert.equal((await l.photo('read',{id:p.id})).status,200);
+  assert.equal((await l.photo('read',{id:old.id})).status,200);
+  child.shared=true;assert.notEqual((await l.photo('read',{id:p.id})).status,200);child.shared=false;
+  year.parents=['wrong-parent'];assert.notEqual((await l.photo('read',{id:p.id})).status,200);
+  const list=await (await l.photo('list')).json();assert.equal(list.albumYearVersion,1);assert.equal(list.albums.find(x=>x.id===legacy.id).year,null);
+  assert.ok(!JSON.stringify(list).includes(rec.parent));
+ }finally{docMode=false;pilotMode=false;}
+});
+test('dated albums: lost Drive response and concurrency reuse reservations',async()=>{
+ const l=await photoLab(),n=photoFolderCreates;
+ try{
+  photoFolderLost=true;
+  assert.equal((await l.photo('album',{name:'Souvenirs',year:2001})).status,503);
+  const pending=(await (await l.photo('list')).json()).albums[0];assert.equal(pending.folderReady,false);
+  assert.equal((await l.photo('upload',{album:pending.id,bytes:pngHeader()})).status,409);
+  const both=await Promise.all([l.photo('album',{name:'Souvenirs',year:2001}),l.photo('album',{name:'Souvenirs',year:2001})]);
+  assert.ok(both.every(x=>x.status===200));const results=await Promise.all(both.map(x=>x.json()));
+  assert.ok(results.every(x=>x.album.id===pending.id&&x.album.folderReady));
+  assert.equal(photoFolderCreates,n+3);
+ }finally{docMode=false;pilotMode=false;photoFolderLost=false;}
 });
