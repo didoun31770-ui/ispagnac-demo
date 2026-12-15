@@ -1930,3 +1930,7 @@ Priorité haute, développé et tests locaux réussis ; compilation Wrangler/dé
 
 ### DOC-007-B.22 — Compilation à blanc V0.6.6 réussie, 15/12/2026
 Sylvain confirme Wrangler 4.173.1 dry-run : Total Upload 38,33 KiB / gzip 8,63 KiB, OAUTH_STORE (OAuthStore) reconnu, --dry-run: exiting now, aucune erreur. GitHub Pages commit 5d89140c3367d3e3e91f70d9d293d615b9eaf51a run 49641004027 : completed/success. V0.6.5 active et repli d0c8b472-d194-4aa6-b7de-9224e4f828ff. Prochaine commande npx wrangler deploy --config wrangler.jsonc, relever ID/version ; ensuite tester liste du pilote et deux PDF distincts, doublon et téléchargement. Aucun nouveau consentement ni secret ni migration.
+
+
+### DOC-007-B.22 — Worker V0.6.6 déployé, 15/12/2026
+Sylvain confirme Wrangler 4.173.1 : upload 38,33 KiB / gzip 8,63 KiB, startup 1 ms, OAUTH_STORE reconnu, upload 5,37 s, déploiement 2,00 s, version active 54ad6529-b52d-499a-83dc-be9b55be77ee. Repli immédiat V0.6.5 d0c8b472-d194-4aa6-b7de-9224e4f828ff. Pages V0.6.6 publiée avec succès run 49641004027. Déploiement seul validé. Prochaine action : page propriétaire officielle, Ctrl+F5, Actualiser la liste pour retrouver pilote, déposer deux PDF non confidentiels différents, tester doublon et télécharger un document. Aucun nouveau consentement ni secret ni migration. Contrôles de sécurité différés avant ouverture familiale inchangés.
