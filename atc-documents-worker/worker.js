@@ -19,7 +19,7 @@ export default {
     if (url.pathname === "/" && request.method === "GET") {
       return reply(200, {
         service: "ATC Documents",
-        version: "0.5.0",
+        version: "0.5.1",
         mode: "session-test",
         drive: false
       });
@@ -44,6 +44,7 @@ export default {
     if (!env.FIREBASE_WEB_API_KEY) {
       return reply(503, {error: "Configuration manquante"});
     }
+    let stage = "firebase-auth-fetch";
     try {
       const token = match[1];
       const lookup = await fetch(
@@ -57,8 +58,20 @@ export default {
         }
       );
       if (!lookup.ok) {
-        return reply(401, {error: "Session refusee"});
+        stage = "firebase-auth-error-body";
+        const detail = (await lookup.json()).error?.message;
+        const known = ["INVALID_ID_TOKEN", "TOKEN_EXPIRED", "USER_DISABLED",
+          "USER_NOT_FOUND", "API_KEY_INVALID", "INVALID_ARGUMENT",
+          "PROJECT_NOT_FOUND", "PERMISSION_DENIED"];
+        const reason = known.includes(detail) ? detail : "OTHER";
+        const rejected = ["INVALID_ID_TOKEN", "TOKEN_EXPIRED",
+          "USER_DISABLED", "USER_NOT_FOUND"].includes(reason);
+        return reply(rejected ? 401 : 503, {
+          error: rejected ? "Session refusee" : "Firebase refuse la requete",
+          stage, upstreamStatus: lookup.status, reason
+        });
       }
+      stage = "firebase-auth-response";
       const user = (await lookup.json()).users?.[0];
       if (!user || user.emailVerified !== true ||
           user.disabled === true ||
@@ -66,6 +79,7 @@ export default {
           !user.localId || user.localId.includes("/")) {
         return reply(403, {error: "Compte non autorise"});
       }
+      stage = "firestore-fetch";
       const member = await fetch(
         "https://firestore.googleapis.com/v1/projects/ispagnac-famille/databases/(default)/documents/members/" +
         encodeURIComponent(user.localId),
@@ -74,13 +88,16 @@ export default {
           redirect: "error"
         }
       );
+      stage = "firestore-response";
       if (!member.ok ||
           (await member.json()).fields?.active?.booleanValue !== true) {
         return reply(403, {error: "Acces familial refuse"});
       }
       return reply(200, {authorized: true});
-    } catch {
-      return reply(503, {error: "Verification indisponible"});
+    } catch (error) {
+      const kind = ["TypeError", "SyntaxError", "AbortError", "Error"].includes(error?.name)
+        ? error.name : "OtherError";
+      return reply(503, {error: "Verification indisponible", stage, kind});
     }
   }
 };
