@@ -1746,3 +1746,7 @@ Maillage Jaguar et SVG de secours, moteur WebGL paramétré, choix local Caterha
 
 ### SCALEXTRIC-JAGUAR-002 — V1.10.200 — 15/12/2026
 Utilisateur confirme publication V199 sur domaine public, refuse rendu Jaguar et signale délai pictogramme Android avant splash HTML. V200 diffère construction du maillage à l'entrée Jaguar, Caterham par défaut pour préférences non définies (choix existants conservés). Commits 29bc3df/2d4a8a8/5da29bc/ab20475. Contrôle statique anti-Base64 effectué, déploiement et chronométrage réel à confirmer. Refaire Jaguar sur prévisualisation indépendante à partir des trois photos originales, obtenir validation visuelle explicite avant nouvelle intégration. Ne pas modifier le splash ni les données utilisateur sans diagnostic. Reprise : lire registres, vérifier HEAD et publication, récupérer photos originales et modèle Caterham de référence, préparer aperçu interactif hors portail.
+
+
+### SCALEXTRIC-JAGUAR-003 — 15/12/2026 — abandon validé par Sylvain
+Études V0.1 à V0.8 non validées. Restauration exacte des quatre fichiers applicatifs V1.10.198 depuis b72c0af74dcbaba36058f3ab4b20769e475d3438, suppression des deux ressources Jaguar, conservation des fichiers ATC Documents et de l’historique. Contrôle statique absence d’images Base64 et références Jaguar dans les fichiers restaurés réussi. Publication et test Android (durée pictogramme avant splash, Caterham, réglages) à confirmer. Reprise : lire registres, vérifier HEAD et Actions, tester V1.10.198 sur domaine public ; ne pas réintégrer Jaguar sans nouvelle décision explicite.
