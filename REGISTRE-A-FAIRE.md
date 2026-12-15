@@ -1682,3 +1682,7 @@ Cloudflare V0.5.0 déployé, GET / 200 et absence de jeton 401 confirmés par ca
 
 ### DOC-006 — Diagnostic compatibilité Cloudflare — 15/12/2026
 V0.5.1 test utilisateur : HTTP 503, stage firebase-auth-fetch, kind TypeError. Documentation officielle Cloudflare https://developers.cloudflare.com/workers/configuration/compatibility-flags/ : redirect:error nécessite fetch_redirect_error pour date de compatibilité antérieure au 22/12/2026 ; sinon TypeError avant envoi. Cause probable à confirmer. Solution retenue : ajouter uniquement ce flag dans paramètres Exécution du Worker, promouvoir la version résultante si nécessaire, conserver secret et code V0.5.1, retester jeton fictif. Aucun changement de date globale, aucun suivi de redirection ni affaiblissement de sécurité. Aucun accès Drive. Test réel non encore validé.
+
+
+### DOC-006 — V0.5.2 — 15/12/2026
+Interface Cloudflare ne propose pas fetch_redirect_error (No labels found). V0.5.2 remplace les deux redirect:error par redirect:manual et rejette explicitement toute réponse 3xx avant traitement. Aucun suivi de redirection, aucune modification du secret, date ou droits. Contrôle statique : deux appels en manual et deux refus 3xx, absence de Data URI Base64. Tests runtime et déploiement à confirmer. Source : https://developers.cloudflare.com/workers/runtime-apis/fetch/ .

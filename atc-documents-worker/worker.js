@@ -19,7 +19,7 @@ export default {
     if (url.pathname === "/" && request.method === "GET") {
       return reply(200, {
         service: "ATC Documents",
-        version: "0.5.1",
+        version: "0.5.2",
         mode: "session-test",
         drive: false
       });
@@ -54,9 +54,12 @@ export default {
           method: "POST",
           headers: {"Content-Type": "application/json"},
           body: JSON.stringify({idToken: token}),
-          redirect: "error"
+          redirect: "manual"
         }
       );
+      if (lookup.status >= 300 && lookup.status < 400) {
+        return reply(503, {error: "Redirection refusee", stage});
+      }
       if (!lookup.ok) {
         stage = "firebase-auth-error-body";
         const detail = (await lookup.json()).error?.message;
@@ -85,9 +88,12 @@ export default {
         encodeURIComponent(user.localId),
         {
           headers: {Authorization: "Bearer " + token},
-          redirect: "error"
+          redirect: "manual"
         }
       );
+      if (member.status >= 300 && member.status < 400) {
+        return reply(503, {error: "Redirection refusee", stage});
+      }
       stage = "firestore-response";
       if (!member.ok ||
           (await member.json()).fields?.active?.booleanValue !== true) {
