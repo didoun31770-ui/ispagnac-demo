@@ -3,6 +3,9 @@ import {OAuthStore} from "./oauth-worker.mjs";
 // Local-only test harness. Never deploy this file.
 export class SQLiteTestStore {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; }
+  async alarm() {
+    await new OAuthStore(this.ctx, {}).alarm();
+  }
   async fetch() {
     const s = this.ctx.storage;
     const checks = [];
@@ -30,7 +33,7 @@ export class SQLiteTestStore {
       await s.delete("pending");
       await s.delete("credential");
       const first = await call("start");
-      check("OAuth state creation", first.status === 200);
+      check("OAuth state creation (HTTP " + first.status + ")", first.status === 200);
       const u = new URL((await first.json()).authorizationUrl);
       const state = u.searchParams.get("state");
       const pending = await s.get("pending");
@@ -49,6 +52,7 @@ export class SQLiteTestStore {
     } finally {
       await s.delete("pending");
       await s.delete("credential");
+      await s.deleteAlarm();
       s.sql.exec("DROP TABLE IF EXISTS test_counter");
     }
   }
