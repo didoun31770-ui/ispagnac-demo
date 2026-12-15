@@ -22,5 +22,6 @@
         "OAuthStore"
       ]
     }
-  ]
+  ],
+  "preview_urls": false
 }
