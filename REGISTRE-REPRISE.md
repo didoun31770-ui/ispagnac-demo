@@ -1864,3 +1864,7 @@ Sylvain confirme npx wrangler deploy --config wrangler.jsonc : 17,14 KiB / gzip 
 
 ### DOC-007-B.18 — Non-régression familiale V0.6.2 confirmée, 15/12/2026
 Sylvain confirme HTTP 200 — ACCÈS AUTORISÉ, session Firebase reconnue par Cloudflare, droits familiaux validés, aucun accès Drive activé après déploiement d1d7a3ca-6919-4f03-b71b-5ef713813d7a. Prochaine étape : page officielle /atc-oauth-admin.html, bouton Vérifier le raccordement uniquement ; HTTP 409 attendu pour propriétaire valide sans autorisation Google, puis refus HTTP 403 non-propriétaire, vérifier sept secrets et contrôles restants (révocation réelle et nettoyage). Aucun consentement Google. Repli fd434361-93fd-4fab-b536-f09a88ca17e3.
+
+
+### DOC-007-B.18 — Sonde propriétaire réelle validée, 15/12/2026
+Sylvain confirme page /atc-oauth-admin.html, bouton Vérifier le raccordement : HTTP 409 — Autorisation Google non établie. Code V0.6.2 contrôlé : owner(request,env) est vérifié avant accès à la sonde, 409 seulement en absence de credential OAuth. Contrôle positif propriétaire réel confirmé, aucun refresh token présent au moment du test et aucun consentement Google. Restent refus d'un autre membre actif, secrets après déploiement, rejet jeton révoqué réel, expiration réelle, confidentialité effective et consentement contrôlé. Repli fd434361-93fd-4fab-b536-f09a88ca17e3.
