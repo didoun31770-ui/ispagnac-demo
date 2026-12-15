@@ -1906,3 +1906,7 @@ Priorité haute, statut développé et testé localement ; déploiement Worker e
 
 ### DOC-007-B.21 — Point de restauration V0.6.4 identifié, 15/12/2026
 Sylvain confirme via wrangler deployments list : V0.6.4 active à 100 %, ID d2a4fd8d-1b2f-492b-83db-97ff142af7c2, déployée 20:12:59 UTC. Point de repli immédiat opérationnel compatible migration v1, dossier privé vérifié précédemment. Commit V0.6.5 c47838a61ea7c4d8a91eb7162b3c3d31f4c9b42d et publication Pages réussie (run 49638069073). Worker V0.6.5 non déployé ; prochaine étape sauvegarder oauth-worker.mjs local V0.6.4, récupérer la V0.6.5 du commit exact, effectuer dry-run via configuration existante, attendre validation avant déploiement. Aucun nouveau consentement, secret ou migration. Contrôles différés inchangés.
+
+
+### DOC-007-B.21 — Compilation à blanc V0.6.5 réussie, 15/12/2026
+Sylvain confirme sortie Wrangler 4.173.1 dry-run : Total Upload 28,83 KiB / gzip 6,94 KiB ; OAUTH_STORE (OAuthStore) reconnu ; --dry-run: exiting now, aucune erreur. V0.6.4 active d2a4fd8d-1b2f-492b-83db-97ff142af7c2, point de restauration consigné ; V0.6.5 non encore déployée. Prochaine commande npx wrangler deploy --config wrangler.jsonc, relever ID/version et résultat, puis page propriétaire et PDF réel non confidentiel. Ne pas renouveler OAuth ni recréer dossier, aucune nouvelle migration ou secret.
