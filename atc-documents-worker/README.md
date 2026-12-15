@@ -1,0 +1,2 @@
+# ATC Documents Worker V0.5.0
+Laboratoire session uniquement. GET / public sans donnée sensible. POST /v1/session depuis origine Ispagnac, Bearer Firebase obligatoire. Variable FIREBASE_WEB_API_KEY. Aucun accès Drive. Ne pas journaliser les jetons ni ajouter les secrets au dépôt. Tests en situation réelle, contrôle de révocation et protection contre abus à réaliser avant intégration. Déploiement manuel depuis Cloudflare. Aucun changement de DNS ni de facturation.
