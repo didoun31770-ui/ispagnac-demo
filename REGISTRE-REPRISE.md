@@ -1732,3 +1732,7 @@ Sylvain confirme création du document members correspondant au compte laboratoi
 
 ### DOC-007-A.06 — Désactivation Firebase, 15/12/2026 à 07:34
 Capture utilisateur du diagnostic V0.5.2 après désactivation du compte laboratoire Savignac-Mona : aucune session Ispagnac, bouton désactivé. Validation du comportement client uniquement ; aucun HTTP de rejet d'un jeton déjà émis observé. Test de révocation serveur distinct toujours ouvert, à réaliser avec jeton conservé uniquement en mémoire dans un banc isolé, sans affichage ni journalisation ; ne pas activer les droits familiaux de laboratoire sans nécessité et contrôle de l'isolement. Préserver comptes historiques, Worker V0.5.2 et règles. Limitation des abus, journaux, nettoyage laboratoire et raccordement Drive restent à effectuer. Aucun code modifié.
+
+
+### DOC-007 — Non-régression session, 15/12/2026 à 07:35
+Capture Sylvain en navigation normale : diagnostic V0.5.2 HTTP 200, droits familiaux validés, Drive non activé. Non-régression du parcours session positive validée par utilisateur après essais négatifs ; non-régression globale du portail non testée. Passage à DOC-007-B : préparer OAuth Google côté serveur en lecture seule sur laboratoire, vérifier projet ATC Services et activation API Drive, privilégier portée minimale et cloisonnement. Aucun changement Worker, portail, règles, partage Drive ou facturation. Révocation serveur des jetons déjà émis, abus, journaux, nettoyage comptes de laboratoire et sauvegarde Apps Script restent ouverts avant ouverture familiale.
