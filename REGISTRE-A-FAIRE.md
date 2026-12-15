@@ -1738,3 +1738,7 @@ Sylvain confirme HTTP 200 après ajout des deux secrets Google : non-régression
 
 ### SCALEXTRIC-JAGUAR-001 — 15/12/2026 — priorité haute, en cours
 Maillage Jaguar XK120 FHC V0.1 transféré dans images/jeux/bruno-jaguar-mesh.js, commit 6bb5c7552c17d77e132a0ab27089d3edc1c33400. Syntaxe et absence Base64 contrôlées avant transfert. Aucun raccordement actif, Caterham préservée. Restent mutualisation WebGL, sélecteur Réglages > Atelier Scalextric (Caterham/Jaguar/alternance par défaut locale), fallback, cache PWA, tests navigateur et validation utilisateur. Reprise : lire les deux registres, vérifier main, inspecter js/bruno-lotus.js, js/app.js, index.html et sw.js, raccorder sans modifier le splash général ni les données utilisateur.
+
+
+### SCALEXTRIC-JAGUAR-001 — V1.10.199 — intégration réalisée, validation en attente
+Maillage Jaguar et SVG de secours, moteur WebGL paramétré, choix local Caterham/Jaguar/alternance par défaut, cache v1299. Commits applicatifs a9bb23f/d88650d/865f33e/05ae6f9/7c296d8. Contrôle statique anti-Base64 images effectué sur modifications ; syntaxe runtime, rendu, CI, déploiement, trois modes, retour Android et non-régression à vérifier. Repli avant intégration d348c63eb6a86f14613c0a45b53d70fded38cf0a. Reprise : lire registres, vérifier main et Actions, tester V199 sur le portail, corriger géométrie selon retour utilisateur. Aucun changement Firebase.
