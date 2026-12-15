@@ -22,12 +22,30 @@ function configured(e) {
   return !!(e.OAUTH_STORE && e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET && e.ATC_OWNER_FIREBASE_UID && e.ATC_OWNER_GOOGLE_EMAIL && /^[0-9a-f]{64}$/.test(e.ATC_TOKEN_KEY || "") && /^[A-Za-z0-9_-]+$/.test(e.ATC_LAB_FOLDER_ID || ""));
 }
 async function owner(request, env) {
-  const check = await legacy.fetch(new Request(HOST+"/v1/session",{method:"POST",headers:request.headers}),env);
-  if(check.status!==200) return false;
-  // Only inspect claims after successful server-side verification by V0.5.2.
-  const part=request.headers.get("Authorization").split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
-  const claims=JSON.parse(dec.decode(Uint8Array.from(atob(part),c=>c.charCodeAt(0))));
-  return claims.aud==="ispagnac-famille" && claims.iss==="https://securetoken.google.com/ispagnac-famille" && claims.sub===env.ATC_OWNER_FIREBASE_UID;
+  const match = /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.exec(request.headers.get("Authorization") || "");
+  if (!match || match[0].length > 12000 || !env.FIREBASE_WEB_API_KEY) return false;
+  const token = match[1];
+  // Firebase verifies the token before any JWT claims are trusted.
+  const lookup = await upstream("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" +
+    encodeURIComponent(env.FIREBASE_WEB_API_KEY), {
+    method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({idToken:token})
+  });
+  const user = lookup.users?.[0];
+  const part = token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+  const claims = JSON.parse(dec.decode(Uint8Array.from(atob(part),c=>c.charCodeAt(0))));
+  const now = Math.floor(Date.now()/1000);
+  // Missing revocation metadata fails closed for this privileged route.
+  if (!user || user.localId !== env.ATC_OWNER_FIREBASE_UID || user.localId !== claims.sub ||
+      user.emailVerified !== true || user.disabled === true ||
+      claims.aud !== "ispagnac-famille" || claims.iss !== "https://securetoken.google.com/ispagnac-famille" ||
+      !Number.isSafeInteger(claims.auth_time) || claims.auth_time <= 0 || claims.auth_time > now ||
+      !Number.isSafeInteger(claims.iat) || claims.iat < claims.auth_time || claims.iat > now ||
+      !Number.isSafeInteger(claims.exp) || claims.exp <= now ||
+      typeof user.validSince !== "string" || !/^\d+$/.test(user.validSince) ||
+      !Number.isSafeInteger(Number(user.validSince)) || claims.auth_time < Number(user.validSince)) return false;
+  const member = await upstream("https://firestore.googleapis.com/v1/projects/ispagnac-famille/databases/(default)/documents/members/" +
+    encodeURIComponent(user.localId), {headers:{Authorization:"Bearer "+token}});
+  return member.fields?.active?.booleanValue === true;
 }
 async function upstream(url, options={}) {
   const res=await fetch(url,{...options,redirect:"manual",signal:AbortSignal.timeout(12000)});
@@ -55,7 +73,7 @@ export default {
   async fetch(request,env) {
     const url=new URL(request.url);
     if(!["/oauth/start","/oauth/callback","/oauth/probe"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.0",mode:"oauth-lab",drive:false});
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.1",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -66,7 +84,11 @@ export default {
       if(!callback && request.method==="OPTIONS") return response(204,null,true);
       if(request.method!==(callback?"GET":"POST")) return response(405,{error:"Methode refusee"},cors);
       if(!configured(env)) return response(503,{error:"Configuration OAuth incomplete"},cors);
-      if(!callback && !await owner(request,env)) return response(403,{error:"Proprietaire requis"},cors);
+      if(!callback) {
+        let authorized=false;
+        try { authorized=await owner(request,env); } catch { /* fail closed */ }
+        if(!authorized) return response(403,{error:"Proprietaire requis"},cors);
+      }
       const store=env.OAUTH_STORE.get(env.OAUTH_STORE.idFromName("atc-owner-v1"));
       const path=url.pathname.split("/").pop();
       let payload={};
