@@ -1868,3 +1868,7 @@ Sylvain confirme HTTP 200 — ACCÈS AUTORISÉ, session Firebase reconnue par Cl
 
 ### DOC-007-B.18 — Sonde propriétaire réelle validée, 15/12/2026
 Sylvain confirme page /atc-oauth-admin.html, bouton Vérifier le raccordement : HTTP 409 — Autorisation Google non établie. Code V0.6.2 contrôlé : owner(request,env) est vérifié avant accès à la sonde, 409 seulement en absence de credential OAuth. Contrôle positif propriétaire réel confirmé, aucun refresh token présent au moment du test et aucun consentement Google. Restent refus d'un autre membre actif, secrets après déploiement, rejet jeton révoqué réel, expiration réelle, confidentialité effective et consentement contrôlé. Repli fd434361-93fd-4fab-b536-f09a88ca17e3.
+
+
+### DOC-007-B.18 — Contrôle non-propriétaire réel reporté, 15/12/2026
+Sylvain indique ne disposer d'aucun autre compte familial, l'ancien compte de test ayant probablement été supprimé (suppression non vérifiée). Ne pas recréer de compte ni modifier les droits sans accord. Refus non-propriétaire déjà couvert par les tests simulés ; reste à vérifier avec un autre membre actif réel ou un compte temporaire expressément autorisé. Un refus sans authentification ne remplace pas ce contrôle. Prochaine vérification : refus de requête anonyme et secrets après déploiement. Aucun consentement Google avant décision sur les contrôles restants. Repli fd434361-93fd-4fab-b536-f09a88ca17e3.
