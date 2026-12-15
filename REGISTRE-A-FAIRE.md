@@ -1714,3 +1714,7 @@ Compte de laboratoire Savignac-Mona authentifié, adresse vérifiée (boutons de
 
 ### DOC-007-A.05 — Membre inactif, 15/12/2026
 Sylvain confirme création du document members correspondant au compte laboratoire Savignac-Mona avec active:false (booléen), puis HTTP 403 depuis le diagnostic V0.5.2 en navigation privée. Test rapporté par utilisateur, document non inspecté indépendamment. Aucun changement de code ni de règles par l'assistant. Prochaine étape : désactivation du compte laboratoire dans Authentication puis test de session ; distinguer refus de renouvellement côté SDK et rejet d'un jeton déjà émis côté Worker (ce dernier reste à tester séparément). Nettoyer ensuite les comptes et document de laboratoire uniquement. Limitation des abus, journaux et raccordement Drive restent ouverts.
+
+
+### DOC-007-A.06 — Désactivation Firebase, 15/12/2026 à 07:34
+Capture utilisateur du diagnostic V0.5.2 après désactivation du compte laboratoire Savignac-Mona : aucune session Ispagnac, bouton désactivé. Validation du comportement client uniquement ; aucun HTTP de rejet d'un jeton déjà émis observé. Test de révocation serveur distinct toujours ouvert, à réaliser avec jeton conservé uniquement en mémoire dans un banc isolé, sans affichage ni journalisation ; ne pas activer les droits familiaux de laboratoire sans nécessité et contrôle de l'isolement. Préserver comptes historiques, Worker V0.5.2 et règles. Limitation des abus, journaux, nettoyage laboratoire et raccordement Drive restent à effectuer. Aucun code modifié.
