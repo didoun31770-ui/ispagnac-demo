@@ -1,0 +1,26 @@
+{
+  "name": "atc-documents",
+  "main": "rollback-worker.mjs",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": true,
+  "keep_vars": true,
+  "observability": {
+    "enabled": false
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "OAUTH_STORE",
+        "class_name": "OAuthStore"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "OAuthStore"
+      ]
+    }
+  ]
+}
