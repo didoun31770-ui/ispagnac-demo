@@ -59,21 +59,21 @@ async function account(env, access) {
   const info=await upstream("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)",{headers:{Authorization:"Bearer "+access}});
   if(info.user?.emailAddress?.toLowerCase()!==env.ATC_OWNER_GOOGLE_EMAIL.toLowerCase()) throw new Error("owner");
 }
-async function encrypt(env, value) {
+async function encrypt(env, value, context="atc-drive-v1") {
   const key=await crypto.subtle.importKey("raw",fromHex(env.ATC_TOKEN_KEY),"AES-GCM",false,["encrypt"]);
   const iv=crypto.getRandomValues(new Uint8Array(12));
-  const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:enc.encode("atc-drive-v1")},key,enc.encode(value));
+  const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:enc.encode(context)},key,enc.encode(value));
   return {iv:hex(iv),cipher:hex(new Uint8Array(cipher))};
 }
-async function decrypt(env, value) {
+async function decrypt(env, value, context="atc-drive-v1") {
   const key=await crypto.subtle.importKey("raw",fromHex(env.ATC_TOKEN_KEY),"AES-GCM",false,["decrypt"]);
-  return dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:fromHex(value.iv),additionalData:enc.encode("atc-drive-v1")},key,fromHex(value.cipher)));
+  return dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:fromHex(value.iv),additionalData:enc.encode(context)},key,fromHex(value.cipher)));
 }
 export default {
   async fetch(request,env) {
     const url=new URL(request.url);
     if(!["/oauth/start","/oauth/callback","/oauth/probe"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.1",mode:"oauth-lab",drive:false});
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.2",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -91,7 +91,7 @@ export default {
       }
       const store=env.OAUTH_STORE.get(env.OAUTH_STORE.idFromName("atc-owner-v1"));
       const path=url.pathname.split("/").pop();
-      let payload={};
+      let payload=path==="start"?{authorization:request.headers.get("Authorization")}:{ };
       if(callback) {
         const state=url.searchParams.get("state"), code=url.searchParams.get("code");
         if(!/^[a-f0-9]{64}$/.test(state||"") || !code || code.length>4096 || url.searchParams.has("error")) return response(400,{error:"Autorisation refusee"});
@@ -104,21 +104,33 @@ export default {
 };
 export class OAuthStore {
   constructor(ctx,env){this.storage=ctx.storage;this.env=env;}
+  async alarm() {
+    await this.storage.transaction(async tx=>{
+      const p=await tx.get("pending");
+      if(p && p.expires<=Date.now()) await tx.delete("pending");
+    });
+    const p=await this.storage.get("pending");
+    if(p) await this.storage.setAlarm(Math.max(Date.now()+1000,p.expires));
+  }
   async fetch(request) {
     const path=new URL(request.url).pathname;
     const e=this.env,s=this.storage;
     try {
       if(request.method!=="POST") return response(405,{error:"Methode refusee"});
       if(path==="/start"){
+        const {authorization}=await request.json();
+        if(typeof authorization!=="string" || !/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(authorization) || authorization.length>12000) return response(403,{error:"Proprietaire requis"});
+        const session=await encrypt(e,authorization,"atc-firebase-pending-v1");
         const state=random(), verifier=random(), hash=hex(await digest(state));
         const challenge=b64url(await digest(verifier));
         const allowed=await s.transaction(async tx=>{
           const p=await tx.get("pending");
           if(p && p.expires>Date.now()) return false;
-          await tx.put("pending",{hash,verifier,expires:Date.now()+TTL,used:false});
+          await tx.put("pending",{hash,verifier,session,expires:Date.now()+TTL,used:false});
           return true;
         });
         if(!allowed) return response(409,{error:"Autorisation deja en cours"});
+        await s.setAlarm(Date.now()+TTL);
         const url=new URL("https://accounts.google.com/o/oauth2/v2/auth");
         url.search=new URLSearchParams({client_id:e.GOOGLE_CLIENT_ID,redirect_uri:CALLBACK,response_type:"code",scope:SCOPE,access_type:"offline",prompt:"consent select_account",state,code_challenge:challenge,code_challenge_method:"S256",login_hint:e.ATC_OWNER_GOOGLE_EMAIL}).toString();
         return response(200,{authorizationUrl:url.href});
@@ -132,10 +144,17 @@ export class OAuthStore {
           return p;
         });
         if(!pending) return response(400,{error:"Autorisation expiree ou invalide"});
+        const authorization=await decrypt(e,pending.session,"atc-firebase-pending-v1");
+        const recheck=async()=>{
+          try { return await owner(new Request(HOST+"/oauth/start",{headers:{Authorization:authorization}}),e); }
+          catch { return false; }
+        };
+        if(!await recheck()) return response(403,{error:"Proprietaire requis"});
         const t=await token(e,{grant_type:"authorization_code",code,redirect_uri:CALLBACK,code_verifier:pending.verifier});
         if(typeof t.access_token!=="string" || typeof t.refresh_token!=="string" || t.scope!==SCOPE || t.token_type?.toLowerCase()!=="bearer") return response(403,{error:"Autorisation insuffisante"});
         await account(e,t.access_token);
         const encrypted=await encrypt(e,t.refresh_token);
+        if(!await recheck()) return response(403,{error:"Proprietaire requis"});
         const saved=await s.transaction(async tx=>{
           const p=await tx.get("pending");
           if(!p || p.hash!==hash || !p.used || p.expires<=Date.now()) return false;

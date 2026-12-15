@@ -9,11 +9,12 @@ export class SQLiteTestStore {
     const check = (name, value) => { if (!value) throw new Error(name); checks.push(name); };
     const env = {
       GOOGLE_CLIENT_ID: "fictional-client",
+      ATC_TOKEN_KEY: "ab".repeat(32),
       ATC_OWNER_GOOGLE_EMAIL: "owner@example.invalid"
     };
     const store = new OAuthStore(this.ctx, env);
     const call = (path, body = {}) => store.fetch(new Request("https://internal/" + path, {
-      method: "POST", body: JSON.stringify(body)
+      method: "POST", body: JSON.stringify(path==="start"?{authorization:"Bearer fake.fake.fake",...body}:body)
     }));
     try {
       s.sql.exec("CREATE TABLE IF NOT EXISTS test_counter (id INTEGER PRIMARY KEY, n INTEGER NOT NULL)");
