@@ -1700,3 +1700,7 @@ V0.5.1 test utilisateur : HTTP 503, stage firebase-auth-fetch, kind TypeError. D
 
 ### DOC-006 — V0.5.2 — 15/12/2026
 Interface Cloudflare ne propose pas fetch_redirect_error (No labels found). V0.5.2 remplace les deux redirect:error par redirect:manual et rejette explicitement toute réponse 3xx avant traitement. Aucun suivi de redirection, aucune modification du secret, date ou droits. Contrôle statique : deux appels en manual et deux refus 3xx, absence de Data URI Base64. Tests runtime et déploiement à confirmer. Source : https://developers.cloudflare.com/workers/runtime-apis/fetch/ .
+
+
+### DOC-006 — Communication Cloudflare Firebase validée — 15/12/2026
+Sylvain confirme le résultat V0.5.2 : Session refusee, stage firebase-auth-error-body, upstreamStatus 400, reason INVALID_ID_TOKEN, pour le jeton fictif aaa.bbb.ccc. Correction redirect:manual validée sur ce parcours. Connectivité Identity Toolkit et rejet du jeton fictif validés par utilisateur ; session réelle, Firestore, validité complète de la configuration, révocation, non-membre et accès Drive restent à tester. Prochaine étape : banc de test sur origine Ispagnac utilisant le SDK Firebase existant et getIdToken, sans afficher ni copier le jeton, sans mot de passe supplémentaire ; vérifier les règles membres avant intégration. Aucun accès Drive ni changement de portail à ce stade. Préserver V0.5.2 et les versions antérieures.
