@@ -1772,3 +1772,7 @@ Sylvain confirme Node v26.13.1, Wrangler 4.173.1, connexion OAuth Cloudflare et 
 
 ### DOC-007-B.08 — Offre gratuite confirmée, 15/12/2026 18:40
 Capture du tableau de bord Cloudflare Facturation > Abonnements : Workers Free actif, aucun moyen de paiement enregistré, proposition Workers Paid non souscrite. Contrôle du plan gratuit validé visuellement. Aucun changement de facturation, aucun déploiement. Prochaine étape : tests locaux du Worker V0.6.0 avec données fictives et contrôle des journaux, puis configuration des secrets supplémentaires. Conserver V0.5.2 active et point de restauration 71840ff3-5c2e-483c-aaab-9915325714a0. Ne pas publier de secrets ni activer d'offre payante.
+
+
+### DOC-007-B.09 — 15/12/2026 — Tests locaux et préparation automatisée
+Sylvain confirme démarrage Wrangler local, réponse V0.6.0, refus origine absente, HTTP 401 sans jeton, HTTP 405 GET session, refus hôte local OAuth ; arrêt serveur confirmé curl erreur 7. Suite oauth-test.mjs ajoutée : tests Node natifs avec stockage transactionnel simulé et Google simulé, sans réseau ni secrets réels ; tests à exécuter par Sylvain. Ne constitue pas un test SQLite réel ni une validation OAuth production. Prochaine étape : exécuter node --test oauth-test.mjs, traiter erreurs, tester SQLite réel et contrôles propriétaire/Firebase, journaux et configuration avant déploiement. Aucun déploiement ni dépense. Repli Cloudflare 71840ff3-5c2e-483c-aaab-9915325714a0. Reprise : lire registres, vérifier HEAD, récupérer oauth-test.mjs et exécuter les tests.

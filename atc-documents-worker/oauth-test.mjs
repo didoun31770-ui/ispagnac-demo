@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker, {OAuthStore} from './oauth-worker.mjs';
+
+const HOST='https://atc-documents.wispy-dust-cc1c.workers.dev';
+const ORIGIN='https://ispagnac.latelierdescuriosites.fr';
+const SCOPE='https://www.googleapis.com/auth/drive.file';
+const env={GOOGLE_CLIENT_ID:'fake-client',GOOGLE_CLIENT_SECRET:'fake-secret',ATC_OWNER_FIREBASE_UID:'owner-test',ATC_OWNER_GOOGLE_EMAIL:'owner@example.invalid',ATC_LAB_FOLDER_ID:'fake-folder',ATC_TOKEN_KEY:'ab'.repeat(32),FIREBASE_WEB_API_KEY:'fake-key'};
+function lab(){
+ const data=new Map();
+ let queue=Promise.resolve();
+ const storage={
+  async get(k){return structuredClone(data.get(k));},
+  async put(k,v){data.set(k,structuredClone(v));},
+  async delete(k){data.delete(k);},
+  transaction(fn){const p=queue.then(async()=>{const snapshot=structuredClone(data);try{return await fn(storage);}catch(e){data.clear();for(const [k,v] of snapshot)data.set(k,v);throw e;}});queue=p.catch(()=>{});return p;}
+ };
+ const store=new OAuthStore({storage},env);
+ const call=(path,p={})=>store.fetch(new Request('https://internal/'+path,{method:'POST',body:JSON.stringify(p)}));
+ return {data,call};
+}
+async function start(l){const res=await l.call('start');assert.equal(res.status,200);return new URL((await res.json()).authorizationUrl);}
+let identity='owner@example.invalid', shared=false, wrongScope=false, calls=0, refreshSeen=false;
+const originalFetch=globalThis.fetch;
+globalThis.fetch=async (input,opts={})=>{
+ const u=new URL(String(input));calls++;
+ assert.equal(opts.redirect,'manual');
+ if(u.hostname==='oauth2.googleapis.com' && u.pathname==='/token'){
+  const p=new URLSearchParams(opts.body);
+  if(p.get('grant_type')==='refresh_token'){assert.equal(p.get('refresh_token'),'fake-refresh');refreshSeen=true;}
+  else {assert.equal(p.get('grant_type'),'authorization_code');assert.match(p.get('code_verifier'),/^[a-f0-9]{64}$/);}
+  return Response.json({access_token:'fake-access',refresh_token:'fake-refresh',scope:wrongScope?'wrong-scope':SCOPE,token_type:'Bearer'});
+ }
+ assert.equal(opts.headers.Authorization,'Bearer fake-access');
+ if(u.hostname==='www.googleapis.com' && u.pathname==='/drive/v3/about')return Response.json({user:{emailAddress:identity}});
+ if(u.hostname==='www.googleapis.com' && u.pathname==='/drive/v3/files/fake-folder')return Response.json({mimeType:'application/vnd.google-apps.folder',trashed:false,ownedByMe:true,shared});
+ throw Error('Unexpected mocked upstream');
+};
+test.after(()=>{globalThis.fetch=originalFetch;});
+test('HTTP: session origin, token, method; OAuth host and missing config',async()=>{
+ const call=(url,method='GET',origin)=>worker.fetch(new Request(url,{method,headers:origin?{Origin:origin}:{}}),{});
+ assert.equal((await call(HOST+'/v1/session')).status,403);
+ assert.equal((await call(HOST+'/v1/session','POST',ORIGIN)).status,401);
+ assert.equal((await call(HOST+'/v1/session','GET',ORIGIN)).status,405);
+ assert.equal((await call('http://127.0.0.1:8787/oauth/start','POST',ORIGIN)).status,403);
+ assert.equal((await call(HOST+'/oauth/start','POST',ORIGIN)).status,503);
+});
+test('PKCE S256, state unique, concurrent start rejected',async()=>{
+ const l=lab(),u=await start(l),p=l.data.get('pending');
+ assert.match(u.searchParams.get('state'),/^[a-f0-9]{64}$/);
+ assert.equal(u.searchParams.get('code_challenge_method'),'S256');
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.verifier));
+ assert.equal(u.searchParams.get('code_challenge'),Buffer.from(digest).toString('base64url'));
+ assert.equal(p.hash,Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u.searchParams.get('state')))).toString('hex'));
+ assert.equal((await l.call('start')).status,409);
+});
+test('wrong and expired state rejected before network',async()=>{
+ const l=lab(),u=await start(l),n=calls;
+ assert.equal((await l.call('callback',{state:'00'.repeat(32),code:'fake'})).status,400);
+ l.data.get('pending').expires=Date.now()-1;
+ assert.equal((await l.call('callback',{state:u.searchParams.get('state'),code:'fake'})).status,400);
+ assert.equal(calls,n);
+});
+test('valid callback consumed once; encrypted credential and successful probe',async()=>{
+ const l=lab(),u=await start(l),p={state:u.searchParams.get('state'),code:'fake'};
+ assert.equal((await l.call('callback',p)).status,200);
+ const saved=l.data.get('credential');
+ assert.match(saved.iv,/^[a-f0-9]{24}$/);
+ assert.ok(!JSON.stringify(saved).includes('fake-refresh'));
+ assert.equal((await l.call('callback',p)).status,400);
+ assert.equal((await l.call('probe')).status,200);
+ assert.equal(refreshSeen,true);
+ shared=true;try{assert.equal((await l.call('probe')).status,403);}finally{shared=false;}
+ saved.cipher=(saved.cipher[0]==='0'?'1':'0')+saved.cipher.slice(1);
+ assert.equal((await l.call('probe')).status,503);
+});
+test('wrong Google identity and wrong scope cannot store credentials',async()=>{
+ const l=lab(),u=await start(l);
+ identity='other@example.invalid';try{assert.equal((await l.call('callback',{state:u.searchParams.get('state'),code:'fake'})).status,503);assert.equal(l.data.has('credential'),false);}finally{identity=env.ATC_OWNER_GOOGLE_EMAIL;}
+ const m=lab(),v=await start(m);wrongScope=true;
+ try{assert.equal((await m.call('callback',{state:v.searchParams.get('state'),code:'fake'})).status,403);assert.equal(m.data.has('credential'),false);}finally{wrongScope=false;}
+});
+test('no credential, no probe',async()=>{assert.equal((await lab().call('probe')).status,409);});
