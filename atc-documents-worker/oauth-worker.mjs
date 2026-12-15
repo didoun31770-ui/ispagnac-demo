@@ -47,9 +47,12 @@ async function owner(request, env) {
     encodeURIComponent(user.localId), {headers:{Authorization:"Bearer "+token}});
   return member.fields?.active?.booleanValue === true;
 }
+class UpstreamError extends Error {
+  constructor(status){super("upstream");this.status=status;}
+}
 async function upstream(url, options={}) {
   const res=await fetch(url,{...options,redirect:"manual",signal:AbortSignal.timeout(12000)});
-  if(!res.ok) throw new Error("upstream");
+  if(!res.ok) throw new UpstreamError(res.status);
   return res.json();
 }
 async function token(env, params) {
@@ -73,7 +76,7 @@ export default {
   async fetch(request,env) {
     const url=new URL(request.url);
     if(!["/oauth/start","/oauth/callback","/oauth/probe"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.2",mode:"oauth-lab",drive:false});
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.3",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -115,6 +118,7 @@ export class OAuthStore {
   async fetch(request) {
     const path=new URL(request.url).pathname;
     const e=this.env,s=this.storage;
+    let probeStage="credential-read";
     try {
       if(request.method!=="POST") return response(405,{error:"Methode refusee"});
       if(path==="/start"){
@@ -167,14 +171,22 @@ export class OAuthStore {
       if(path==="/probe"){
         const credential=await s.get("credential");
         if(!credential) return response(409,{error:"OAuth non configure"});
-        const t=await token(e,{grant_type:"refresh_token",refresh_token:await decrypt(e,credential)});
+        probeStage="credential-decrypt";
+        const refresh=await decrypt(e,credential);
+        probeStage="refresh-token";
+        const t=await token(e,{grant_type:"refresh_token",refresh_token:refresh});
         if(typeof t.access_token!=="string" || (t.scope && t.scope!==SCOPE) || t.token_type?.toLowerCase()!=="bearer") return response(403,{error:"Autorisation insuffisante"});
+        probeStage="account-check";
         await account(e,t.access_token);
+        probeStage="folder-check";
         const f=await upstream("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(e.ATC_LAB_FOLDER_ID)+"?fields=mimeType,trashed,ownedByMe,shared",{headers:{Authorization:"Bearer "+t.access_token}});
         if(f.mimeType!=="application/vnd.google-apps.folder" || f.trashed!==false || f.ownedByMe!==true || f.shared!==false) return response(403,{error:"Dossier non conforme"});
         return response(200,{authorized:true,folderVerified:true});
       }
       return response(404,{error:"Introuvable"});
-    } catch {return response(503,{error:"Operation OAuth indisponible"});}
+    } catch(err) {
+      if(path==="/probe") return response(503,{error:"Operation OAuth indisponible",stage:probeStage,...(err instanceof UpstreamError && Number.isInteger(err.status) && err.status>=300 && err.status<=599?{upstreamStatus:err.status}:{})});
+      return response(503,{error:"Operation OAuth indisponible"});
+    }
   }
 }
