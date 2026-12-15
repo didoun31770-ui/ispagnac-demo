@@ -1934,3 +1934,7 @@ Sylvain confirme Wrangler 4.173.1 dry-run : Total Upload 38,33 KiB / gzip 8,63 K
 
 ### DOC-007-B.22 — Worker V0.6.6 déployé, 15/12/2026
 Sylvain confirme Wrangler 4.173.1 : upload 38,33 KiB / gzip 8,63 KiB, startup 1 ms, OAUTH_STORE reconnu, upload 5,37 s, déploiement 2,00 s, version active 54ad6529-b52d-499a-83dc-be9b55be77ee. Repli immédiat V0.6.5 d0c8b472-d194-4aa6-b7de-9224e4f828ff. Pages V0.6.6 publiée avec succès run 49641004027. Déploiement seul validé. Prochaine action : page propriétaire officielle, Ctrl+F5, Actualiser la liste pour retrouver pilote, déposer deux PDF non confidentiels différents, tester doublon et télécharger un document. Aucun nouveau consentement ni secret ni migration. Contrôles de sécurité différés avant ouverture familiale inchangés.
+
+
+### DOC-007-B.22 — Liste et premier ajout multi-documents validés, 15/12/2026
+Sylvain répond « C'est bon » après consigne d'actualiser la liste pour retrouver le pilote et d'ajouter un PDF non confidentiel avec catégorie. Validation utilisateur positive de ces deux usages V0.6.6 active 54ad6529-b52d-499a-83dc-be9b55be77ee ; contenu, nom, taille et catégorie précis non communiqués. Prochaine vérification : télécharger le nouveau PDF via interface et ouvrir le fichier reçu ; sélectionner de nouveau le même PDF et vérifier absence de doublon (compteur inchangé). Test d'un autre nouveau PDF et sécurité différée restent à faire ; pas de validation d'accès familial. Ne pas renouveler OAuth ni recréer dossier.
