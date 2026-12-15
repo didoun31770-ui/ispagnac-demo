@@ -25,6 +25,7 @@ function lab(){
 }
 async function start(l){const res=await l.call('start');assert.equal(res.status,200);return new URL((await res.json()).authorizationUrl);}
 let refreshStatus=200, accountStatus=200, folderStatus=200;
+let folderCreates=0, generatedIds=0, createdFolder=null, lostCreateResponse=false;
 let revoked=false, revokeOnGoogle=false, identity='owner@example.invalid', shared=false, wrongScope=false, calls=0, refreshSeen=false;
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async (input,opts={})=>{
@@ -40,6 +41,13 @@ globalThis.fetch=async (input,opts={})=>{
  }
  assert.equal(opts.headers.Authorization,'Bearer fake-access');
  if(u.hostname==='www.googleapis.com' && u.pathname==='/drive/v3/about'){if(revokeOnGoogle)revoked=true;if(accountStatus!==200)return Response.json({private:'not returned'},{status:accountStatus});return Response.json({user:{emailAddress:identity}});}
+ if(u.hostname==='www.googleapis.com' && u.pathname==='/drive/v3/files/generateIds'){generatedIds++;return Response.json({ids:['new-folder-'+generatedIds]});}
+ if(u.hostname==='www.googleapis.com' && u.pathname==='/drive/v3/files' && opts.method==='POST'){
+  const body=JSON.parse(opts.body);assert.equal(body.name,'ATC Documents – Ispagnac');assert.equal(body.mimeType,'application/vnd.google-apps.folder');assert.match(body.id,/^new-folder-/);
+  if(createdFolder===body.id)return Response.json({}, {status:409});
+  folderCreates++;createdFolder=body.id;if(lostCreateResponse){lostCreateResponse=false;throw Error('response lost');}return Response.json({id:body.id});
+ }
+ if(u.hostname==='www.googleapis.com' && u.pathname.startsWith('/drive/v3/files/new-folder-'))return u.pathname.endsWith('/'+createdFolder)?Response.json({mimeType:'application/vnd.google-apps.folder',trashed:false,ownedByMe:true,shared:false}):Response.json({}, {status:404});
  if(u.hostname==='www.googleapis.com' && u.pathname==='/drive/v3/files/fake-folder')return folderStatus!==200?Response.json({private:'not returned'},{status:folderStatus}):Response.json({mimeType:'application/vnd.google-apps.folder',trashed:false,ownedByMe:true,shared});
  throw Error('Unexpected mocked upstream');
 };
@@ -111,4 +119,24 @@ test('temporary Firebase session encrypted and distinct from refresh credential'
  folderStatus=404;res=await l.call('probe');assert.equal(res.status,503);assert.deepEqual(await res.json(),{error:'Operation OAuth indisponible',stage:'folder-check',upstreamStatus:404});folderStatus=200;
  const c=l.data.get('credential');c.cipher=(c.cipher[0]==='0'?'1':'0')+c.cipher.slice(1);res=await l.call('probe');assert.equal(res.status,503);assert.deepEqual(await res.json(),{error:'Operation OAuth indisponible',stage:'credential-decrypt'});
  }finally{refreshStatus=accountStatus=folderStatus=200;}
+});
+
+test('folder provision requires owner, probe never creates, retries recover same folder',async()=>{
+ const l=lab(),u=await start(l);assert.equal((await l.call('callback',{state:u.searchParams.get('state'),code:'fake'})).status,200);
+ const n=folderCreates;folderStatus=404;
+ try{
+ assert.equal((await l.call('probe')).status,503);assert.equal(folderCreates,n);
+ assert.equal((await l.call('folder')).status,403);assert.equal(folderCreates,n);
+ revoked=true;assert.equal((await l.call('folder',{authorization})).status,403);revoked=false;
+ lostCreateResponse=true;
+ assert.equal((await l.call('folder',{authorization})).status,503);assert.equal(folderCreates,n+1);
+ const id=l.data.get('managedFolderCandidate');assert.equal(id,createdFolder);assert.equal(l.data.has('managedFolderId'),false);
+ const res=await l.call('folder',{authorization});assert.equal(res.status,200);assert.deepEqual(await res.json(),{authorized:true,folderVerified:true,folderReady:true});assert.equal(l.data.get('managedFolderId'),id);
+ assert.equal((await l.call('folder',{authorization})).status,200);assert.equal(folderCreates,n+1);
+ assert.equal((await l.call('probe')).status,200);
+ }finally{folderStatus=200;revoked=false;lostCreateResponse=false;}
+});
+test('concurrent folder provisioning reserves one ID and creates once',async()=>{
+ const l=lab(),u=await start(l);assert.equal((await l.call('callback',{state:u.searchParams.get('state'),code:'fake'})).status,200);
+ const n=folderCreates;const rs=await Promise.all([l.call('folder',{authorization}),l.call('folder',{authorization})]);assert.deepEqual(rs.map(r=>r.status),[200,200]);assert.equal(folderCreates,n+1);assert.equal(l.data.get('managedFolderId'),l.data.get('managedFolderCandidate'));
 });

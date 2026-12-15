@@ -1,10 +1,10 @@
 import { observeIdentity } from "./firebase-auth.js?v=1256";
 const ORIGIN="https://ispagnac.latelierdescuriosites.fr";
 const HOST="https://atc-documents.wispy-dust-cc1c.workers.dev";
-const start=document.getElementById("start"),probe=document.getElementById("probe");
+const start=document.getElementById("start"),probe=document.getElementById("probe"),folder=document.getElementById("folder");
 const identity=document.getElementById("identity"),status=document.getElementById("status");
 let user=null,revision=0,busy=false;
-const update=()=>{start.disabled=probe.disabled=busy||!user||location.origin!==ORIGIN;};
+const update=()=>{start.disabled=probe.disabled=folder.disabled=busy||!user||location.origin!==ORIGIN;};
 const show=m=>{status.textContent=m;};
 function validateAuthorization(raw){
  if(typeof raw!=="string"||raw.length>8192)throw Error("URL");
@@ -20,7 +20,7 @@ function validateAuthorization(raw){
 }
 async function request(action){
  if(busy||!user||location.origin!==ORIGIN)return;
- const current=user,rev=revision;busy=true;update();show("Vérification en cours…");
+ const current=user,rev=revision;busy=true;update();show(action==="folder"?"Création ou vérification du dossier en cours…":"Vérification en cours…");
  try{
  const token=await current.getIdToken(true);
  if(rev!==revision)return;
@@ -28,15 +28,15 @@ async function request(action){
  if(rev!==revision)return;
  if(res.status===403){show("HTTP 403 — Accès propriétaire refusé.");return;}
  if(res.status===404){show("HTTP 404 — Extension OAuth pas encore déployée.");return;}
- if(res.status===409){show(action==="probe"?"HTTP 409 — Autorisation Google non établie.":"HTTP 409 — Autorisation déjà en cours. Attends son expiration avant un nouvel essai.");return;}
+ if(res.status===409){show(action!=="start"?"HTTP 409 — Autorisation Google non établie.":"HTTP 409 — Autorisation déjà en cours. Attends son expiration avant un nouvel essai.");return;}
  if(!res.ok){
   let detail="";
-  if(action==="probe"&&res.status===503){
-   const labels={"credential-read":"Lecture du raccordement","credential-decrypt":"Déchiffrement du raccordement","refresh-token":"Renouvellement Google","account-check":"Vérification du compte Google","folder-check":"Vérification du dossier Drive"};
+  if((action==="probe"||action==="folder")&&res.status===503){
+   const labels={"credential-read":"Lecture du raccordement","credential-decrypt":"Déchiffrement du raccordement","refresh-token":"Renouvellement Google","account-check":"Vérification du compte Google","folder-check":"Vérification du dossier Drive","folder-reserve":"Réservation du dossier","folder-create":"Création du dossier Drive"};
    const d=await res.json().catch(()=>null);
    if(d&&Object.hasOwn(labels,d.stage))detail=" Étape : "+labels[d.stage]+(Number.isInteger(d.upstreamStatus)&&d.upstreamStatus>=300&&d.upstreamStatus<=599?" (Google HTTP "+d.upstreamStatus+").":".");
   }
-  show("HTTP "+res.status+" — Raccordement indisponible."+detail+" Aucun document modifié.");return;
+  show("HTTP "+res.status+" — Raccordement indisponible."+detail+(action==="folder"?" Aucun document familial modifié. Tu peux réessayer la même action sans créer de doublon.":" Aucun document modifié."));return;
  }
  const data=await res.json();
  if(rev!==revision)return;
@@ -45,9 +45,9 @@ async function request(action){
  show("Redirection vers Google…");
  location.assign(url);
  }else if(data.authorized===true&&data.folderVerified===true){
- show("HTTP 200 — RACCORDEMENT VALIDÉ\nCompte Google et dossier laboratoire privé vérifiés.");
+ show(action==="folder"?"HTTP 200 — DOSSIER PRÊT\nATC Documents – Ispagnac : dossier privé vérifié.":"HTTP 200 — RACCORDEMENT VALIDÉ\nCompte Google et dossier privé vérifiés.");
  }else{show("Réponse inattendue. Raccordement non validé.");}
- }catch{if(rev===revision)show("Opération interrompue ou passerelle indisponible. Aucun document modifié.");}
+ }catch{if(rev===revision)show(action==="folder"?"Opération interrompue ou passerelle indisponible. Le dossier peut avoir été créé ; réessaie la même action.":"Opération interrompue ou passerelle indisponible. Aucun document modifié.");}
  finally{busy=false;update();}
 }
 if(location.origin!==ORIGIN){identity.textContent="Origine incorrecte : utilise le domaine officiel Ispagnac.";}
@@ -55,4 +55,5 @@ else{
  observeIdentity(value=>{user=value;revision++;identity.textContent=user?"Session Ispagnac détectée. Droits propriétaire à vérifier côté serveur.":"Aucune session Ispagnac. Connecte-toi puis reviens ici.";show("En attente.");update();});
  start.addEventListener("click",()=>request("start"));
  probe.addEventListener("click",()=>request("probe"));
+ folder.addEventListener("click",()=>request("folder"));
 }
