@@ -1756,3 +1756,7 @@ Maillage Jaguar XK120 FHC V0.1 transféré dans images/jeux/bruno-jaguar-mesh.js
 
 ### SCALEXTRIC-JAGUAR-001 — V1.10.199 — intégration réalisée, validation en attente
 Maillage Jaguar et SVG de secours, moteur WebGL paramétré, choix local Caterham/Jaguar/alternance par défaut, cache v1299. Commits applicatifs a9bb23f/d88650d/865f33e/05ae6f9/7c296d8. Contrôle statique anti-Base64 images effectué sur modifications ; syntaxe runtime, rendu, CI, déploiement, trois modes, retour Android et non-régression à vérifier. Repli avant intégration d348c63eb6a86f14613c0a45b53d70fded38cf0a. Reprise : lire registres, vérifier main et Actions, tester V199 sur le portail, corriger géométrie selon retour utilisateur. Aucun changement Firebase.
+
+
+### SCALEXTRIC-JAGUAR-002 — V1.10.200 — 15/12/2026
+Utilisateur confirme publication V199 sur domaine public, refuse rendu Jaguar et signale délai pictogramme Android avant splash HTML. V200 diffère construction du maillage à l'entrée Jaguar, Caterham par défaut pour préférences non définies (choix existants conservés). Commits 29bc3df/2d4a8a8/5da29bc/ab20475. Contrôle statique anti-Base64 effectué, déploiement et chronométrage réel à confirmer. Refaire Jaguar sur prévisualisation indépendante à partir des trois photos originales, obtenir validation visuelle explicite avant nouvelle intégration. Ne pas modifier le splash ni les données utilisateur sans diagnostic. Reprise : lire registres, vérifier HEAD et publication, récupérer photos originales et modèle Caterham de référence, préparer aperçu interactif hors portail.
