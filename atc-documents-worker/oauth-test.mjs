@@ -26,6 +26,7 @@ function lab(){
 }
 async function start(l){const res=await l.call('start');assert.equal(res.status,200);return new URL((await res.json()).authorizationUrl);}
 let refreshStatus=200, accountStatus=200, folderStatus=200;
+let docMode=false,docFiles=new Map(),docCreates=0,docLost=false;
 let pilotMode=false,pilotFile=null,pilotCreates=0,pilotLost=false,pilotCorrupt=false,pilotShared=false;
 let folderCreates=0, generatedIds=0, createdFolder=null, lostCreateResponse=false;
 let revoked=false, revokeOnGoogle=false, identity='owner@example.invalid', shared=false, wrongScope=false, calls=0, refreshSeen=false;
@@ -54,18 +55,27 @@ globalThis.fetch=async (input,opts={})=>{
   const raw=Buffer.from(await opts.body.arrayBuffer());
   const boundary=opts.headers['Content-Type'].split('boundary=')[1];
   const parts=raw.toString('latin1').split('--'+boundary);
-  const meta=JSON.parse(parts[1].split('\r\n\r\n')[1].trim());
+  const meta=JSON.parse(Buffer.from(parts[1].split('\r\n\r\n')[1].trim(),'latin1').toString('utf8'));
   const bytes=Buffer.from(parts[2].split('\r\n\r\n')[1].slice(0,-2),'latin1');
-  assert.equal(meta.name,'Document-pilote-Ispagnac.pdf');assert.equal(meta.mimeType,'application/pdf');
+  assert.equal(meta.mimeType,'application/pdf');
+  if(docMode){
+    if(docFiles.has(meta.id))return Response.json({}, {status:409});
+    docCreates++;docFiles.set(meta.id,{meta,bytes});
+    if(docLost){docLost=false;throw Error('response lost');}
+    return Response.json({id:meta.id});
+  }
+  assert.equal(meta.name,'Document-pilote-Ispagnac.pdf');
   if(pilotFile?.meta.id===meta.id)return Response.json({}, {status:409});
   pilotCreates++;pilotFile={meta,bytes};
   if(pilotLost){pilotLost=false;throw Error('response lost');}
   return Response.json({id:meta.id});
  }
  if(u.hostname==='www.googleapis.com' && u.pathname.startsWith('/drive/v3/files/new-file-')){
-  if(!pilotFile||u.pathname.split('/').pop()!==pilotFile.meta.id)return Response.json({}, {status:404});
-  if(u.searchParams.get('alt')==='media')return new Response(pilotCorrupt?Buffer.from('%PDF-9.9 damaged'):pilotFile.bytes);
-  const {meta,bytes}=pilotFile;
+  const id=u.pathname.split('/').pop();
+  const file=docMode&&docFiles.has(id)?docFiles.get(id):pilotFile?.meta.id===id?pilotFile:null;
+  if(!file)return Response.json({}, {status:404});
+  if(u.searchParams.get('alt')==='media')return new Response(pilotCorrupt?Buffer.from('%PDF-9.9 damaged'):file.bytes);
+  const {meta,bytes}=file;
   return Response.json({...meta,trashed:false,ownedByMe:true,shared:pilotShared,size:String(bytes.length),capabilities:{canDownload:true}});
  }
  if(u.hostname==='www.googleapis.com' && u.pathname.startsWith('/drive/v3/files/new-folder-'))return u.pathname.endsWith('/'+createdFolder)?Response.json({mimeType:'application/vnd.google-apps.folder',trashed:false,ownedByMe:true,shared:false}):Response.json({}, {status:404});
@@ -222,4 +232,95 @@ test('pilot fails closed if owner revoked during Google exchange',async()=>{
   assert.equal(pilotCreates,n);
   assert.equal(l.data.has('documentPilotV1'),false);
  }finally{revoked=false;revokeOnGoogle=false;pilotMode=false;}
+});
+
+
+async function docLab(){
+ const l=await pilotLab();
+ docMode=true;docFiles=new Map();docLost=false;
+ const e={...env,OAUTH_STORE:{idFromName:()=>1,get:()=>({fetch:(url,opts)=>l.store.fetch(new Request(url,opts))})}};
+ const req=(action,{auth=authorization,origin=ORIGIN,bytes,name='Notice électrique.pdf',category='notices',id,type='application/pdf'}={})=>{
+   const headers={Authorization:auth,Origin:origin};
+   if(action==='upload')Object.assign(headers,{'Content-Type':type,'X-Document-Name':encodeURIComponent(name),'X-Document-Category':category});
+   if(action==='download')headers['X-Document-Id']=id??'invalid';
+   return worker.fetch(new Request(HOST+'/oauth/doc-'+action,{method:'POST',headers,body:bytes}),e);
+ };
+ return {...l,req};
+}
+test('multi-doc: filenames, categories, separate files, private verified download, duplicate detection',async()=>{
+ const l=await docLab(),n=docCreates;
+ try{
+  const a=await l.req('upload',{bytes:pdf});
+  assert.equal(a.status,200);const first=await a.json();
+  assert.equal(first.document.name,'Notice électrique.pdf');assert.equal(first.document.category,'notices');
+  assert.equal(first.duplicate,false);assert.equal(first.verified,true);
+  const secondBytes=Buffer.from('%PDF-1.6 second document');
+  const b=await l.req('upload',{bytes:secondBytes,name:'Facture.pdf',category:'factures'});
+  assert.equal(b.status,200);const second=await b.json();
+  assert.notEqual(first.document.id,second.document.id);assert.equal(docCreates,n+2);
+  const list=await (await l.req('list')).json();assert.equal(list.documents.length,2);
+  assert.equal(list.quota.count,2);assert.equal(list.quota.bytes,pdf.length+secondBytes.length);
+  assert.ok(!JSON.stringify(list).includes('new-file-'));
+  assert.ok(!JSON.stringify(list).includes('hash'));
+  const d=await l.req('download',{id:first.document.id});
+  assert.equal(d.status,200);assert.equal(d.headers.get('Content-Type'),'application/pdf');assert.equal(d.headers.get('Cache-Control'),'no-store');assert.equal(d.headers.get('Content-Disposition'),'attachment');
+  assert.deepEqual(Buffer.from(await d.arrayBuffer()),pdf);
+  const dupe=await (await l.req('upload',{bytes:pdf,name:'Autre nom.pdf',category:'maison'})).json();
+  assert.equal(dupe.duplicate,true);assert.equal(dupe.document.id,first.document.id);assert.equal(dupe.document.name,first.document.name);assert.equal(docCreates,n+2);
+  pilotCorrupt=true;assert.notEqual((await l.req('download',{id:first.document.id})).status,200);pilotCorrupt=false;
+  pilotShared=true;assert.equal((await l.req('download',{id:first.document.id})).status,409);pilotShared=false;
+  assert.equal((await l.req('download',{id:'ab'.repeat(32)})).status,404);
+ }finally{docMode=false;pilotMode=false;pilotCorrupt=false;pilotShared=false;}
+});
+test('multi-doc: anonymous, wrong origin, wrong category, traversal, quota and invalid file blocked',async()=>{
+ const l=await docLab(),n=docCreates;
+ try{
+  for(const action of ['list','upload','download'])assert.equal((await l.req(action,{auth:'invalid',bytes:action==='upload'?pdf:undefined})).status,403);
+  assert.equal((await l.req('list',{origin:'https://other.invalid'})).status,403);
+  assert.equal((await l.req('upload',{bytes:pdf,name:'../test.pdf'})).status,400);
+  assert.equal((await l.req('upload',{bytes:pdf,category:'x'})).status,400);
+  assert.equal((await l.req('upload',{bytes:Buffer.from('bad content')})).status,415);
+  assert.equal((await l.req('upload',{bytes:Buffer.alloc(5000001)})).status,413);
+  l.data.set('documentIndexV1',Array.from({length:20},(_,i)=>({id:'fake'+i,key:String(i).padStart(64,'0'),folder:l.data.get('managedFolderId'),hash:'hash'+i,size:5,complete:false,name:'Doc.pdf',category:'autres'})));
+  assert.equal((await l.req('upload',{bytes:pdf})).status,429);
+  l.data.set('documentIndexV1',Array.from({length:10},(_,i)=>({id:'fake'+i,key:String(i).padStart(64,'0'),folder:l.data.get('managedFolderId'),hash:'hash'+i,size:5000000,complete:false,name:'Doc.pdf',category:'autres'})));
+  assert.equal((await l.req('upload',{bytes:pdf})).status,429);
+  assert.equal(docCreates,n);
+ }finally{docMode=false;pilotMode=false;}
+});
+test('multi-doc: lost response leaves resumable reservation, same PDF concurrency deduplicates',async()=>{
+ const l=await docLab(),n=docCreates;
+ try{
+  docLost=true;assert.equal((await l.req('upload',{bytes:pdf})).status,503);
+  assert.equal(docCreates,n+1);
+  const pending=await (await l.req('list')).json();assert.equal(pending.documents[0].complete,false);
+  assert.equal((await l.req('download',{id:pending.documents[0].id})).status,404);
+  const a=await l.req('upload',{bytes:pdf});assert.equal(a.status,200);assert.equal((await a.json()).duplicate,true);
+  const second=Buffer.from('%PDF-1.5 another file');
+  const both=await Promise.all([l.req('upload',{bytes:second}),l.req('upload',{bytes:second})]);
+  assert.deepEqual(both.map(x=>x.status),[200,200]);assert.equal(docCreates,n+2);
+  assert.equal(l.data.get('documentIndexV1').length,2);
+ }finally{docMode=false;pilotMode=false;docLost=false;}
+});
+test('multi-doc: existing pilot listed and download verified, duplicate cannot replace pilot',async()=>{
+ const l=await pilotLab();
+ try{
+  assert.equal((await l.pilot(pdf)).status,200);
+  const old=structuredClone(l.data.get('documentPilotV1'));
+  const e={...env,OAUTH_STORE:{idFromName:()=>1,get:()=>({fetch:(url,opts)=>l.store.fetch(new Request(url,opts))})}};
+  const req=(action,body,headers={})=>worker.fetch(new Request(HOST+'/oauth/doc-'+action,{method:'POST',headers:{Authorization:authorization,Origin:ORIGIN,...headers},body}),e);
+  const list=await (await req('list')).json();assert.equal(list.documents[0].id,'pilot');
+  const d=await req('download',undefined,{'X-Document-Id':'pilot'});assert.equal(d.status,200);assert.deepEqual(Buffer.from(await d.arrayBuffer()),pdf);
+  const u=await req('upload',pdf,{'Content-Type':'application/pdf','X-Document-Name':'Duplicate.pdf','X-Document-Category':'autres'});assert.equal(u.status,200);assert.equal((await u.json()).duplicate,true);
+  assert.equal(l.data.has('documentIndexV1'),false);assert.deepEqual(l.data.get('documentPilotV1'),old);
+ }finally{pilotMode=false;}
+});
+test('multi-doc: revocation during Google exchange blocks upload and delivery',async()=>{
+ const l=await docLab(),n=docCreates;
+ try{
+  revokeOnGoogle=true;assert.equal((await l.req('upload',{bytes:pdf})).status,403);assert.equal(docCreates,n);
+  revokeOnGoogle=false;revoked=false;
+  const a=await (await l.req('upload',{bytes:pdf})).json();
+  revokeOnGoogle=true;assert.equal((await l.req('download',{id:a.document.id})).status,403);
+ }finally{revoked=false;revokeOnGoogle=false;docMode=false;pilotMode=false;}
 });

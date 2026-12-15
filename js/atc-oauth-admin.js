@@ -4,12 +4,18 @@ const HOST="https://atc-documents.wispy-dust-cc1c.workers.dev";
 const start=document.getElementById("start"),probe=document.getElementById("probe"),folder=document.getElementById("folder");
 const identity=document.getElementById("identity"),status=document.getElementById("status");
 const pilot=document.getElementById("pilot"),fileInput=document.getElementById("pilot-file"),pilotStatus=document.getElementById("pilot-status");
+const docFile=document.getElementById("doc-file"),docCategory=document.getElementById("doc-category"),docUpload=document.getElementById("doc-upload"),docList=document.getElementById("doc-list"),docStatus=document.getElementById("doc-status"),docQuota=document.getElementById("doc-quota"),documents=document.getElementById("documents");
+const categories={notices:"Notices et garanties",factures:"Factures",maison:"Maison et entretien",autres:"Autres documents",pilote:"Pilote"};
 let user=null,revision=0,busy=false;
 const validFile=f=>f && f.size>=5 && f.size<=5000000 && /\.pdf$/i.test(f.name);
 const showPilot=m=>{pilotStatus.textContent=m;};
 const update=()=>{
  start.disabled=probe.disabled=folder.disabled=fileInput.disabled=busy||!user||location.origin!==ORIGIN;
  pilot.disabled=fileInput.disabled||!validFile(fileInput.files[0]);
+ docFile.disabled=docCategory.disabled=docList.disabled=fileInput.disabled;
+ docUpload.disabled=docFile.disabled||!validFile(docFile.files[0]);
+ for(const b of documents.querySelectorAll("button"))b.disabled=busy||!user;
+
 };
 const show=m=>{status.textContent=m;};
 function validateAuthorization(raw){
@@ -78,13 +84,87 @@ async function transferPilot(){
  }catch{if(rev===revision)showPilot("Résultat non confirmé. Réessaie uniquement avec le même PDF.");}
  finally{busy=false;update();}
 }
+const showDoc=m=>{docStatus.textContent=m;};
+const readableSize=n=>n<1000?n+" octets":n<1000000?(n/1000).toFixed(1)+" Ko":(n/1000000).toFixed(2)+" Mo";
+async function docRequest(action,token,headers={},body){
+ return fetch(HOST+"/oauth/doc-"+action,{method:"POST",headers:{Authorization:"Bearer "+token,...headers},body,credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(120000)});
+}
+function renderDocuments(data){
+ if(!Array.isArray(data.documents)||data.documents.length>21||!data.quota)throw Error("Liste");
+ documents.replaceChildren();
+ const q=data.quota;
+ if(![q.count,q.maxCount,q.bytes,q.maxBytes].every(Number.isSafeInteger))throw Error("Quota");
+ docQuota.textContent=q.count+" / "+q.maxCount+" nouveaux documents · "+readableSize(q.bytes)+" / "+readableSize(q.maxBytes)+" (réservations incluses)";
+ for(const d of data.documents){
+  if(typeof d.name!=="string"||d.name.length>180||!Number.isSafeInteger(d.size)||d.size<5||d.size>5000000||!Object.hasOwn(categories,d.category)||!(d.id==="pilot"||/^[a-f0-9]{64}$/.test(d.id)))throw Error("Document");
+  const li=document.createElement("li"),name=document.createElement("strong"),meta=document.createElement("span");
+  name.textContent=d.name;meta.className="doc-meta";meta.textContent=categories[d.category]+" · "+readableSize(d.size)+(typeof d.createdAt==="string"&&Number.isFinite(Date.parse(d.createdAt))?" · "+new Date(d.createdAt).toLocaleDateString("fr-FR"):"")+(d.complete===true?" · Intégrité vérifiée au dépôt":" · Transfert à reprendre avec le même PDF");
+  li.append(name,meta);
+  if(d.complete===true){const b=document.createElement("button");b.type="button";b.textContent="Télécharger";b.disabled=busy||!user;b.addEventListener("click",()=>downloadDoc(d));li.append(b);}
+  documents.append(li);
+ }
+}
+async function loadDocuments(token,rev){
+ const res=await docRequest("list",token);
+ if(rev!==revision)return false;
+ if(!res.ok){documents.replaceChildren();docQuota.textContent="";showDoc("HTTP "+res.status+" — Liste indisponible.");return false;}
+ const data=await res.json();if(rev!==revision)return false;renderDocuments(data);return true;
+}
+async function refreshDocuments(){
+ if(busy||!user||location.origin!==ORIGIN)return;
+ const current=user,rev=revision;busy=true;update();showDoc("Chargement de la liste…");
+ try{const tok=await current.getIdToken(true);if(rev!==revision)return;if(await loadDocuments(tok,rev)&&rev===revision)showDoc("Liste actualisée.");}
+ catch{if(rev===revision)showDoc("Liste indisponible.");}
+ finally{busy=false;update();}
+}
+async function uploadDocument(){
+ const f=docFile.files[0],cat=docCategory.value;
+ if(busy||!user||location.origin!==ORIGIN||!validFile(f)||!Object.hasOwn(categories,cat)||cat==="pilote")return;
+ const current=user,rev=revision;busy=true;update();showDoc("Transfert et vérification en cours…");
+ try{
+ const tok=await current.getIdToken(true);if(rev!==revision)return;
+ const res=await docRequest("upload",tok,{"Content-Type":"application/pdf","X-Document-Name":encodeURIComponent(f.name),"X-Document-Category":cat},f);
+ if(rev!==revision)return;
+ if(!res.ok){
+  const messages={400:"Nom ou catégorie refusé.",403:"Accès propriétaire refusé.",404:"Fonction pas encore déployée.",409:"Vérification refusée ; aucun écrasement.",413:"PDF trop volumineux.",415:"PDF invalide.",429:"Limite documentaire atteinte."};
+  showDoc("HTTP "+res.status+" — "+(messages[res.status]??"Résultat non confirmé. Tu peux reprendre le même PDF sans doublon."));
+  return;
+ }
+ const data=await res.json();if(rev!==revision)return;
+ if(data.verified!==true||data.document?.complete!==true||data.document.size!==f.size)throw Error("Verification");
+ docFile.value="";
+ const msg=data.duplicate===true?"HTTP 200 — Document déjà enregistré ou transfert repris, intégrité vérifiée.":"HTTP 200 — Document enregistré et intégrité vérifiée.";
+ showDoc(msg);
+ try{if(await loadDocuments(tok,rev)&&rev===revision)showDoc(msg);else if(rev===revision)showDoc(msg+" Liste à actualiser.");}catch{if(rev===revision)showDoc(msg+" Liste à actualiser.");}
+ }catch{if(rev===revision)showDoc("Résultat non confirmé. Reprends le même PDF sans doublon.");}
+ finally{busy=false;update();}
+}
+async function downloadDoc(d){
+ if(busy||!user||location.origin!==ORIGIN)return;
+ const current=user,rev=revision;busy=true;update();showDoc("Relecture et vérification en cours…");
+ try{
+ const tok=await current.getIdToken(true);if(rev!==revision)return;
+ const res=await docRequest("download",tok,{"X-Document-Id":d.id});
+ if(rev!==revision)return;
+ if(!res.ok||res.headers.get("Content-Type")!=="application/pdf"){showDoc("HTTP "+res.status+" — Téléchargement non autorisé ou document indisponible.");return;}
+ const blob=await res.blob();if(rev!==revision)return;if(blob.size!==d.size)throw Error("Taille");
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=d.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ showDoc("Document vérifié et téléchargement lancé.");
+ }catch{if(rev===revision)showDoc("Téléchargement indisponible.");}
+ finally{busy=false;update();}
+}
 if(location.origin!==ORIGIN){identity.textContent="Origine incorrecte : utilise le domaine officiel Ispagnac.";}
 else{
- observeIdentity(value=>{user=value;revision++;fileInput.value="";showPilot("Aucun document sélectionné.");identity.textContent=user?"Session Ispagnac détectée. Droits propriétaire à vérifier côté serveur.":"Aucune session Ispagnac. Connecte-toi puis reviens ici.";show("En attente.");update();});
+ observeIdentity(value=>{user=value;revision++;fileInput.value="";docFile.value="";documents.replaceChildren();docQuota.textContent="";showDoc("En attente.");showPilot("Aucun document sélectionné.");identity.textContent=user?"Session Ispagnac détectée. Droits propriétaire à vérifier côté serveur.":"Aucune session Ispagnac. Connecte-toi puis reviens ici.";show("En attente.");update();});
  start.addEventListener("click",()=>request("start"));
  probe.addEventListener("click",()=>request("probe"));
  folder.addEventListener("click",()=>request("folder"));
  fileInput.addEventListener("change",()=>{showPilot(validFile(fileInput.files[0])?"PDF sélectionné. Prêt à transférer.":"Choisis un PDF de 5 Mo maximum.");update();});
  pilot.addEventListener("click",transferPilot);
+ docFile.addEventListener("change",update);
+ docUpload.addEventListener("click",uploadDocument);
+ docList.addEventListener("click",refreshDocuments);
 }
+
 

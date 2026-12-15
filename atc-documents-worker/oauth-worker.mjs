@@ -9,6 +9,11 @@ const FOLDER_NAME = "ATC Documents – Ispagnac";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 const PILOT_NAME = "Document-pilote-Ispagnac.pdf";
 const PILOT_MAX = 5000000;
+const DOC_MAX_COUNT=20, DOC_MAX_BYTES=50000000;
+const DOC_CATEGORIES=new Set(["notices","factures","maison","autres"]);
+const DOC_ROUTES=new Set(["doc-upload","doc-list","doc-download"]);
+const DOC_INDEX="documentIndexV1";
+const PUBLIC_ID=/^[a-f0-9]{64}$/;
 const FILE_ID = /^[A-Za-z0-9_-]{1,256}$/;
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -20,8 +25,26 @@ const fromHex = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
 const equal = (a,b) => { if(typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false; let x=0; for(let i=0;i<a.length;i++) x |= a.charCodeAt(i)^b.charCodeAt(i); return x===0; };
 function response(status, data, cors=false) {
   const headers = {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'","Vary":"Origin"};
-  if(cors) Object.assign(headers,{"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type"});
+  if(cors) Object.assign(headers,{"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type, X-Document-Name, X-Document-Category, X-Document-Id"});
   return new Response(data===null?null:JSON.stringify(data),{status,headers});
+}
+function pdfResponse(bytes,cors=false){
+  const headers={"Content-Type":"application/pdf","Content-Disposition":"attachment","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'","Vary":"Origin"};
+  if(cors)headers["Access-Control-Allow-Origin"]=ORIGIN;
+  return new Response(bytes,{status:200,headers});
+}
+function documentName(raw){
+  if(typeof raw!=="string"||raw.length>1800)return null;
+  let name;
+  try{name=decodeURIComponent(raw).normalize("NFC");}catch{return null;}
+  if(name.length>180||name.length<5||name!==name.trim()||/[\/\\\p{Cc}\p{Cf}]/u.test(name)||! /\.pdf$/i.test(name))return null;
+  return name;
+}
+function publicDoc(r){
+  return {id:r.key,name:r.name,category:r.category,size:r.size,complete:r.complete===true,createdAt:r.createdAt??null};
+}
+function pilotDoc(r){
+  return {...r,key:"pilot",name:PILOT_NAME,category:"pilote"};
 }
 function configured(e) {
   return !!(e.OAUTH_STORE && e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET && e.ATC_OWNER_FIREBASE_UID && e.ATC_OWNER_GOOGLE_EMAIL && /^[0-9a-f]{64}$/.test(e.ATC_TOKEN_KEY || "") && /^[A-Za-z0-9_-]+$/.test(e.ATC_LAB_FOLDER_ID || ""));
@@ -101,14 +124,14 @@ async function pilotMetadata(id, access){
   return upstream("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(id)+"?fields=id,name,mimeType,trashed,ownedByMe,shared,parents,size,capabilities(canDownload)",{headers:{Authorization:"Bearer "+access}});
 }
 function validPilot(f, record){
-  return f?.id===record.id && f.name===PILOT_NAME && f.mimeType==="application/pdf" &&
+  return f?.id===record.id && f.name===(record.name??PILOT_NAME) && f.mimeType==="application/pdf" &&
     f.trashed===false && f.ownedByMe===true && f.shared===false &&
     Array.isArray(f.parents) && f.parents.length===1 && f.parents[0]===record.folder &&
     f.size===String(record.size) && f.capabilities?.canDownload===true;
 }
 async function createPilot(record, bytes, access){
   const boundary="atc_"+random();
-  const metadata={id:record.id,name:PILOT_NAME,mimeType:"application/pdf",parents:[record.folder]};
+  const metadata={id:record.id,name:record.name??PILOT_NAME,mimeType:"application/pdf",parents:[record.folder]};
   const body=new Blob([
     "--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n",
     "--"+boundary+"\r\nContent-Type: application/pdf\r\n\r\n",bytes,"\r\n--"+boundary+"--\r\n"
@@ -117,13 +140,15 @@ async function createPilot(record, bytes, access){
     method:"POST",headers:{Authorization:"Bearer "+access,"Content-Type":"multipart/related; boundary="+boundary},body
   });
 }
-async function verifyPilot(record,access){
+async function verifiedBytes(record,access){
   const res=await fetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(record.id)+"?alt=media",{
     headers:{Authorization:"Bearer "+access},redirect:"manual",signal:AbortSignal.timeout(12000)
   });
   if(!res.ok) throw new UpstreamError(res.status);
   const bytes=await boundedBytes(res,record.size);
-  return bytes.length===record.size && await fileHash(bytes)===record.hash;
+  return bytes.length===record.size && await fileHash(bytes)===record.hash ? bytes : null;
+}
+async function verifyPilot(record,access){return !!await verifiedBytes(record,access);
 }
 async function encrypt(env, value, context="atc-drive-v1") {
   const key=await crypto.subtle.importKey("raw",fromHex(env.ATC_TOKEN_KEY),"AES-GCM",false,["encrypt"]);
@@ -138,8 +163,8 @@ async function decrypt(env, value, context="atc-drive-v1") {
 export default {
   async fetch(request,env) {
     const url=new URL(request.url);
-    if(!["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder","/oauth/pilot"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.5",mode:"oauth-lab",drive:false});
+    if(!["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder","/oauth/pilot","/oauth/doc-upload","/oauth/doc-list","/oauth/doc-download"].includes(url.pathname)) {
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.6",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -157,6 +182,28 @@ export default {
       }
       const store=env.OAUTH_STORE.get(env.OAUTH_STORE.idFromName("atc-owner-v1"));
       const path=url.pathname.split("/").pop();
+      if(DOC_ROUTES.has(path)){
+        const headers={Authorization:request.headers.get("Authorization")};
+        let body;
+        if(path==="doc-upload"){
+          const name=request.headers.get("X-Document-Name"),category=request.headers.get("X-Document-Category");
+          if(!documentName(name)||!DOC_CATEGORIES.has(category))return response(400,{error:"Nom ou categorie invalide"},cors);
+          if(request.headers.get("Content-Type")!=="application/pdf")return response(415,{error:"PDF requis"},cors);
+          try{body=await boundedBytes(request);}catch{return response(413,{error:"Fichier trop volumineux ou illisible"},cors);}
+          if(!isPdf(body))return response(415,{error:"PDF requis"},cors);
+          Object.assign(headers,{"Content-Type":"application/pdf","X-Document-Name":name,"X-Document-Category":category});
+        }else if(path==="doc-download"){
+          const id=request.headers.get("X-Document-Id");
+          if(id!=="pilot"&&!PUBLIC_ID.test(id||""))return response(400,{error:"Identifiant invalide"},cors);
+          headers["X-Document-Id"]=id;
+        }
+        const result=await store.fetch("https://internal/"+path,{method:"POST",headers,body});
+        if(path==="doc-download"&&result.ok){
+          if(result.headers.get("Content-Type")!=="application/pdf")return response(503,{error:"Document indisponible"},cors);
+          return pdfResponse(await boundedBytes(result),cors);
+        }
+        return response(result.status,await result.json(),cors);
+      }
       if(path==="pilot"){
         if(request.headers.get("Content-Type")!=="application/pdf") return response(415,{error:"PDF requis"},cors);
         let bytes;
@@ -186,6 +233,87 @@ export class OAuthStore {
     });
     const p=await this.storage.get("pending");
     if(p) await this.storage.setAlarm(Math.max(Date.now()+1000,p.expires));
+  }
+  async documents(request,path){
+    const e=this.env,s=this.storage;
+    const recheck=async()=>{try{return await owner(request,e);}catch{return false;}};
+    if(!await recheck())return response(403,{error:"Proprietaire requis"});
+    const folder=await s.get("managedFolderId");
+    if(typeof folder!=="string"||!FILE_ID.test(folder))return response(409,{error:"Dossier prive non configure"});
+    const readIndex=async()=>(await s.get(DOC_INDEX))??[];
+    const rawPilot=await s.get("documentPilotV1");
+    const pilot=rawPilot?.complete===true&&rawPilot.folder===folder?pilotDoc(rawPilot):null;
+    if(path==="/doc-list"){
+      const records=await readIndex();
+      return response(200,{documents:[...(pilot?[publicDoc(pilot)]:[]),...records.filter(r=>r.folder===folder).map(publicDoc)],
+        quota:{count:records.length,maxCount:DOC_MAX_COUNT,bytes:records.reduce((n,r)=>n+r.size,0),maxBytes:DOC_MAX_BYTES}});
+    }
+    let record,bytes,hash,name,category;
+    if(path==="/doc-download"){
+      const key=request.headers.get("X-Document-Id");
+      if(key!=="pilot"&&!PUBLIC_ID.test(key||""))return response(400,{error:"Identifiant invalide"});
+      record=key==="pilot"?pilot:(await readIndex()).find(r=>r.key===key);
+      if(!record||record.folder!==folder||!record.complete)return response(404,{error:"Document non disponible"});
+    }else{
+      name=documentName(request.headers.get("X-Document-Name"));category=request.headers.get("X-Document-Category");
+      if(!name||!DOC_CATEGORIES.has(category))return response(400,{error:"Nom ou categorie invalide"});
+      if(request.headers.get("Content-Type")!=="application/pdf")return response(415,{error:"PDF requis"});
+      try{bytes=await boundedBytes(request);}catch{return response(413,{error:"Fichier trop volumineux ou illisible"});}
+      if(!isPdf(bytes))return response(415,{error:"PDF requis"});
+      hash=await fileHash(bytes);
+      record=pilot?.hash===hash?pilot:(await readIndex()).find(r=>r.hash===hash);
+    }
+    const credential=await s.get("credential");
+    if(!credential)return response(409,{error:"OAuth non configure"});
+    const t=await token(e,{grant_type:"refresh_token",refresh_token:await decrypt(e,credential)});
+    if(typeof t.access_token!=="string"||(t.scope&&t.scope!==SCOPE)||t.token_type?.toLowerCase()!=="bearer")return response(403,{error:"Autorisation insuffisante"});
+    const access=t.access_token;
+    await account(e,access);
+    if(!isPrivateFolder(await driveFolder(folder,access)))return response(403,{error:"Dossier non conforme"});
+    let duplicate=!!record;
+    if(!record){
+      const ids=await upstream("https://www.googleapis.com/drive/v3/files/generateIds?count=1&space=drive",{headers:{Authorization:"Bearer "+access}});
+      const id=ids.ids?.[0];
+      if(typeof id!=="string"||!FILE_ID.test(id))throw new Error("file-id");
+      if(!await recheck())return response(403,{error:"Proprietaire requis"});
+      const result=await s.transaction(async tx=>{
+        const records=(await tx.get(DOC_INDEX))??[];
+        const existing=records.find(r=>r.hash===hash);
+        if(existing)return {record:existing,duplicate:true};
+        if(records.length>=DOC_MAX_COUNT||records.reduce((n,r)=>n+r.size,0)+bytes.length>DOC_MAX_BYTES)return null;
+        const candidate={id,key:random(),folder,hash,size:bytes.length,name,category,createdAt:new Date().toISOString(),complete:false};
+        await tx.put(DOC_INDEX,[...records,candidate]);
+        return {record:candidate,duplicate:false};
+      });
+      if(!result)return response(429,{error:"Quota documentaire atteint"});
+      ({record,duplicate}=result);
+    }
+    if(!FILE_ID.test(record.id)||record.folder!==folder||!Number.isSafeInteger(record.size)||record.size<5||record.size>PILOT_MAX||
+       (bytes&&(record.hash!==hash||record.size!==bytes.length)))return response(409,{error:"Document non conforme"});
+    let meta;
+    try{meta=await pilotMetadata(record.id,access);}
+    catch(err){
+      if(!(err instanceof UpstreamError)||err.status!==404||record.complete||path!=="/doc-upload")throw err;
+      if(!await recheck())return response(403,{error:"Proprietaire requis"});
+      if(!isPrivateFolder(await driveFolder(folder,access)))return response(403,{error:"Dossier non conforme"});
+      try{await createPilot(record,bytes,access);}
+      catch(createErr){if(!(createErr instanceof UpstreamError)||createErr.status!==409)throw createErr;}
+      meta=await pilotMetadata(record.id,access);
+    }
+    if(!validPilot(meta,record))return response(409,{error:"Document non conforme"});
+    const reread=await verifiedBytes(record,access);
+    if(!reread)return response(409,{error:"Integrite non verifiee"});
+    if(!await recheck())return response(403,{error:"Proprietaire requis"});
+    if(path==="/doc-download")return pdfResponse(reread);
+    if(record.key!=="pilot"&&!record.complete){
+      await s.transaction(async tx=>{
+        const records=(await tx.get(DOC_INDEX))??[];
+        const current=records.find(r=>r.key===record.key);
+        if(current?.id!==record.id||current.hash!==hash||current.folder!==folder)throw new Error("document-state");
+        await tx.put(DOC_INDEX,records.map(r=>r.key===record.key?{...r,complete:true}:r));
+      });
+    }
+    return response(200,{verified:true,duplicate,document:publicDoc({...record,complete:true})});
   }
   async fetch(request) {
     const path=new URL(request.url).pathname;
@@ -240,6 +368,7 @@ export class OAuthStore {
         });
         return saved?response(200,{authorized:true,folderVerified:false}):response(409,{error:"Autorisation expiree"});
       }
+      if(DOC_ROUTES.has(path.slice(1)))return await this.documents(request,path);
       if(path==="/pilot"){
         const recheck=async()=>{
           try{return await owner(request,e);}catch{return false;}
@@ -365,10 +494,12 @@ export class OAuthStore {
       }
       return response(404,{error:"Introuvable"});
     } catch(err) {
+      if(DOC_ROUTES.has(path.slice(1)))return response(503,{error:"Gestion documentaire indisponible"});
       if(path==="/pilot") return response(503,{error:"Transfert pilote indisponible"});
       if(path==="/probe"||path==="/folder") return response(503,{error:"Operation OAuth indisponible",stage:probeStage,...(err instanceof UpstreamError && Number.isInteger(err.status) && err.status>=300 && err.status<=599?{upstreamStatus:err.status}:{})});
       return response(503,{error:"Operation OAuth indisponible"});
     }
   }
 }
+
 
