@@ -1846,3 +1846,7 @@ Sylvain confirme HTTP 200 — ACCÈS AUTORISÉ, session Firebase reconnue par Cl
 
 ### DOC-007-B.18 — V0.6.2 déployée en production, 15/12/2026
 Sylvain confirme npx wrangler deploy --config wrangler.jsonc : 17,14 KiB / gzip 4,84 KiB, OAUTH_STORE/OAuthStore reconnu, upload 6,66 s, déploiement 1,84 s, aucune erreur ; version active d1d7a3ca-6919-4f03-b71b-5ef713813d7a. Nouveau repli compatible SQLite v1 testé : fd434361-93fd-4fab-b536-f09a88ca17e3. Déploiement seul validé, pas encore validation réelle du socle sur V0.6.2, ni propriétaire/non-propriétaire, révocation, nettoyage à échéance ou OAuth Google. Prochaine étape : retester banc /v1/session, puis vérifier sept noms de secrets et page propriétaire sans consentement. Ne pas lancer de tail, ne pas autoriser Google avant contrôles, ne jamais déployer banc SQLite. Aucun coût autorisé.
+
+
+### DOC-007-B.18 — Non-régression familiale V0.6.2 confirmée, 15/12/2026
+Sylvain confirme HTTP 200 — ACCÈS AUTORISÉ, session Firebase reconnue par Cloudflare, droits familiaux validés, aucun accès Drive activé après déploiement d1d7a3ca-6919-4f03-b71b-5ef713813d7a. Prochaine étape : page officielle /atc-oauth-admin.html, bouton Vérifier le raccordement uniquement ; HTTP 409 attendu pour propriétaire valide sans autorisation Google, puis refus HTTP 403 non-propriétaire, vérifier sept secrets et contrôles restants (révocation réelle et nettoyage). Aucun consentement Google. Repli fd434361-93fd-4fab-b536-f09a88ca17e3.
