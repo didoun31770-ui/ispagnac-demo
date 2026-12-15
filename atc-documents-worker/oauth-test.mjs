@@ -24,6 +24,7 @@ function lab(){
  return {data,call};
 }
 async function start(l){const res=await l.call('start');assert.equal(res.status,200);return new URL((await res.json()).authorizationUrl);}
+let refreshStatus=200, accountStatus=200, folderStatus=200;
 let revoked=false, revokeOnGoogle=false, identity='owner@example.invalid', shared=false, wrongScope=false, calls=0, refreshSeen=false;
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async (input,opts={})=>{
@@ -33,13 +34,13 @@ globalThis.fetch=async (input,opts={})=>{
  if(u.hostname==='firestore.googleapis.com')return Response.json({fields:{active:{booleanValue:true}}});
  if(u.hostname==='oauth2.googleapis.com' && u.pathname==='/token'){
   const p=new URLSearchParams(opts.body);
-  if(p.get('grant_type')==='refresh_token'){assert.equal(p.get('refresh_token'),'fake-refresh');refreshSeen=true;}
+  if(p.get('grant_type')==='refresh_token'){assert.equal(p.get('refresh_token'),'fake-refresh');refreshSeen=true;if(refreshStatus!==200)return Response.json({private:'not returned'},{status:refreshStatus});}
   else {assert.equal(p.get('grant_type'),'authorization_code');assert.match(p.get('code_verifier'),/^[a-f0-9]{64}$/);}
   return Response.json({access_token:'fake-access',refresh_token:'fake-refresh',scope:wrongScope?'wrong-scope':SCOPE,token_type:'Bearer'});
  }
  assert.equal(opts.headers.Authorization,'Bearer fake-access');
- if(u.hostname==='www.googleapis.com' && u.pathname==='/drive/v3/about'){if(revokeOnGoogle)revoked=true;return Response.json({user:{emailAddress:identity}});}
- if(u.hostname==='www.googleapis.com' && u.pathname==='/drive/v3/files/fake-folder')return Response.json({mimeType:'application/vnd.google-apps.folder',trashed:false,ownedByMe:true,shared});
+ if(u.hostname==='www.googleapis.com' && u.pathname==='/drive/v3/about'){if(revokeOnGoogle)revoked=true;if(accountStatus!==200)return Response.json({private:'not returned'},{status:accountStatus});return Response.json({user:{emailAddress:identity}});}
+ if(u.hostname==='www.googleapis.com' && u.pathname==='/drive/v3/files/fake-folder')return folderStatus!==200?Response.json({private:'not returned'},{status:folderStatus}):Response.json({mimeType:'application/vnd.google-apps.folder',trashed:false,ownedByMe:true,shared});
  throw Error('Unexpected mocked upstream');
 };
 test.after(()=>{globalThis.fetch=originalFetch;});
@@ -100,4 +101,14 @@ test('temporary Firebase session encrypted and distinct from refresh credential'
  const l=lab();await start(l);const p=l.data.get('pending');
  assert.ok(p.session.cipher);assert.ok(!JSON.stringify(p).includes(authorization));
  p.session.cipher=(p.session.cipher[0]==='0'?'1':'0')+p.session.cipher.slice(1);
+});
+
+ test('probe diagnostic bounded, upstream body never exposed',async()=>{
+ const l=lab(),u=await start(l);assert.equal((await l.call('callback',{state:u.searchParams.get('state'),code:'fake'})).status,200);
+ try{
+ refreshStatus=400;let res=await l.call('probe');assert.equal(res.status,503);assert.deepEqual(await res.json(),{error:'Operation OAuth indisponible',stage:'refresh-token',upstreamStatus:400});refreshStatus=200;
+ accountStatus=403;res=await l.call('probe');assert.equal(res.status,503);assert.deepEqual(await res.json(),{error:'Operation OAuth indisponible',stage:'account-check',upstreamStatus:403});accountStatus=200;
+ folderStatus=404;res=await l.call('probe');assert.equal(res.status,503);assert.deepEqual(await res.json(),{error:'Operation OAuth indisponible',stage:'folder-check',upstreamStatus:404});folderStatus=200;
+ const c=l.data.get('credential');c.cipher=(c.cipher[0]==='0'?'1':'0')+c.cipher.slice(1);res=await l.call('probe');assert.equal(res.status,503);assert.deepEqual(await res.json(),{error:'Operation OAuth indisponible',stage:'credential-decrypt'});
+ }finally{refreshStatus=accountStatus=folderStatus=200;}
 });
