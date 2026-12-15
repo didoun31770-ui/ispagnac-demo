@@ -1950,3 +1950,7 @@ Priorité haute ; code développé, tests Node et en-têtes réels locaux réuss
 
 ### DOC-007-B.23 — Compilation à blanc V0.6.7 réussie, 15/12/2026
 Sylvain confirme Wrangler 4.173.1 dry-run : Total Upload 51,18 KiB / gzip 10,69 KiB ; OAUTH_STORE (OAuthStore) reconnu ; --dry-run: exiting now, aucune erreur. GitHub Pages commit b637990ab0fd1879b358296d1adff520feb36a31 run 49643886806 : completed/success. V0.6.6 active et repli 54ad6529-b52d-499a-83dc-be9b55be77ee. Prochaine commande npx wrangler deploy --config wrangler.jsonc, relever ID/version ; ensuite créer album, photo réelle, aperçu et téléchargement, doublon, régression documents. Aucun nouveau consentement ni secret ni migration.
+
+
+### DOC-007-B.23 — Worker V0.6.7 déployé, 15/12/2026
+Sylvain confirme Wrangler 4.173.1 : upload 51,18 KiB / gzip 10,69 KiB, startup 2 ms, OAUTH_STORE reconnu, upload 8,11 s, déploiement 2,03 s, version active 39fa3b6a-299b-4b0f-b4a1-777f510e3850. Repli immédiat V0.6.6 54ad6529-b52d-499a-83dc-be9b55be77ee. Pages V0.6.7 publication réussie run 49643886806. Déploiement seul validé. Prochaine action : page propriétaire officielle, Ctrl+F5, actualiser albums, créer album, importer photo non confidentielle JPEG/PNG/WebP réelle de 5 Mo max, aperçu, téléchargement, doublon et vérification Drive, non-régression documents. Aucun nouveau consentement ni secret ni migration. Contrôles de sécurité différés inchangés.
