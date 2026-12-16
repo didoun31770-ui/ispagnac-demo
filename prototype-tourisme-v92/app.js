@@ -298,16 +298,17 @@ function centerDetailOnMap(record){
  $("detail").close();setView("map");
  if(map){map.invalidateSize();map.setView(coords,17,{animate:false});}
 }
-function appendDetailLocation(actions,record){
+function appendDetailLocation(actions,record,openedFrom){
  const coords=detailCoordinates(record);if(!coords)return;
  actions.append(detailExternalLink("Itinéraire","https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(coords.join(",")),"navigation"));
- const center=detailActionIcon(el("button",""),"recenter","Carte");center.type="button";center.className="action";center.title="Recentrer la carte Ispagnac sur ce lieu";center.onclick=()=>centerDetailOnMap(record);actions.append(center);
+ if(openedFrom!=="grid"&&openedFrom!=="list")return;
+ const center=detailActionIcon(el("button",""),"location","Localiser");center.type="button";center.className="action";center.title="Recentrer la carte Ispagnac sur ce lieu";center.onclick=()=>centerDetailOnMap(record);actions.append(center);
 }
-async function detail(r){
+async function detail(r,openedFrom=view){
  activeFavoriteDetail=null;
- if(r.family){const body=$("body");body.replaceChildren(el("h2",r.label),el("p",r.detail?"Recommandations familiales":"Informations conservées dans les recommandations familiales"));for(const n of r.notes||[])body.append(el("p",String(n.by||"Membre")+" : "+String(n.text||"")));if(!$("detail").open)$("detail").showModal();$("detail").scrollTop=0;const actions=el("div","");actions.className="actions detail-actions";appendDetailLocation(actions,r);if(actions.children.length)body.insertBefore(actions,body.children[1]||null);mountFavoriteDetail(body,r);return;}
+ if(r.family){const body=$("body");body.replaceChildren(el("h2",r.label),el("p",r.detail?"Recommandations familiales":"Informations conservées dans les recommandations familiales"));for(const n of r.notes||[])body.append(el("p",String(n.by||"Membre")+" : "+String(n.text||"")));if(!$("detail").open)$("detail").showModal();$("detail").scrollTop=0;const actions=el("div","");actions.className="actions detail-actions";appendDetailLocation(actions,r,openedFrom);if(actions.children.length)body.insertBefore(actions,body.children[1]||null);mountFavoriteDetail(body,r);return;}
  const body=$("body");body.replaceChildren(el("h2",r.label),el("p","Chargement…"));if(!$("detail").open)$("detail").showModal();$("detail").scrollTop=0;
- try{let data;try{data=await getJSON(new URL(r.detail,base))}catch(e){if(base.href===localRoot.href)throw e;await load(true);const local=records.find(x=>x.id===r.id);if(!local)throw Error("Fiche absente de la sauvegarde locale");return detail(local)}const f=data.normalized;body.replaceChildren(el("h2",r.label),el("p",f.description||f.shortDescription||"Description indisponible"));
+ try{let data;try{data=await getJSON(new URL(r.detail,base))}catch(e){if(base.href===localRoot.href)throw e;await load(true);const local=records.find(x=>x.id===r.id);if(!local)throw Error("Fiche absente de la sauvegarde locale");return detail(local,openedFrom)}const f=data.normalized;body.replaceChildren(el("h2",r.label),el("p",f.description||f.shortDescription||"Description indisponible"));
  for(const p of f.periods||[])body.append(el("p",p.start+" – "+p.end));
  const dateText=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v.split("-").reverse().join("/"): "";
  const periods=(f.openingHoursRaw||[]).map(h=>[dateText(h.validFrom),dateText(h.validThrough)]).filter(p=>p.some(Boolean));
@@ -328,7 +329,7 @@ async function detail(r){
  const favorite=el("button","");const updateFavorite=active=>{detailActionIcon(favorite,active?"heart-filled":"heart","Favori");favorite.setAttribute("aria-pressed",String(active));favorite.setAttribute("aria-label",active?"Retirer des favoris":"Ajouter aux favoris")};
  favorite.onclick=async()=>{try{const values=await toggleFavorite(r);updateFavorite(values.has(r.id));render()}catch(e){favorite.textContent=e.message||"Enregistrement impossible"}};
  updateFavorite(ownFavorites().has(r.id));if(!collaborative())actions.append(favorite);
- appendDetailLocation(actions,r);
+ appendDetailLocation(actions,r,openedFrom);
  const phones=new Map();for(const phone of Array.isArray(f.phones)?f.phones:[]){const number=detailPhone(phone);if(number&&!phones.has(number))phones.set(number,phone);else if(!number&&typeof phone==="string")body.append(el("p",phone))}
  if(phones.size===1){const [number,label]=phones.entries().next().value;actions.append(detailExternalLink("Appeler","tel:"+number,"phone"));const contact=el("p","Téléphone : ");contact.append(detailExternalLink(label,"tel:"+number));body.append(contact)}
  if(phones.size>1){const call=detailActionIcon(el("button",""),"phone","Appeler"),choices=el("section","");call.type="button";choices.className="phone-choices";choices.hidden=true;choices.append(el("h3","Choisir un numéro"));for(const [number,label] of phones)choices.append(detailExternalLink(label,"tel:"+number));call.setAttribute("aria-expanded","false");call.onclick=()=>{choices.hidden=!choices.hidden;call.setAttribute("aria-expanded",String(!choices.hidden))};actions.append(call);body.insertBefore(choices,body.children[1]||null)}
