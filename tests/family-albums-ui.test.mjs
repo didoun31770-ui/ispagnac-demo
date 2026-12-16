@@ -10,7 +10,7 @@ class Node{
  get isConnected(){return this.connected&&(!this.parent||this.parent.isConnected)}
  querySelectorAll(){return this.children.flatMap(n=>[...(["button","input","select"].includes(n.tag)?[n]:[]),...n.querySelectorAll()])}
  setAttribute(k,v){this[k]=v} removeAttribute(k){delete this[k]} addEventListener(k,v){this.handlers[k]=v}
- showModal(){this.open=true} close(){this.open=false;this.handlers.close?.()} focus(){} click(){this.onclick?.()}
+ showModal(){this.open=true} close(){this.open=false;this.handlers.close?.()} focus(){} click(){this.clicked=true;this.onclick?.()}
  remove(){this.connected=false;if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this)}
 }
 const host=new Node("div"),events={},user={uid:"one"},other={uid:"two"};let authCallback,revoked=[],created=[],uploads=[],reads=[],mode="ok",uploadMode="ok",thumbMode=1,thumbReads=[],thumbWrites=[],batchReads=[];
@@ -25,20 +25,32 @@ const modal=()=>all(host).find(n=>n.tag==="dialog"&&n.open&&n.className?.include
 find("button","+ Créer un album").click();assert.ok(modal());
 find("button","Créer mon album").click();await tick();assert.match(modalText(),/renseigner le titre/);
 const inputs=all(modal()).filter(n=>n.tag==="input");inputs[0].value="Titre seul";find("button","Créer mon album").click();await tick();assert.equal(created[0].title,"Titre seul");assert.equal(created[0].year,"");assert.match(modalText(),/Album créé/);
-const creationDialog=modal();
-find("button","Ajouter mes photos").click();await tick();
-assert.equal(modal(),creationDialog,"Le dialogue existant doit être conservé lors de la transition vers l’import");
-assert.match(modalText(),/Choisir mes photos/);
-assert.ok(all(modal()).some(n=>n.tag==="input"&&n.type==="file"));
-find("button","Annuler").click();assert.equal(modal(),undefined);
+const nativePicker=()=>all(host).find(n=>n.tag==="input"&&n.type==="file"&&n.isConnected);
+find("button","Ajouter mes photos").click();
+assert.equal(modal(),undefined,"Pas de fenêtre intermédiaire après création");
+assert.ok(nativePicker()?.clicked,"Le sélecteur natif est lancé par le clic utilisateur");
+nativePicker().handlers.cancel();assert.equal(nativePicker(),undefined);assert.equal(modal(),undefined);
 find("button","‹ Tous les albums").click();
 find("button","+ Créer un album").click();all(modal()).find(n=>n.tag==="input").value="Deuxième essai";find("button","Créer mon album").click();await tick();
 assert.match(modalText(),/Album créé/);
+find("button","Ajouter mes photos").click();assert.equal(modal(),undefined);
+const fromCreation=nativePicker();assert.ok(fromCreation?.clicked);fromCreation.files=[{name:"souvenir.png",size:2000}];fromCreation.onchange();await tick();
+assert.match(modalText(),/1 photo\(s\) sélectionnée/);assert.equal(find("button","Envoyer les photos").hidden,false);
+find("button","Annuler").click();assert.equal(modal(),undefined);
+find("button","‹ Tous les albums").click();find("button","+ Créer un album").click();all(modal()).find(n=>n.tag==="input").value="Troisième essai";find("button","Créer mon album").click();await tick();
 find("button","Voir mon album").click();assert.equal(modal(),undefined);assert.ok(all(host).some(n=>n.className==="family-photo-tile"));assert.doesNotMatch(text(),/Photo.png/);
 assert.doesNotMatch(text(),/Qualité de stockage/);
-const fileInput=()=>all(modal()).find(n=>n.tag==="input"&&n.type==="file");
-function selectFiles(files){find("button","+ Ajouter des photos").click();assert.match(modalText(),/25 Mo/);assert.match(modalText(),/Partageons nos plus beaux souvenirs/);const file=fileInput();file.files=files;file.onchange();return file;}
-selectFiles([]);assert.equal(find("button","Envoyer les photos").hidden,true);find("button","Annuler").click();assert.equal(modal(),undefined);
+const fileInput=nativePicker;
+function chooseFiles(files){const file=fileInput();assert.ok(file?.clicked);file.files=files;file.onchange();return file;}
+function selectFiles(files){find("button","+ Ajouter des photos").click();assert.equal(modal(),undefined,"Le sélecteur s’ouvre avant toute confirmation");assert.ok(fileInput()?.clicked);return chooseFiles(files);}
+assert.match(text(),/Privilégions nos plus belles photos/);
+selectFiles([]);assert.equal(modal(),undefined);assert.equal(fileInput(),undefined);
+selectFiles([{name:"initial.png",size:2000}]);assert.match(modalText(),/1 photo\(s\) sélectionnée/);assert.match(modalText(),/25 Mo/);
+assert.equal(find("details","").open,false);
+find("button","Modifier la sélection").click();assert.ok(fileInput()?.clicked);fileInput().handlers.cancel();assert.match(modalText(),/1 photo\(s\) sélectionnée/);
+find("button","Modifier la sélection").click();chooseFiles([{name:"a.png",size:1},{name:"b.png",size:1}]);assert.match(modalText(),/2 photo\(s\) sélectionnée/);
+find("button","Annuler").click();assert.equal(modal(),undefined);
+find("button","+ Ajouter des photos").click();const stale=fileInput();authCallback(null);assert.equal(stale.onchange,null);assert.equal(modal(),undefined);authCallback(user);await tick();all(host).find(n=>n.className==="family-album-card").click();await tick();
 selectFiles(Array.from({length:11},(_,i)=>({name:i+".png",size:2000})));assert.equal(find("button","Envoyer les photos").hidden,true);find("button","Annuler").click();
 selectFiles([{name:"x.heic",size:2000}]);find("button","Envoyer les photos").click();await tick();assert.match(modalText(),/Format non pris en charge/);acknowledge();assert.equal(uploads.length,0);
 selectFiles([{name:"x.png",size:2100}]);uploadMode="pending";find("button","Envoyer les photos").click();await tick();assert.match(modalText(),/Envoi de la photo/);assert.equal(all(modal()).find(n=>n.tag==="button").hidden,true);let prevented=false;modal().handlers.cancel({preventDefault(){prevented=true}});assert.equal(prevented,true);assert.ok(find("button","+ Ajouter des photos").disabled);stub.resolveUpload({duplicate:false,verified:true,photo:{...photo,mine:true,thumbnailReady:false}});await tick();assert.equal(uploads.length,1);assert.equal(uploads[0][0],album.id);assert.equal(thumbWrites.length,1);assert.match(modalText(),/1 photo\(s\) transférée/);acknowledge();

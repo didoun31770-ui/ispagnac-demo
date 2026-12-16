@@ -2479,3 +2479,13 @@ Cible proposée : créer dès acquisition un fichier photo de qualité et une vr
 - Suite : vérifier uniquement le clic direct depuis la confirmation de création, sans refaire les transferts déjà réussis, puis test de collaboration entre deux membres et protection des contributions d'autrui ; poursuivre les nouveaux modules et contrôles de sécurité différés listés au jalon FINAL-DEPLOY-001.
 
 - [ ] FINAL-UX-ALBUM-001 — correctif et test simulé réalisés, publication Pages et validation utilisateur en attente. Priorité haute.
+
+
+### V1.10.228 — FINAL-UX-ALBUM-002 (16/12/2026)
+- Sylvain confirme que la fenêtre d'ajout de photos s'ouvre après création (V1.10.227), mais juge cette fenêtre redondante et trop chargée sur téléphone. Il valide la suppression de cette étape.
+- Portail : « Ajouter mes photos » après création et « Ajouter des photos » dans l'album déclenchent directement le sélecteur natif à partir du clic, sans fenêtre préalable. Annulation sans envoi et sans fenêtre supplémentaire ; une sélection non vide ouvre la confirmation du nombre de photos, avec « Modifier la sélection », « Envoyer les photos », « Annuler ». Rappel succinct permanent sous le bouton d'ajout, limites techniques, capacité et qualité originale dans les options avancées repliées ; optimisation par défaut inchangée. Limite de 10 photos par sélection conservée. Nettoyage du sélecteur lors de navigation ou changement de compte, aucun envoi avant confirmation. Référence HTML V1.10.228, module v12, cache SW v1328.
+- Tests simulés UI : le nouveau test échoue sur V1.10.227 (fenêtre intermédiaire), réussit sur V1.10.228 ; sélection directe depuis confirmation ou album, annulation native, modification de sélection, annulation confirmation, limites, changement de compte, transferts simulés et droits de suppression existants. Syntaxe JS, références versionnées HTML/SW et absence de ressources graphiques encodées contrôlées dans le diff. Pas de test sélecteur natif sur téléphone ni navigateur réel ; à valider après publication Pages. Aucun Worker, Firebase, Drive, droit, quota ni fichier utilisateur modifié.
+- Suite : valider uniquement accès direct au sélecteur + confirmation sur téléphone, puis recette collaborative et autres modules ; contrôles sécurité différés du jalon FINAL-DEPLOY-001 toujours ouverts.
+
+- [x] FINAL-UX-ALBUM-001 — transition confirmée par Sylvain ; remplacée par FINAL-UX-ALBUM-002.
+- [ ] FINAL-UX-ALBUM-002 — développement et tests simulés réalisés ; publication Pages et validation native sur téléphone à confirmer. Priorité haute.

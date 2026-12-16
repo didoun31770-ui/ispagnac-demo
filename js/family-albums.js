@@ -106,7 +106,7 @@ function mount(){
   thumbEpoch++;thumbObserver?.disconnect();thumbObserver=null;thumbQueue=[];
  }
  function purgeThumbCache(){for(const url of thumbCache.values())release(url);thumbCache.clear();}
- view.cleanup=()=>{clearThumbs();purgeThumbCache();};
+ view.cleanup=()=>{clearPicker();clearThumbs();purgeThumbCache();};
  function thumbnail(p,cls){
   const tile=el("span",undefined,cls),fallback=el("span","Photo","family-thumb-placeholder");tile.append(fallback);
   if(!p)return tile;
@@ -215,7 +215,7 @@ function mount(){
   else if(data.deletionVersion===1&&a.mine) section.append(el("small","Cet album contient des contributions d’autres membres. Chacun peut supprimer ses propres photos."));
   if(a.deleting){section.append(el("p","Suppression en attente de confirmation."));panel.append(section);return;}
   if(!a.folderReady){section.append(el("p","La création du dossier n’est pas encore confirmée."),button("Reprendre la création",()=>run(async()=>{await api.create({title:a.name,year:a.year?String(a.year):"",start:a.start||"",end:a.end||""});await refresh("Dossier vérifié.");}),"primary"));panel.append(section);return;}
-  section.append(button("+ Ajouter des photos",()=>openUpload(a),"primary family-album-main-action"));panel.append(section);
+  section.append(button("+ Ajouter des photos",()=>openUpload(a),"primary family-album-main-action"),el("p","Privilégions nos plus belles photos pour préserver notre espace de stockage. 10 photos maximum par envoi.","album-local-notice"));panel.append(section);
   if(data.deletionVersion===1)for(const p of data.photos.filter(p=>p.album===a.id&&p.mine&&(p.deleting||!p.complete)))panel.append(button(p.deleting?"Reprendre la suppression : "+p.name:"Retirer le transfert incomplet : "+p.name,()=>confirmRemoval(p,false),"family-danger-outline"));
   const incomplete=data.photos.filter(p=>p.album===a.id&&!p.complete&&!p.deleting).length;
   if(incomplete)panel.append(el("p",incomplete+" transfert(s) incomplet(s). Sélectionne à nouveau le même fichier et la même qualité.","family-album-status"));
@@ -223,19 +223,43 @@ function mount(){
   const grid=el("div",undefined,"family-photo-grid");panel.append(grid);
   photos.forEach((p,i)=>{const tile=button("",()=>openViewer(photos,i),"family-photo-tile");tile.setAttribute("aria-label","Voir la photo "+(i+1)+" sur "+photos.length);tile.append(thumbnail(p,"family-photo-thumbnail"));grid.append(tile);});
  }
+ function clearPicker(){
+  const input=view.picker;if(!input)return;view.picker=null;input.onchange=null;input.remove();
+ }
+ function pickPhotos(container,onSelected){
+  clearPicker();
+  const input=el("input");input.type="file";input.multiple=true;input.accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp";input.hidden=true;
+  view.picker=input;
+  input.addEventListener("cancel",()=>{if(view.picker===input)clearPicker();});
+  input.onchange=()=>{
+   if(view.picker!==input)return;
+   const alive=current()&&input.isConnected,files=Array.from(input.files||[]);
+   clearPicker();if(alive&&files.length)onSelected(files);
+  };
+  container.append(input);
+  try{input.click();}catch{clearPicker();result("Sélection indisponible","Réessaie d’ajouter tes photos depuis l’album.");}
+ }
  function openUpload(a){
   if(busy||!current())return;
-  const m=messageBox("Ajouter des photos","Sélectionne les photos que tu souhaites partager. Une copie optimisée sera préparée pour faciliter la consultation et économiser le stockage. Tes originaux restent sur ton téléphone.");if(!m)return;
-  const input=el("input");input.type="file";input.multiple=true;input.accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp";input.hidden=true;
+  // Close the creation confirmation before opening the native picker. Its queued close event
+  // must never remove a subsequent selection confirmation.
+  const previous=view.message;
+  if(previous?.dialog.open){view.message=null;previous.dialog.close();}
+  pickPhotos(host,files=>{if(current()&&selected===a.id)confirmUpload(a,files);});
+ }
+ function confirmUpload(a,files){
+  const m=messageBox("Photos sélectionnées","Tes originaux restent sur ton appareil.");if(!m)return;
   const original=el("input");original.type="checkbox";
   const advanced=el("details");advanced.append(el("summary","Options avancées"),field("Conserver la qualité originale lorsque possible",original));
   const limits=el("p","10 photos par sélection · JPEG, PNG, WebP · source 25 Mo et 64 mégapixels maximum. Copie JPEG 2 Mo maximum, sans métadonnées ni animation.","album-local-notice");
   original.onchange=()=>{limits.textContent=original.checked?"10 photos par sélection · JPEG, PNG, WebP · original 5 Mo et 40 mégapixels maximum. Les métadonnées du fichier sont conservées.":"10 photos par sélection · JPEG, PNG, WebP · source 25 Mo et 64 mégapixels maximum. Copie JPEG 2 Mo maximum, sans métadonnées ni animation.";};
-  const selection=el("p","","family-photo-selection"),choose=button("Choisir mes photos",()=>input.click(),"primary");
-  const upload=button("Envoyer les photos",()=>{const files=Array.from(input.files||[]);if(!files.length)return;const quality=original.checked?"original":"optimized";void run(()=>transferPhotos(a,files,quality));},"portal-message-primary");upload.hidden=true;
-  input.onchange=()=>{const files=Array.from(input.files||[]);selection.textContent=files.length?files.length+" photo(s) sélectionnée(s)":"Aucune photo sélectionnée.";upload.hidden=!files.length||files.length>BATCH_MAX;if(files.length>BATCH_MAX)selection.textContent="Sélectionne dix photos maximum à la fois.";choose.textContent=files.length?"Modifier la sélection":"Choisir mes photos";};
-  const reminder=el("div",undefined,"family-photo-reminder");reminder.append(el("strong","Partageons nos plus beaux souvenirs"),el("p","Privilégie les photos qui racontent les meilleurs moments de ton séjour. Notre espace de stockage est limité : évitons les doublons et les photos trop similaires."));
-  m.content.append(reminder,choose,input,selection,limits,advanced,el("small",quotaText(),"album-local-notice"));
+  advanced.append(limits,el("small",quotaText(),"album-local-notice"));
+  const selection=el("p","","family-photo-selection");
+  const choose=button("Modifier la sélection",()=>pickPhotos(m.content,next=>{if(view.message===m&&m.dialog.open){files=next;updateSelection();}}),"family-secondary");
+  const upload=button("Envoyer les photos",()=>{if(!files.length||files.length>BATCH_MAX)return;const quality=original.checked?"original":"optimized";void run(()=>transferPhotos(a,files,quality));},"portal-message-primary");
+  function updateSelection(){selection.textContent=files.length+" photo(s) sélectionnée(s)"+(files.length>BATCH_MAX?" — sélectionne dix photos maximum à la fois.":"");upload.hidden=!files.length||files.length>BATCH_MAX;}
+  updateSelection();
+  m.content.append(selection,choose,advanced);
   m.actions.replaceChildren(upload);dialogAction(m,"Annuler",closeMessage,"family-secondary");
  }
  async function transferPhotos(a,files,quality){
