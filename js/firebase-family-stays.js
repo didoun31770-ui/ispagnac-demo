@@ -49,6 +49,6 @@ export async function confirmStay(user,start,end,{agreed=false,projectId=null}={
 export async function cancelStay(user,entry){
  await requireMember(user);
  if(entry.ownerUid!==user.uid||!["confirmed","project"].includes(entry.status))throw new Error("Ce séjour ne vous appartient pas");
- if(entry.status==="confirmed"&&entry.start<today())throw new Error("Ce séjour a déjà commencé");
+ if(entry.status==="confirmed"&&entry.end<=today())throw new Error("Ce séjour est terminé");
  await deleteDoc(doc(db,entry.status==="confirmed"?"stays":"stayProjects",entry.id));
 }

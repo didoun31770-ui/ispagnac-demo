@@ -1,6 +1,6 @@
 import {observeIdentity} from "./firebase-auth.js";
 import {readFamilyProfiles,palette} from "./firebase-family-profiles.js";
-import {readCalendar,findConflicts,createProject,confirmStay,cancelStay} from "./firebase-family-stays.js";
+import {readCalendar,findConflicts,createProject,confirmStay,cancelStay} from "./firebase-family-stays.js?v=2";
 import {buildStayMessage,whatsappLink} from "./family-whatsapp.js";
 import {monthWeeks,selectDate,ownOverlap} from "./family-calendar-layout.js?v=1145";
 import {validInterval} from "./calendar-dates.js";
@@ -103,7 +103,7 @@ function render(){
  $("stays").replaceChildren();$("mine").replaceChildren();
  for(const e of entries){const a=document.createElement("article");a.textContent=name(e.ownerUid)+" · "+fmt(e.start)+" — "+fmt(e.end)+" · "+(e.status==="project"?"Souhaité":"Confirmé");$("stays").append(a);
  if(e.ownerUid===user.uid){const m=document.createElement("article");m.className="my-stay";const dates=document.createElement("strong");dates.textContent=fmt(e.start)+" — "+fmt(e.end);m.append(dates);const state=document.createElement("span");state.className="stay-state "+e.status;state.textContent=e.status==="project"?"Souhaité":"Confirmé";m.append(state);if(e.status==="project"&&e.start>=today()){const b=button("Confirmer mon séjour",()=>run(()=>confirmProject(e)));b.className="confirm-project";b.disabled=busy||!ready;m.append(b)}
- if(e.status==="project"||e.start>=today()){const b=button("Supprimer",async()=>{const rev=revision;if(await askConfirmation("Supprimer ce séjour ?","Es-tu sûr de vouloir supprimer ce séjour ?",fmt(e.start)+" — "+fmt(e.end),"Supprimer")&&rev===revision)run(async()=>{const rev=revision;await cancelStay(user,e);if(rev!==revision)return;await refresh();notify("Séjour supprimé.",fmt(e.start)+" — "+fmt(e.end))})});b.disabled=busy;b.className="delete-stay";b.textContent="";const icon=document.createElement("img");icon.src="images/icones/alert-trash.svg";icon.alt="";b.append(icon);b.setAttribute("aria-label","Supprimer le séjour du "+fmt(e.start)+" au "+fmt(e.end));m.append(b)}$("mine").append(m)}}
+ if(e.status==="project"||e.end>today()){const b=button("Supprimer",async()=>{const rev=revision;if(await askConfirmation("Supprimer ce séjour ?","Es-tu sûr de vouloir supprimer ce séjour ?",fmt(e.start)+" — "+fmt(e.end),"Supprimer")&&rev===revision)run(async()=>{const rev=revision;await cancelStay(user,e);if(rev!==revision)return;await refresh();notify("Séjour supprimé.",fmt(e.start)+" — "+fmt(e.end))})});b.disabled=busy;b.className="delete-stay";b.textContent="";const icon=document.createElement("img");icon.src="images/icones/alert-trash.svg";icon.alt="";b.append(icon);b.setAttribute("aria-label","Supprimer le séjour du "+fmt(e.start)+" au "+fmt(e.end));m.append(b)}$("mine").append(m)}}
  $("familyCount").textContent=entries.length+" séjour(s)";const mine=entries.filter(e=>e.ownerUid===user.uid);$("mineCount").textContent=mine.filter(e=>e.status==="confirmed").length+" confirmé(s) · "+mine.filter(e=>e.status==="project").length+" souhaité";
  if(!$("stays").children.length)$("stays").textContent="Aucun séjour prévu.";
  if(!$("mine").children.length)$("mine").textContent="Aucun séjour personnel prévu.";
