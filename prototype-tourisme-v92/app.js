@@ -185,16 +185,16 @@ function compactIcon(button,name){const img=document.createElement("img");img.sr
 function updateFamilyControls(){
  if(!collaborative())return;
  if(!familyControls){
-  const member=el("button",""),trophy=el("button",""),menu=el("dialog","");
-  member.id="familyMemberToggle";trophy.id="familyTopToggle";menu.id="familyFilterMenu";
-  for(const [button,name,label] of [[member,"members","Recommandations par membre"],[trophy,"trophy","Les incontournables de la famille"]]){button.type="button";button.setAttribute("aria-label",label);compactIcon(button,name)}
-  document.body.append(menu);document.querySelector(".quick-search").append(member,trophy);const myTop=el("button","Mon Top 10");myTop.id="myTop10";myTop.type="button";myTop.hidden=true;myTop.onclick=openMyTop10;$("explorerSources").after(myTop);
+  const member=el("button",""),trophy=el("button",""),menu=el("dialog",""),myTop=el("button",""),row=el("div","");
+  member.id="familyMemberToggle";trophy.id="familyTopToggle";menu.id="familyFilterMenu";myTop.id="myTop10";row.id="familyRankingTools";row.hidden=true;row.setAttribute("role","group");row.setAttribute("aria-label","Classements et recommandations de la famille");
+  for(const [button,name,label] of [[myTop,"top10","Mon Top 10"],[trophy,"trophy","Top famille"],[member,"members","Membres"]]){button.type="button";button.setAttribute("aria-label",label);compactIcon(button,name);button.append(el("span",label))}
+  myTop.onclick=openMyTop10;row.append(myTop,trophy,member);document.body.append(menu);$("explorerSources").after(row);
   function choose(title,options,selected,apply){menu.replaceChildren(el("h3",title));menu.setAttribute("aria-label",title);for(const [value,label] of options){const button=el("button",(value===selected?"✓  ":"")+label);button.type="button";button.setAttribute("aria-pressed",String(value===selected));button.onclick=()=>{apply(value);menu.close();updateFamilyControls();limit=40;render()};menu.append(button)}const close=el("button","Fermer");close.type="button";close.onclick=()=>menu.close();menu.append(close);menu.showModal()}
   member.onclick=()=>choose("Recommandations par membre",[["","Tous les membres"],...sharedProfiles.slice().sort((a,b)=>a.firstName.localeCompare(b.firstName,"fr")).map(p=>[p.uid,p.firstName])],familyMemberFilter,v=>familyMemberFilter=v);
   trophy.onclick=()=>choose(topReady?"Les incontournables · points des Top 10":"Les incontournables · recommandations",[["","Désactiver le classement"],["5","Top 5"],["10","Top 10"],["20","Top 20"],["all","Tous"]],familyTop,v=>familyTop=v);
-  familyControls={member,trophy,menu,myTop};
+  familyControls={member,trophy,menu,myTop,row};
  }
- const {member,trophy,menu,myTop}=familyControls;const hidden=!sharedReady||explorerSource!=="family";myTop.hidden=hidden;member.hidden=trophy.hidden=hidden;if(hidden&&menu.open)menu.close();
+ const {member,trophy,menu,row}=familyControls;const hidden=!sharedReady||explorerSource!=="family";row.hidden=hidden;if(hidden&&menu.open)menu.close();
  if(!sharedProfiles.some(p=>p.uid===familyMemberFilter))familyMemberFilter="";
  member.title="Membres : "+(sharedProfiles.find(p=>p.uid===familyMemberFilter)?.firstName||"Tous");member.setAttribute("aria-label",member.title);member.setAttribute("aria-pressed",String(!!familyMemberFilter));
  trophy.title="Incontournables : "+(familyTop==="all"?"Tous":familyTop?"Top "+familyTop:"Désactivé");trophy.setAttribute("aria-label",trophy.title);trophy.setAttribute("aria-pressed",String(!!familyTop));

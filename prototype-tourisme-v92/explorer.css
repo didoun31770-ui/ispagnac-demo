@@ -41,9 +41,9 @@ body.embedded-explorer{--host-main:var(--explorer-main,#465b6b);--host-surface:v
 /* EXP-019 icon-only Explorer toolbar */
 .embedded-explorer .quick-search:has(#sortToggle)>button{flex:1 1 0!important;width:auto!important;min-width:0!important;min-height:36px;padding:3px!important;display:flex;align-items:center;justify-content:center}
 .embedded-explorer .quick-search:has(#sortToggle)>button img{width:21px;height:21px;object-fit:contain;filter:none}
-.embedded-explorer .quick-search:has(#sortToggle)>button:is(#otherToggle,#familyMemberToggle,#familyTopToggle) img{filter:opacity(.8)}
-.embedded-explorer .quick-search:has(#sortToggle)>button:is(#otherToggle,#familyMemberToggle,#familyTopToggle)[aria-pressed=true]{background:var(--host-main)!important;color:var(--explorer-on-main,#fff)!important}
-.embedded-explorer .quick-search:has(#sortToggle)>button:is(#otherToggle,#familyMemberToggle,#familyTopToggle)[aria-pressed=true] img{filter:invert(1)}
+.embedded-explorer .quick-search:has(#sortToggle)>button#otherToggle img{filter:opacity(.8)}
+.embedded-explorer .quick-search:has(#sortToggle)>button#otherToggle[aria-pressed=true]{background:var(--host-main)!important;color:var(--explorer-on-main,#fff)!important}
+.embedded-explorer .quick-search:has(#sortToggle)>button#otherToggle[aria-pressed=true] img{filter:invert(1)}
 .embedded-explorer .quick-search:has(#sortToggle)>[hidden]{display:none!important}
 #familyFilterMenu{width:min(90vw,360px);max-height:85dvh;overflow:auto;border:1px solid var(--host-main,#526c84);border-radius:14px;padding:12px;background:var(--host-surface,#fff);color:var(--host-ink,#273744)}#familyFilterMenu::backdrop{background:#0005}#familyFilterMenu h3{margin:0 0 8px}#familyFilterMenu button{display:block;width:100%;text-align:left;margin:4px 0;padding:10px;border-radius:8px}#familyFilterMenu button[aria-pressed=true]{background:var(--host-main,#526c84);color:var(--explorer-on-main,#fff)}
 
@@ -52,7 +52,14 @@ body.embedded-explorer{--host-main:var(--explorer-main,#465b6b);--host-surface:v
 /* Compact list thumbnails, both Explorer sources. */
 #results .item.with-list-thumbnail{display:grid!important;grid-template-columns:clamp(88px,30vw,130px) minmax(0,1fr) auto!important;align-items:center;gap:8px!important}#results .item.with-list-thumbnail .name{min-width:0;overflow-wrap:anywhere}#results .item.with-list-thumbnail .list-thumbnail{position:relative;display:grid;place-items:center;align-self:center;aspect-ratio:1;width:100%;min-width:0;padding:0;border:0;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--host-main,#526c84) 12%,var(--host-surface,#fff));color:inherit}#results .list-thumbnail>.category-icon{width:45%;height:45%;object-fit:contain}#results .list-thumbnail .list-photo{position:absolute;inset:0;display:block;font-size:0}#results .list-thumbnail .list-photo img{width:100%;height:100%;object-fit:cover;display:block}#results .list-thumbnail.thumbnail-fallback .list-photo{opacity:0}#results .list-thumbnail .list-photo small{position:absolute;bottom:0;left:0;right:0;font-size:8px;line-height:1.1;background:#0009;color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#results .item.with-list-thumbnail .star{min-width:40px}
 
-#myTop10:not([hidden]){display:block;width:100%;margin:5px 0;padding:9px;border-radius:8px;background:var(--host-main,#465b6b);color:var(--explorer-on-main,#fff);font-weight:600}
+/* Family controls share one compact, labelled row, separate from search filters. */
+#familyRankingTools[hidden]{display:none!important}
+#familyRankingTools:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:4px 0}
+#familyRankingTools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-sizing:border-box;min-width:0;width:100%;min-height:44px;margin:0;padding:3px 4px;border-radius:8px;font-size:12px;line-height:1.15;font-weight:600;white-space:normal;overflow-wrap:anywhere;background:var(--host-surface,#fff);color:var(--host-ink,#273744)}
+#familyRankingTools button img{width:20px;height:20px;object-fit:contain;filter:opacity(.8)}
+#familyRankingTools button[aria-pressed=true]{background:var(--host-main,#465b6b);color:var(--explorer-on-main,#fff)}
+#familyRankingTools button[aria-pressed=true] img{filter:invert(1)}
+#familyRankingTools button:focus-visible{outline:2px solid var(--host-main,#465b6b);outline-offset:1px}
 #myTop10Dialog{width:min(92vw,480px);max-height:85vh;max-height:85dvh;overflow:hidden;box-sizing:border-box;border:1px solid var(--host-main,#465b6b);border-radius:14px;padding:14px;background:var(--host-surface,#fff);color:var(--host-ink,#273744)}
 #myTop10Dialog[open]{display:flex;flex-direction:column}
 #myTop10Dialog>h3,#myTop10Dialog>p,#myTop10Dialog>.top10-actions{flex:0 0 auto}

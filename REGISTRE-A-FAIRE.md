@@ -2507,3 +2507,12 @@ Cible proposée : créer dès acquisition un fichier photo de qualité et une vr
 - Suite : vérifier que les boutons restent visibles pendant le défilement dans le Top 10, puis poursuivre la recette finale et les contrôles différés déjà recensés.
 
 - [ ] UX-FAVORIS-TOP10-002 — développement et tests simulés réussis ; publication Pages et affichage réel sur téléphone à confirmer. Priorité haute.
+
+
+### V1.10.231 / DATAtourisme V9.9.8 — UX-FAVORIS-TOP10-003 (16/12/2026)
+- Sylvain approuve la réorganisation de la barre d'Explorer « Nos coups de cœur » après constat du bouton Mon Top 10 sur une ligne entière et des sept commandes serrées sur la suivante. Organisation retenue : sources, famille, recherche/tri, mode d'affichage.
+- Ligne familiale dédiée #familyRankingTools : trois boutons égaux, pictogramme + libellé court « Mon Top 10 », « Top famille », « Membres », hauteur minimum 44 px, grilles trois colonnes. Trophée et usagers déplacés hors de la ligne des filtres, réutilisation des icônes existantes et nouveau SVG de classement dans assets/icons/top10.svg, chemin relatif. Les filtres de recherche, ajout, catégories, rayon, tri restent inchangés. Ligne masquée entièrement en DATAtourisme ou sans session familiale autorisée ; fermeture du menu de filtre lors du masquage, états aria-pressed et menus Top 5/10/20/Tous, filtre membre, classement personnel conservés. Aucun changement de données, scores, Worker, Firebase, stockage ou droits.
+- Tests : tests/family-ranking-toolbar.test.mjs simulant la structure, les trois libellés, présence et chemins relatifs des icônes, menus, filtre et points, masquage DATAtourisme et session indisponible ; tests Top 10 core et pied de fenêtre conservés. Tous réussis. Syntaxe JS, absence ressources graphiques encodées et références versionnées HTML/SW vérifiées. V1.10.231 / app v1331 / SW v1331 ; Explorer V9.9.8 / app v1028 / CSS v13. Rendu réel smartphone et publication Pages encore à valider ; hauteur non mesurée sur appareil physique.
+- Suite : vérifier la ligne dédiée et le pied de fenêtre Top 10 sur téléphone, poursuivre validation collective et modules documentaires ; contrôles sécurité différés inchangés.
+
+- [ ] UX-FAVORIS-TOP10-003 — développement et tests simulés réussis, publication Pages et affichage réel à confirmer. Priorité haute.
