@@ -42,3 +42,13 @@ test("mock encoding: retry quality, cleanup, original untouched",async()=>{
   assert.deepEqual(rendered,[1707,2560]);assert.equal(attempt,2);assert.equal(close,1);assert.equal(canvas.width,0);assert.equal(f.size,33);
  }finally{[globalThis.createImageBitmap,globalThis.document]=initial;}
 });
+
+test("JPEG source with trailing motion data is checked before decoding",()=>{
+ const jpeg=new Uint8Array([255,216,255,192,0,11,8,0,48,0,64,1,1,17,0,255,218,0,8,1,1,0,0,63,0,10,20,255,217]);
+ const motion=new Uint8Array([...jpeg,0,0,0,20,102,116,121,112]);
+ assert.deepEqual(sourceDimensions(jpeg,"image/jpeg"),{width:64,height:48});
+ assert.deepEqual(sourceDimensions(motion,"image/jpeg"),{width:64,height:48});
+ assert.equal(sourceDimensions(jpeg.slice(0,-2),"image/jpeg"),null);
+ const huge=motion.slice();huge[7]=40;huge[8]=0;huge[9]=40;huge[10]=0;
+ assert.equal(sourceDimensions(huge,"image/jpeg"),null);
+});

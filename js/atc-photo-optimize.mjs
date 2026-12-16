@@ -20,21 +20,25 @@ export function optimizedName(name){
  const base=name.replace(/\.[^.]+$/,"").normalize("NFC").replace(/[\/\\\p{Cc}\p{Cf}]/gu,"_").trim();
  return ([...base].slice(0,80).join("")||"Photo")+"-optimisee.jpg";
 }
-export function sourceDimensions(b,mime){
+function headerDimensions(b,mime){
   // Check declared dimensions and format before browser decoding.
   const view=new DataView(b.buffer,b.byteOffset,b.byteLength),n=b.length;
   const ascii=(i,t)=>i+t.length<=n&&[...t].every((c,j)=>b[i+j]===c.charCodeAt(0));
   let w=0,h=0;
   if(mime==="image/png"&&n>=33&&[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v)&&view.getUint32(8)===13&&ascii(12,"IHDR")){
     w=view.getUint32(16);h=view.getUint32(20);
-  }else if(mime==="image/jpeg"&&n>=16&&b[0]===255&&b[1]===216&&b[n-2]===255&&b[n-1]===217){
+  }else if(mime==="image/jpeg"&&n>=16&&b[0]===255&&b[1]===216){
     for(let i=2;i+3<n;){
       if(b[i++]!==255)return null;
       while(i<n&&b[i]===255)i++;
       const m=b[i++];if(m===0xda||m===0xd9||i+2>n)break;
       const len=view.getUint16(i);if(len<2||i+len>n)return null;
       if([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf].includes(m)){
-        if(len<8)return null;h=view.getUint16(i+3);w=view.getUint16(i+5);break;
+        if(len<8)return null;h=view.getUint16(i+3);w=view.getUint16(i+5);
+        // Android motion photos may append video after the JPEG end marker.
+        // This is an optimized-source check only: browser decoding and JPEG re-encoding are mandatory.
+        let end=false;for(let j=i+len;j+1<n;j++){if(b[j]===255&&b[j+1]===217){end=true;break;}}
+        if(!end)return null;break;
       }
       i+=len;
     }
@@ -48,13 +52,17 @@ export function sourceDimensions(b,mime){
       const x=view.getUint32(21,true);w=1+(x&0x3fff);h=1+((x>>>14)&0x3fff);
     }
   }
-  return w>0&&h>0&&w<=16000&&h<=16000&&w*h<=64000000?{width:w,height:h}:null;
+  return w>0&&h>0?{width:w,height:h}:null;
+}
+export function sourceDimensions(b,mime){
+ const d=headerDimensions(b,mime);return d&&d.width<=16000&&d.height<=16000&&d.width*d.height<=64000000?d:null;
 }
 export async function optimizePhoto(file){
  const issue=photoIssue(file,"optimized");if(issue)throw Error(issue);
  if(typeof createImageBitmap!=="function")throw Error("Optimisation non disponible dans ce navigateur ; essaie un navigateur récent.");
- const dimensions=sourceDimensions(new Uint8Array(await file.arrayBuffer()),photoMime(file));
- if(!dimensions)throw Error("En-tête image invalide ou dimensions source trop importantes (64 mégapixels, 16 000 px max).");
+ const dimensions=headerDimensions(new Uint8Array(await file.arrayBuffer()),photoMime(file));
+ if(!dimensions)throw Error("Format ou fichier image illisible. Essaie une copie JPEG standard.");
+ try{fitPhoto(dimensions.width,dimensions.height);}catch{throw Error("Photo trop grande ("+dimensions.width+" × "+dimensions.height+" px). Choisis une copie à résolution standard (64 mégapixels et 16 000 px maximum).");}
  let bitmap;
  try{bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});}catch{throw Error("Image illisible ou format non reconnu par le navigateur.");}
  const canvas=document.createElement("canvas");

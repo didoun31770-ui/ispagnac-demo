@@ -1,6 +1,6 @@
 import {observeIdentity} from "./firebase-auth.js";
 import {readFamilyNames} from "./firebase-family-profiles.js";
-import {photoMime,photoIssue,optimizePhoto,BATCH_MAX} from "./atc-photo-optimize.mjs?v=1";
+import {photoMime,photoIssue,optimizePhoto,BATCH_MAX} from "./atc-photo-optimize.mjs?v=2";
 import {createFamilyAlbumApi,groupFamilyAlbums,periodText,FamilyAlbumError} from "./family-albums-api.mjs?v=2";
 
 let identity=null,ready=false,active=null;
@@ -126,19 +126,26 @@ function mount(){
    const files=Array.from(input.files||[]),quality=mode.value;void run(async()=>{
    if(!files.length){result("Aucune photo sélectionnée","Choisis au moins une photo, puis appuie sur Ajouter les photos.");return;}
    if(files.length>BATCH_MAX){result("Trop de photos","Sélectionne dix photos maximum à la fois.");return;}
-   const issues=files.map(f=>[f,photoIssue(f,quality)]).filter(x=>x[1]);if(issues.length){result("Photo non acceptée",issues.map(([f,msg])=>f.name+" : "+msg).join("\n"));return;}
-   upload.textContent="Transfert en cours…";let added=0,duplicates=0;
-   for(const source of files){
+   upload.textContent="Transfert en cours…";let added=0,duplicates=0,skipped=[];
+   const summary=()=>added+" photo(s) transférée(s) et vérifiée(s), "+duplicates+" déjà présente(s)."+(skipped.length?" "+skipped.length+" photo(s) non ajoutée(s) : "+skipped.join(" ; ")+".":"");
+   for(const [i,source] of files.entries()){
+    if(!current())return;
+    let f;
     try{
-     progress("Préparation de la photo "+(added+duplicates+1)+" / "+files.length+" : "+source.name+"…");
-     const f=quality==="optimized"?await optimizePhoto(source):source;
-     if(!current())return;
-     progress("Envoi de la photo "+(added+duplicates+1)+" / "+files.length+" vers Google Drive…");
+     progress("Préparation de la photo "+(i+1)+" / "+files.length+" : "+source.name+"…");
+     const issue=photoIssue(source,quality);if(issue)throw Error(issue);
+     f=quality==="optimized"?await optimizePhoto(source):source;
+    }catch(e){if(!current())return;skipped.push(source.name+" : "+(e?.message||"Préparation impossible."));continue;}
+    if(!current())return;
+    try{
+     progress("Envoi de la photo "+(i+1)+" / "+files.length+" vers Google Drive…");
      const r=await api.upload(a.id,f,photoMime(f));if(!current())return;
      if(r.duplicate)duplicates++;else added++;
-    }catch(e){if(!current())return;if(e.status===401||e.status===403)throw e;const reason=e?.name==="TimeoutError"?"Délai de connexion dépassé.":e instanceof TypeError?"Connexion au stockage impossible. Vérifie le réseau.":e.message||"transfert non confirmé";const message=added+" ajoutée(s), "+duplicates+" déjà présente(s). Arrêt : "+reason+" Les fichiers suivants ne sont pas envoyés.";try{await refresh()}catch(err){if(err?.status===401||err?.status===403)throw err;result("Transfert interrompu",message+" Actualise les albums pour vérifier les fichiers déjà reçus.");return;}result("Transfert interrompu",message);return;}
+    }catch(e){if(!current())return;if(e.status===401||e.status===403)throw e;const reason=e?.name==="TimeoutError"?"Délai de connexion dépassé.":e instanceof TypeError?"Connexion au stockage impossible. Vérifie le réseau.":e.message||"transfert non confirmé";const message=summary()+" Arrêt sur "+source.name+" : "+reason+" "+(files.length-i-1)+" fichier(s) suivant(s) non envoyé(s).";try{await refresh()}catch(err){if(err?.status===401||err?.status===403)throw err;result("Transfert interrompu",message+" Actualise les albums pour vérifier les fichiers déjà reçus.");return;}result("Transfert interrompu",message);return;}
    }
-   const message=added+" photo(s) transférée(s) et vérifiée(s), "+duplicates+" déjà présente(s).";try{await refresh()}catch(err){if(err?.status===401||err?.status===403)throw err;result("Transfert terminé",message+" Actualise les albums pour afficher les photos.");return;}result("Transfert terminé",message);
+   const message=summary(),title=skipped.length?(added||duplicates?"Transfert terminé avec des photos non ajoutées":"Aucune photo ajoutée"):"Transfert terminé";
+   if(added||duplicates){try{await refresh()}catch(err){if(err?.status===401||err?.status===403)throw err;result(title,message+" Actualise les albums pour afficher les photos.");return;}}
+   result(title,message);
   }).finally(()=>{if(current()&&upload.isConnected)upload.textContent="Ajouter les photos";});},"primary");
   section.append(field("Qualité de stockage",mode),hint,field("Sélectionner les photos (10 maximum)",input),selection,upload,feedback);panel.append(section);
   const q=quota();if(q)panel.append(q);
