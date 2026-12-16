@@ -8,7 +8,7 @@ const SCOPE='https://www.googleapis.com/auth/drive.file';
 const now=Math.floor(Date.now()/1000);
 const claims={sub:'owner-test',aud:'ispagnac-famille',iss:'https://securetoken.google.com/ispagnac-famille',auth_time:now-120,iat:now-60,exp:now+3600};
 const authorization='Bearer '+Buffer.from('{}').toString('base64url')+'.'+Buffer.from(JSON.stringify(claims)).toString('base64url')+'.fictional';
-const env={GOOGLE_CLIENT_ID:'fake-client',GOOGLE_CLIENT_SECRET:'fake-secret',ATC_OWNER_FIREBASE_UID:'owner-test',ATC_OWNER_GOOGLE_EMAIL:'owner@example.invalid',ATC_LAB_FOLDER_ID:'fake-folder',ATC_TOKEN_KEY:'ab'.repeat(32),FIREBASE_WEB_API_KEY:'fake-key'};
+const env={GOOGLE_CLIENT_ID:'fake-client',GOOGLE_CLIENT_SECRET:'fake-secret',ATC_OWNER_FIREBASE_UID:'owner-test',ATC_OWNER_GOOGLE_EMAIL:'owner@example.invalid',ATC_LAB_FOLDER_ID:'fake-folder',ATC_TOKEN_KEY:'ab'.repeat(32),FIREBASE_WEB_API_KEY:'fake-key',ATC_FAMILY_PILOT_UID:'family-test'};
 function lab(){
  const data=new Map();
  let queue=Promise.resolve();
@@ -30,13 +30,16 @@ let docMode=false,docFiles=new Map(),docCreates=0,docLost=false;
 let pilotMode=false,pilotFile=null,pilotCreates=0,pilotLost=false,pilotCorrupt=false,pilotShared=false;
 let folderCreates=0, generatedIds=0, createdFolder=null, lostCreateResponse=false;
 let photoFolders=new Map(),photoFolderCreates=0,photoFolderLost=false, photoMoveLost=false, photoMoves=0;
-let revoked=false, revokeOnGoogle=false, identity='owner@example.invalid', shared=false, wrongScope=false, calls=0, refreshSeen=false;
+let memberActive=true, revoked=false, revokeOnGoogle=false, identity='owner@example.invalid', shared=false, wrongScope=false, calls=0, refreshSeen=false;
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async (input,opts={})=>{
  const u=new URL(String(input));calls++;
  assert.equal(opts.redirect,'manual');
- if(u.hostname==='identitytoolkit.googleapis.com')return Response.json({users:[{localId:'owner-test',emailVerified:true,disabled:false,validSince:String(revoked?now-10:now-200)}]});
- if(u.hostname==='firestore.googleapis.com')return Response.json({fields:{active:{booleanValue:true}}});
+ if(u.hostname==='identitytoolkit.googleapis.com'){
+  const jwt=JSON.parse(opts.body).idToken;let uid='owner-test';try{const sub=JSON.parse(Buffer.from(jwt.split('.')[1],'base64url').toString()).sub;if(['family-test','other-test'].includes(sub))uid=sub}catch{}
+  return Response.json({users:[{localId:uid,emailVerified:true,disabled:false,validSince:String(revoked?now-10:now-200)}]});
+ }
+ if(u.hostname==='firestore.googleapis.com')return Response.json({fields:{active:{booleanValue:memberActive}}});
  if(u.hostname==='oauth2.googleapis.com' && u.pathname==='/token'){
   const p=new URLSearchParams(opts.body);
   if(p.get('grant_type')==='refresh_token'){assert.equal(p.get('refresh_token'),'fake-refresh');refreshSeen=true;if(refreshStatus!==200)return Response.json({private:'not returned'},{status:refreshStatus});}
@@ -358,13 +361,13 @@ function webpHeader(){
 async function photoLab(){
  const l=await docLab();
  const e={...env,OAUTH_STORE:{idFromName:()=>1,get:()=>({fetch:(url,opts)=>l.store.fetch(new Request(url,opts))})}};
- const req=(action,{auth=authorization,origin=ORIGIN,bytes,name='Vacances.png',mime='image/png',album,id,year}={})=>{
+ const req=(action,{auth=authorization,origin=ORIGIN,bytes,name='Vacances.png',mime='image/png',album,id,year,family=false,start,end}={})=>{
   const headers={Authorization:auth,Origin:origin};
-  if(action==='album'){headers['X-Album-Name']=encodeURIComponent(name);if(year!==undefined)headers['X-Album-Year']=String(year);}
+  if(action==='album'){headers['X-Album-Name']=encodeURIComponent(name);if(year!==undefined)headers['X-Album-Year']=String(year);if(start!==undefined)headers['X-Album-Start']=start;if(end!==undefined)headers['X-Album-End']=end;}
   if(action==='move')Object.assign(headers,{'X-Album-Id':album??'invalid','X-Album-Year':String(year)});
   if(action==='upload')Object.assign(headers,{'Content-Type':mime,'X-Photo-Name':encodeURIComponent(name),'X-Album-Id':album??'invalid'});
   if(action==='read')headers['X-Photo-Id']=id??'invalid';
-  return worker.fetch(new Request(HOST+'/oauth/photo-'+action,{method:'POST',headers,body:bytes}),e);
+  return worker.fetch(new Request(HOST+(family?'/family/photo-':'/oauth/photo-')+action,{method:'POST',headers,body:bytes}),e);
  };
  return {...l,photo:req};
 }
@@ -502,4 +505,84 @@ test('reclassification interruption resumes same move and blocks conflicting wri
   const legacy=(await (await l.photo('album',{name:'Ancien'})).json()).album;
   assert.equal((await l.photo('move',{album:legacy.id,year:2010})).status,409);
  }finally{docMode=false;pilotMode=false;photoMoveLost=false;}
+});
+
+const memberAuth=uid=>'Bearer '+Buffer.from('{}').toString('base64url')+'.'+Buffer.from(JSON.stringify({...claims,sub:uid})).toString('base64url')+'.fictional';
+test('family pilot: verified owner and configured member only; owner routes remain private; separate index and folder',async()=>{
+ const l=await photoLab(),testAuth=memberAuth('family-test'),other=memberAuth('other-test');
+ const family=(action,opts={})=>l.photo(action,{family:true,auth:testAuth,...opts});
+ try{
+  assert.equal((await family('list',{auth:other})).status,403);
+  memberActive=false;assert.equal((await family('list')).status,403);memberActive=true;
+  assert.equal((await family('list',{auth:'invalid'})).status,403);
+  assert.equal((await family('list',{origin:'https://example.invalid'})).status,403);
+  assert.equal((await l.photo('list',{auth:testAuth})).status,403);
+  assert.equal((await family('move',{album:'aa'.repeat(32),year:2023})).status,404);
+  const old=(await (await l.photo('album',{name:'Demo',year:2023})).json()).album;
+  const oldPhoto=(await (await l.photo('upload',{album:old.id,bytes:pngHeader()})).json()).photo;
+  assert.equal((await (await family('list')).json()).albums.length,0);
+  assert.equal((await family('read',{id:oldPhoto.id})).status,404);
+  assert.equal((await family('upload',{album:old.id,bytes:pngHeader()})).status,400);
+  const result=await family('album',{name:'Vacances'});assert.equal(result.status,200);const album=(await result.json()).album;
+  assert.equal(album.year,null);assert.equal(album.start,'');assert.equal(album.creatorUid,'family-test');assert.equal(album.mine,true);
+  const dateAlbum=(await (await family('album',{name:'Été',start:'2023-08-03'})).json()).album;
+  assert.equal(dateAlbum.year,2023);assert.equal(dateAlbum.start,'2023-08-03');
+  assert.equal((await family('album',{name:'Invalide',year:2024,start:'2023-08-03'})).status,400);
+  assert.equal((await family('album',{name:'Invalide',start:'2023-02-29'})).status,400);
+  assert.equal((await family('album',{name:'Invalide',start:'2023-08-04',end:'2023-08-03'})).status,400);
+  const rec=l.data.get('familyPhotoIndexV1').albums[0],root=l.data.get('managedFolderId');
+  const folder=l.data.get('familyPhotoFoldersV1:'+root+':album:'+rec.key);
+  assert.equal(photoFolders.get(photoFolders.get(folder.id).parents[0]).name,'Non daté');
+  const rootRef=l.data.get('familyPhotoFoldersV1:'+root+':photos');assert.equal(photoFolders.get(rootRef.id).name,'Photographies familiales');
+  const p=(await (await family('upload',{album:album.id,bytes:pngHeader()})).json()).photo;
+  assert.equal(p.contributorUid,'family-test');assert.equal(p.mine,true);assert.notEqual(p.id,oldPhoto.id);
+  const p2=(await (await family('upload',{auth:authorization,album:album.id,bytes:pngHeader(25)})).json()).photo;
+  assert.equal(p2.contributorUid,'owner-test');assert.equal(p2.mine,true);
+  const view=await (await family('list')).json();
+  assert.equal(view.photos.length,2);assert.equal(view.photos.find(x=>x.id===p2.id).mine,false);
+  assert.ok(!JSON.stringify(view).includes('new-file-'));assert.ok(!JSON.stringify(view).includes('hash'));
+  const r=await family('read',{auth:authorization,id:p.id});assert.equal(r.status,200);assert.deepEqual(Buffer.from(await r.arrayBuffer()),pngHeader());
+  assert.equal((await l.photo('read',{id:p.id})).status,404);
+  const dup=await (await family('upload',{auth:authorization,album:album.id,bytes:pngHeader()})).json();assert.equal(dup.duplicate,true);assert.equal(dup.photo.contributorUid,'family-test');
+  const otherAlbum=await (await family('upload',{album:dateAlbum.id,bytes:pngHeader()})).json();assert.equal(otherAlbum.duplicate,false);
+  assert.equal((await (await l.photo('list')).json()).photos.length,1);
+  revokeOnGoogle=true;assert.equal((await family('read',{id:p.id})).status,403);
+ }finally{docMode=false;pilotMode=false;memberActive=true;revoked=false;revokeOnGoogle=false;}
+});
+test('family pilot: absent configured UID denies ordinary member, interruption cannot be attributed to another member',async()=>{
+ const saved=env.ATC_FAMILY_PILOT_UID;
+ delete env.ATC_FAMILY_PILOT_UID;
+ let l;
+ try{
+  l=await photoLab();const testAuth=memberAuth('family-test');
+  assert.equal((await l.photo('list',{family:true,auth:testAuth})).status,403);
+  assert.equal((await l.photo('list',{family:true,auth:authorization})).status,200);
+ }finally{env.ATC_FAMILY_PILOT_UID=saved;docMode=false;pilotMode=false;}
+ l=await photoLab();const opts={family:true,auth:memberAuth('family-test')};
+ try{
+  const a=(await (await l.photo('album',{...opts,name:'Interruption'})).json()).album;
+  docLost=true;assert.equal((await l.photo('upload',{...opts,album:a.id,bytes:pngHeader(27)})).status,503);
+  assert.equal((await (await l.photo('list',{family:true})).json()).photos.length,0);
+  assert.equal((await l.photo('upload',{family:true,album:a.id,bytes:pngHeader(27)})).status,409);
+  const retry=await l.photo('upload',{...opts,album:a.id,bytes:pngHeader(27)});assert.equal(retry.status,200);assert.equal((await retry.json()).photo.contributorUid,'family-test');
+ }finally{docMode=false;pilotMode=false;docLost=false;}
+});
+test('family pilot: quota isolation, direct durable-object checks, no legacy reads through family routes',async()=>{
+ const l=await photoLab(),auth=memberAuth('family-test');
+ const call=(action,opts={})=>l.photo(action,{family:true,auth,...opts});
+ try{
+  const a=(await (await call('album',{name:'Limite',year:2023})).json()).album;
+  const idx=l.data.get('familyPhotoIndexV1'),folder=l.data.get('managedFolderId');
+  for(let i=1;i<10;i++)idx.albums.push({key:String(i).padStart(64,'0'),folder,name:'Album '+i,year:2023,creatorUid:'family-test',folderReady:true});
+  l.data.set('familyPhotoIndexV1',idx);
+  assert.equal((await call('album',{name:'Quota'})).status,429);
+  assert.equal((await l.photo('album',{name:'Owner indépendant'})).status,200);
+  idx.photos=Array.from({length:20},(_,i)=>({id:'fake'+i,key:String(i).padStart(64,'0'),folder,album:a.id,hash:'fake'+i,size:5000000,complete:false,name:'Image.png',mime:'image/png',contributorUid:'family-test'}));
+  l.data.set('familyPhotoIndexV1',idx);
+  assert.equal((await call('upload',{album:a.id,bytes:pngHeader()})).status,429);
+  const direct=new Request('https://internal/family/photo-list',{method:'POST',headers:{Authorization:memberAuth('other-test')}});
+  assert.equal((await l.store.fetch(direct)).status,403);
+  const directOwner=new Request('https://internal/photo-list',{method:'POST',headers:{Authorization:auth}});
+  assert.equal((await l.store.fetch(directOwner)).status,403);
+ }finally{docMode=false;pilotMode=false;}
 });
