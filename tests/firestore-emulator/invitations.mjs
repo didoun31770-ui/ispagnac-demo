@@ -1,6 +1,8 @@
 import {initializeTestEnvironment,assertFails,assertSucceeds} from "@firebase/rules-unit-testing";
 import {readFile} from "node:fs/promises";
 import assert from "node:assert/strict";
+import * as sdk from "firebase/firestore";
+import {invitationApi} from "../../js/family-invitations-core.mjs";
 import {collection,doc,getDoc,getDocs,increment,query,serverTimestamp,setDoc,updateDoc,where,writeBatch,Timestamp} from "firebase/firestore";
 
 const base=await readFile("../../firebase-rules/production-r190.rules","utf8");
@@ -89,5 +91,17 @@ try {
  await assertFails(getDocs(collection(db("unknown"),"stays")));
  await assertFails(getDocs(collection(db("alice",false),"stays")));
  await assertSucceeds(getDocs(collection(alice,"stays")));
+ // Exercise the exact client implementation, not just equivalent test batches.
+ const donor=db("donor"),donorUser={uid:"donor",emailVerified:true};
+ const api=invitationApi(donor,sdk,()=>key(20));
+ assert.equal(await api.available(donorUser),true);
+ assert.equal(await invitationApi(db("unknown"),sdk).available({uid:"unknown",emailVerified:true}),false);
+ assert.equal(await api.issue(donorUser,"group"),key(20));
+ assert.equal((await api.list(donorUser))[0].id,key(20));
+ const clientUser={uid:"clientGuest",emailVerified:true};
+ await invitationApi(db(clientUser.uid),sdk).accept(clientUser,key(20));
+ assert.equal((await api.list(donorUser))[0].uses,1);
+ await api.revoke(donorUser,key(20));
+ await assertFails(invitationApi(db("lateClient"),sdk).accept({uid:"lateClient",emailVerified:true},key(20)));
  console.log("R191: admission, invitation, expiration non imposée, révocation, accès, atomicité et R190 préservée.");
 } finally {await env.cleanup();}
