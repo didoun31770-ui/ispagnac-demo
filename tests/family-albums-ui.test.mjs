@@ -44,6 +44,8 @@ const fileInput=nativePicker;
 function chooseFiles(files){const file=fileInput();assert.ok(file?.clicked);file.files=files;file.onchange();return file;}
 function selectFiles(files){find("button","+ Ajouter des photos").click();assert.equal(modal(),undefined,"Le sélecteur s’ouvre avant toute confirmation");assert.ok(fileInput()?.clicked);return chooseFiles(files);}
 assert.match(text(),/Privilégions nos plus belles photos/);
+find("button","Prendre une photo").click();assert.equal(modal(),undefined);assert.equal(fileInput().capture,"environment");assert.equal(fileInput().multiple,false);fileInput().handlers.cancel();assert.equal(fileInput(),undefined);
+
 selectFiles([]);assert.equal(modal(),undefined);assert.equal(fileInput(),undefined);
 selectFiles([{name:"initial.png",size:2000}]);assert.match(modalText(),/1 photo\(s\) sélectionnée/);assert.match(modalText(),/25 Mo/);
 assert.equal(find("details","").open,false);

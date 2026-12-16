@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+class Node{
+ constructor(tag){this.tag=tag;this.children=[];this.handlers={};this.connected=true;this.open=false;this.textContent='';this.value='';this.style={};this.dataset={};}
+ append(...nodes){for(const node of nodes){node.parent=this;this.children.push(node)}}
+ replaceChildren(...nodes){for(const n of this.children)n.connected=false;this.children=[];this.append(...nodes)}
+ get isConnected(){return this.connected&&(!this.parent||this.parent.isConnected)}
+ querySelectorAll(tag){return this.children.flatMap(n=>[...(tag==='button'&&n.tag==='button'?[n]:[]),...n.querySelectorAll(tag)])}
+ setAttribute(k,v){this[k]=v} removeAttribute(k){delete this[k]} addEventListener(k,v){(this.handlers[k]??=[]).push(v)}
+ dispatch(k){for(const f of this.handlers[k]||[])f({preventDefault(){}})}
+ showModal(){this.open=true} close(){this.open=false;this.dispatch('close')} focus(){} click(){this.clicked=true;this.onclick?.()}
+ remove(){this.connected=false;if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this)}
+}
+const all=n=>[n,...n.children.flatMap(all)],tick=()=>new Promise(r=>setImmediate(r));
+const helper=fs.readFileSync(new URL('../js/native-photo-picker.mjs',import.meta.url),'utf8').replace('export function','function');
+const read=p=>fs.readFileSync(new URL('../js/'+p,import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'');
+const user={uid:'one'}, file={name:'test.jpg',size:1500};
+async function run(module){
+ const host=new Node('div'),body=new Node('body');body.append(host);let auth,snapshot,uploads=[],created=[],notices=[];
+ const row={id:'entry1',ownerUid:'one',location:'Cuisine',description:'Fuite',status:'open',text:'Souvenir',createdAt:null};
+ const entry={id:row.id,data:()=>row};
+ const snap={docs:[entry],metadata:{fromCache:false,hasPendingWrites:false}};
+ const api={list:async()=>[],upload:async(id,p)=>{uploads.push([id,p]);return {duplicate:false}},read:async()=>new Blob(),remove:async()=>{}};
+ const window={addEventListener(){},dispatchEvent(){},portalNotice:t=>notices.push(t),portalConfirm:async()=>true};
+ const ctx={document:{body,createElement:t=>new Node(t),getElementById:id=>['familyGuestbook','familyIssues'].includes(id)?host:null},window,observeIdentity:f=>auth=f,checkMembership:async()=>true,app:{},palette:{},getFirestore:()=>({}),collection:(db,name)=>name,doc:()=>({}),getDocsFromServer:async ref=>ref==='familyProfiles'?{docs:[]}:snap,addDoc:async(_ref,data)=>{created.push(data);return{id:'new'}},deleteDoc:async()=>{},updateDoc:async()=>{},serverTimestamp:()=>0,onSnapshot:(_ref,_opts,fn)=>{snapshot=fn;return()=>{}},CustomEvent:class{},MutationObserver:class{observe(){}disconnect(){}},recipeKey:()=>row.id,photoLimit:10,createRecipePhotoApi:()=>api,createGuestbookPhotoApi:()=>api,createIssuePhotoApi:()=>api,prepareRecipePhoto:async f=>({file:f}),AbortController,URL,Blob,portalConfirm:async()=>true,portalNotice:t=>notices.push(t)};
+ vm.runInNewContext(helper+'\n'+read(module),ctx);auth(user);await tick();if(module==='recipe-photos.js')await window.RecipePhotos.mount(host,{});if(module==='family-issues.js'){snapshot(snap);await tick()}await tick();
+ const find=label=>all(host).find(n=>n.tag==='button'&&n.textContent===label&&n.isConnected);
+ const dialog=()=>all(host).find(n=>n.tag==='dialog'&&n.open);
+ const picker=()=>all(host).find(n=>n.tag==='input'&&n.type==='file'&&n.clicked&&n.isConnected);
+ const add=module==='family-guestbook.js'?'+ Ajouter une photo':'+ Ajouter des photos';
+ assert.ok(find(add),module);
+ find(add).click();assert.equal(dialog(),undefined,module+' : pas de dialogue avant le sélecteur');assert.ok(picker()?.clicked);assert.equal(picker().multiple,module!=='family-guestbook.js');
+ picker().dispatch('cancel');assert.equal(picker(),undefined);assert.equal(dialog(),undefined);assert.equal(uploads.length,0);
+ find('Prendre une photo').click();if(module==='family-issues.js'){snapshot(snap);assert.ok(picker(),'Le rafraîchissement ne détruit pas le sélecteur actif')}assert.equal(dialog(),undefined);assert.equal(picker().capture,'environment');assert.equal(picker().multiple,false);picker().files=[file];picker().onchange();assert.ok(dialog());assert.equal(uploads.length,0);
+ find('Annuler').click();await tick();assert.equal(dialog(),undefined);assert.equal(uploads.length,0);
+ find(add).click();const input=picker();input.files=[file];input.onchange();assert.ok(dialog());assert.equal(uploads.length,0);
+ const send=module==='family-issues.js'?'Envoyer les photos':'Envoyer';find(send).click();await tick();assert.equal(uploads.length,1);assert.equal(uploads[0][0],row.id);assert.equal(created.length,0);
+ if(module!=='family-guestbook.js'){find('Terminer').click();await tick()}
+ if(module!=='recipe-photos.js'){const create=module==='family-issues.js'?'+ Signaler une anomalie':'+ Laisser un souvenir';find(create).click();assert.ok(dialog());assert.ok(all(dialog()).some(n=>n.tag==='textarea'));assert.ok(find('Prendre une photo'));find('Annuler').click();await tick()}
+ find(add).click();const stale=picker();auth(null);await tick();assert.equal(stale.onchange,null);assert.equal(dialog(),undefined);
+ console.log(module+': accès direct, appareil photo, annulation, confirmation, envoi explicite, création et changement de compte OK');
+}
+for(const p of ['recipe-photos.js','family-guestbook.js','family-issues.js'])await run(p);

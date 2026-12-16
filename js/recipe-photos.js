@@ -1,3 +1,4 @@
+import {createNativePhotoPicker} from './native-photo-picker.mjs?v=1';
 import {observeIdentity} from './firebase-auth.js';
 import {recipeKey,photoLimit,prepareRecipePhoto,createRecipePhotoApi} from './recipe-photos-api.mjs?v=1';
 const el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
@@ -8,10 +9,11 @@ function openSession(host){
  const identity=user;if(!identity||!host.isConnected)return null;
  const abort=new AbortController(),urls=new Set(),dialogs=new Set();let observer,disposed=false;
  const current=()=>!disposed&&host.isConnected&&user?.uid===identity.uid;
+ const native=createNativePhotoPicker({host,current,onError:()=>window.portalNotice?.("Sélection indisponible. Réessaie.")});
  const revoke=url=>{if(urls.delete(url))URL.revokeObjectURL(url)};
- const clear=()=>{for(const dlg of [...dialogs]){if(dlg.open)dlg.close();dlg.remove()}dialogs.clear();for(const url of [...urls])revoke(url);host.replaceChildren()};
+ const clear=()=>{native.cancel();for(const dlg of [...dialogs]){if(dlg.open)dlg.close();dlg.remove()}dialogs.clear();for(const url of [...urls])revoke(url);host.replaceChildren()};
  const dispose=()=>{if(disposed)return;disposed=true;abort.abort();observer?.disconnect();clear();host.hidden=true;sessions.delete(s)};
- const s={current,clear,dispose,revoke,url(blob){const url=URL.createObjectURL(blob);urls.add(url);return url},api:createRecipePhotoApi({user:identity,signal:abort.signal,current}),
+ const s={current,clear,dispose,revoke,native,hasDialog:()=>[...dialogs].some(d=>d.open),url(blob){const url=URL.createObjectURL(blob);urls.add(url);return url},api:createRecipePhotoApi({user:identity,signal:abort.signal,current}),
  dialog(title){const dlg=el('dialog');dlg.className='portal-message-box recipe-photo-dialog';dlg.setAttribute('aria-label',title);dlg.append(el('h2',title));host.append(dlg);dialogs.add(dlg);dlg.addEventListener('close',()=>{dialogs.delete(dlg);dlg.remove()},{once:true});return dlg;}};
  observer=new MutationObserver(()=>{if(!host.isConnected)dispose()});observer.observe(document.body,{childList:true,subtree:true});sessions.add(s);return s;
 }
@@ -23,8 +25,9 @@ async function preview(s,r,photos){
  async function show(i){index=i;const run=++revision;previous.disabled=i<=0;next.disabled=i>=photos.length-1;img.hidden=true;img.removeAttribute('src');if(url){s.revoke(url);url=null}status.textContent='Chargement…';try{const blob=await s.api.read(photos[i]);if(!s.current()||!dlg.open||run!==revision)return;url=s.url(blob);img.src=url;img.hidden=false;status.textContent=(i+1)+' / '+photos.length+(photos[i].mine?' · Ma photo':'');}catch{if(s.current()&&dlg.open&&run===revision)status.textContent='Impossible de charger cette photo.'}}
  dlg.showModal();show(index);
 }
-function uploadDialog(s,key,count,refresh){
- const dlg=s.dialog('Ajouter des photos'),hint=el('p','Choisis les plus belles photos de ta recette. Elles seront automatiquement optimisées ; les originales restent sur ton appareil.'),limit=el('small','JPG, PNG ou WebP · 25 Mo par fichier source · '+(photoLimit-count)+' place(s) restante(s) pour cette recette.'),status=el('p'),list=el('div'),camera=el('input'),gallery=el('input');
+function uploadDialog(s,key,count,refresh,initial){
+ if(!s.current()||s.hasDialog()||!initial.length)return;
+ const dlg=s.dialog('Ajouter des photos'),limit=el('small','Optimisation automatique · 25 Mo/source · '+(photoLimit-count)+' place(s) disponible(s).'),status=el('p'),list=el('div'),camera=el('input'),gallery=el('input');
  status.setAttribute('role','status');status.setAttribute('aria-live','polite');list.className='recipe-photo-selection';
  for(const input of [camera,gallery]){input.type='file';input.accept='image/jpeg,image/png,image/webp';input.hidden=true}
  camera.setAttribute('capture','environment');gallery.multiple=true;
@@ -32,7 +35,8 @@ function uploadDialog(s,key,count,refresh){
  const actions=el('div');actions.className='recipe-photo-actions';actions.append(close,send);
  let selected=[],busy=false,changed=false;
  function draw(){list.replaceChildren();for(const item of selected){const row=el('div');row.append(el('span',item.file.name),btn('Retirer',()=>{selected=selected.filter(x=>x!==item);draw()}));list.append(row)}send.disabled=busy||!selected.length}
- function add(input){const incoming=Array.from(input.files||[]);input.value='';if(!incoming.length)return;const accepted=incoming.slice(0,Math.max(0,photoLimit-count-selected.length));selected.push(...accepted.map(file=>({file})));status.textContent=accepted.length<incoming.length?'La limite de photos a été atteinte.':'';draw()}
+ function addFiles(incoming){if(!incoming.length)return;const accepted=incoming.slice(0,Math.max(0,photoLimit-count-selected.length));selected.push(...accepted.map(file=>({file})));status.textContent=accepted.length<incoming.length?'La limite de photos a été atteinte.':'';draw()}
+ function add(input){const incoming=Array.from(input.files||[]);input.value='';addFiles(incoming)}
  camera.onchange=()=>add(camera);gallery.onchange=()=>add(gallery);
  const lock=on=>{busy=on;capture.disabled=choose.disabled=close.disabled=on;for(const b of list.querySelectorAll('button'))b.disabled=on;send.disabled=on||!selected.length};
  async function submit(){if(busy||!selected.length)return;lock(true);let ok=0,duplicates=0,failed=[];
@@ -43,7 +47,7 @@ function uploadDialog(s,key,count,refresh){
  }
  dlg.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
  dlg.addEventListener('close',()=>{selected=[];if(changed&&s.current())refresh()},{once:true});
- dlg.append(hint,limit,capture,choose,camera,gallery,list,status,actions);dlg.showModal();
+ dlg.append(limit,capture,choose,camera,gallery,list,status,actions);addFiles(initial);dlg.showModal();
 }
 async function drawPhotos(s,host,rows,refresh){
  const gallery=el('div');gallery.className='recipe-photo-grid';host.append(gallery);
@@ -66,7 +70,7 @@ async function mount(host,r,knownKeys=null){
  let generation=0;
  async function refresh(){const run=++generation;try{const all=await s.api.list();if(!s.current()||run!==generation)return;enabled=true;s.clear();const rows=key?all.filter(x=>x.recipe===key):all.filter(x=>!knownKeys.has(x.recipe));if(!key&&!rows.length){host.hidden=true;return}
   host.hidden=false;host.className='recipe-family-photos';host.append(el('h3',key?'Nos photos':'Photos des recettes retirées'));
-  if(key){const count=rows.length;if(!count)host.append(el('p','Ajoute une photo de ta réalisation.'));const add=btn('+ Ajouter des photos',()=>uploadDialog(s,key,count,refresh));add.className='primary';add.disabled=count>=photoLimit;host.append(add);if(count>=photoLimit)host.append(el('small','10 photos maximum par recette.'));await drawPhotos(s,host,rows,refresh)}
+  if(key){const count=rows.length;if(!count)host.append(el('p','Ajoute une photo de ta réalisation.'));const sources=el('div');sources.className='photo-source-actions';const start=camera=>{if(!s.current()||s.hasDialog()||count>=photoLimit)return;s.native.open({camera,onFiles:files=>uploadDialog(s,key,count,refresh,files)})};const add=btn('+ Ajouter des photos',()=>start(false)),take=btn('Prendre une photo',()=>start(true));add.className='primary';add.disabled=take.disabled=count>=photoLimit;sources.append(add,take);host.append(sources);if(count>=photoLimit)host.append(el('small','10 photos maximum par recette.'));await drawPhotos(s,host,rows,refresh)}
   else{host.append(el('p','Ces photos sont conservées même si leur recette a été retirée.'));const groups=new Map();for(const row of rows){if(!groups.has(row.recipe))groups.set(row.recipe,[]);groups.get(row.recipe).push(row)}for(const group of groups.values()){if(!s.current()||run!==generation)return;const section=el('section');section.append(el('h4',group[0].title));host.append(section);await drawPhotos(s,section,group,refresh)}}
  }catch{if(!s.current()||run!==generation)return;if(enabled){s.clear();host.hidden=false;host.append(el('p','Photos momentanément indisponibles.'),btn('Réessayer',refresh))}}}
  await refresh();

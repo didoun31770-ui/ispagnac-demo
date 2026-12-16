@@ -94,7 +94,7 @@ function mount(){
     messageBox("Création de l’album","Enregistrement dans le stockage familial…",true);
     const created=await api.create(fields);if(!current())return;selected=created.album.id;await refresh();
     const done=messageBox(created.duplicate?"Album déjà existant":"Album créé","Tu peux maintenant ajouter tes photos.");
-    if(done){done.actions.replaceChildren();dialogAction(done,"Ajouter mes photos",()=>openUpload(created.album));dialogAction(done,"Voir mon album",closeMessage,"family-secondary");}
+    if(done){done.actions.replaceChildren();dialogAction(done,"Ajouter mes photos",()=>openUpload(created.album));dialogAction(done,"Prendre une photo",()=>openUpload(created.album,true),"family-secondary");dialogAction(done,"Voir mon album",closeMessage,"family-secondary");}
    });
   });
   dialogAction(m,"Annuler",closeMessage,"family-secondary");title.focus();
@@ -215,7 +215,7 @@ function mount(){
   else if(data.deletionVersion===1&&a.mine) section.append(el("small","Cet album contient des contributions d’autres membres. Chacun peut supprimer ses propres photos."));
   if(a.deleting){section.append(el("p","Suppression en attente de confirmation."));panel.append(section);return;}
   if(!a.folderReady){section.append(el("p","La création du dossier n’est pas encore confirmée."),button("Reprendre la création",()=>run(async()=>{await api.create({title:a.name,year:a.year?String(a.year):"",start:a.start||"",end:a.end||""});await refresh("Dossier vérifié.");}),"primary"));panel.append(section);return;}
-  section.append(button("+ Ajouter des photos",()=>openUpload(a),"primary family-album-main-action"),el("p","Privilégions nos plus belles photos pour préserver notre espace de stockage. 10 photos maximum par envoi.","album-local-notice"));panel.append(section);
+  const sources=el("div",undefined,"photo-source-actions");sources.append(button("+ Ajouter des photos",()=>openUpload(a),"primary"),button("Prendre une photo",()=>openUpload(a,true),"family-secondary"));section.append(sources,el("p","Privilégions nos plus belles photos pour préserver notre espace de stockage. 10 photos maximum par envoi.","album-local-notice"));panel.append(section);
   if(data.deletionVersion===1)for(const p of data.photos.filter(p=>p.album===a.id&&p.mine&&(p.deleting||!p.complete)))panel.append(button(p.deleting?"Reprendre la suppression : "+p.name:"Retirer le transfert incomplet : "+p.name,()=>confirmRemoval(p,false),"family-danger-outline"));
   const incomplete=data.photos.filter(p=>p.album===a.id&&!p.complete&&!p.deleting).length;
   if(incomplete)panel.append(el("p",incomplete+" transfert(s) incomplet(s). Sélectionne à nouveau le même fichier et la même qualité.","family-album-status"));
@@ -226,9 +226,9 @@ function mount(){
  function clearPicker(){
   const input=view.picker;if(!input)return;view.picker=null;input.onchange=null;input.remove();
  }
- function pickPhotos(container,onSelected){
+ function pickPhotos(container,onSelected,camera=false){
   clearPicker();
-  const input=el("input");input.type="file";input.multiple=true;input.accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp";input.hidden=true;
+  const input=el("input");input.type="file";input.multiple=!camera;if(camera)input.setAttribute("capture","environment");input.accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp";input.hidden=true;
   view.picker=input;
   input.addEventListener("cancel",()=>{if(view.picker===input)clearPicker();});
   input.onchange=()=>{
@@ -239,13 +239,13 @@ function mount(){
   container.append(input);
   try{input.click();}catch{clearPicker();result("Sélection indisponible","Réessaie d’ajouter tes photos depuis l’album.");}
  }
- function openUpload(a){
+ function openUpload(a,camera=false){
   if(busy||!current())return;
   // Close the creation confirmation before opening the native picker. Its queued close event
   // must never remove a subsequent selection confirmation.
   const previous=view.message;
   if(previous?.dialog.open){view.message=null;previous.dialog.close();}
-  pickPhotos(host,files=>{if(current()&&selected===a.id)confirmUpload(a,files);});
+  pickPhotos(host,files=>{if(current()&&selected===a.id)confirmUpload(a,files);},camera);
  }
  function confirmUpload(a,files){
   const m=messageBox("Photos sélectionnées","Tes originaux restent sur ton appareil.");if(!m)return;

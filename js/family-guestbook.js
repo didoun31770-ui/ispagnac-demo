@@ -1,3 +1,4 @@
+import {createNativePhotoPicker} from './native-photo-picker.mjs?v=1';
 import {app} from './firebase-config.js';
 import {observeIdentity} from './firebase-auth.js';
 import {checkMembership} from './firebase-members.js';
@@ -15,10 +16,11 @@ async function mount(){
  const identity=user,current=()=>host.isConnected&&epoch===token&&user===identity;host.replaceChildren();
  const status=el('p','Chargement du livre d’or…','family-album-status');status.setAttribute('role','status');host.append(status);if(!ready)return;
  if(!identity){status.textContent='Connecte-toi pour consulter le livre d’or familial.';const a=el('a','Se connecter');a.href='connexion.html';host.append(a);return}
+ const native=createNativePhotoPicker({host,current,onError:()=>window.portalNotice?.('Sélection indisponible. Réessaie.')});
  const abort=new AbortController(),urls=new Set();let observer,thumbObserver,disposed=false;
  function revoke(url){if(urls.delete(url))URL.revokeObjectURL(url)}
  function makeUrl(blob){const url=URL.createObjectURL(blob);urls.add(url);return url}
- function dispose(){if(disposed)return;disposed=true;abort.abort();observer?.disconnect();thumbObserver?.disconnect();for(const url of [...urls])revoke(url);if(!host.isConnected)closeDialog()}
+ function dispose(){if(disposed)return;disposed=true;native.cancel();abort.abort();observer?.disconnect();thumbObserver?.disconnect();for(const url of [...urls])revoke(url);if(!host.isConnected)closeDialog()}
  mediaCleanup=dispose;observer=new MutationObserver(()=>{if(!host.isConnected)dispose()});observer.observe(document.body,{childList:true,subtree:true});
  const media=createGuestbookPhotoApi({user:identity,signal:abort.signal,current:()=>current()&&!disposed});
  try{
@@ -27,14 +29,14 @@ async function mount(){
   const names=new Map(profiles.docs.map(d=>[d.id,d.data()]));let busy=false,photoRows=null;const cards=new Map();
   async function action(fn){if(busy||!current())return false;busy=true;try{await fn();return current()}finally{busy=false}}
   function dialog(title,cls=''){const d=el('dialog',undefined,'portal-message-box '+cls);activeDialog=d;d.setAttribute('aria-label',title);d.append(el('h2',title));host.append(d);d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});d.addEventListener('close',()=>{if(activeDialog===d)activeDialog=null;d.remove()},{once:true});return d}
-  function picker(){
-   const box=el('div',undefined,'guestbook-photo-picker'),camera=el('input'),gallery=el('input'),selection=el('small');let file=null;
+  function picker(initial=null){
+   const box=el('div',undefined,'guestbook-photo-picker'),camera=el('input'),gallery=el('input'),selection=el('small');let file=initial;
    for(const input of [camera,gallery]){input.type='file';input.accept='image/jpeg,image/png,image/webp';input.hidden=true}
    camera.setAttribute('capture','environment');
-   const capture=button('Prendre une photo',()=>camera.click()),choose=button('Choisir une photo',()=>gallery.click()),remove=button('Retirer la photo',()=>{file=null;selection.textContent='';remove.hidden=true});remove.hidden=true;
+   const capture=button('Prendre une photo',()=>camera.click()),choose=button('Choisir une photo',()=>gallery.click()),remove=button('Retirer la photo',()=>{file=null;selection.textContent='';remove.hidden=true});remove.hidden=!file;if(file)selection.textContent=file.name;
    for(const input of [camera,gallery])input.onchange=()=>{const f=input.files?.[0];input.value='';if(!f)return;file=f;selection.textContent=f.name;remove.hidden=false};
    const actions=el('div',undefined,'guestbook-photo-actions');actions.append(capture,choose);
-   box.append(el('small','Photo facultative · optimisation automatique · 25 Mo source maximum.'),actions,camera,gallery,selection,remove);
+   box.append(el('small',initial?'Optimisation automatique · 25 Mo maximum.':'Photo facultative · optimisation automatique · 25 Mo maximum.'),actions,camera,gallery,selection,remove);
    return {box,get file(){return file},lock(on){capture.disabled=choose.disabled=remove.disabled=on}};
   }
   function compose(){
@@ -52,8 +54,8 @@ async function mount(){
     catch{if(current()){feedback.textContent=published?'Ton souvenir est enregistré. Ferme cette fenêtre avant de poursuivre.':'Publication non confirmée. Réessaie.';publish.disabled=published;cancel.disabled=false;input.disabled=published;pick?.lock(published)}}
    },'portal-message-primary');actions.append(publish,cancel);d.append(intro,label);if(pick)d.append(pick.box);d.append(feedback,actions);try{d.showModal();input.focus()}catch{closeDialog()}
   }
-  function addPhoto(entry){
-   if(busy||!current()||activeDialog)return;const d=dialog('Ajouter une photo','guestbook-compose'),pick=picker(),status=el('p');status.setAttribute('role','status');let pair=null,lastFile=null;
+  function addPhoto(entry,initial){
+   if(busy||!current()||activeDialog||!initial)return;const d=dialog('Photo sélectionnée','guestbook-compose'),pick=picker(initial),status=el('p');status.setAttribute('role','status');let pair=null,lastFile=null;
    const cancel=button('Annuler',closeDialog,'family-secondary'),send=button('Envoyer',async()=>{
     if(busy||!current())return;const file=pick.file;if(!file){status.textContent='Choisis une photo avant de l’envoyer.';return}
     cancel.disabled=send.disabled=true;pick.lock(true);
@@ -68,7 +70,7 @@ async function mount(){
   }
   const thumbJobs=[];
   function renderPhoto(box,row,owner,entry){
-   if(!row){if(owner)box.append(button('+ Ajouter une photo',()=>addPhoto(entry),'guestbook-attach'));return}
+   if(!row){if(owner){const sources=el('div',undefined,'photo-source-actions');const start=camera=>{if(busy||!current()||activeDialog)return;native.open({camera,multiple:false,onFiles:files=>addPhoto(entry,files[0])})};sources.append(button('+ Ajouter une photo',()=>start(false),'guestbook-attach'),button('Prendre une photo',()=>start(true),'guestbook-attach'));box.append(sources)}return}
    if(row.complete&&!row.deleting){const tile=button('Voir la photo',()=>preview(row),'guestbook-picture');box.append(tile);thumbJobs.push({tile,run:async()=>{try{const blob=await media.read(row,true);if(!current()||!tile.isConnected)return;const img=el('img');img.alt='Photographie souvenir';img.src=makeUrl(blob);tile.replaceChildren(img)}catch{}}})}
    else box.append(el('small',row.deleting?'Suppression à terminer':'Transfert à terminer. Tu peux retirer la réservation et recommencer.'));
    if(row.mine){const del=button(row.deleting?'Terminer la suppression':'Retirer ma photo',async()=>{

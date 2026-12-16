@@ -119,3 +119,7 @@
 .guestbook-preview img[hidden]{display:none}
 .guestbook-archives{margin:18px 0;border:1px solid var(--border);border-radius:12px;padding:12px}
 .guestbook-archives summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+
+/* Acquisition directe : galerie et appareil photo restent accessibles sans dialogue préalable. */
+.photo-source-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:stretch}
+.photo-source-actions button{flex:1 1 145px;min-height:44px;margin:0;width:auto}
