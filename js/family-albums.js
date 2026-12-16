@@ -10,7 +10,7 @@ const field=(label,input)=>{const l=el("label",label);l.append(input);return l};
 function dispose(){
  if(!active)return;const view=active;active=null;view.controller.abort();
  for(const url of view.urls)URL.revokeObjectURL(url);
- view.urls.clear();if(view.dialog?.open)view.dialog.close();view.dialog?.remove();
+ view.urls.clear();if(view.dialog?.open)view.dialog.close();view.dialog?.remove();if(view.message?.dialog.open)view.message.dialog.close();view.message?.dialog.remove();
 }
 function mount(){
  dispose();const host=document.getElementById("familyAlbums");if(!host)return;
@@ -18,26 +18,50 @@ function mount(){
  if(!ready)return;
  if(!identity){status.textContent="Connecte-toi pour accéder aux albums familiaux.";const link=el("a","Se connecter","primary");link.href="connexion.html";host.append(link);return;}
  const user=identity,controller=new AbortController();
- const view={controller,urls:new Set(),dialog:null};active=view;
+ const view={controller,urls:new Set(),dialog:null,message:null};active=view;
  const current=()=>active===view&&host.isConnected&&identity===user&&!controller.signal.aborted;
  const api=createFamilyAlbumApi({user,signal:controller.signal,current});
  let data={albums:[],photos:[]},names=Object.create(null),selected=null,busy=false,albumFeedback=null;
  const panel=el("div");host.append(panel);
  const who=(uid,mine)=>mine?"Moi":names[uid]||"Membre de la famille";
  const state=text=>{if(current()){status.textContent=text;if(albumFeedback)albumFeedback.textContent=text;}};
- function fail(e){
+ function messageBox(title,text,working=false){
+  if(active!==view||!host.isConnected||identity!==user)return;
+  let m=view.message;
+  if(!m){
+   const dialog=el("dialog",undefined,"portal-message-box family-album-message"),heading=el("h2"),body=el("p"),bar=el("progress",undefined,"family-upload-progress"),actions=el("div",undefined,"portal-message-actions");
+   bar.setAttribute("aria-label","Transfert en cours");
+   body.setAttribute("role","status");body.setAttribute("aria-live","polite");dialog.tabIndex=-1;
+   const close=button("J’ai compris",()=>dialog.close(),"portal-message-primary");
+   actions.append(close);dialog.append(heading,body,bar,actions);
+   m={dialog,heading,body,bar,actions,close,working:false};view.message=m;
+   dialog.addEventListener("cancel",e=>{if(m.working)e.preventDefault();});
+   dialog.addEventListener("close",()=>{dialog.remove();if(view.message===m)view.message=null;},{once:true});
+   host.append(dialog);
+  }
+  m.working=working;m.heading.textContent=title;m.dialog.setAttribute("aria-label",title);m.body.textContent=text;m.close.hidden=working;m.actions.hidden=working;m.bar.hidden=!working;
+  if(!m.dialog.open){try{m.dialog.showModal();m.dialog.focus();}catch{m.dialog.remove();view.message=null;state(text);return;}}
+  if(!working)m.close.focus();
+  if(current()){if(albumFeedback)albumFeedback.textContent="";status.textContent="";}
+ }
+ function progress(text){messageBox("Ajout des photos",text,true);}
+ function result(title,text){messageBox(title,text,false);}
+
+ function fail(e,interactive=false){
   if(!current())return;
   if(e?.status===403||e?.status===401){
-   dispose();host.replaceChildren(status);status.hidden=false;status.textContent="Accès aux albums partagés réservé aux comptes habilités pour le pilote.";
-   host.append(button("Réessayer",mount));return;
+   if(view.dialog?.open)view.dialog.close();view.dialog?.remove();for(const url of view.urls)URL.revokeObjectURL(url);view.urls.clear();
+   if(view.message?.dialog.open)view.message.dialog.close();view.message?.dialog.remove();view.message=null;
+   controller.abort();albumFeedback=null;host.replaceChildren(status);status.hidden=false;status.textContent="Accès aux albums partagés réservé aux comptes habilités pour le pilote.";
+   host.append(button("Réessayer",mount));if(interactive)result("Accès non autorisé","Ce compte n’est pas habilité à accéder aux albums partagés du pilote. Réessaie avec un compte habilité.");return;
   }
-  state(e?.message||"Opération non confirmée. Réessaie.");
+  const text=e?.message||"Opération non confirmée. Réessaie.";if(interactive)result("Opération non aboutie",text);else state(text);
  }
  function lock(value){
   busy=value;
   for(const n of panel.querySelectorAll("button,input,select")){if(value){n.dataset.wasDisabled=n.disabled?"1":"0";n.disabled=true;}else{n.disabled=n.dataset.wasDisabled==="1";delete n.dataset.wasDisabled;}}
  }
- async function run(fn){if(!current()||busy)return;lock(true);try{await fn()}catch(e){fail(e)}finally{if(current())lock(false)}}
+ async function run(fn){if(!current()||busy)return;lock(true);try{await fn()}catch(e){fail(e,true)}finally{if(current())lock(false)}}
  async function refresh(message=""){
   const next=await api.list();if(!current())return;
   data=next;if(selected&&!data.albums.some(a=>a.id===selected))selected=null;
@@ -52,11 +76,11 @@ function mount(){
   const advanced=el("details");advanced.append(el("summary","Préciser les dates (facultatif)"));
   const dates=el("div",undefined,"album-date-fields");dates.append(field("Date de début",start),field("Date de fin",end));advanced.append(dates,button("Effacer les dates précises",()=>{start.value=end.value=""},"album-clear-dates"));
   const create=button("Créer l’album",()=>run(async()=>{
-   if(!title.value.trim()){state("Veuillez renseigner le titre de l’album.");title.focus();return;}
+   if(!title.value.trim()){result("Titre de l’album","Veuillez renseigner le titre de l’album.");return;}
    if(start.validity.badInput||end.validity.badInput)throw Error("Vérifie les dates ou laisse-les vides.");
-   state("Création de l’album…");
-   const result=await api.create({title:title.value,year:year.value,start:start.value,end:end.value});
-   if(!current())return;selected=result.album.id;await refresh(result.duplicate?"Album déjà existant : tu peux y ajouter tes photos.":"Album créé dans le stockage familial.");
+   messageBox("Création de l’album","Enregistrement dans le stockage familial…",true);
+   const created=await api.create({title:title.value,year:year.value,start:start.value,end:end.value});
+   if(!current())return;selected=created.album.id;await refresh();messageBox(created.duplicate?"Album déjà existant":"Album créé","Tu peux maintenant ajouter tes photos.");
   }),"primary");
   details.append(field("Titre de l’album (obligatoire)",title),field("Année du séjour (facultative)",year),el("small","Indique l’année si tu la connais.","album-local-notice"),advanced,create);section.append(details);return section;
  }
@@ -100,21 +124,21 @@ function mount(){
   input.onchange=()=>{const files=Array.from(input.files||[]);selection.textContent=files.length?files.length+" photo(s) sélectionnée(s) · "+(files.reduce((sum,f)=>sum+(Number(f.size)||0),0)/1e6).toFixed(2)+" Mo":"Aucune photo sélectionnée.";state("");};
   const upload=button("Ajouter les photos",()=>{
    const files=Array.from(input.files||[]),quality=mode.value;void run(async()=>{
-   if(!files.length){state("Choisis au moins une photo.");return;}
-   if(files.length>BATCH_MAX){state("Dix photos maximum par sélection.");return;}
-   const issues=files.map(f=>[f,photoIssue(f,quality)]).filter(x=>x[1]);if(issues.length){state(issues.map(([f,msg])=>f.name+" : "+msg).join(" · "));return;}
+   if(!files.length){result("Aucune photo sélectionnée","Choisis au moins une photo, puis appuie sur Ajouter les photos.");return;}
+   if(files.length>BATCH_MAX){result("Trop de photos","Sélectionne dix photos maximum à la fois.");return;}
+   const issues=files.map(f=>[f,photoIssue(f,quality)]).filter(x=>x[1]);if(issues.length){result("Photo non acceptée",issues.map(([f,msg])=>f.name+" : "+msg).join("\n"));return;}
    upload.textContent="Transfert en cours…";let added=0,duplicates=0;
    for(const source of files){
     try{
-     state("Préparation de la photo "+(added+duplicates+1)+" / "+files.length+" : "+source.name);
+     progress("Préparation de la photo "+(added+duplicates+1)+" / "+files.length+" : "+source.name+"…");
      const f=quality==="optimized"?await optimizePhoto(source):source;
      if(!current())return;
-     state("Envoi de la photo "+(added+duplicates+1)+" / "+files.length+" vers Google Drive…");
+     progress("Envoi de la photo "+(added+duplicates+1)+" / "+files.length+" vers Google Drive…");
      const r=await api.upload(a.id,f,photoMime(f));if(!current())return;
      if(r.duplicate)duplicates++;else added++;
-    }catch(e){if(!current())return;if(e.status===401||e.status===403)throw e;const reason=e?.name==="TimeoutError"?"Délai de connexion dépassé.":e instanceof TypeError?"Connexion au stockage impossible. Vérifie le réseau.":e.message||"transfert non confirmé";const message=added+" ajoutée(s), "+duplicates+" déjà présente(s). Arrêt : "+reason+" Les fichiers suivants ne sont pas envoyés.";try{await refresh(message)}catch{state(message+" Actualise les albums pour vérifier les fichiers déjà reçus.")}return;}
+    }catch(e){if(!current())return;if(e.status===401||e.status===403)throw e;const reason=e?.name==="TimeoutError"?"Délai de connexion dépassé.":e instanceof TypeError?"Connexion au stockage impossible. Vérifie le réseau.":e.message||"transfert non confirmé";const message=added+" ajoutée(s), "+duplicates+" déjà présente(s). Arrêt : "+reason+" Les fichiers suivants ne sont pas envoyés.";try{await refresh()}catch(err){if(err?.status===401||err?.status===403)throw err;result("Transfert interrompu",message+" Actualise les albums pour vérifier les fichiers déjà reçus.");return;}result("Transfert interrompu",message);return;}
    }
-   const message=added+" photo(s) transférée(s) et vérifiée(s), "+duplicates+" déjà présente(s).";try{await refresh(message)}catch{state(message+" Actualise les albums pour afficher les photos.")}
+   const message=added+" photo(s) transférée(s) et vérifiée(s), "+duplicates+" déjà présente(s).";try{await refresh()}catch(err){if(err?.status===401||err?.status===403)throw err;result("Transfert terminé",message+" Actualise les albums pour afficher les photos.");return;}result("Transfert terminé",message);
   }).finally(()=>{if(current()&&upload.isConnected)upload.textContent="Ajouter les photos";});},"primary");
   section.append(field("Qualité de stockage",mode),hint,field("Sélectionner les photos (10 maximum)",input),selection,upload,feedback);panel.append(section);
   const q=quota();if(q)panel.append(q);
