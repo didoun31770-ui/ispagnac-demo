@@ -1,6 +1,6 @@
 import os,json,time,urllib.request,urllib.parse,datetime,pathlib,argparse
 KEY=os.environ["DATATOURISME_API_KEY"]
-ZONES={"ispagnac":(44.371538,3.534206),"jalberterie":(44.16,1.89),"savignac":(43.52,.98)}
+ZONES={"ispagnac":(44.371538,3.534206),"jalberterie":(44.16,1.89),"savignac":(43.48883,1.00875)}
 FIELDS="uuid,label,type,isLocatedAt,hasDescription,hasMainRepresentation,hasRepresentation,hasContact,hasBeenCreatedBy,lastUpdate,offers,takesPlaceAt,uri,lastUpdateDatatourisme,hasReview,hasFeature,hasTheme,hasClientTarget,hasTourType,hasPracticeCondition,hasBookingContact,hasGeographicReach"
 def collect(endpoint,lat,lon,extra,radius):
     result={}
