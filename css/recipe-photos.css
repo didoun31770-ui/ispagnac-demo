@@ -1,0 +1,19 @@
+.recipe-family-photos{margin:18px 0;padding:14px;border:1px solid var(--border,#ddd);border-radius:16px;background:var(--surface,#fff)}
+.recipe-family-photos[hidden]{display:none}
+.recipe-family-photos h3{margin:0 0 10px}
+.recipe-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.recipe-photo-cell{min-width:0;display:flex;flex-direction:column;gap:4px}
+.recipe-photo-tile{width:100%;aspect-ratio:1;margin:0;padding:0;overflow:hidden;border-radius:10px;font-size:.85rem}
+.recipe-photo-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.recipe-photo-remove{width:100%;font-size:.77rem;min-height:44px;padding:4px;margin:0;overflow-wrap:anywhere}
+.recipe-photo-dialog{max-height:85dvh;overflow-y:auto}
+.recipe-photo-dialog .recipe-photo-full{width:100%;max-height:55dvh;object-fit:contain}
+.recipe-photo-dialog .recipe-photo-full[hidden]{display:none}
+.recipe-photo-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.recipe-photo-actions button{flex:1;min-width:44px}
+.recipe-photo-selection{max-height:24vh;overflow:auto}
+.recipe-photo-selection>div{display:flex;gap:8px;align-items:center;margin:5px 0}
+.recipe-photo-selection span{flex:1;min-width:0;overflow-wrap:anywhere}
+.recipe-photo-selection button{width:auto}
+.recipe-photo-dialog p[role=status]{overflow-wrap:anywhere}
+@media(min-width:650px){.recipe-photo-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}

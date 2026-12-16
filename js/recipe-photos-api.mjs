@@ -1,0 +1,27 @@
+import {preparePhotoPair} from './atc-media-photo.mjs?v=1';
+const HOST='https://atc-documents.wispy-dust-cc1c.workers.dev', ID=/^[a-f0-9]{64}$/, KEY=/^(?:family-[A-Za-z0-9]{20}|discovery-decouverte-(?:[1-9]|[1-9][0-9]|1[0-4][0-9]|150))$/;
+export const recipeKey=r=>{const key=(r?.family?'family-':'discovery-')+r?.id;return KEY.test(key)?key:null};
+export const validPhoto=r=>!!r&&ID.test(r.id)&&KEY.test(r.recipe)&&typeof r.title==='string'&&r.title.length>0&&r.title.length<=120&&Number.isSafeInteger(r.size)&&r.size>=16&&r.size<=2000000&&typeof r.mine==='boolean'&&typeof r.complete==='boolean'&&typeof r.deleting==='boolean';
+export const photoLimit=10;
+export async function prepareRecipePhoto(file){return preparePhotoPair(file,{quality:'optimized'})}
+export function packRecipePhoto({photo,thumbnail}){
+ if(photo?.type!=='image/jpeg'||thumbnail?.type!=='image/jpeg'||photo.size<16||photo.size>2000000||thumbnail.size<16||thumbnail.size>50000)throw Error('Photo ou miniature non conforme.');
+ const prefix=new ArrayBuffer(4);new DataView(prefix).setUint32(0,photo.size);
+ return new Blob([prefix,photo,thumbnail],{type:'application/octet-stream'});
+}
+export function createRecipePhotoApi({user,signal,current=()=>true,fetcher=fetch}){
+ const check=()=>{if(signal.aborted||!current())throw new DOMException('Session modifiée','AbortError')};
+ async function request(action,headers={},body){
+  check();const token=await user.getIdToken();check();
+  const r=await fetcher(HOST+'/family/recipe-photo-'+action,{method:'POST',headers:{Authorization:'Bearer '+token,...headers},body,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:typeof AbortSignal.any==='function'&&typeof AbortSignal.timeout==='function'?AbortSignal.any([signal,AbortSignal.timeout(120000)]):signal});check();
+  if(!r.ok)throw Error(({403:'Accès refusé.',404:'Photo indisponible.',409:'Opération non confirmée.',413:'Photo trop volumineuse.',415:'Format refusé.',429:'Limite de stockage atteinte.'})[r.status]||'Stockage temporairement indisponible.');
+  return r;
+ }
+ const json=async(...args)=>{const r=await request(...args),data=await r.json();check();return data};
+ return {
+  async list(){const x=await json('list');if(x.recipePhotoVersion!==1||!Array.isArray(x.photos)||!x.photos.every(validPhoto))throw Error('Réponse non conforme.');return x.photos},
+  async upload(key,pair){if(!KEY.test(key))throw Error('Recette non conforme.');const x=await json('upload',{'X-Recipe-Key':key,'Content-Type':'application/octet-stream'},packRecipePhoto(pair));if(!x.verified||!validPhoto(x.photo)||x.photo.recipe!==key||!x.photo.complete||x.photo.deleting||!x.photo.mine)throw Error('Transfert non confirmé.');return x},
+  async read(r,mini=false){if(!validPhoto(r)||!r.complete||r.deleting)throw Error('Photo indisponible.');const res=await request(mini?'thumb':'read',{'X-Recipe-Photo-Id':r.id});if(res.headers.get('Content-Type')!=='image/jpeg')throw Error('Format non conforme.');const blob=await res.blob();check();if(blob.type!=='image/jpeg'||blob.size<16||(mini?blob.size>50000:blob.size!==r.size))throw Error('Photo non conforme.');return blob},
+  async remove(r){if(!validPhoto(r)||!r.mine)throw Error('Auteur requis.');const x=await json('delete',{'X-Recipe-Photo-Id':r.id});if(!x.deleted||x.id!==r.id)throw Error('Suppression non confirmée.');return x}
+ }
+}
