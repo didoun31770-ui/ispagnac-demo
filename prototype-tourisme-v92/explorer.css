@@ -69,3 +69,18 @@ body.embedded-explorer{--host-main:var(--explorer-main,#465b6b);--host-surface:v
 #myTop10Dialog .top10-row>strong,#myTop10Dialog .top10-row>span{flex:1;min-width:0;overflow-wrap:anywhere}
 #myTop10Dialog .top10-row button{min-width:40px;min-height:44px;padding:4px}#myTop10Dialog button:disabled{opacity:.45}
 #myTop10Dialog .top10-actions{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #8883}#myTop10Dialog .top10-actions button{min-height:44px;min-width:0;white-space:normal;overflow-wrap:anywhere}#myTop10Dialog .top10-actions button:only-child{grid-column:1/-1}#myTop10Dialog .top10-actions button:first-child{background:var(--host-main,#465b6b);color:var(--explorer-on-main,#fff)}
+
+/* Classements personnels : photos compactes et actions toujours accessibles. */
+#myTop10Dialog .top10-place{display:flex;align-items:center;text-align:left;gap:7px;flex:1;min-width:0;background:transparent;border:0;color:inherit;overflow-wrap:anywhere}
+#myTop10Dialog .top10-thumb{position:relative;display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;overflow:hidden;border-radius:7px;background:#8882}
+#myTop10Dialog .top10-thumb>img{width:24px;height:24px;object-fit:contain}
+#myTop10Dialog .top10-photo{position:absolute;inset:0;display:block;font-size:0;overflow:hidden}
+#myTop10Dialog .top10-photo img{width:100%;height:100%;object-fit:cover}
+#myTop10Dialog .top10-photo small{position:absolute;bottom:0;left:0;right:0;font-size:8px;line-height:1.1;background:#0009;color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#myTop10Dialog .top10-actions{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+#myTop10Dialog .top10-actions .top10-visualize{grid-column:1/-1;background:var(--host-main,#465b6b);color:var(--explorer-on-main,#fff)}
+.personal-rank-badge,.personal-rank-pin{display:inline-grid;place-items:center;border:2px solid white;color:white;text-shadow:0 1px 3px #000;font-weight:800;border-radius:50%;box-sizing:border-box}
+.personal-rank-badge{width:26px;height:26px;margin-right:6px;vertical-align:middle}
+.personal-rank-pin{width:32px;height:32px;box-shadow:0 1px 4px #0006}
+body[data-personal-ranking=true] .filters{display:none!important}
+.exit-personal-top{margin-left:7px;min-height:32px;padding:3px 6px;font-size:12px}
