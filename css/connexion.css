@@ -16,3 +16,11 @@ body{background:var(--bg,#f5f0e5);color:var(--ink,#333)}h1,h2{color:var(--main,#
 .account-page #invitationDialog h2{margin-bottom:8px}.account-page #invitationDialog #invitationList{margin:10px 0}.account-page #invitationDialog #invitationMessage:empty{display:none}.account-page .invite-history{border-top:1px solid #626c4355;padding:8px 0;margin-top:8px}.account-page .invite-history summary{cursor:pointer;padding:8px 0}.account-page #inviteClose{margin-top:8px}.account-page .invitation-buttons button{flex:1 1 152px}
 
 .account-page .invitation-cancel-panel{margin-top:22px;border-top:1px solid #626c4355;padding-top:12px}.account-page .invitation-cancel-panel p{font-size:14px}.account-page .invitation-cancel-panel button{font-weight:400}.account-page .invite-row .invite-disable{background:transparent;color:var(--ink,#333);border-color:#626c4355}.account-page .invite-row .invite-reference{font-size:12px;opacity:.8;overflow-wrap:anywhere}
+
+/* Deux destinations distinctes, même authentification et mêmes contrôles serveur. */
+.account-page:not(.invitation-view) #invitationManage{display:none!important}
+.account-page.invitation-view .local-preferences,
+.account-page.invitation-member #account,
+.account-page.invitation-member #profileLink,
+.account-page.invitation-member #logout{display:none!important}
+.account-page .local-preferences{margin-top:20px}

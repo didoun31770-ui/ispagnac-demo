@@ -147,3 +147,14 @@ header .header-settings{display:grid;place-items:center;width:44px;height:44px;p
 .life-home .life-grid{gap:6px}
 .life-home .compact-tile{min-height:clamp(48px,calc((100dvh - 320px)/5),66px);padding:5px 4px;gap:3px;font-size:clamp(12px,3.7vw,15px);line-height:1.15}
 .life-home .compact-tile img{width:26px;height:26px}
+
+/* V199 — six réglages généraux, sans défilement sur un écran standard.
+   La hauteur reste naturelle à faible hauteur/zoom : aucun texte masqué. */
+.settings-hub-page main{padding-top:6px;padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+.settings-hub-page .page-heading{margin:6px 0 10px}
+.settings-hub-page .settings-grid{gap:8px;margin:8px 0 0}
+.settings-hub-page .settings-tile{min-height:clamp(92px,16dvh,124px);padding:8px 6px;gap:4px}
+.settings-hub-page .settings-tile img{width:32px;height:32px}
+.settings-hub-page .settings-tile strong{font-size:clamp(.95rem,3.8vw,1.1rem);line-height:1.2}
+.settings-hub-page .settings-tile small{font-size:.82rem;line-height:1.25}
+@media(max-height:650px){.settings-hub-page .settings-tile{min-height:88px}.settings-hub-page .settings-tile img{width:28px;height:28px}}

@@ -115,7 +115,7 @@ export async function mount(host,opt={}){
    grants.clear()
    if(action==='usePhotos')body.querySelectorAll('.domain input:checked').forEach(el=>grants.add(el.value))
    try{localStorage.setItem(preference,JSON.stringify([...grants]))}catch{toast('Préférence limitée à cette session')}
-   unavailable.clear();page=0;if(!opt.settings)catalogue();back()
+   unavailable.clear();page=0;if(!opt.settings&&tab!==2&&!detail)catalogue();back()
   })
  }
  function links(c){
@@ -339,7 +339,21 @@ export async function mount(host,opt={}){
    catalogue()
   }catch(err){toast(err.message)}
  }
+ function openAtelierSettings(){
+  if(!editable||dialog.open||track?.editing())return
+  modal('Réglages de l’atelier Scalextric',btn('settingsPrefs','Préférences des fiches')+btn('settingsPhotos','Photographies en ligne · Sources et crédits')+btn('settingsBackup','Sauvegardes et restauration'),action=>{
+   if(action==='settingsPrefs')preferences()
+   if(action==='settingsPhotos'&&configurable)photoSettings()
+   if(action==='settingsBackup')backup()
+  })
+ }
+ if(opt.integrated&&!opt.settings){
+  window.addEventListener('message',e=>{
+   if(e.origin===location.origin&&e.source===parent&&e.data?.type==='ispagnac-scalextric-settings')openAtelierSettings()
+  },{signal})
+ }
  const unsub=opt.storage?.subscribe?.(value=>{if(dialog.open||track?.editing())return toast('Données distantes modifiées. Rouvrez l’atelier.');state=value;release();render()})
  render()
+ if(opt.integrated&&!opt.settings)parent.postMessage({type:'ispagnac-scalextric-ready'},location.origin)
  return {setPalette:theme,back:close,flush:()=>queue,async unmount(){abort.abort();unsub?.();clearTimeout(timer);track?.destroy();release();root.onclick=null;root.replaceChildren();await queue;store.close?.()}}
 }
