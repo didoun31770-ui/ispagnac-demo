@@ -306,12 +306,23 @@ function render(){
 }
 let bandCache=new Map(),manifest=null,requestId=0,localRoot=null;
 async function getJSON(url){const response=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error("HTTP "+response.status);return response.json()}
+// Savignac: recalcul géodésique à partir du château (51 rue de l'Église).
+// Les bandes sources ont été construites depuis une ancienne origine : charger
+// l'ensemble des bandes avant de filtrer pour ne pas perdre les lieux proches.
+function distanceFromSavignac(r){
+ const loc=r.location||{},lat=Number(loc.lat),lon=Number(loc.lon);
+ if(!Number.isFinite(lat)||!Number.isFinite(lon))return Infinity;
+ const rad=Math.PI/180,dLat=(lat-43.48883)*rad,dLon=(lon-1.00875)*rad;
+ const a=Math.sin(dLat/2)**2+Math.cos(43.48883*rad)*Math.cos(lat*rad)*Math.sin(dLon/2)**2;
+ return 12742*Math.asin(Math.min(1,Math.sqrt(a)));
+}
 async function expand(){
  const token=epoch,request=++requestId,radius=Number($("radius").value),root=base;
  if(!manifest)return;
  $("status").textContent="Chargement…";
  try{
-  const wanted=manifest.bands.filter(b=>b.maxKm<=radius);
+  const correctedSavignac=$("zone").value==="savignac";
+  const wanted=correctedSavignac?manifest.bands:manifest.bands.filter(b=>b.maxKm<=radius);
   for(const b of wanted){
    if(!bandCache.has(b.maxKm)){
     const rows=await getJSON(new URL(b.file,root));
@@ -321,7 +332,7 @@ async function expand(){
    }
   }
   if(token!==epoch||request!==requestId)return;
-  tourRecords=wanted.flatMap(b=>bandCache.get(b.maxKm)).filter(r=>!explorerMode||(agendaMode?isEvent(r):!isEvent(r)));records=explorerSource==="family"?sharedRecords().filter(r=>!r.location||r.location.distanceKm<=radius):tourRecords;if(explorerSource==="family"){applyExplorerSource();$("status").textContent="";return;}
+  tourRecords=wanted.flatMap(b=>bandCache.get(b.maxKm)).map(r=>correctedSavignac?{...r,location:{...r.location,distanceKm:distanceFromSavignac(r)}}:r).filter(r=>(!correctedSavignac||r.location.distanceKm<=radius)&&(!explorerMode||(agendaMode?isEvent(r):!isEvent(r))));records=explorerSource==="family"?sharedRecords().filter(r=>!r.location||r.location.distanceKm<=radius):tourRecords;if(explorerSource==="family"){applyExplorerSource();$("status").textContent="";return;}
   if(explorerMode){const available=new Set(records.flatMap(r=>r.taxonomy.groups));for(const g of available)if(!enabled.has(g)&&(g!=="hebergements"||!lodgingScope()||lodgingEnabled()))activeGroups.add(g);enabled=available;activeGroups=new Set([...activeGroups].filter(g=>available.has(g)))}
   const oldSub=$("sub").value,oldTheme=$("theme").value,oldAudience=$("audience").value,oldPets=$("pets").value,oldInternet=$("internet").value;
   categories();refreshFacets();paintShortcuts();
