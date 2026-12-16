@@ -189,7 +189,7 @@ async function downloadDoc(d){
 const showPhoto=m=>{photoStatus.textContent=m;};
 function clearPreview(){
  if(previewUrl)URL.revokeObjectURL(previewUrl);
- previewUrl=null;photoImage.removeAttribute("src");photoPreview.hidden=true;
+ previewUrl=null;photoImage.removeAttribute("src");if(photoPreview.open)photoPreview.close();
 }
 function clearPhotos(){
  clearPreview();photoData={albums:[],photos:[]};albumName.value="";photoFile.value="";prepared.clear();
@@ -344,11 +344,18 @@ async function readPhoto(p,mode){
  const blob=await res.blob();if(rev!==revision)return;if(blob.size!==p.size)throw Error("Taille");
  const url=URL.createObjectURL(blob);
  if(mode==="preview"){
-  previewUrl=url;photoImage.src=url;photoImage.alt=p.name;photoPreview.hidden=false;showPhoto("Fichier vérifié. Aperçu privé.");
+  previewUrl=url;photoImage.alt=p.name;photoImage.src=url;
+  showPhoto("Fichier vérifié. Ouverture de l’aperçu…");
+  try{await photoImage.decode();}catch{
+   if(rev===revision&&previewUrl===url){clearPreview();showPhoto("Fichier vérifié mais image illisible dans le navigateur. Le téléchargement reste disponible.");}
+   return;
+  }
+  if(rev!==revision||previewUrl!==url){if(previewUrl===url)clearPreview();return;}
+  photoPreview.showModal();showPhoto("Fichier vérifié. Aperçu privé.");
  }else{
   const a=document.createElement("a");a.href=url;a.download=p.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);showPhoto("Fichier vérifié et téléchargement lancé.");
  }
- }catch{if(rev===revision)showPhoto("Photo indisponible.");}
+ }catch{if(rev===revision){clearPreview();showPhoto("Photo ou aperçu indisponible.");}}
  finally{busy=false;update();}
 }
 if(location.origin!==ORIGIN){identity.textContent="Origine incorrecte : utilise le domaine officiel Ispagnac.";}
@@ -371,8 +378,9 @@ else{
  photoFile.addEventListener("change",selectionChanged);
  photoMode.addEventListener("change",selectionChanged);
  photoUpload.addEventListener("click",()=>photoOperation("upload"));
- photoClose.addEventListener("click",clearPreview);
- photoImage.addEventListener("error",()=>{if(previewUrl){clearPreview();showPhoto("Image illisible dans le navigateur.");}});
+ function closePhotoPreview(){clearPreview();showPhoto("Aperçu fermé. Fichier vérifié.");}
+ photoClose.addEventListener("click",closePhotoPreview);
+ photoPreview.addEventListener("cancel",e=>{e.preventDefault();closePhotoPreview();});
  window.addEventListener("pagehide",()=>{clearPreview();prepared.clear();revision++;});
 }
 
