@@ -94,7 +94,7 @@ function mount(){
     messageBox("Création de l’album","Enregistrement dans le stockage familial…",true);
     const created=await api.create(fields);if(!current())return;selected=created.album.id;await refresh();
     const done=messageBox(created.duplicate?"Album déjà existant":"Album créé","Tu peux maintenant ajouter tes photos.");
-    if(done){done.actions.replaceChildren();dialogAction(done,"Ajouter mes photos",()=>{closeMessage();openUpload(created.album);});dialogAction(done,"Voir mon album",closeMessage,"family-secondary");}
+    if(done){done.actions.replaceChildren();dialogAction(done,"Ajouter mes photos",()=>openUpload(created.album));dialogAction(done,"Voir mon album",closeMessage,"family-secondary");}
    });
   });
   dialogAction(m,"Annuler",closeMessage,"family-secondary");title.focus();

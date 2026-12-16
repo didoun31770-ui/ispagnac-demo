@@ -25,6 +25,15 @@ const modal=()=>all(host).find(n=>n.tag==="dialog"&&n.open&&n.className?.include
 find("button","+ Créer un album").click();assert.ok(modal());
 find("button","Créer mon album").click();await tick();assert.match(modalText(),/renseigner le titre/);
 const inputs=all(modal()).filter(n=>n.tag==="input");inputs[0].value="Titre seul";find("button","Créer mon album").click();await tick();assert.equal(created[0].title,"Titre seul");assert.equal(created[0].year,"");assert.match(modalText(),/Album créé/);
+const creationDialog=modal();
+find("button","Ajouter mes photos").click();await tick();
+assert.equal(modal(),creationDialog,"Le dialogue existant doit être conservé lors de la transition vers l’import");
+assert.match(modalText(),/Choisir mes photos/);
+assert.ok(all(modal()).some(n=>n.tag==="input"&&n.type==="file"));
+find("button","Annuler").click();assert.equal(modal(),undefined);
+find("button","‹ Tous les albums").click();
+find("button","+ Créer un album").click();all(modal()).find(n=>n.tag==="input").value="Deuxième essai";find("button","Créer mon album").click();await tick();
+assert.match(modalText(),/Album créé/);
 find("button","Voir mon album").click();assert.equal(modal(),undefined);assert.ok(all(host).some(n=>n.className==="family-photo-tile"));assert.doesNotMatch(text(),/Photo.png/);
 assert.doesNotMatch(text(),/Qualité de stockage/);
 const fileInput=()=>all(modal()).find(n=>n.tag==="input"&&n.type==="file");
