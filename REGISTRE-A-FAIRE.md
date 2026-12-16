@@ -2460,3 +2460,8 @@ Cible proposée : créer dès acquisition un fichier photo de qualité et une vr
 
 - [ ] FINAL-SEC-001 — audit code et tests simulés/émulateur positifs ; contrôles réels et déploiement toujours à faire.
 - [ ] FINAL-DEPLOY-001 — mise à jour PC cumulative (R195 / Worker V0.6.22), conserver sauvegardes, vérifier en réel avant ouverture familiale.
+
+
+### FINAL-DEPLOY-001 — Worker V0.6.22 déployé (16/12/2026)
+- Confirmation utilisateur Wrangler 4.174.0 : compilation à blanc réussie (133,45 KiB / gzip 25,49 KiB ; env.OAUTH_STORE reconnu). Déploiement ensuite réussi : upload 5,64 s, triggers 1,65 s, démarrage 2 ms, version active rapportée edb7b24e-7a78-4aa4-8892-8a189c1e7a95, https://atc-documents.wispy-dust-cc1c.workers.dev. Référence code V0.6.22 commit 6f9346310d935e696ff4e681155932c42d3360fa ; version précédente confirmée V0.6.15 da8ad58e-b9a7-42bf-aadd-4626d046951c (repli éventuel seulement si nécessaire ; les nouvelles fonctionnalités pourraient être indisponibles en repli). Aucun renouvellement OAuth.
+- Déploiement seul validé, pas encore de recette fonctionnelle réelle ni validation des droits élargis. Prochaine étape : sauvegarder la version Firestore réellement publiée depuis la console, la comparer à R191 connue, vérifier les différences éventuelles avant publication de R195 complète, puis vérifier les nouveaux parcours et les limites. Aucun partage d'invitations avant recette.
