@@ -11,12 +11,14 @@ const authorization='Bearer '+Buffer.from('{}').toString('base64url')+'.'+Buffer
 const env={GOOGLE_CLIENT_ID:'fake-client',GOOGLE_CLIENT_SECRET:'fake-secret',ATC_OWNER_FIREBASE_UID:'owner-test',ATC_OWNER_GOOGLE_EMAIL:'owner@example.invalid',ATC_LAB_FOLDER_ID:'fake-folder',ATC_TOKEN_KEY:'ab'.repeat(32),FIREBASE_WEB_API_KEY:'fake-key',ATC_FAMILY_PILOT_UID:'family-test'};
 function lab(){
  const data=new Map();
- let queue=Promise.resolve();
+ let queue=Promise.resolve(),alarm=null;
  const storage={
   async get(k){return structuredClone(data.get(k));},
   async put(k,v){data.set(k,structuredClone(v));},
   async delete(k){data.delete(k);},
-  async setAlarm(){},
+  async setAlarm(v){alarm=v;},
+  async getAlarm(){return alarm;},
+  async list({prefix="",limit=1000}={}){return new Map([...data].filter(([k])=>k.startsWith(prefix)).slice(0,limit).map(([k,v])=>[k,structuredClone(v)]));},
   transaction(fn){const p=queue.then(async()=>{const snapshot=structuredClone(data);try{return await fn(storage);}catch(e){data.clear();for(const [k,v] of snapshot)data.set(k,v);throw e;}});queue=p.catch(()=>{});return p;}
  };
  const store=new OAuthStore({storage},env);
@@ -652,6 +654,7 @@ test('batch thumbnails: one request, shared parent, no full-byte reads, invalid 
    assert.equal((await call('thumb-upload',{id:p.id,bytes:jpegHeader,mime:'image/jpeg'})).status,200);photos.push(p);
   }
   const ids=photos.map(p=>p.id).join(",");
+  for(const k of l.data.keys())if(k.startsWith("familyThumbCacheV1:"))l.data.delete(k);
   const n=calls,prior=mediaReads.length;
   const r=await call('thumb-batch',{ids});assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');assert.equal(r.headers.get('Content-Type'),'application/octet-stream');
   const batchCalls=calls-n,bytes=Buffer.from(await r.arrayBuffer());
@@ -665,7 +668,47 @@ test('batch thumbnails: one request, shared parent, no full-byte reads, invalid 
   assert.equal((await call('thumb-batch',{ids,auth:'invalid'})).status,403);
   const missing=await call('thumb-batch',{ids:photos[0].id+','+'f'.repeat(64)});assert.equal(missing.status,200);
   const mb=Buffer.from(await missing.arrayBuffer());assert.equal(mb.readUInt32BE(4+jpegHeader.length),0);
+  for(const k of l.data.keys())if(k.startsWith("familyThumbCacheV1:"))l.data.delete(k);
   pilotCorrupt=true;const bad=await call('thumb-batch',{ids});assert.deepEqual(Buffer.from(await bad.arrayBuffer()),Buffer.alloc(12));pilotCorrupt=false;
   revokeOnGoogle=true;assert.equal((await call('thumb-batch',{ids})).status,403);
  }finally{docMode=false;pilotMode=false;revoked=false;revokeOnGoogle=false;pilotCorrupt=false;}
+});
+test('private persistent cache: warm batch uses only Firebase, denies revoked member, expires and invalidates',async()=>{
+ const l=await photoLab(),auth=memberAuth('family-test');
+ const call=(action,opts={})=>l.photo(action,{family:true,auth,...opts});
+ try{
+  const a=(await (await call('album',{name:'Cache privé'})).json()).album;
+  const photos=[];
+  for(const w of [24,25,26]){
+   const p=(await (await call('upload',{album:a.id,bytes:pngHeader(w)})).json()).photo;
+   assert.equal((await call('thumb-upload',{id:p.id,bytes:jpegHeader,mime:'image/jpeg'})).status,200);photos.push(p);
+  }
+  const ids=photos.map(p=>p.id).join(","),keys=photos.map(p=>"familyThumbCacheV1:"+p.id);
+  assert.ok(keys.every(k=>l.data.has(k)));
+  const before=calls,prior=mediaReads.length;
+  const r=await call('thumb-batch',{ids});assert.equal(r.status,200);assert.equal(calls-before,2);assert.equal(mediaReads.length,prior);
+  const bytes=Buffer.from(await r.arrayBuffer());assert.equal(bytes.length,3*(4+jpegHeader.length));
+  console.log("Warm batch upstream calls: "+(calls-before)+" (Firebase only)");
+  memberActive=false;assert.equal((await call('thumb-batch',{ids})).status,403);memberActive=true;
+  revoked=true;assert.equal((await call('thumb-batch',{ids})).status,403);revoked=false;
+  assert.equal((await call('thumb-batch',{ids,auth:memberAuth('other-test')})).status,403);
+  const direct=new Request('https://internal/family/photo-thumb-batch',{method:'POST',headers:{Authorization:'invalid','X-Photo-Ids':ids}});
+  assert.equal((await l.store.fetch(direct)).status,403);
+  // Expiry and external Drive tampering: expired copies are never served.
+  const item=l.data.get(keys[0]);item.expires=Date.now()-1;l.data.set(keys[0],item);
+  pilotCorrupt=true;
+  const expired=await call('thumb-batch',{ids:photos[0].id});assert.equal(expired.status,200);assert.deepEqual(Buffer.from(await expired.arrayBuffer()),Buffer.alloc(4));
+  pilotCorrupt=false;
+  await l.store.alarm();assert.equal(l.data.has(keys[0]),false);assert.equal(l.data.has(keys[1]),true);
+  const cold=await call('thumb-batch',{ids:photos[0].id});assert.equal(cold.status,200);assert.equal((await cold.arrayBuffer()).byteLength,4+jpegHeader.length);assert.equal(l.data.has(keys[0]),true);
+  // Simulate record removed by future deletion operation: stale cached bytes never accessible.
+  const idx=l.data.get('familyPhotoIndexV1');idx.photos=idx.photos.filter(p=>p.key!==photos[0].id);l.data.set('familyPhotoIndexV1',idx);
+  assert.equal((await call('thumb-batch',{ids:photos[0].id})).status,404);
+  await l.store.alarm();assert.equal(l.data.has(keys[0]),false);
+  // Tampered cache must be checked and replaced only from validated Drive.
+  const corrupt=l.data.get(keys[1]);corrupt.bytes=new Uint8Array(jpegHeader.length).buffer;l.data.set(keys[1],corrupt);
+  const readBefore=mediaReads.length;
+  const fixed=await call('thumb-batch',{ids:photos[1].id});assert.equal(fixed.status,200);assert.equal(mediaReads.length,readBefore+1);
+  assert.deepEqual(Buffer.from(l.data.get(keys[1]).bytes),jpegHeader);
+ }finally{docMode=false;pilotMode=false;memberActive=true;revoked=false;pilotCorrupt=false;}
 });

@@ -16,6 +16,43 @@ const DOC_INDEX="documentIndexV1";
 const PHOTO_ROUTES=new Set(["photo-album","photo-move","photo-list","photo-upload","photo-read"]);
 const FAMILY_PHOTO_ROUTES=new Set(["photo-album","photo-list","photo-upload","photo-read","photo-thumb-read","photo-thumb-upload","photo-thumb-batch"]);
 const THUMB_MAX=50000,THUMB_BATCH=4,THUMB_BATCH_MAX=THUMB_BATCH*(THUMB_MAX+4);
+const THUMB_CACHE_PREFIX="familyThumbCacheV1:",THUMB_CACHE_TTL=86400000;
+const cacheKey=source=>THUMB_CACHE_PREFIX+source.key;
+const sourceStamp=p=>{
+  const t=p?.thumbnail;
+  return p?.complete===true&&t?.complete===true&&PUBLIC_ID.test(p.key||"")&&PUBLIC_ID.test(p.hash||"")&&PUBLIC_ID.test(t.hash||"")&&t.sourceHash===p.hash&&
+    FILE_ID.test(p.id||"")&&FILE_ID.test(p.parent||"")&&FILE_ID.test(t.id||"")&&FILE_ID.test(t.folder||"")&&t.name===p.key+".jpg"&&t.mime==="image/jpeg"&&Number.isSafeInteger(t.size)&&t.size>=16&&t.size<=THUMB_MAX?
+    JSON.stringify([p.folder,p.album,p.id,p.parent,p.hash,t.id,t.folder,t.hash,t.size]):null;
+};
+async function scheduleEarlier(storage,when){
+  const current=await storage.getAlarm();if(current===null||current>when)await storage.setAlarm(when);
+}
+async function cachedThumb(storage,source,ownerEmail){
+  const stamp=sourceStamp(source);if(!stamp)return null;
+  try{
+    const hit=await storage.get(cacheKey(source));
+    if(!hit)return null;
+    if(hit.stamp!==stamp||hit.ownerEmail!==ownerEmail||!Number.isSafeInteger(hit.expires)||hit.expires<=Date.now()||hit.expires>Date.now()+THUMB_CACHE_TTL||!(hit.bytes instanceof ArrayBuffer)){
+      return null;
+    }
+    const bytes=new Uint8Array(hit.bytes);
+    return bytes.length===source.thumbnail.size&&thumbDimensions(bytes)&&await fileHash(bytes)===source.thumbnail.hash?bytes:null;
+  }catch{return null;}
+}
+async function storeThumbCache(storage,source,bytes,ownerEmail){
+  const stamp=sourceStamp(source);if(!stamp||!bytes||bytes.length!==source.thumbnail.size||!thumbDimensions(bytes))return;
+  try{
+    const expires=Date.now()+THUMB_CACHE_TTL;
+    await scheduleEarlier(storage,expires);
+    // Verified data only, associated with currently indexed source and derivative.
+    await storage.transaction(async tx=>{
+      const idx=await tx.get(FAMILY_PHOTO_INDEX),p=idx?.photos?.find(p=>p.key===source.key);
+      if(sourceStamp(p)!==stamp)return;
+      await tx.put(cacheKey(source),{stamp,ownerEmail,expires,bytes:bytes.slice().buffer});
+    });
+  }catch{/* cache failure cannot undo verified Drive transfer */}
+}
+
 const thumbIds=raw=>{const ids=(raw||"").split(",");return ids.length<=THUMB_BATCH&&ids.every(id=>PUBLIC_ID.test(id))&&new Set(ids).size===ids.length?ids:null;};
 function thumbBatchResponse(bytes,cors=false){const headers=new Headers(pdfResponse(null,cors).headers);headers.set("Content-Type","application/octet-stream");return new Response(bytes,{headers});}
 function packThumbnails(items){const bytes=new Uint8Array(items.reduce((n,b)=>n+4+(b?.length||0),0)),view=new DataView(bytes.buffer);let offset=0;for(const b of items){view.setUint32(offset,b?.length||0);offset+=4;if(b){bytes.set(b,offset);offset+=b.length;}}return bytes;}
@@ -293,7 +330,7 @@ export default {
     const familyRoute=family&&url.pathname==="/family/"+route&&FAMILY_PHOTO_ROUTES.has(route);
     if(family&&!familyRoute)return response(404,{error:"Introuvable"});
     if(!familyRoute&& !["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder","/oauth/pilot","/oauth/doc-upload","/oauth/doc-list","/oauth/doc-download","/oauth/photo-album","/oauth/photo-move","/oauth/photo-list","/oauth/photo-upload","/oauth/photo-read"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.13",mode:"oauth-lab",drive:false});
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.14",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -304,7 +341,7 @@ export default {
       if(!callback && request.method==="OPTIONS") return response(204,null,true);
       if(request.method!==(callback?"GET":"POST")) return response(405,{error:"Methode refusee"},cors);
       if(!configured(env)) return response(503,{error:"Configuration OAuth incomplete"},cors);
-      if(!callback) {
+      if(!callback&&!(familyRoute&&route==="photo-thumb-batch")) {
         let authorized=false;
         try { authorized=familyRoute?!!await familyMember(request,env):await owner(request,env); } catch { /* fail closed */ }
         if(!authorized) return response(403,{error:familyRoute?"Acces familial pilote requis":"Proprietaire requis"},cors);
@@ -415,7 +452,21 @@ export class OAuthStore {
       if(p && p.expires<=Date.now()) await tx.delete("pending");
     });
     const p=await this.storage.get("pending");
-    if(p) await this.storage.setAlarm(Math.max(Date.now()+1000,p.expires));
+    let next=p?.expires??Infinity;
+    // Pilot bound: 30 family photos. Only this cache prefix is enumerated.
+    const entries=await this.storage.list({prefix:THUMB_CACHE_PREFIX,limit:PHOTO_COUNT+1});
+    for(const [key] of entries){
+      const expiry=await this.storage.transaction(async tx=>{
+        const item=await tx.get(key),idx=await tx.get(FAMILY_PHOTO_INDEX);
+        const source=idx?.photos?.find(p=>cacheKey(p)===key);
+        if(!item||!Number.isSafeInteger(item.expires)||item.expires<=Date.now()||item.expires>Date.now()+THUMB_CACHE_TTL||!sourceStamp(source)||sourceStamp(source)!==item.stamp){
+          if(item)await tx.delete(key);return null;
+        }
+        return item.expires;
+      });
+      if(expiry!==null)next=Math.min(next,expiry);
+    }
+    if(Number.isFinite(next))await scheduleEarlier(this.storage,Math.max(Date.now()+1000,next));
   }
   async photos(request,path){
     const e=this.env,s=this.storage,family=path.startsWith("/family/");
@@ -529,6 +580,14 @@ export class OAuthStore {
       const index=await read(),sources=ids.map(id=>index.photos.find(p=>p.key===id&&p.folder===folder&&p.complete===true&&p.thumbnail?.complete===true));
       if(!sources.some(Boolean))return response(404,{error:"Miniatures absentes"});
       const credential=await s.get("credential");if(!credential)return response(409,{error:"OAuth non configure"});
+      const albumFor=source=>source&&index.albums.find(a=>a.key===source.album&&a.folder===folder&&a.folderReady===true&&a.year!=null&&a.moveTo===undefined);
+      const items=await Promise.all(sources.map(source=>albumFor(source)?cachedThumb(s,source,e.ATC_OWNER_GOOGLE_EMAIL):null));
+      const misses=sources.map((source,i)=>source&&albumFor(source)&&sourceStamp(source)&&!items[i]?i:-1).filter(i=>i>=0);
+      if(!misses.length){
+        // No network operations since Firebase verified the active member.
+        const current=await read();
+        return thumbBatchResponse(packThumbnails(items.map((b,i)=>b&&current.photos.some(p=>sourceStamp(p)===sourceStamp(sources[i])&&p.key===sources[i].key)&&current.albums.some(a=>a.key===sources[i].album&&a.folder===folder&&a.folderReady===true&&a.year!=null&&a.moveTo===undefined)?b:null)));
+      }
       const t=await token(e,{grant_type:"refresh_token",refresh_token:await decrypt(e,credential)});
       if(typeof t.access_token!=="string"||(t.scope&&t.scope!==SCOPE)||t.token_type?.toLowerCase()!=="bearer")return response(403,{error:"Autorisation insuffisante"});
       const access=t.access_token;await account(e,access);
@@ -555,14 +614,15 @@ export class OAuthStore {
         const bytes=await verifiedBytes(thumb,access);
         return bytes&&thumbDimensions(bytes)?bytes:null;
       }
-      const items=[];
-      // Bounded parallelism, no original image content retrieved.
-      for(let i=0;i<sources.length;i+=3){
-        const group=await Promise.allSettled(sources.slice(i,i+3).map(readOne));
-        items.push(...group.map(r=>r.status==="fulfilled"?r.value:null));
+      // Bounded parallelism, no original image content retrieved. Warm entries use private cache.
+      for(let i=0;i<misses.length;i+=3){
+        const positions=misses.slice(i,i+3),group=await Promise.allSettled(positions.map(j=>readOne(sources[j])));
+        for(const [k,result] of group.entries())items[positions[k]]=result.status==="fulfilled"?result.value:null;
       }
       if(!await recheck())return response(403,{error:"Acces familial pilote requis"});
-      return thumbBatchResponse(packThumbnails(items));
+      for(const i of misses)if(items[i])await storeThumbCache(s,sources[i],items[i],e.ATC_OWNER_GOOGLE_EMAIL);
+      const current=await read();
+      return thumbBatchResponse(packThumbnails(items.map((b,i)=>b&&current.photos.some(p=>p.key===sources[i].key&&sourceStamp(p)===sourceStamp(sources[i]))&&current.albums.some(a=>a.key===sources[i].album&&a.folder===folder&&a.folderReady===true&&a.year!=null&&a.moveTo===undefined)?b:null)));
     }
     if(path==="/photo-thumb-read"||path==="/photo-thumb-upload"){
       if(!family)return response(404,{error:"Introuvable"});
@@ -620,6 +680,7 @@ export class OAuthStore {
         if(!p||p.thumbnail?.id!==thumb.id||p.hash!==source.hash||p.contributorUid!==uid)throw Error("thumb-state");
         await tx.put(indexKey,{...i,photos:i.photos.map(p=>p.key===id?{...p,thumbnail:{...thumb,complete:true}}:p)});
       });
+      await storeThumbCache(s,{...source,thumbnail:{...thumb,complete:true}},content,e.ATC_OWNER_GOOGLE_EMAIL);
       return response(200,{verified:true,thumbnailReady:true});
     }
     let record,bytes,hash,album,name,mime,dims;
@@ -797,7 +858,7 @@ export class OAuthStore {
           return true;
         });
         if(!allowed) return response(409,{error:"Autorisation deja en cours"});
-        await s.setAlarm(Date.now()+TTL);
+        await scheduleEarlier(s,Date.now()+TTL);
         const url=new URL("https://accounts.google.com/o/oauth2/v2/auth");
         url.search=new URLSearchParams({client_id:e.GOOGLE_CLIENT_ID,redirect_uri:CALLBACK,response_type:"code",scope:SCOPE,access_type:"offline",prompt:"consent select_account",state,code_challenge:challenge,code_challenge_method:"S256",login_hint:e.ATC_OWNER_GOOGLE_EMAIL}).toString();
         return response(200,{authorizationUrl:url.href});
