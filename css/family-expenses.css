@@ -1,1 +1,19 @@
 #familyExpenses .expense-filters,#familyExpenses .expense-line{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}#familyExpenses .expense-form{display:grid;gap:10px;margin-top:12px}#familyExpenses .expense-form label{display:grid;gap:4px}#familyExpenses input,#familyExpenses select{max-width:100%;min-width:0}#familyExpenses .expense-line strong:last-child{white-space:nowrap}#familyExpenses section{margin-bottom:10px}
+#familyExpenses .expense-filters{display:grid;grid-template-columns: minmax(84px,1fr) minmax(0,2fr)}
+#familyExpenses .expense-filters select{width:100%;min-height:44px}
+#familyExpenses .expense-total{margin:12px 0;padding:14px;border:1px solid #8883;border-radius:12px}
+#familyExpenses .expense-annual{display:flex;flex-direction:column;gap:4px;margin:0}
+#familyExpenses .expense-annual strong{font-size:1.75rem;line-height:1.2}
+#familyExpenses .expense-filtered{margin:8px 0 0}
+#familyExpenses .expense-add{width:100%;min-height:48px;background:var(--main,#465b6b);color:var(--on-main,#fff);border-radius:8px}
+#familyExpenses details{margin-top:12px}
+#familyExpenses details .expense-line{padding:7px 0;border-bottom:1px solid #8883}
+#familyExpenses .expense-row-actions{display:flex;gap:8px;flex-wrap:wrap}
+#familyExpenses .expense-row-actions button{min-height:44px}
+.expense-dialog{max-height:88dvh;overflow:auto;box-sizing:border-box}
+.expense-dialog .expense-form{display:grid;gap:12px;text-align:left}
+.expense-dialog .expense-form label{display:grid;gap:4px;font-weight:500;min-width:0}
+.expense-dialog .expense-form input,.expense-dialog .expense-form select{min-width:0;width:100%;min-height:44px;box-sizing:border-box}
+.expense-dialog .expense-error{margin:0;padding:8px;border:1px solid currentColor;border-radius:8px;text-align:left;font-weight:600}
+.expense-dialog .portal-message-actions{margin-top:4px}
+.expense-dialog button:disabled{opacity:.55}

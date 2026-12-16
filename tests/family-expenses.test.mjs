@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {centsFromInput,validateExpense,expenseSummary} from '../js/family-expenses-core.mjs';
+for(const [v,n] of [['1,25',125],['12.34',1234],['0,01',1],['10',1000],['1000000,00',100000000],['0.1',10]])assert.equal(centsFromInput(v),n);
+for(const v of ['0','-1','1e2','1.005','1000000.01','NaN','1,2.3',''])assert.equal(centsFromInput(v),null);
+const good={label:'  Facture eau ',category:'Eau',date:'2026-12-15',amount:'17,80',payer:' Moi '};
+assert.deepEqual(validateExpense(good,'2026-12-16').data,{label:'Facture eau',category:'Eau',date:'2026-12-15',amountCents:1780,payer:'Moi'});
+for(const [key,value] of [['label',' '],['date','2026-12-17'],['date','2026-02-31'],['amount','0'],['payer',' '],['category','n/a']])assert.ok(validateExpense({...good,[key]:value},'2026-12-16').error);
+const entries=[{amountCents:125,category:'Eau',date:'2026-01-01'},{amountCents:500,category:'Autre',date:'2026-12-01'},{amountCents:10000,category:'Eau',date:'2025-12-01'}];
+const summary=expenseSummary(entries,'2026','Eau');assert.equal(summary.annualTotal,625);assert.equal(summary.filteredTotal,125);assert.equal(summary.shown.length,1);assert.deepEqual(summary.byCategory,[{name:'Autre',cents:500},{name:'Eau',cents:125}]);
+console.log('Dépenses : montants décimaux, validation, année, catégories et totaux OK');

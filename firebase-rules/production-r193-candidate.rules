@@ -1115,14 +1115,7 @@ service cloud.firestore {
   // Top 10 des lieux : document par membre, clés de favoris uniquement.
   // Les points sont calculés sur l'intersection avec les favoris réels du membre.
   function validTop10Key(keys, i) {
-   return keys.size() <= i || (keys[i] is string && keys[i].matches('^[a-f0-9]{64} des acces non autorises
-
-  match /{document=**} {
-   allow read, write: if false;
-  }
- }
-}
-));
+   return keys.size() <= i || (keys[i] is string && keys[i].matches('^[a-f0-9]{64}$'));
   }
   match /familyTop10/{uid} {
    allow read: if member();

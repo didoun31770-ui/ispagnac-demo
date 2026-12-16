@@ -5,6 +5,8 @@ import {collection,doc,getDoc,getDocs,setDoc,deleteDoc,serverTimestamp} from "fi
 const base=await readFile("../../firebase-rules/production-r192-candidate.rules","utf8");
 const rules=await readFile("../../firebase-rules/production-r193-candidate.rules","utf8");
 assert.equal(rules.replace(/  \/\/ Top 10 des lieux[^]*?(?=  \/\/ Refus general)/,"").replace("REVISION 193","REVISION 192"),base);
+assert.equal((rules.match(/match \/\{document=\*\*\}/g)||[]).length,1);
+assert.ok(rules.includes("'^[a-f0-9]{64}$'"));
 const env=await initializeTestEnvironment({projectId:"demo-ispagnac",firestore:{rules}});
 const db=(uid,verified=true)=>env.authenticatedContext(uid,{email_verified:verified}).firestore();
 const ref=(d,uid)=>doc(d,"familyTop10",uid),valid=keys=>({keys,updatedAt:serverTimestamp()});
@@ -27,4 +29,13 @@ try{
  await assertSucceeds(setDoc(ref(a,"alice"),valid([])));
  await assertSucceeds(deleteDoc(ref(a,"alice")));
  console.log("R193 Top 10 : lecture familiale, écriture personnelle, taille et schéma OK");
+ const expense=(d)=>doc(d,"familyExpenses","expense1"), data={ownerUid:"alice",label:"Facture eau",category:"Eau",amountCents:1250,date:"2020-01-01",payer:"Alice",createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+ await assertSucceeds(setDoc(expense(a),data));
+ await assertSucceeds(getDoc(expense(b)));
+ await assertFails(setDoc(expense(b),{...data,ownerUid:"bob"}));
+ await assertFails(deleteDoc(expense(b)));
+ await assertFails(getDoc(expense(db("outside"))));
+ await assertFails(setDoc(doc(a,"familyExpenses","bad"),{...data,amountCents:1.5}));
+ await assertSucceeds(deleteDoc(expense(a)));
+ console.log("Dépenses R190 préservées : lecture familiale, droits auteur, montant entier et suppression OK");
 }finally{await env.cleanup()}
