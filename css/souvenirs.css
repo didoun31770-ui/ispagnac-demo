@@ -98,3 +98,24 @@
 .family-danger-outline{background:var(--surface);color:var(--ink);border:1px solid var(--border);width:auto;min-height:44px;margin:6px 0}
 .family-album-message .family-danger{background:#a33232;color:#fff}
 .family-gallery-viewer .family-danger{background:#a33232;color:#fff}
+
+/* Livre d'or : carnet familial, sans image décorative ni dépendance externe. */
+#familyGuestbook .guestbook-year{display:flex;align-items:center;gap:12px;font-family:Georgia,serif;font-size:1.26rem;margin:24px 0 12px}
+#familyGuestbook .guestbook-year::after{content:"";height:1px;flex:1;background:var(--border)}
+#familyGuestbook .guestbook-card{padding:18px;border-radius:16px;box-shadow:0 2px 6px #0000000a;border-left:3px solid var(--main);overflow:hidden}
+#familyGuestbook .memory-text{font-family:Georgia,'Times New Roman',serif;font-size:1.04rem;line-height:1.65}
+#familyGuestbook .guestbook-photo-box:empty{display:none}
+.guestbook-photo-box{margin-top:14px;display:grid;gap:6px}
+.guestbook-picture{display:block;width:100%;margin:0;padding:0;min-height:84px;overflow:hidden;border-radius:12px;background:var(--surface);border:1px solid var(--border)}
+.guestbook-picture img{display:block;width:100%;max-height:300px;object-fit:contain}
+.guestbook-attach{min-height:44px;width:auto;justify-self:start;margin:0;font-size:.86rem}
+.guestbook-photo-picker{display:grid;gap:8px;margin:12px 0;text-align:left}
+.guestbook-photo-picker small{overflow-wrap:anywhere}
+.guestbook-photo-picker input[hidden],.guestbook-photo-picker button[hidden]{display:none}
+.guestbook-photo-actions{display:flex;gap:8px;flex-wrap:wrap}
+.guestbook-photo-actions button{flex:1;min-width:120px;margin:0}
+.guestbook-preview{max-height:85dvh;overflow-y:auto}
+.guestbook-preview img{display:block;width:100%;max-height:60dvh;object-fit:contain}
+.guestbook-preview img[hidden]{display:none}
+.guestbook-archives{margin:18px 0;border:1px solid var(--border);border-radius:12px;padding:12px}
+.guestbook-archives summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}

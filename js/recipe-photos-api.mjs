@@ -9,19 +9,24 @@ export function packRecipePhoto({photo,thumbnail}){
  const prefix=new ArrayBuffer(4);new DataView(prefix).setUint32(0,photo.size);
  return new Blob([prefix,photo,thumbnail],{type:'application/octet-stream'});
 }
-export function createRecipePhotoApi({user,signal,current=()=>true,fetcher=fetch}){
+const ENTRY=/^[A-Za-z0-9]{20}$/;
+export function validGuestbookPhoto(r){return !!r&&ENTRY.test(r.entry)&&validPhoto({...r,recipe:"family-"+r.entry});}
+export function createRecipePhotoApi(options){return createPairedPhotoApi(options,false);}
+export function createGuestbookPhotoApi(options){return createPairedPhotoApi(options,true);}
+function createPairedPhotoApi({user,signal,current=()=>true,fetcher=fetch},guestbook){
+ const prefix=guestbook?"guestbook":"recipe",valid=guestbook?validGuestbookPhoto:validPhoto,keyPattern=guestbook?ENTRY:KEY,keyHeader=guestbook?"X-Guestbook-Key":"X-Recipe-Key",idHeader=guestbook?"X-Guestbook-Photo-Id":"X-Recipe-Photo-Id";
  const check=()=>{if(signal.aborted||!current())throw new DOMException('Session modifiée','AbortError')};
  async function request(action,headers={},body){
   check();const token=await user.getIdToken();check();
-  const r=await fetcher(HOST+'/family/recipe-photo-'+action,{method:'POST',headers:{Authorization:'Bearer '+token,...headers},body,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:typeof AbortSignal.any==='function'&&typeof AbortSignal.timeout==='function'?AbortSignal.any([signal,AbortSignal.timeout(120000)]):signal});check();
+  const r=await fetcher(HOST+'/family/'+prefix+'-photo-'+action,{method:'POST',headers:{Authorization:'Bearer '+token,...headers},body,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:typeof AbortSignal.any==='function'&&typeof AbortSignal.timeout==='function'?AbortSignal.any([signal,AbortSignal.timeout(120000)]):signal});check();
   if(!r.ok)throw Error(({403:'Accès refusé.',404:'Photo indisponible.',409:'Opération non confirmée.',413:'Photo trop volumineuse.',415:'Format refusé.',429:'Limite de stockage atteinte.'})[r.status]||'Stockage temporairement indisponible.');
   return r;
  }
  const json=async(...args)=>{const r=await request(...args),data=await r.json();check();return data};
  return {
-  async list(){const x=await json('list');if(x.recipePhotoVersion!==1||!Array.isArray(x.photos)||!x.photos.every(validPhoto))throw Error('Réponse non conforme.');return x.photos},
-  async upload(key,pair){if(!KEY.test(key))throw Error('Recette non conforme.');const x=await json('upload',{'X-Recipe-Key':key,'Content-Type':'application/octet-stream'},packRecipePhoto(pair));if(!x.verified||!validPhoto(x.photo)||x.photo.recipe!==key||!x.photo.complete||x.photo.deleting||!x.photo.mine)throw Error('Transfert non confirmé.');return x},
-  async read(r,mini=false){if(!validPhoto(r)||!r.complete||r.deleting)throw Error('Photo indisponible.');const res=await request(mini?'thumb':'read',{'X-Recipe-Photo-Id':r.id});if(res.headers.get('Content-Type')!=='image/jpeg')throw Error('Format non conforme.');const blob=await res.blob();check();if(blob.type!=='image/jpeg'||blob.size<16||(mini?blob.size>50000:blob.size!==r.size))throw Error('Photo non conforme.');return blob},
-  async remove(r){if(!validPhoto(r)||!r.mine)throw Error('Auteur requis.');const x=await json('delete',{'X-Recipe-Photo-Id':r.id});if(!x.deleted||x.id!==r.id)throw Error('Suppression non confirmée.');return x}
+  async list(){const x=await json('list');if(x[guestbook?"guestbookPhotoVersion":"recipePhotoVersion"]!==1||!Array.isArray(x.photos)||!x.photos.every(valid))throw Error('Réponse non conforme.');return x.photos},
+  async upload(key,pair){if(!keyPattern.test(key))throw Error('Recette non conforme.');const x=await json('upload',{[keyHeader]:key,'Content-Type':'application/octet-stream'},packRecipePhoto(pair));if(!x.verified||!valid(x.photo)||x.photo[guestbook?"entry":"recipe"]!==key||!x.photo.complete||x.photo.deleting||!x.photo.mine)throw Error('Transfert non confirmé.');return x},
+  async read(r,mini=false){if(!valid(r)||!r.complete||r.deleting)throw Error('Photo indisponible.');const res=await request(mini?'thumb':'read',{[idHeader]:r.id});if(res.headers.get('Content-Type')!=='image/jpeg')throw Error('Format non conforme.');const blob=await res.blob();check();if(blob.type!=='image/jpeg'||blob.size<16||(mini?blob.size>50000:blob.size!==r.size))throw Error('Photo non conforme.');return blob},
+  async remove(r){if(!valid(r)||!r.mine)throw Error('Auteur requis.');const x=await json('delete',{[idHeader]:r.id});if(!x.deleted||x.id!==r.id)throw Error('Suppression non confirmée.');return x}
  }
 }

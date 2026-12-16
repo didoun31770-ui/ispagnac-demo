@@ -33,7 +33,7 @@ let docMode=false,docFiles=new Map(),docCreates=0,docLost=false,mediaReads=[];
 let pilotMode=false,pilotFile=null,pilotCreates=0,pilotLost=false,pilotCorrupt=false,pilotShared=false;
 let folderCreates=0, generatedIds=0, createdFolder=null, lostCreateResponse=false;
 let photoFolders=new Map(),photoFolderCreates=0,photoFolderLost=false, photoMoveLost=false, photoMoves=0;
-let receiptExpenses=new Map(),familyRecipes=new Map();
+let receiptExpenses=new Map(),familyRecipes=new Map(),guestbookEntries=new Map();
 let memberActive=true, revoked=false, revokeOnGoogle=false, identity='owner@example.invalid', shared=false, wrongScope=false, calls=0, refreshSeen=false;
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async (input,opts={})=>{
@@ -44,6 +44,9 @@ globalThis.fetch=async (input,opts={})=>{
   return Response.json({users:[{localId:uid,emailVerified:true,disabled:false,validSince:String(revoked?now-10:now-200)}]});
  }
  if(u.hostname==='firestore.googleapis.com'){
+ if(u.pathname.includes('/familyGuestbook/')){
+ const ownerUid=guestbookEntries.get(u.pathname.split('/').pop());return ownerUid?Response.json({fields:{ownerUid:{stringValue:ownerUid}}}):Response.json({}, {status:404});
+ }
  if(u.pathname.includes('/familyRecipes/')){
  const title=familyRecipes.get(u.pathname.split('/').pop());return title?Response.json({fields:{title:{stringValue:title}}}):Response.json({}, {status:404});
  }
@@ -841,4 +844,36 @@ test('recipe photos: valid parent, pair, collaborative access, retry, private re
    assert.equal(docFiles.get(record.photo.id).trashed,true);assert.equal(docFiles.get(record.thumbnail.id).trashed,true);
    revoked=true;assert.equal((await call('list',{token:reader})).status,403);revoked=false;
  }finally{docMode=false;pilotMode=false;pilotShared=false;trashLost=false;revoked=false;familyRecipes.clear();}
+});
+
+test('guestbook photo: one per authentic contribution, restricted author, family reader, separate index, archive',async()=>{
+ const l=await photoLab(),auth=memberAuth('family-test'),reader=memberAuth('other-test'),entry='G'.repeat(20);
+ guestbookEntries.set(entry,'family-test');
+ const e={...env,OAUTH_STORE:{idFromName:()=>1,get:()=>({fetch:(url,opts)=>l.store.fetch(new Request(url,opts))})}};
+ const length=Buffer.alloc(4);length.writeUInt32BE(jpegHeader.length);const pair=Buffer.concat([length,jpegHeader,jpegHeader]);
+ const call=(action,{token=auth,id,key=entry,bytes=pair,origin=ORIGIN}={})=>{
+   const headers={Authorization:token,Origin:origin};
+   if(action==='upload')Object.assign(headers,{'X-Guestbook-Key':key,'Content-Type':'application/octet-stream'});
+   else if(action!=='list')headers['X-Guestbook-Photo-Id']=id;
+   return worker.fetch(new Request(HOST+'/family/guestbook-photo-'+action,{method:'POST',headers,body:action==='upload'?bytes:undefined}),e);
+ };
+ try{
+   assert.equal((await call('list',{token:'bad'})).status,403);
+   assert.equal((await call('upload',{key:'M'.repeat(20)})).status,403);
+   assert.equal((await call('upload',{token:reader})).status,403);
+   assert.equal((await call('upload',{bytes:Buffer.alloc(40)})).status,415);
+   docLost=true;assert.equal((await call('upload')).status,503);
+   const completed=await call('upload');assert.equal(completed.status,200);const r=(await completed.json()).photo;assert.equal(r.entry,entry);assert.equal(r.recipe,undefined);
+   const same=await (await call('upload')).json();assert.equal(same.duplicate,true);
+   const another=Buffer.from(pair);another[4+10]=25;assert.equal((await call('upload',{bytes:another})).status,429);
+   const list=await (await call('list',{token:reader})).json();assert.equal(list.guestbookPhotoVersion,1);assert.equal(list.photos[0].mine,false);
+   assert.equal(l.data.has('familyRecipePhotoIndexV1'),false);
+   const rec=l.data.get('familyGuestbookPhotoIndexV1')[0];assert.equal(photoFolders.get(rec.photo.folder).name,entry);assert.equal(photoFolders.get(rec.thumbnail.folder).name,'Miniatures');
+   const thumb=await call('thumb',{token:reader,id:r.id});assert.deepEqual(Buffer.from(await thumb.arrayBuffer()),jpegHeader);
+   guestbookEntries.delete(entry);assert.equal((await call('read',{token:reader,id:r.id})).status,200);
+   assert.equal((await call('delete',{token:reader,id:r.id})).status,403);
+   trashLost=true;assert.equal((await call('delete',{id:r.id})).status,503);assert.equal((await call('read',{id:r.id})).status,404);
+   assert.equal((await call('delete',{id:r.id})).status,200);assert.equal(docFiles.get(rec.photo.id).trashed,true);assert.equal(docFiles.get(rec.thumbnail.id).trashed,true);
+   revoked=true;assert.equal((await call('list',{token:reader})).status,403);revoked=false;
+ }finally{docMode=false;pilotMode=false;pilotShared=false;trashLost=false;revoked=false;guestbookEntries.clear();}
 });

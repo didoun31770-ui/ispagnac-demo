@@ -34,3 +34,20 @@ test('old worker, invalid data and switched session fail closed',async()=>{
  await assert.rejects(make(async()=>{active=false;return json({recipePhotoVersion:1,photos:[photo]})}).list(),{name:'AbortError'});
  active=true;controller.abort();await assert.rejects(make(async()=>{n++;return json({})}).list(),{name:'AbortError'});assert.equal(n,0);
 });
+
+test('guestbook adapter uses its own key, route, validation and author rights',async()=>{
+ const {createGuestbookPhotoApi,validGuestbookPhoto}=await import('../js/recipe-photos-api.mjs');
+ const entry='G'.repeat(20),record={...photo,entry,title:'Souvenir'};delete record.recipe;
+ assert.equal(validGuestbookPhoto(record),true);
+ assert.equal(validGuestbookPhoto({...record,entry:'../evil'}),false);
+ const calls=[];const api=createGuestbookPhotoApi({user:{getIdToken:async()=> 'token'},signal:new AbortController().signal,fetcher:async(url,opts)=>{
+  assert.match(url,/\/family\/guestbook-photo-/);calls.push(url);
+  if(url.endsWith('-list'))return json({guestbookPhotoVersion:1,photos:[record]});
+  if(url.endsWith('-upload')){assert.equal(opts.headers['X-Guestbook-Key'],entry);return json({verified:true,photo:record})}
+  assert.equal(opts.headers['X-Guestbook-Photo-Id'],id);
+  if(url.endsWith('-delete'))return json({deleted:true,id});
+  return new Response(jpg,{headers:{'Content-Type':'image/jpeg'}});
+ }});
+ assert.deepEqual(await api.list(),[record]);await api.upload(entry,pair);await api.read(record,true);await api.remove(record);
+ await assert.rejects(api.remove({...record,mine:false}));await assert.rejects(api.upload(recipe,pair));assert.equal(calls.length,4);
+});
