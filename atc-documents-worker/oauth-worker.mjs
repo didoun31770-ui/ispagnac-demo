@@ -424,10 +424,41 @@ async function decrypt(env, value, context="atc-drive-v1") {
   const key=await crypto.subtle.importKey("raw",fromHex(env.ATC_TOKEN_KEY),"AES-GCM",false,["decrypt"]);
   return dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:fromHex(value.iv),additionalData:enc.encode(context)},key,fromHex(value.cipher)));
 }
+const SUPPORT_ROUTES=new Set(["list","create","update","delete"]);
+const SUPPORT_PREFIX="appSupportV1:",SUPPORT_MAX=200;
+const SUPPORT_AREAS=new Set(["connexion","sejours","souvenirs","explorer","recettes","gestion","mobilite","autre"]);
+function supportText(v,max,required=true){
+  return typeof v==="string"&&v===v.trim()&&v.length<=max&&(!required||v.length>0)&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v);
+}
+async function supportBody(request){
+  if(request.headers.get("Content-Type")!=="application/json")return null;
+  try {const v=JSON.parse(dec.decode(await boundedBytes(request,16000)));return v&&typeof v==="object"&&!Array.isArray(v)?v:null;}catch{return null;}
+}
+function supportKeys(v,keys){return Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));}
+function supportPublic(r,uid,admin){const {ownerUid,...data}=r;return {...data,mine:ownerUid===uid,...(admin?{ownerUid}:{})};}
 export default {
   async fetch(request,env) {
     const url=new URL(request.url);
     const family=url.pathname.startsWith("/family/"),route=url.pathname.split("/").pop();
+    if(url.pathname.startsWith("/support/")){
+      const cors=request.headers.get("Origin")===ORIGIN;
+      if(url.origin!==HOST||!cors)return response(403,{error:"Origine refusee"},cors);
+      if(!SUPPORT_ROUTES.has(route)||url.pathname!=="/support/"+route)return response(404,{error:"Introuvable"},cors);
+      if(request.method==="OPTIONS")return response(204,null,true);
+      if(request.method!=="POST")return response(405,{error:"Methode refusee"},cors);
+      if(!env.OAUTH_STORE||!env.ATC_OWNER_FIREBASE_UID)return response(503,{error:"Configuration incomplete"},cors);
+      try{
+        if(!await receiptMember(request,env))return response(403,{error:"Acces refuse"},cors);
+        const headers={Authorization:request.headers.get("Authorization")};let body;
+        if(route!=="list"){
+          const v=await supportBody(request);if(!v)return response(400,{error:"Signalement non conforme"},cors);
+          headers["Content-Type"]="application/json";body=JSON.stringify(v);
+        }
+        const store=env.OAUTH_STORE.get(env.OAUTH_STORE.idFromName("atc-owner-v1"));
+        const result=await store.fetch("https://internal/support/"+route,{method:"POST",headers,body});
+        return response(result.status,await result.json(),cors);
+      }catch{return response(503,{error:"Support indisponible"},cors);}
+    }
     const recipePhotoRoute=family&&url.pathname==="/family/"+route&&RECIPE_PHOTO_ROUTES.has(route);
     const issuePhotoRoute=family&&url.pathname==="/family/"+route&&ISSUE_PHOTO_ROUTES.has(route);
     const guestbookPhotoRoute=family&&url.pathname==="/family/"+route&&GUESTBOOK_PHOTO_ROUTES.has(route);
@@ -436,7 +467,7 @@ export default {
      const familyRoute=family&&url.pathname==="/family/"+route&&(FAMILY_PHOTO_ROUTES.has(route)||receiptRoute||standaloneRoute||recipePhotoRoute||guestbookPhotoRoute||issuePhotoRoute);
     if(family&&!familyRoute)return response(404,{error:"Introuvable"});
     if(!familyRoute&& !["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder","/oauth/pilot","/oauth/doc-upload","/oauth/doc-list","/oauth/doc-download","/oauth/photo-album","/oauth/photo-move","/oauth/photo-list","/oauth/photo-upload","/oauth/photo-read"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.20",mode:"oauth-lab",drive:false});
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.21",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -1239,12 +1270,52 @@ export class OAuthStore {
     }
     return response(200,{verified:true,duplicate,document:publicDoc({...record,complete:true})});
   }
+  async support(request,route){
+    const uid=await receiptMember(request,this.env);if(!uid)return response(403,{error:"Acces refuse"});
+    const admin=uid===this.env.ATC_OWNER_FIREBASE_UID;
+    if(route==="list"){
+      const rows=await this.storage.list({prefix:SUPPORT_PREFIX,limit:SUPPORT_MAX+1});
+      if(rows.size>SUPPORT_MAX)return response(503,{error:"Support indisponible"});
+      return response(200,{supportVersion:1,admin,reports:[...rows.values()].filter(r=>admin||r.ownerUid===uid).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(r=>supportPublic(r,uid,admin))});
+    }
+    if(route!=="create"&&!admin)return response(403,{error:"Administrateur requis"});
+    const v=await supportBody(request);
+    if(!v||typeof v.id!=="string"||!PUBLIC_ID.test(v.id))return response(400,{error:"Signalement non conforme"});
+    const key=SUPPORT_PREFIX+v.id;
+    if(route==="create"){
+      if(!supportKeys(v,["id","area","description","name","version"])||!SUPPORT_AREAS.has(v.area)||!supportText(v.description,2000)||!supportText(v.name,80,false)||typeof v.version!=="string"||!/^1\.10\.\d{1,5}$/.test(v.version))return response(400,{error:"Signalement non conforme"});
+      return this.storage.transaction(async tx=>{
+        const old=await tx.get(key);
+        if(old){if(old.ownerUid!==uid||["area","description","name","version"].some(k=>old[k]!==v[k]))return response(409,{error:"Identifiant deja utilise"});return response(200,{saved:true,report:supportPublic(old,uid,admin)});}
+        const rows=await tx.list({prefix:SUPPORT_PREFIX,limit:SUPPORT_MAX+1});
+        if(rows.size>=SUPPORT_MAX||[...rows.values()].filter(r=>r.ownerUid===uid&&Date.parse(r.createdAt)>Date.now()-3600000).length>=5)return response(429,{error:"Limite atteinte"});
+        const now=new Date().toISOString(),r={...v,ownerUid:uid,status:"new",reply:"",createdAt:now,updatedAt:now};
+        await tx.put(key,r);return response(200,{saved:true,report:supportPublic(r,uid,admin)});
+      });
+    }
+    if(route==="update"&&(!supportKeys(v,["id","status","reply"])||!["new","processing","resolved"].includes(v.status)||!supportText(v.reply,1000,false)))return response(400,{error:"Etat invalide"});
+    if(route==="delete"&&!supportKeys(v,["id"]))return response(400,{error:"Signalement non conforme"});
+    return this.storage.transaction(async tx=>{
+      const r=await tx.get(key);if(!r)return response(404,{error:"Signalement absent"});
+      if(route==="delete"){
+        if(r.status!=="resolved")return response(409,{error:"Signalement non resolu"});
+        await tx.delete(key);return response(200,{deleted:true,id:v.id});
+      }
+      const updated={...r,status:v.status,reply:v.reply,updatedAt:new Date().toISOString()};
+      await tx.put(key,updated);return response(200,{saved:true,report:supportPublic(updated,uid,admin)});
+    });
+  }
   async fetch(request) {
     const path=new URL(request.url).pathname;
     const e=this.env,s=this.storage;
     let probeStage="credential-read";
     try {
       if(request.method!=="POST") return response(405,{error:"Methode refusee"});
+      if(path.startsWith("/support/")){
+        const route=path.split("/").pop();
+        if(!SUPPORT_ROUTES.has(route)||path!=="/support/"+route)return response(404,{error:"Introuvable"});
+        return await this.support(request,route);
+      }
       if(path==="/start"){
         const {authorization}=await request.json();
         if(typeof authorization!=="string" || !/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(authorization) || authorization.length>12000) return response(403,{error:"Proprietaire requis"});

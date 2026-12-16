@@ -946,3 +946,36 @@ test('standalone family documents: private year/category, PDF/photo, cross-membe
   revoked=true;assert.equal((await call('list',{token:reader})).status,403);revoked=false;
  }finally{docMode=false;pilotMode=false;pilotShared=false;trashLost=false;revoked=false;}
 });
+
+test('private app support: member reports and administrator only, idempotency, rate and revocation without Drive',async()=>{
+ const l=lab(),auth=memberAuth('family-test'),reader=memberAuth('other-test');
+ const e={...env,OAUTH_STORE:{idFromName:()=>1,get:()=>({fetch:(url,opts)=>l.store.fetch(new Request(url,opts))})}};
+ const call=(action,body,token=auth,origin=ORIGIN)=>worker.fetch(new Request(HOST+'/support/'+action,{method:'POST',headers:{Authorization:token,Origin:origin,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)}),e);
+ const report={id:'a'.repeat(64),area:'souvenirs',description:'La photo ne s’affiche pas.',name:'Test',version:'1.10.225'};
+ try{
+  assert.equal((await call('list',undefined,'bad')).status,403);
+  assert.equal((await call('list',undefined,auth,'https://other.invalid')).status,403);
+  assert.equal((await call('create',{...report,ownerUid:'owner-test'})).status,400);
+  assert.equal((await call('create',{...report,description:''})).status,400);
+  assert.equal((await call('create',{...report,version:['1.10.225']})).status,400);
+  assert.equal((await call('create',{...report,id:[report.id]})).status,400);
+  const a=await call('create',report);assert.equal(a.status,200);assert.equal((await a.json()).report.status,'new');
+  assert.equal((await call('create',report)).status,200);
+  assert.equal((await call('create',report,reader)).status,409);
+  assert.equal((await call('create',{...report,description:'modified'})).status,409);
+  const own=await (await call('list')).json();assert.equal(own.admin,false);assert.equal(own.reports.length,1);assert(!('ownerUid' in own.reports[0]));
+  const other=await (await call('list',undefined,reader)).json();assert.deepEqual(other.reports,[]);
+  const ownerList=await (await call('list',undefined,authorization)).json();assert.equal(ownerList.admin,true);assert.equal(ownerList.reports[0].ownerUid,'family-test');
+  assert.equal((await call('update',{id:report.id,status:'resolved',reply:'OK'})).status,403);
+  assert.equal((await call('delete',{id:report.id},authorization)).status,409);
+  assert.equal((await call('update',{id:report.id,status:'processing',reply:'Je regarde.'},authorization)).status,200);
+  assert.equal((await (await call('list')).json()).reports[0].reply,'Je regarde.');
+  assert.equal((await call('update',{id:report.id,status:'resolved',reply:'Corrigé.'},authorization)).status,200);
+  assert.equal((await call('delete',{id:report.id},reader)).status,403);
+  for(let i=1;i<=4;i++)assert.equal((await call('create',{...report,id:String(i).repeat(64)})).status,200);
+  assert.equal((await call('create',{...report,id:'9'.repeat(64)})).status,429);
+  assert.equal((await call('delete',{id:report.id},authorization)).status,200);
+  revoked=true;assert.equal((await call('list')).status,403);revoked=false;
+  memberActive=false;assert.equal((await call('list',undefined,authorization)).status,403);
+ }finally{revoked=false;memberActive=true;}
+});
