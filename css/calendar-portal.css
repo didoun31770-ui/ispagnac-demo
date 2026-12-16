@@ -36,3 +36,6 @@
 
 
 .family-calendar .legend .confirmed{background:#d4d4d4;color:#171717;border:1px solid #d4d4d4;border-radius:10px}.family-calendar .legend .project{background:#f2d59b;color:#171717;border:2px dashed #9b7028;border-radius:10px}
+
+/* L’instruction de sélection reste visible près des jours du calendrier. */
+.family-calendar #selection:not(:empty){border-left:3px solid var(--main);background:var(--soft);border-radius:8px;padding:8px 10px;color:var(--ink);font-weight:600}

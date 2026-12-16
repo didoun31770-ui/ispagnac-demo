@@ -1,7 +1,7 @@
 .wa-split{display:flex;align-items:stretch;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
 .wa-split .compact-tile{flex:1;min-width:0;border:0;border-radius:0;background:transparent;padding-inline:0}
-.wa-split .wa-chevron{flex:0 0 32px;width:32px;min-width:0;padding:0;margin:0;border:0;border-left:1px solid var(--border);border-radius:0;background:transparent;color:var(--ink);font-size:20px;align-self:stretch}
-.essential-grid .wa-split{background:transparent}
+.wa-split .wa-chevron{flex:0 0 32px;width:32px;min-width:0;padding:0;margin:0;border:0;border-left:1px solid var(--main);border-radius:0;background:transparent;color:var(--ink);font-size:20px;align-self:stretch}
+.essential-grid .wa-split{background:var(--surface)}
 .compact-home-page .essential-grid .wa-split .compact-tile span{font-size:clamp(9px,2.7vw,14px)}
 .wa-split button:focus-visible{outline:2px solid var(--main);outline-offset:-3px}
 .account-panel h3{margin-top:0}
