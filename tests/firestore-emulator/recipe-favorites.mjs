@@ -1,0 +1,35 @@
+import {initializeTestEnvironment,assertFails,assertSucceeds} from "@firebase/rules-unit-testing";
+import {readFile} from "node:fs/promises";
+import assert from "node:assert/strict";
+import {collection,doc,getDoc,getDocs,setDoc,deleteDoc,serverTimestamp} from "firebase/firestore";
+const base=await readFile("../../firebase-rules/production-r191-candidate.rules","utf8");
+const rules=await readFile("../../firebase-rules/production-r192-candidate.rules","utf8");
+assert.equal(rules.replace(/  \/\/ Favoris culinaires personnels[^]*?(?=  \/\/ Refus general)/,"").replace("REVISION 192 (CANDIDATE, non publiée)","REVISION 191 (CANDIDATE, non publiée)"),base);
+const env=await initializeTestEnvironment({projectId:"demo-ispagnac",firestore:{rules}});
+const db=(uid,verified=true)=>env.authenticatedContext(uid,{email_verified:verified}).firestore();
+const ref=(d,uid,key="discovery-decouverte-1")=>doc(d,"recipeFavorites",uid,"items",key);
+const items=(d,uid)=>collection(d,"recipeFavorites",uid,"items");
+const value=()=>({updatedAt:serverTimestamp()});
+try{
+ await env.clearFirestore();
+ await env.withSecurityRulesDisabled(async c=>{for(const [uid,active] of [["alice",true],["bob",true],["inactive",false]])await setDoc(doc(c.firestore(),"members",uid),{active});await setDoc(doc(c.firestore(),"familyRecipes","A".repeat(20)),{title:"Test"});});
+ const a=db("alice"),b=db("bob");
+ await assertSucceeds(getDocs(items(a,"alice")));
+ await assertSucceeds(setDoc(ref(a,"alice"),value()));
+ await assertSucceeds(setDoc(ref(a,"alice"),value()));
+ await assertSucceeds(setDoc(ref(a,"alice","family-"+"A".repeat(20)),value()));
+ await assertFails(setDoc(ref(a,"alice","family-"+"B".repeat(20)),value()));
+ await assertFails(setDoc(ref(a,"alice","invalid"),value()));
+ await assertFails(setDoc(ref(a,"alice"),{...value(),extra:true}));
+ await assertFails(getDoc(ref(b,"alice")));
+ await assertFails(getDocs(items(b,"alice")));
+ await assertFails(setDoc(ref(b,"alice"),value()));
+ await assertFails(deleteDoc(ref(b,"alice")));
+ await assertFails(getDocs(items(db("alice",false),"alice")));
+ await assertFails(getDocs(items(db("inactive"),"inactive")));
+ await assertFails(getDocs(items(db("stranger"),"stranger")));
+ await assertFails(getDocs(items(env.unauthenticatedContext().firestore(),"alice")));
+ await assertSucceeds(deleteDoc(ref(a,"alice")));
+ assert.equal((await getDocs(items(a,"alice"))).size,1);
+ console.log("R192 : favoris culinaires personnels, isolation, membre actif, écriture et suppression OK.");
+}finally{await env.cleanup();}

@@ -21,6 +21,7 @@ on:
       - 'profil-famille.html'
       - 'css/profil-famille.css'
       - 'js/profil-famille.js'
+      - 'firebase-rules/**'
       - 'tests/*.test.mjs'
       - 'tests/firestore-emulator/**'
       - '.github/workflows/firebase-security.yml'
@@ -70,6 +71,7 @@ jobs:
       - run: node tests/sharing-confirmation.test.mjs
       - run: node tests/firebase-calendar.test.mjs
       - run: node tests/firebase-calendar-ui.test.mjs
+      - run: node tests/recipe-favorites.test.mjs
       - working-directory: tests/firestore-emulator
         run: |
           cp ../../firestore.calendar-proposed.rules firestore.rules

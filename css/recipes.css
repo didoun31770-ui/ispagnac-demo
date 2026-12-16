@@ -8,3 +8,13 @@
 .recipe-symbol-wheat{--recipe-icon:url('../images/icones/recipe-wheat.svg')}
 .recipe-symbol-grid{--recipe-icon:url('../images/icones/recipe-grid.svg')}
 .recipe-symbol-list{--recipe-icon:url('../images/icones/recipe-list.svg')}
+
+.recipe-favorite-tile{position:relative;min-width:0;display:grid}
+.recipe-favorite-tile .recipe-card{width:100%;height:100%;box-sizing:border-box}
+.recipe-favorite{width:44px;min-width:44px;height:44px;padding:0;margin:0;display:grid;place-items:center;line-height:1;font-size:26px;color:var(--main);background:var(--surface);border:1px solid var(--border);border-radius:50%}
+.recipe-favorite-tile>.recipe-favorite{position:absolute;top:5px;right:5px;z-index:1}
+.recipe-list .recipe-favorite-tile .recipe-card{padding-right:54px}
+.recipe-title-line{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.recipe-title-line h3{margin:0;min-width:0}
+.recipe-toolbar .recipe-favorite-filter{font-size:25px;line-height:1}
+@media(max-width:350px){.recipe-filters{flex-wrap:wrap}.recipe-filters select{flex-basis:100%}}

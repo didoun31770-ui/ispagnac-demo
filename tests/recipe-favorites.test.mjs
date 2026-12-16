@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const code=read('js/firebase-recipe-favorites.js').replace(/^import .*;\r?\n/gm,'');
+let auth,allow=true;const data=new Map(),calls=[];const window={dispatchEvent(){}};
+vm.runInNewContext(code,{app:{},getFirestore:()=>({}),observeIdentity:cb=>auth=cb,checkMembership:async()=>allow,collection:(_,a,b,c)=>[a,b,c].join('/'),doc:(p,k)=>p+'/'+k,getDocsFromServer:async p=>({docs:[...data.keys()].filter(k=>k.startsWith(p+'/')).map(k=>({id:k.split('/').at(-1)}))}),setDoc:async(p,v)=>{data.set(p,v);calls.push(p)},deleteDoc:async p=>data.delete(p),serverTimestamp:()=>42,window,document:{getElementById:()=>null}});
+const load=()=>window.RecipeFavorites.load(),r={id:'decouverte-1'},f={family:true,id:'A'.repeat(20)};
+auth(null);assert.equal(await load(),null);
+auth({uid:'alice'});let a=await load();assert.equal(a.has(r),false);await a.set(r,true);await a.set(r,true);assert.equal(a.has(r),true);assert.equal(data.size,1);await a.set(f,true);assert.equal((await load()).has(f),true);
+assert.equal(a.keyOf({id:'invalid'}),null);await assert.rejects(a.set({id:'invalid'},true));
+auth({uid:'bob'});assert.equal(a.has(r),false);await assert.rejects(a.set(r,false));let b=await load();assert.equal(b.has(r),false);await b.set(r,true);assert.equal(data.size,3);await b.set(r,false);assert.equal(data.size,2);
+auth({uid:'alice'});a=await load();assert.equal(a.has(r),true);await a.set(r,false);assert.equal(a.has(r),false);allow=false;assert.equal(await load(),null);
+const ui=read('js/recipes.js'),css=read('css/recipes.css'),html=read('index.html'),sw=read('sw.js');
+for(const key of ['favoritesOnly','recipe-favorite-tile','recipe-favorite-filter','favorites.set(r,!favorites.has(r))'])assert.ok(ui.includes(key));
+assert.ok(css.includes('.recipe-favorite-tile>.recipe-favorite'));assert.ok(html.includes('js/firebase-recipe-favorites.js?v=1'));assert.ok(sw.includes('js/firebase-recipe-favorites.js?v=1'));
+console.log('Favoris recettes : ajout, retrait, idempotence, famille/catalogue, isolation, session et références OK.');
