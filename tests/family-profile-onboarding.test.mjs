@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import {requiresFamilyProfile,updateProfilePrompt,bindProfilePrompt} from "../js/family-profile-onboarding.mjs";
+const palette={blue:"#0000ff",red:"#ff0000"};
+assert.equal(requiresFamilyProfile(undefined,palette),true);
+assert.equal(requiresFamilyProfile({firstName:"",color:"blue"},palette),true);
+assert.equal(requiresFamilyProfile({firstName:"  ",color:"blue"},palette),true);
+assert.equal(requiresFamilyProfile({firstName:"Test",color:"missing"},palette),true);
+assert.equal(requiresFamilyProfile({firstName:"Test",color:"blue"},palette),false);
+const link={textContent:""},dialog={open:false,opened:0,closed:0,showModal(){this.open=true;this.opened++},close(){this.open=false;this.closed++},addEventListener(type,fn){assert.equal(type,"cancel");this.cancel=fn}};
+bindProfilePrompt(dialog);
+let prevented=false;dialog.cancel({preventDefault(){prevented=true}});assert.equal(prevented,true);
+updateProfilePrompt({dialog,link,required:true});assert.equal(dialog.open,true);assert.equal(link.textContent,"Créer mon profil familial");
+updateProfilePrompt({dialog,link,required:true});assert.equal(dialog.opened,1);
+updateProfilePrompt({dialog,link,required:false});assert.equal(dialog.open,false);assert.equal(link.textContent,"Modifier mon profil familial");assert.equal(dialog.closed,1);
+updateProfilePrompt({dialog,link,required:false});assert.equal(dialog.closed,1);
+console.log("Parcours personnalisation : profil absent/incomplet, profil existant, dialogue unique, pas de fermeture involontaire.");
