@@ -5,7 +5,7 @@ const state={name:'Test',role:'administrateur',memories:{guest:[],albums:[{title
 const fields=Object.fromEntries(['albumTitle','albumYear','albumStart','albumEnd'].map(k=>[k,{value:'',validity:{badInput:false}}]));
 let recorded='',notice='',rendered=0,fail=false;
 const storage={set ispagnac(value){if(fail)throw Error('quota');recorded=value}};
-const context={d:state,$:key=>fields[key],val:key=>fields[key].value,portalNotice:m=>notice=m,render:()=>rendered++,localStorage:storage,esc:s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),memoryTab:'Albums'};
+const context={d:state,$:key=>fields[key],val:key=>fields[key].value,portalNotice:m=>notice=m,render:()=>rendered++,localStorage:storage,esc:s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),memoryTab:'Albums',memoryAlbumView:'local'};
 const api=vm.runInNewContext(range('function memoryData()','async function removeGuest')+range('function validAlbumYear','async function removeAlbum')+';({addAlbum,albumGroups,albumPeriodText,memoryPage,clearAlbumDates})',context);
 function create(title,year='',start='',end=''){notice='';for(const [k,v] of Object.entries({albumTitle:title,albumYear:year,albumStart:start,albumEnd:end}))fields[k].value=v;api.addAlbum();return notice}
 assert.match(create('   '),/titre/);assert.equal(state.memories.albums.length,1);

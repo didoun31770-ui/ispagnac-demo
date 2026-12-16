@@ -1,0 +1,38 @@
+// Only the separately authorized family routes. Never store Firebase tokens or image bytes.
+const HOST="https://atc-documents.wispy-dust-cc1c.workers.dev";
+export const PHOTO_MIMES=new Set(["image/jpeg","image/png","image/webp"]);
+const ID=/^[a-f0-9]{64}$/;
+export class FamilyAlbumError extends Error{constructor(status,message){super(message);this.status=status;}}
+const messages={400:"Renseigne un titre, une année ou des dates valides.",401:"Connexion requise.",403:"Accès au pilote familial non autorisé.",404:"Album ou photo indisponible.",409:"Opération non confirmée. Actualise les albums avant de réessayer.",413:"Photo supérieure à 5 Mo ou illisible.",415:"Format ou dimensions non pris en charge.",429:"Limite du pilote atteinte.",503:"Stockage familial momentanément indisponible."};
+function validYear(v){return /^[0-9]{4}$/.test(v)&&Number(v)>=1800&&Number(v)<=new Date().getUTCFullYear()+1;}
+function validDate(v){if(!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(v)||!validYear(v.slice(0,4)))return false;const dt=new Date(v+"T00:00:00Z");return !Number.isNaN(dt.getTime())&&dt.toISOString().slice(0,10)===v}
+export function albumHeaders({title,year="",start="",end=""}){
+ title=title.trim().normalize("NFC");year=year.trim();
+ if(!title||title.length>100||/[\/\\\p{Cc}\p{Cf}]/u.test(title))throw Error("Renseigne un titre valide (100 caractères maximum, sans barre oblique).");
+ if(year&&!validYear(year))throw Error("Indique une année valide ou laisse ce champ vide.");
+ if(start&&!validDate(start)||end&&!validDate(end)||start&&end&&end<start)throw Error("Vérifie les dates ou laisse-les vides.");
+ const inferred=(start||end).slice(0,4);
+ if(year&&inferred&&year!==inferred)throw Error("L’année doit correspondre à la première date renseignée.");
+ return {"X-Album-Name":encodeURIComponent(title),"X-Album-Year":year||inferred||"undated","X-Album-Start":start,"X-Album-End":end};
+}
+const validAlbum=a=>a&&ID.test(a.id)&&typeof a.name==="string"&&a.name.length<=120&&typeof a.folderReady==="boolean"&&(a.year===null||Number.isInteger(a.year));
+const validPhoto=p=>p&&ID.test(p.id)&&ID.test(p.album)&&typeof p.name==="string"&&p.name.length<=180&&PHOTO_MIMES.has(p.mime)&&Number.isSafeInteger(p.size)&&p.size>=16&&p.size<=5_000_000&&typeof p.complete==="boolean";
+export function groupFamilyAlbums(albums){const groups=new Map();for(const a of albums){const year=a.year??0;if(!groups.has(year))groups.set(year,[]);groups.get(year).push(a)}return [...groups].sort(([a],[b])=>b-a);}
+export function periodText(a){const s=validDate(a.start)?a.start:"",e=validDate(a.end)?a.end:"",fmt=x=>x.split("-").reverse().join("/");return s&&e?(s===e?fmt(s):fmt(s)+" – "+fmt(e)):s?"À partir du "+fmt(s):e?"Jusqu’au "+fmt(e):"";}
+export function createFamilyAlbumApi({user,signal,current=()=>true,fetcher=fetch}){
+ const check=()=>{if(signal.aborted||!current())throw new DOMException("Session ou vue modifiée","AbortError");};
+ async function request(action,headers={},body){
+  check();const token=await user.getIdToken();check();
+  if(!token)throw new FamilyAlbumError(401,messages[401]);
+  const res=await fetcher(HOST+"/family/photo-"+action,{method:"POST",headers:{Authorization:"Bearer "+token,...headers},body,credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer",signal:typeof AbortSignal.any==='function'&&typeof AbortSignal.timeout==='function'?AbortSignal.any([signal,AbortSignal.timeout(120000)]):signal});check();
+  if(!res.ok)throw new FamilyAlbumError(res.status,messages[res.status]||"Opération non confirmée par le stockage familial.");
+  return res;
+ }
+ async function json(action,headers,body){const res=await request(action,headers,body),value=await res.json();check();return value}
+ return {
+  async list(){const x=await json("list");if(!Array.isArray(x.albums)||!Array.isArray(x.photos)||!x.albums.every(validAlbum)||!x.photos.every(validPhoto))throw Error("Liste familiale non conforme.");return x},
+  async create(fields){const x=await json("album",albumHeaders(fields));if(!validAlbum(x.album))throw Error("Création non confirmée.");return x},
+  async upload(album,file,mime){if(!ID.test(album)||!PHOTO_MIMES.has(mime)||!Number.isSafeInteger(file.size)||file.size<16||file.size>5_000_000)throw Error("Photo non conforme.");const x=await json("upload",{"X-Album-Id":album,"X-Photo-Name":encodeURIComponent(file.name),"Content-Type":mime},file);if(x.verified!==true||!validPhoto(x.photo)||!x.photo.complete||x.photo.album!==album)throw Error("Transfert non confirmé.");return x},
+  async read(p){if(!validPhoto(p)||!p.complete)throw Error("Photo non disponible.");const res=await request("read",{"X-Photo-Id":p.id});if(res.headers.get("Content-Type")!==p.mime)throw Error("Format de réponse non conforme.");const blob=await res.blob();check();if(blob.size!==p.size||blob.type!==p.mime)throw Error("Taille ou format non conforme.");return blob}
+ }
+}

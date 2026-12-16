@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+import {FamilyAlbumError,groupFamilyAlbums,periodText} from "../js/family-albums-api.mjs";
+const code=fs.readFileSync(new URL("../js/family-albums.js",import.meta.url),"utf8").replace(/^import .*;\r?\n/gm,"");
+class Node{
+ constructor(tag){this.tag=tag;this.children=[];this.textContent="";this.dataset={};this.disabled=false;this.value="";this.validity={badInput:false};this.handlers={};this.open=false;this.connected=true;}
+ append(...nodes){for(const node of nodes){node.parent=this;this.children.push(node)}}
+ replaceChildren(...nodes){for(const n of this.children)n.connected=false;this.children=[];this.append(...nodes)}
+ get isConnected(){return this.connected&&(!this.parent||this.parent.isConnected)}
+ querySelectorAll(){return this.children.flatMap(n=>[...(["button","input","select"].includes(n.tag)?[n]:[]),...n.querySelectorAll()])}
+ setAttribute(k,v){this[k]=v} removeAttribute(k){delete this[k]} addEventListener(k,v){this.handlers[k]=v}
+ showModal(){this.open=true} close(){this.open=false;this.handlers.close?.()} focus(){} click(){this.onclick?.()}
+ remove(){this.connected=false;if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this)}
+}
+const host=new Node("div"),events={},user={uid:"one"},other={uid:"two"};let authCallback,revoked=[],created=[],uploads=[],reads=[],mode="ok";
+const album={id:"a".repeat(64),name:"Vacances",year:2023,folderReady:true,creatorUid:"one",mine:true},photo={id:"b".repeat(64),album:album.id,name:"Photo.png",mime:"image/png",size:16,complete:true,contributorUid:"two",mine:false};
+const stub={async list(){if(mode==="denied")throw new FamilyAlbumError(403,"refus");if(mode==="pending")return new Promise(r=>stub.resolve=r);return {albums:[album],photos:[photo],quota:{albums:1,maxAlbums:10,count:1,maxCount:30,bytes:16,maxBytes:1e8}}},async create(f){created.push(f);return {album,duplicate:false}},async upload(id,f,m){uploads.push([id,f,m]);return {duplicate:false,verified:true}},async read(p){reads.push(p.id);return new Blob([new Uint8Array(16)],{type:p.mime})}};
+vm.runInNewContext(code,{document:{getElementById:()=>host,createElement:t=>new Node(t)},window:{addEventListener:(k,fn)=>events[k]=fn},observeIdentity:cb=>authCallback=cb,readFamilyNames:async()=>({two:"Test"}),photoIssue:()=>"",photoMime:()=>"image/png",optimizePhoto:async f=>f,BATCH_MAX:10,createFamilyAlbumApi:()=>stub,groupFamilyAlbums,periodText,FamilyAlbumError,AbortController,URL:{createObjectURL:()=>"blob:fictional",revokeObjectURL:v=>revoked.push(v)},setTimeout:()=>0});
+const tick=()=>new Promise(r=>setImmediate(r));const all=n=>[n,...n.children.flatMap(all)],find=(tag,str)=>all(host).find(n=>n.tag===tag&&n.textContent===str),text=()=>all(host).map(n=>n.textContent).join(" ");
+authCallback(null);assert.match(text(),/Connecte-toi/);
+authCallback(user);await tick();assert.match(text(),/Vacances/);assert.match(text(),/Créer un album/);
+const inputs=all(host).filter(n=>n.tag==="input");inputs[0].value="Titre seul";find("button","Créer l’album").click();await tick();assert.equal(created[0].title,"Titre seul");assert.equal(created[0].year,"");assert.match(text(),/Ajoutée par Test/);
+const file=all(host).find(n=>n.tag==="input"&&n.type==="file");file.files=[{name:"x.png"}];find("button","Ajouter les photos").click();await tick();assert.equal(uploads.length,1);assert.equal(uploads[0][0],album.id);
+find("button","Aperçu").click();await tick();assert.equal(reads[0],photo.id);assert.ok(all(host).some(n=>n.tag==="dialog"&&n.open));
+events.pagehide();assert.ok(revoked.includes("blob:fictional"));assert.doesNotMatch(text(),/Vacances/);
+events.pageshow({persisted:true});await tick();assert.match(text(),/Vacances/);
+mode="denied";authCallback(other);await tick();assert.match(text(),/réservé aux comptes habilités/);assert.doesNotMatch(text(),/Vacances/);assert.equal(find("button","Créer l’album"),undefined);
+mode="pending";authCallback(user);await tick();const resolve=stub.resolve;authCallback(null);resolve({albums:[album],photos:[photo]});await tick();assert.match(text(),/Connecte-toi/);assert.doesNotMatch(text(),/Vacances/);
+console.log("Interface : connexion, création titre seul, ajout, contributeur, aperçu/révocation URL, refus, isolation de session OK.");

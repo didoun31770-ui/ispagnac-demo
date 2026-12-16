@@ -11,3 +11,24 @@
 @media(max-width:390px){.album-date-fields{grid-template-columns:1fr}}
 
 .album-local-notice{margin:0 0 8px;color:var(--muted);font-size:.82rem}
+
+/* Albums Drive : aucune ressource distante publique ; aperçu privé à la demande. */
+.album-local-switch{width:auto;margin:0 0 8px;padding:7px 10px;font-size:.85rem}
+.family-album-status{font-size:.9rem;overflow-wrap:anywhere;color:var(--main)}
+.family-album-status:empty{display:none}
+.family-album-toolbar{display:flex;justify-content:space-between;gap:8px;margin:6px 0}
+.family-album-toolbar button{width:auto;margin:0;min-height:44px}
+.family-album-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.family-album-card{display:flex;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:5px;margin:0;padding:14px 10px;min-height:90px;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:12px;overflow-wrap:anywhere}
+.family-album-card small,.family-photo-row small{color:var(--muted);font-size:.82rem}
+.family-album-quota{font-size:.8rem;color:var(--muted);margin:8px 0}
+.family-album-detail h3{margin:0 0 4px;overflow-wrap:anywhere}
+.family-photo-row{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.family-photo-row:last-child{border-bottom:0}
+.family-photo-actions{display:flex;gap:8px;flex-wrap:wrap}
+.family-photo-actions button{width:auto;min-height:44px;margin:0}
+.family-photo-preview{max-width:min(94vw,800px);width:100%;max-height:90dvh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:14px;padding:12px}
+.family-photo-preview::backdrop{background:#0009}
+.family-photo-preview h3{overflow-wrap:anywhere;margin:0 0 8px}
+.family-photo-preview img{display:block;width:100%;max-height:65dvh;object-fit:contain}
+.family-photo-preview button{min-height:44px}
