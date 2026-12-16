@@ -51,3 +51,18 @@ test('guestbook adapter uses its own key, route, validation and author rights',a
  assert.deepEqual(await api.list(),[record]);await api.upload(entry,pair);await api.read(record,true);await api.remove(record);
  await assert.rejects(api.remove({...record,mine:false}));await assert.rejects(api.upload(recipe,pair));assert.equal(calls.length,4);
 });
+
+test('issue adapter uses isolated routes and rejects other owners',async()=>{
+ const {createIssuePhotoApi}=await import('../js/recipe-photos-api.mjs');
+ const entry='I'.repeat(20),record={...photo,entry,title:'Photo de signalement'};delete record.recipe;
+ const calls=[];const api=createIssuePhotoApi({user:{getIdToken:async()=> 'token'},signal:new AbortController().signal,fetcher:async(url,opts)=>{
+  assert.match(url,/\/family\/issue-photo-/);calls.push(url);
+  if(url.endsWith('-list'))return json({issuePhotoVersion:1,photos:[record]});
+  if(url.endsWith('-upload')){assert.equal(opts.headers['X-Issue-Key'],entry);return json({verified:true,photo:record})}
+  assert.equal(opts.headers['X-Issue-Photo-Id'],id);
+  if(url.endsWith('-delete'))return json({deleted:true,id});
+  return new Response(jpg,{headers:{'Content-Type':'image/jpeg'}});
+ }});
+ assert.deepEqual(await api.list(),[record]);await api.upload(entry,pair);await api.read(record,true);await api.remove(record);
+ await assert.rejects(api.remove({...record,mine:false}));await assert.rejects(api.upload(recipe,pair));assert.equal(calls.length,4);
+});

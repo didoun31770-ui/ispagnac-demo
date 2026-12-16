@@ -1,0 +1,23 @@
+.alert-badge[hidden],#localIssues[hidden],#localIssues .alert-add[hidden],.shared-issue-picker input[hidden],.issue-dialog button[hidden],.shared-issue-preview[hidden]{display:none!important}
+#localIssues{margin-top:20px;border-top:1px solid var(--border);padding-top:12px}
+#localIssues h3{font-size:1.04rem}
+.shared-issue-card{margin:12px 0;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.shared-issue-card p{white-space:pre-wrap;overflow-wrap:anywhere}
+.shared-issue-card b{overflow-wrap:anywhere;font-size:1.1rem}
+.shared-issue-card small{display:block;color:var(--muted)}
+.shared-issue-photos{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.shared-issue-photos:empty{display:none}
+.shared-issue-photo{flex:0 1 calc((100% - 16px)/3);min-width:80px;display:grid;gap:4px}
+.shared-issue-tile{width:100%;aspect-ratio:1;margin:0;padding:0;overflow:hidden;font-size:.8rem}
+.shared-issue-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.shared-issue-photo button,.shared-issue-attach{min-height:44px;font-size:.85rem}
+.shared-issue-attach{flex-basis:100%}
+.shared-issue-picker{display:grid;gap:8px;text-align:left;margin:12px 0}
+.shared-issue-actions,.shared-issue-file{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.shared-issue-actions button{flex:1;min-width:120px}
+.shared-issue-file span{flex:1;min-width:0;overflow-wrap:anywhere}
+.shared-issue-preview{display:block;width:100%;max-height:60dvh;object-fit:contain}
+.issue-dialog{max-height:85dvh;overflow:auto}
+.issue-dialog label{display:block;text-align:left;margin:10px 0}
+.issue-dialog input:not([type=file]),.issue-dialog textarea{display:block;width:100%;box-sizing:border-box}
+.issue-dialog textarea{min-height:100px}

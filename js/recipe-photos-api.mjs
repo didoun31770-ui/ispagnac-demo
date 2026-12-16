@@ -11,10 +11,11 @@ export function packRecipePhoto({photo,thumbnail}){
 }
 const ENTRY=/^[A-Za-z0-9]{20}$/;
 export function validGuestbookPhoto(r){return !!r&&ENTRY.test(r.entry)&&validPhoto({...r,recipe:"family-"+r.entry});}
-export function createRecipePhotoApi(options){return createPairedPhotoApi(options,false);}
-export function createGuestbookPhotoApi(options){return createPairedPhotoApi(options,true);}
-function createPairedPhotoApi({user,signal,current=()=>true,fetcher=fetch},guestbook){
- const prefix=guestbook?"guestbook":"recipe",valid=guestbook?validGuestbookPhoto:validPhoto,keyPattern=guestbook?ENTRY:KEY,keyHeader=guestbook?"X-Guestbook-Key":"X-Recipe-Key",idHeader=guestbook?"X-Guestbook-Photo-Id":"X-Recipe-Photo-Id";
+export function createRecipePhotoApi(options){return createPairedPhotoApi(options,"recipe");}
+export function createGuestbookPhotoApi(options){return createPairedPhotoApi(options,"guestbook");}
+export function createIssuePhotoApi(options){return createPairedPhotoApi(options,"issue");}
+function createPairedPhotoApi({user,signal,current=()=>true,fetcher=fetch},prefix){
+ const guestbook=prefix==="guestbook",issue=prefix==="issue",entry=guestbook||issue,valid=entry?validGuestbookPhoto:validPhoto,keyPattern=entry?ENTRY:KEY,keyHeader=issue?"X-Issue-Key":guestbook?"X-Guestbook-Key":"X-Recipe-Key",idHeader=issue?"X-Issue-Photo-Id":guestbook?"X-Guestbook-Photo-Id":"X-Recipe-Photo-Id";
  const check=()=>{if(signal.aborted||!current())throw new DOMException('Session modifiée','AbortError')};
  async function request(action,headers={},body){
   check();const token=await user.getIdToken();check();
@@ -24,8 +25,8 @@ function createPairedPhotoApi({user,signal,current=()=>true,fetcher=fetch},guest
  }
  const json=async(...args)=>{const r=await request(...args),data=await r.json();check();return data};
  return {
-  async list(){const x=await json('list');if(x[guestbook?"guestbookPhotoVersion":"recipePhotoVersion"]!==1||!Array.isArray(x.photos)||!x.photos.every(valid))throw Error('Réponse non conforme.');return x.photos},
-  async upload(key,pair){if(!keyPattern.test(key))throw Error('Recette non conforme.');const x=await json('upload',{[keyHeader]:key,'Content-Type':'application/octet-stream'},packRecipePhoto(pair));if(!x.verified||!valid(x.photo)||x.photo[guestbook?"entry":"recipe"]!==key||!x.photo.complete||x.photo.deleting||!x.photo.mine)throw Error('Transfert non confirmé.');return x},
+  async list(){const x=await json('list');if(x[issue?"issuePhotoVersion":guestbook?"guestbookPhotoVersion":"recipePhotoVersion"]!==1||!Array.isArray(x.photos)||!x.photos.every(valid))throw Error('Réponse non conforme.');return x.photos},
+  async upload(key,pair){if(!keyPattern.test(key))throw Error('Recette non conforme.');const x=await json('upload',{[keyHeader]:key,'Content-Type':'application/octet-stream'},packRecipePhoto(pair));if(!x.verified||!valid(x.photo)||x.photo[entry?"entry":"recipe"]!==key||!x.photo.complete||x.photo.deleting||!x.photo.mine)throw Error('Transfert non confirmé.');return x},
   async read(r,mini=false){if(!valid(r)||!r.complete||r.deleting)throw Error('Photo indisponible.');const res=await request(mini?'thumb':'read',{[idHeader]:r.id});if(res.headers.get('Content-Type')!=='image/jpeg')throw Error('Format non conforme.');const blob=await res.blob();check();if(blob.type!=='image/jpeg'||blob.size<16||(mini?blob.size>50000:blob.size!==r.size))throw Error('Photo non conforme.');return blob},
   async remove(r){if(!valid(r)||!r.mine)throw Error('Auteur requis.');const x=await json('delete',{[idHeader]:r.id});if(!x.deleted||x.id!==r.id)throw Error('Suppression non confirmée.');return x}
  }

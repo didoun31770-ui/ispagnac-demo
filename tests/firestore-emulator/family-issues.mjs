@@ -1,0 +1,32 @@
+import {initializeTestEnvironment,assertFails,assertSucceeds} from "@firebase/rules-unit-testing";
+import {readFile} from "node:fs/promises";
+import assert from "node:assert/strict";
+import {doc,setDoc,getDoc,updateDoc,deleteDoc,serverTimestamp} from "firebase/firestore";
+const base=await readFile("../../firebase-rules/production-r194-candidate.rules","utf8");
+const rules=await readFile("../../firebase-rules/production-r195-candidate.rules","utf8");
+assert.equal(rules.replace("REVISION 195","REVISION 194").replace(/  \/\/ Signalements de la maison[\s\S]*?(?=  \/\/ Refus general)/,""),base);
+const env=await initializeTestEnvironment({projectId:"demo-ispagnac",firestore:{rules}});
+const db=(uid,verified=true)=>env.authenticatedContext(uid,{email_verified:verified}).firestore();
+const ref=(d,id="A".repeat(20))=>doc(d,"familyIssues",id);
+const data=(uid="alice")=>({ownerUid:uid,location:"Salle de bain",description:"Fuite",createdAt:serverTimestamp(),status:"open",updatedAt:serverTimestamp(),updatedBy:uid});
+try{
+ await env.clearFirestore();
+ await env.withSecurityRulesDisabled(async c=>{for(const uid of ["alice","bob","inactive"])await setDoc(doc(c.firestore(),"members",uid),{active:uid!=="inactive"})});
+ const a=db("alice"),b=db("bob");
+ await assertSucceeds(setDoc(ref(a),data()));
+ await assertSucceeds(getDoc(ref(b)));
+ for(const d of [db("stranger"),db("inactive"),db("alice",false),env.unauthenticatedContext().firestore()])await assertFails(getDoc(ref(d)));
+ await assertFails(setDoc(ref(b,"B".repeat(20)),data()));
+ await assertFails(setDoc(ref(a,"bad"),data()));
+ await assertFails(setDoc(ref(a,"B".repeat(20)),{...data(),location:""}));
+ await assertFails(setDoc(ref(a,"B".repeat(20)),{...data(),photo:"fake"}));
+ await assertFails(setDoc(ref(a,"B".repeat(20)),{...data(),status:"resolved"}));
+ await assertFails(updateDoc(ref(b),{status:"resolved",updatedAt:serverTimestamp(),updatedBy:"alice"}));
+ await assertFails(updateDoc(ref(b),{location:"Salon",status:"resolved",updatedAt:serverTimestamp(),updatedBy:"bob"}));
+ await assertSucceeds(updateDoc(ref(b),{status:"resolved",updatedAt:serverTimestamp(),updatedBy:"bob"}));
+ await assertFails(updateDoc(ref(a),{status:"resolved",updatedAt:serverTimestamp(),updatedBy:"alice"}));
+ await assertSucceeds(updateDoc(ref(a),{status:"open",updatedAt:serverTimestamp(),updatedBy:"alice"}));
+ await assertFails(deleteDoc(ref(b)));
+ await assertSucceeds(deleteDoc(ref(a)));
+ console.log("R195 : signalements familiaux, transitions et contrôle auteur OK.");
+}finally{await env.cleanup()}

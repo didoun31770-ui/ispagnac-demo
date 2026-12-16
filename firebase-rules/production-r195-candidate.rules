@@ -1,0 +1,1169 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+ match /databases/{database}/documents {
+
+  // ISPAGNAC — REVISION 195 (CANDIDATE, non publiée)
+  // Authentification et membres actifs
+
+  function verified() {
+   return request.auth != null
+    && request.auth.token.email_verified == true;
+  }
+
+  function member() {
+   return verified()
+    && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+    && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.active == true;
+  }
+
+  // Gestion des dates civiles
+
+  function civilDate(value) {
+   return value is string
+    && value.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+    && timestamp.date(
+     int(value.split('-')[0]),
+     int(value.split('-')[1]),
+     int(value.split('-')[2])
+    ) is timestamp;
+  }
+
+  function dateStamp(value) {
+   return timestamp.date(
+    int(value.split('-')[0]),
+    int(value.split('-')[1]),
+    int(value.split('-')[2])
+   );
+  }
+
+  function lastSunday(year, month) {
+   let last = timestamp.date(year, month, 31);
+   return last - duration.value(last.dayOfWeek() % 7, 'd');
+  }
+
+  function parisToday() {
+   let year = request.time.year();
+   let summer =
+    request.time >= lastSunday(year, 3) + duration.value(1, 'h')
+    && request.time < lastSunday(year, 10) + duration.value(1, 'h');
+   return (
+    request.time + duration.value(summer ? 2 : 1, 'h')
+   ).date();
+  }
+
+  function validDates(data) {
+   return civilDate(data.start)
+    && civilDate(data.end)
+    && data.start < data.end;
+  }
+
+  function validNewDates(data) {
+   return validDates(data)
+    && dateStamp(data.start) >= parisToday();
+  }
+
+  function validModifiedDates(oldData, newData) {
+   return validDates(newData)
+    && dateStamp(newData.end) >= parisToday()
+    && (
+     dateStamp(newData.start) >= parisToday()
+     || (
+      newData.start == oldData.start
+      && dateStamp(oldData.start) < parisToday()
+     )
+    );
+  }
+
+  function validReplacement(data) {
+   return !('replacesStayId' in data)
+    || (
+     data.replacesStayId is string
+     && exists(/databases/$(database)/documents/stays/$(data.replacesStayId))
+     && get(/databases/$(database)/documents/stays/$(data.replacesStayId)).data.ownerUid
+      == request.auth.uid
+    );
+  }
+
+  function stayParticipant(stayId, uid) {
+   let stay = get(/databases/$(database)/documents/stays/$(stayId)).data;
+   return stay.ownerUid == uid
+    || (
+     stay.get('participantUids', []) is list
+     && uid in stay.get('participantUids', [])
+    );
+  }
+
+  // Membres familiaux
+
+  // Invitations familiales — R191 (admission atomique, sans rôle administrateur)
+  function invitationKey(id) {
+   return id is string && id.matches('^[0-9a-f]{64}$');
+  }
+
+  function invitationPath(id) {
+   return /databases/$(database)/documents/familyInvitations/$(id);
+  }
+
+  function memberPath(uid) {
+   return /databases/$(database)/documents/members/$(uid);
+  }
+
+  function invitationLimitPath(uid) {
+   return /databases/$(database)/documents/familyInvitationLimits/$(uid);
+  }
+
+  function validNewMember(uid, id) {
+   let m = getAfter(memberPath(uid)).data;
+   return m.keys().hasAll(['active','invitationId','joinedAt'])
+    && m.keys().hasOnly(['active','invitationId','joinedAt'])
+    && m.active == true && m.invitationId == id
+    && m.joinedAt == request.time;
+  }
+
+  function invitationOpen(before) {
+   return before.revoked == false
+    && (before.kind == 'group' || (before.kind == 'individual' && before.uses == 0))
+    && get(memberPath(before.ownerUid)).data.active == true
+    && getAfter(memberPath(before.ownerUid)).data.active == true;
+  }
+
+  function validRedemptionDelta(before, after, uid) {
+   return invitationOpen(before)
+    && after.diff(before).affectedKeys().hasOnly(['uses','lastRedeemer','lastRedeemedAt'])
+    && after.uses == before.uses + 1
+    && after.lastRedeemer == uid
+    && after.lastRedeemedAt == request.time;
+  }
+
+  function invitedMember(uid) {
+   let m = request.resource.data;
+   return verified() && request.auth.uid == uid
+    && m.keys().hasAll(['active','invitationId','joinedAt'])
+    && m.keys().hasOnly(['active','invitationId','joinedAt'])
+    && m.active == true && m.joinedAt == request.time
+    && invitationKey(m.invitationId)
+    && validRedemptionDelta(get(invitationPath(m.invitationId)).data,
+                            getAfter(invitationPath(m.invitationId)).data, uid);
+  }
+
+  match /members/{uid} {
+   allow get: if verified() && request.auth.uid == uid;
+   allow create: if invitedMember(uid);
+   allow list, update, delete: if false;
+  }
+
+  function newInvitation(id) {
+   let d = getAfter(invitationPath(id)).data;
+   return d.keys().hasAll(['ownerUid','kind','createdAt','revoked','uses','lastRedeemer','lastRedeemedAt'])
+    && d.keys().hasOnly(['ownerUid','kind','createdAt','revoked','uses','lastRedeemer','lastRedeemedAt'])
+    && d.ownerUid == request.auth.uid && d.kind in ['group','individual']
+    && d.createdAt == request.time && d.revoked == false && d.uses == 0
+    && d.lastRedeemer == '' && d.lastRedeemedAt == null;
+  }
+
+  function issueLimit(uid, id) {
+   let p = invitationLimitPath(uid);
+   let after = getAfter(p).data;
+   return after.keys().hasAll(['lastInvitationId','lastCreatedAt'])
+    && after.keys().hasOnly(['lastInvitationId','lastCreatedAt'])
+    && after.lastInvitationId == id && after.lastCreatedAt == request.time
+    && (!exists(p) || request.time >= get(p).data.lastCreatedAt + duration.value(10,'s'));
+  }
+
+  match /familyInvitationLimits/{uid} {
+   allow get: if member() && request.auth.uid == uid;
+   allow create, update: if member() && request.auth.uid == uid
+    && invitationKey(request.resource.data.lastInvitationId)
+    && !exists(invitationPath(request.resource.data.lastInvitationId))
+    && issueLimit(uid, request.resource.data.lastInvitationId)
+    && newInvitation(request.resource.data.lastInvitationId);
+   allow list, delete: if false;
+  }
+
+  match /familyInvitations/{id} {
+   // Le détenteur du lien peut l'utiliser sans lire le document.
+   // Seul son émetteur actif peut consulter/lister ses propres liens.
+   allow get, list: if member() && resource.data.ownerUid == request.auth.uid;
+   allow create: if member() && invitationKey(id)
+    && newInvitation(id) && issueLimit(request.auth.uid, id);
+   allow update: if
+    (member() && resource.data.ownerUid == request.auth.uid
+     && resource.data.revoked == false
+     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revoked'])
+     && request.resource.data.revoked == true)
+    ||
+    (verified() && invitationKey(id)
+     && !exists(memberPath(request.auth.uid))
+     && validRedemptionDelta(resource.data, request.resource.data, request.auth.uid)
+     && validNewMember(request.auth.uid, id));
+   allow delete: if false;
+  }
+
+  // Calendrier familial
+
+  match /stays/{id} {
+   allow read: if member();
+
+   allow create: if member()
+    && request.resource.data.keys().hasAll(
+     ['ownerUid','start','end','createdAt']
+    )
+    && request.resource.data.keys().hasOnly(
+     ['ownerUid','start','end','createdAt']
+    )
+    && request.resource.data.ownerUid == request.auth.uid
+    && validNewDates(request.resource.data)
+    && request.resource.data.createdAt == request.time;
+
+   allow update: if member()
+    && resource.data.ownerUid == request.auth.uid
+    && request.resource.data.diff(resource.data)
+     .affectedKeys().hasOnly(['start','end'])
+    && validModifiedDates(resource.data, request.resource.data);
+
+   allow delete: if member()
+    && resource.data.ownerUid == request.auth.uid;
+  }
+
+  // Profils et couleurs
+
+  function palette(color) {
+   return color in [
+    'red','blue','green','orange',
+    'purple','pink','teal','brown',
+    'slate','olive','navy','berry'
+   ];
+  }
+
+  function validProfile(uid) {
+   let p = request.resource.data;
+   return member()
+    && request.auth.uid == uid
+    && p.keys().hasAll(['firstName','color'])
+    && p.keys().hasOnly(['firstName','color'])
+    && p.firstName is string
+    && p.firstName.size() >= 1
+    && p.firstName.size() <= 60
+    && p.firstName.matches('.*[^ ].*')
+    && palette(p.color)
+    && getAfter(/databases/$(database)/documents/familyColors/$(p.color)).data.ownerUid == uid;
+  }
+
+  match /familyProfiles/{uid} {
+   allow read: if member();
+
+   allow create: if validProfile(uid);
+
+   allow update: if validProfile(uid)
+    && (
+     resource.data.get('color','') == ''
+     || resource.data.color == request.resource.data.color
+     || !existsAfter(/databases/$(database)/documents/familyColors/$(resource.data.color))
+    );
+
+   allow delete: if false;
+  }
+
+  match /familyColors/{color} {
+   allow read: if member();
+
+   allow create: if member()
+    && palette(color)
+    && request.resource.data.keys().hasOnly(['ownerUid'])
+    && request.resource.data.ownerUid == request.auth.uid
+    && getAfter(/databases/$(database)/documents/familyProfiles/$(request.auth.uid)).data.color == color;
+
+   allow update: if false;
+
+   allow delete: if member()
+    && resource.data.ownerUid == request.auth.uid
+    && getAfter(/databases/$(database)/documents/familyProfiles/$(request.auth.uid)).data.color != color;
+  }
+
+  // Projets de sejour
+
+  match /stayProjects/{id} {
+   allow read: if member();
+
+   allow create: if member()
+    && request.resource.data.keys().hasAll(
+     ['ownerUid','start','end','createdAt']
+    )
+    && request.resource.data.keys().hasOnly(
+     ['ownerUid','start','end','createdAt','replacesStayId']
+    )
+    && request.resource.data.ownerUid == request.auth.uid
+    && validNewDates(request.resource.data)
+    && validReplacement(request.resource.data)
+    && request.resource.data.createdAt == request.time;
+
+   allow update: if member()
+    && resource.data.ownerUid == request.auth.uid
+    && request.resource.data.diff(resource.data)
+     .affectedKeys().hasOnly(['start','end'])
+    && validModifiedDates(resource.data, request.resource.data)
+    && validReplacement(request.resource.data);
+
+   allow delete: if member()
+    && resource.data.ownerUid == request.auth.uid;
+  }
+
+  // Demandes de partage
+
+  match /sharingRequests/{id} {
+   allow read: if member()
+    && (
+     resource.data.requesterUid == request.auth.uid
+     || resource.data.recipientUid == request.auth.uid
+    );
+
+   allow create: if member()
+    && request.resource.data.keys().hasOnly(
+     ['requesterUid','recipientUid','stayId',
+      'start','end','status','createdAt']
+    )
+    && request.resource.data.keys().hasAll(
+     ['requesterUid','recipientUid','stayId',
+      'start','end','status','createdAt']
+    )
+    && request.resource.data.requesterUid == request.auth.uid
+    && request.resource.data.recipientUid != request.auth.uid
+    && request.resource.data.stayId is string
+    && stayParticipant(
+     request.resource.data.stayId,
+     request.resource.data.recipientUid
+    )
+    && !stayParticipant(
+     request.resource.data.stayId,
+     request.auth.uid
+    )
+    && request.resource.data.start is string
+    && request.resource.data.end is string
+    && civilDate(request.resource.data.start)
+    && civilDate(request.resource.data.end)
+    && dateStamp(request.resource.data.start) >= parisToday()
+    && request.resource.data.start < request.resource.data.end
+    && request.resource.data.start >= get(/databases/$(database)/documents/stays/$(request.resource.data.stayId)).data.start
+    && request.resource.data.end <= get(/databases/$(database)/documents/stays/$(request.resource.data.stayId)).data.end
+    && request.resource.data.start < get(/databases/$(database)/documents/stays/$(request.resource.data.stayId)).data.end
+    && get(/databases/$(database)/documents/stays/$(request.resource.data.stayId)).data.start < request.resource.data.end
+    && request.resource.data.status == 'pending'
+    && request.resource.data.createdAt == request.time;
+
+   allow update: if member()
+    && resource.data.recipientUid == request.auth.uid
+    && resource.data.status == 'pending'
+    && request.resource.data.diff(resource.data)
+     .affectedKeys().hasOnly(['status','respondedAt'])
+    && request.resource.data.status in ['accepted','declined']
+    && request.resource.data.respondedAt == request.time;
+
+   allow delete: if false;
+  }
+
+  // Validation commune des coordonnees
+
+  function validLocation(location) {
+   return location == null
+    || (
+     location is map
+     && location.keys().hasAll(['lat','lon'])
+     && location.keys().hasOnly(['lat','lon'])
+     && location.lat is number
+     && location.lon is number
+     && location.lat >= -90
+     && location.lat <= 90
+     && location.lon >= -180
+     && location.lon <= 180
+    );
+  }
+
+  // Favoris collaboratifs
+
+  function validFavorite(data) {
+   return data.keys().hasAll(
+    ['ownerUid','placeId','snapshot','updatedAt']
+   )
+   && data.keys().hasOnly(
+    ['ownerUid','placeId','snapshot','updatedAt']
+   )
+   && data.ownerUid == request.auth.uid
+   && data.placeId is string
+   && data.placeId.size() >= 1
+   && data.placeId.size() <= 2048
+   && data.updatedAt == request.time
+   && data.snapshot is map
+   && data.snapshot.keys().hasAll(
+    ['label','groups','location']
+   )
+   && data.snapshot.keys().hasOnly(
+    ['label','groups','location']
+   )
+   && data.snapshot.label is string
+   && data.snapshot.label.size() >= 1
+   && data.snapshot.label.size() <= 300
+   && data.snapshot.groups is list
+   && data.snapshot.groups.size() <= 20
+   && validLocation(data.snapshot.location);
+  }
+
+  match /familyFavorites/{id} {
+   allow read: if member();
+
+   allow create: if member()
+    && validFavorite(request.resource.data);
+
+   allow update: if member()
+    && resource.data.ownerUid == request.auth.uid
+    && request.resource.data.placeId == resource.data.placeId
+    && validFavorite(request.resource.data);
+
+   allow delete: if member()
+    && resource.data.ownerUid == request.auth.uid;
+  }
+
+  // Lieux familiaux independants
+
+  function validFamilyPlace(data) {
+   return data.keys().hasAll([
+    'ownerUid','label','category',
+    'note','location','createdAt'
+   ])
+   && data.keys().hasOnly([
+    'ownerUid','label','category',
+    'note','location','createdAt'
+   ])
+   && data.ownerUid == request.auth.uid
+   && data.label is string
+   && data.label.size() > 0
+   && data.label.size() <= 300
+   && data.category is string
+   && data.category.size() <= 100
+   && data.note is string
+   && data.note.size() <= 4000
+   && data.createdAt is timestamp
+   && validLocation(data.location);
+  }
+
+  match /familyPlaces/{placeId} {
+   allow read: if member();
+
+   allow create: if member()
+    && placeId.matches(
+     '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+    )
+    && validFamilyPlace(request.resource.data)
+    && request.resource.data.createdAt == request.time;
+
+   allow update: if member()
+    && resource.data.ownerUid == request.auth.uid
+    && request.resource.data.diff(resource.data)
+     .affectedKeys().hasOnly([
+      'label','category','note','location'
+     ])
+    && validFamilyPlace(request.resource.data)
+    && request.resource.data.createdAt == resource.data.createdAt;
+
+   allow delete: if member()
+    && resource.data.ownerUid == request.auth.uid;
+  }
+
+  // Mini-forum familial
+
+  match /familyIdeas/{id} {
+   allow read: if member();
+
+   allow create: if member()
+    && request.resource.data.keys().hasAll(
+     ['ownerUid','text','createdAt','updatedAt']
+    )
+    && request.resource.data.keys().hasOnly(
+     ['ownerUid','text','createdAt','updatedAt','status']
+    )
+    && request.resource.data.ownerUid == request.auth.uid
+    && request.resource.data.text is string
+    && request.resource.data.text.size() > 0
+    && request.resource.data.text.size() <= 4000
+    && request.resource.data.get('status','discussion') == 'discussion'
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.updatedAt == request.time;
+
+   allow update: if member()
+    && resource.data.ownerUid == request.auth.uid
+    && request.resource.data.diff(resource.data)
+     .affectedKeys().hasOnly(['text','updatedAt','status'])
+    && request.resource.data.text is string
+    && request.resource.data.text.size() > 0
+    && request.resource.data.text.size() <= 4000
+    && request.resource.data.get('status','discussion')
+     in ['discussion','retained','realized']
+    && request.resource.data.updatedAt == request.time;
+
+   allow delete: if member()
+    && resource.data.ownerUid == request.auth.uid;
+
+   match /votes/{uid} {
+    allow read: if member()
+     && exists(/databases/$(database)/documents/familyIdeas/$(id));
+
+    allow create, update: if member()
+     && request.auth.uid == uid
+     && existsAfter(/databases/$(database)/documents/familyIdeas/$(id))
+     && request.resource.data.keys().hasAll(['value','updatedAt'])
+     && request.resource.data.keys().hasOnly(['value','updatedAt'])
+     && request.resource.data.value in ['up','down']
+     && request.resource.data.updatedAt == request.time;
+
+    allow delete: if member()
+     && (
+      request.auth.uid == uid
+      || (
+       get(/databases/$(database)/documents/familyIdeas/$(id)).data.ownerUid == request.auth.uid
+       && !existsAfter(/databases/$(database)/documents/familyIdeas/$(id))
+      )
+     );
+   }
+
+   match /comments/{commentId} {
+    allow read: if member()
+     && exists(/databases/$(database)/documents/familyIdeas/$(id));
+
+    allow create: if member()
+     && existsAfter(/databases/$(database)/documents/familyIdeas/$(id))
+     && request.resource.data.keys().hasAll(
+      ['ownerUid','text','createdAt','updatedAt']
+     )
+     && request.resource.data.keys().hasOnly(
+      ['ownerUid','text','createdAt','updatedAt']
+     )
+     && request.resource.data.ownerUid == request.auth.uid
+     && request.resource.data.text is string
+     && request.resource.data.text.size() > 0
+     && request.resource.data.text.size() <= 4000
+     && request.resource.data.createdAt == request.time
+     && request.resource.data.updatedAt == request.time;
+
+    allow update: if member()
+     && resource.data.ownerUid == request.auth.uid
+     && existsAfter(/databases/$(database)/documents/familyIdeas/$(id))
+     && request.resource.data.diff(resource.data)
+      .affectedKeys().hasOnly(['text','updatedAt'])
+     && request.resource.data.text is string
+     && request.resource.data.text.size() > 0
+     && request.resource.data.text.size() <= 4000
+     && request.resource.data.updatedAt == request.time;
+
+    allow delete: if member()
+     && (
+      resource.data.ownerUid == request.auth.uid
+      || (
+       get(/databases/$(database)/documents/familyIdeas/$(id)).data.ownerUid == request.auth.uid
+       && !existsAfter(/databases/$(database)/documents/familyIdeas/$(id))
+      )
+     );
+   }
+  }
+
+  // Entretien — Rubriques communes
+
+  match /familyChecklistGroups/{groupId} {
+   allow read: if member();
+
+   allow create, update: if member()
+    && request.resource.data.keys().hasAll(
+     ['title','order','updatedAt']
+    )
+    && request.resource.data.keys().hasOnly(
+     ['title','order','updatedAt']
+    )
+    && request.resource.data.title is string
+    && request.resource.data.title.size() > 0
+    && request.resource.data.title.size() <= 150
+    && request.resource.data.order is int
+    && request.resource.data.order >= 0
+    && request.resource.data.updatedAt == request.time;
+
+   allow delete: if member();
+  }
+
+  // Entretien — Consignes communes
+
+  match /familyChecklistItems/{itemId} {
+   allow read: if member();
+
+   allow create, update: if member()
+    && request.resource.data.keys().hasAll(
+     ['groupId','text','order','updatedAt']
+    )
+    && request.resource.data.keys().hasOnly(
+     ['groupId','text','order','updatedAt']
+    )
+    && request.resource.data.groupId is string
+    && existsAfter(/databases/$(database)/documents/familyChecklistGroups/$(request.resource.data.groupId))
+    && request.resource.data.text is string
+    && request.resource.data.text.size() > 0
+    && request.resource.data.text.size() <= 2000
+    && request.resource.data.order is int
+    && request.resource.data.order >= 0
+    && request.resource.data.updatedAt == request.time;
+
+   allow delete: if member();
+  }
+
+  // Livre d'or collaboratif
+
+  match /familyGuestbook/{id} {
+   allow read: if member();
+
+   allow create: if member()
+    && request.resource.data.keys().hasAll(
+     ['ownerUid','text','createdAt']
+    )
+    && request.resource.data.keys().hasOnly(
+     ['ownerUid','text','createdAt']
+    )
+    && request.resource.data.ownerUid == request.auth.uid
+    && request.resource.data.text is string
+    && request.resource.data.text.size() > 0
+    && request.resource.data.text.size() <= 3000
+    && request.resource.data.createdAt == request.time;
+
+   allow delete: if member()
+    && resource.data.ownerUid == request.auth.uid;
+
+   allow update: if false;
+  }
+
+  // Recettes familiales
+  // Validation individuelle des ingredients
+
+  function validIngredient(i) {
+   return i is map
+    && i.keys().hasAll(['quantity','unit','name'])
+    && i.keys().hasOnly(['quantity','unit','name'])
+    && i.quantity is number
+    && i.quantity >= 0
+    && i.quantity <= 100000
+    && i.unit is string
+    && i.unit.size() <= 24
+    && i.name is string
+    && i.name.size() > 0
+    && i.name.size() <= 120;
+  }
+
+  function validIngredientAt(items, index) {
+   return items.size() <= index
+    || validIngredient(items[index]);
+  }
+
+  function validIngredients(items) {
+   return items is list
+    && items.size() >= 1
+    && items.size() <= 40
+    && validIngredientAt(items, 0)
+    && validIngredientAt(items, 1)
+    && validIngredientAt(items, 2)
+    && validIngredientAt(items, 3)
+    && validIngredientAt(items, 4)
+    && validIngredientAt(items, 5)
+    && validIngredientAt(items, 6)
+    && validIngredientAt(items, 7)
+    && validIngredientAt(items, 8)
+    && validIngredientAt(items, 9)
+    && validIngredientAt(items, 10)
+    && validIngredientAt(items, 11)
+    && validIngredientAt(items, 12)
+    && validIngredientAt(items, 13)
+    && validIngredientAt(items, 14)
+    && validIngredientAt(items, 15)
+    && validIngredientAt(items, 16)
+    && validIngredientAt(items, 17)
+    && validIngredientAt(items, 18)
+    && validIngredientAt(items, 19)
+    && validIngredientAt(items, 20)
+    && validIngredientAt(items, 21)
+    && validIngredientAt(items, 22)
+    && validIngredientAt(items, 23)
+    && validIngredientAt(items, 24)
+    && validIngredientAt(items, 25)
+    && validIngredientAt(items, 26)
+    && validIngredientAt(items, 27)
+    && validIngredientAt(items, 28)
+    && validIngredientAt(items, 29)
+    && validIngredientAt(items, 30)
+    && validIngredientAt(items, 31)
+    && validIngredientAt(items, 32)
+    && validIngredientAt(items, 33)
+    && validIngredientAt(items, 34)
+    && validIngredientAt(items, 35)
+    && validIngredientAt(items, 36)
+    && validIngredientAt(items, 37)
+    && validIngredientAt(items, 38)
+    && validIngredientAt(items, 39);
+  }
+
+  function validRecipe(data) {
+   return data.keys().hasAll([
+    'ownerUid','title','category','servings',
+    'minutes','ingredients','preparation',
+    'tips','createdAt','updatedAt'
+   ])
+   && data.keys().hasOnly([
+    'ownerUid','title','category','servings',
+    'minutes','ingredients','preparation',
+    'tips','createdAt','updatedAt'
+   ])
+   && data.ownerUid == request.auth.uid
+   && data.title is string
+   && data.title.size() > 0
+   && data.title.size() <= 120
+   && data.category in [
+    'Entrée','Plat','Dessert','Apéritif','Autre'
+   ]
+   && data.servings is int
+   && data.servings >= 1
+   && data.servings <= 50
+   && data.minutes is int
+   && data.minutes >= 0
+   && data.minutes <= 1440
+   && validIngredients(data.ingredients)
+   && data.preparation is string
+   && data.preparation.size() > 0
+   && data.preparation.size() <= 12000
+   && data.tips is string
+   && data.tips.size() <= 3000
+   && data.createdAt is timestamp
+   && data.updatedAt == request.time;
+  }
+
+  match /familyRecipes/{id} {
+   allow read: if member();
+
+   allow create: if member()
+    && validRecipe(request.resource.data)
+    && request.resource.data.createdAt == request.time;
+
+   allow update: if member()
+    && resource.data.ownerUid == request.auth.uid
+    && request.resource.data.diff(resource.data)
+     .affectedKeys().hasOnly([
+      'title','category','servings','minutes',
+      'ingredients','preparation','tips','updatedAt'
+     ])
+    && validRecipe(request.resource.data)
+    && request.resource.data.createdAt == resource.data.createdAt;
+
+   allow delete: if member()
+    && resource.data.ownerUid == request.auth.uid;
+  }
+
+  // REVISION 160
+  // Identification des recettes annotables
+  // Aucun plafond lie au nombre de recettes
+
+  function validRecipeAnnotationKey(key) {
+   return key.matches('discovery-decouverte-[1-9][0-9]*')
+    || (
+     key.matches('family-[A-Za-z0-9]{20}')
+     && exists(/databases/$(database)/documents/familyRecipes/$(key.split('-')[1]))
+    );
+  }
+
+  // Notes personnelles confidentielles
+
+  match /recipeAnnotations/{key}/privateNotes/{uid} {
+
+   allow get: if member()
+    && request.auth.uid == uid
+    && validRecipeAnnotationKey(key);
+
+   allow list: if false;
+
+   allow create, update: if member()
+    && request.auth.uid == uid
+    && validRecipeAnnotationKey(key)
+    && request.resource.data.keys().hasAll(
+     ['text','updatedAt']
+    )
+    && request.resource.data.keys().hasOnly(
+     ['text','updatedAt']
+    )
+    && request.resource.data.text is string
+    && request.resource.data.text.size() > 0
+    && request.resource.data.text.size() <= 3000
+    && request.resource.data.updatedAt == request.time;
+
+   allow delete: if member()
+    && request.auth.uid == uid;
+  }
+
+  // Commentaires culinaires familiaux
+
+  match /recipeAnnotations/{key}/comments/{id} {
+
+   allow read: if member()
+    && validRecipeAnnotationKey(key);
+
+   allow create: if member()
+    && validRecipeAnnotationKey(key)
+    && request.resource.data.keys().hasAll(
+     ['ownerUid','text','createdAt','updatedAt']
+    )
+    && request.resource.data.keys().hasOnly(
+     ['ownerUid','text','createdAt','updatedAt']
+    )
+    && request.resource.data.ownerUid == request.auth.uid
+    && request.resource.data.text is string
+    && request.resource.data.text.size() > 0
+    && request.resource.data.text.size() <= 3000
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.updatedAt == request.time;
+
+   allow update: if member()
+    && validRecipeAnnotationKey(key)
+    && resource.data.ownerUid == request.auth.uid
+    && request.resource.data.diff(resource.data)
+     .affectedKeys().hasOnly(['text','updatedAt'])
+    && request.resource.data.text is string
+    && request.resource.data.text.size() > 0
+    && request.resource.data.text.size() <= 3000
+    && request.resource.data.updatedAt == request.time;
+
+   allow delete: if member()
+    && resource.data.ownerUid == request.auth.uid;
+  }
+
+  // REVISION 178
+  // Annuaire familial et commentaires collaboratifs
+
+  match /familyContacts/{id} {
+
+   function validContact() {
+    let d = request.resource.data;
+
+    return d.keys().hasAll([
+     'name','category','phone','address',
+     'notes','ownerUid','createdAt',
+     'updatedAt','comments'
+    ])
+    && d.keys().hasOnly([
+     'name','category','phone','address',
+     'notes','ownerUid','createdAt',
+     'updatedAt','comments'
+    ])
+    && d.name is string
+    && d.name.size() > 0
+    && d.name.size() <= 120
+    && d.category in [
+     'Santé',
+     'Artisans et dépannage',
+     'Maison et entretien',
+     'Commerces et services',
+     'Voisinage'
+    ]
+    && d.phone is string
+    && d.phone.size() <= 40
+    && d.address is string
+    && d.address.size() <= 300
+    && d.notes is string
+    && d.notes.size() <= 1000
+    && d.ownerUid is string
+    && d.createdAt is timestamp
+    && d.updatedAt is timestamp
+    && d.comments is map;
+   }
+
+   function ownCommentChange() {
+    let old = resource.data.get('comments', {});
+    let next = request.resource.data.comments;
+    let uid = request.auth.uid;
+
+    return request.resource.data.diff(resource.data)
+     .affectedKeys().hasOnly(['comments'])
+     && next.diff(old).affectedKeys().hasOnly([uid])
+     && (
+      !(uid in next)
+      || (
+       next[uid] is map
+       && next[uid].keys().hasAll([
+        'text','author','updatedAt'
+       ])
+       && next[uid].keys().hasOnly([
+        'text','author','updatedAt'
+       ])
+       && next[uid].text is string
+       && next[uid].text.size() > 0
+       && next[uid].text.size() <= 1000
+       && next[uid].author is string
+       && next[uid].author.size() <= 200
+       && next[uid].updatedAt == request.time
+      )
+     );
+   }
+
+   allow read: if member();
+
+   allow create: if member()
+    && validContact()
+    && request.resource.data.ownerUid == request.auth.uid
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.updatedAt == request.time
+    && request.resource.data.comments.size() == 0;
+
+   allow update: if member()
+    && validContact()
+    && (
+     ownCommentChange()
+     || (
+      resource.data.ownerUid == request.auth.uid
+      && request.resource.data.diff(resource.data)
+       .affectedKeys().hasOnly([
+        'name','category','phone',
+        'address','notes','updatedAt'
+       ])
+      && request.resource.data.updatedAt == request.time
+     )
+    );
+
+   allow delete: if member()
+    && resource.data.ownerUid == request.auth.uid;
+  }
+
+  // REVISION 181
+  // Contacts preinstalles et gestion collaborative
+
+  match /familyPublicContacts/{id} {
+
+   function validPublicContact() {
+    let d = request.resource.data;
+
+    return id.matches('public-[a-z0-9-]{1,100}')
+     && d.keys().hasAll([
+      'name','category','phone','address',
+      'notes','deleted','comments','updatedAt'
+     ])
+     && d.keys().hasOnly([
+      'name','category','phone','address',
+      'notes','deleted','comments','updatedAt'
+     ])
+     && d.name is string
+     && d.name.size() > 0
+     && d.name.size() <= 120
+     && d.category in [
+      'Santé',
+      'Artisans et dépannage',
+      'Maison et entretien',
+      'Commerces et services',
+      'Voisinage'
+     ]
+     && d.phone is string
+     && d.phone.size() <= 40
+     && d.address is string
+     && d.address.size() <= 300
+     && d.notes is string
+     && d.notes.size() <= 1000
+     && d.deleted is bool
+     && d.comments is map
+     && d.updatedAt is timestamp
+     && (!d.deleted || d.comments.size() == 0);
+   }
+
+   function ownPublicComment() {
+    let uid = request.auth.uid;
+    let next = request.resource.data.comments;
+
+    return !resource.data.deleted
+     && !request.resource.data.deleted
+     && request.resource.data.diff(resource.data)
+      .affectedKeys().hasOnly(['comments'])
+     && next.diff(resource.data.comments)
+      .affectedKeys().hasOnly([uid])
+     && (
+      !(uid in next)
+      || (
+       next[uid] is map
+       && next[uid].keys().hasAll([
+        'text','author','updatedAt'
+       ])
+       && next[uid].keys().hasOnly([
+        'text','author','updatedAt'
+       ])
+       && next[uid].text is string
+       && next[uid].text.size() > 0
+       && next[uid].text.size() <= 1000
+       && next[uid].author is string
+       && next[uid].author.size() <= 200
+       && next[uid].updatedAt == request.time
+      )
+     );
+   }
+
+   allow read: if member();
+
+   allow create: if member()
+    && validPublicContact()
+    && request.resource.data.comments.size() == 0
+    && request.resource.data.updatedAt == request.time;
+
+   allow update: if member()
+    && validPublicContact()
+    && !resource.data.deleted
+    && (
+     ownPublicComment()
+     || (
+      request.resource.data.updatedAt == request.time
+      && (
+       (
+        !request.resource.data.deleted
+        && request.resource.data.diff(resource.data)
+         .affectedKeys().hasOnly([
+          'name','category','phone',
+          'address','notes','updatedAt'
+         ])
+       )
+       || (
+        request.resource.data.deleted
+        && request.resource.data.diff(resource.data)
+         .affectedKeys().hasOnly([
+          'deleted','comments','updatedAt'
+         ])
+       )
+      )
+     )
+    );
+
+   allow delete: if false;
+  }
+
+  // REVISION 190
+  // Registre collaboratif des depenses familiales
+
+  match /familyExpenses/{id} {
+
+   function validExpense() {
+    let d = request.resource.data;
+
+    return d.keys().hasAll([
+     'ownerUid','label','category',
+     'amountCents','date','payer',
+     'createdAt','updatedAt'
+    ])
+    && d.keys().hasOnly([
+     'ownerUid','label','category',
+     'amountCents','date','payer',
+     'createdAt','updatedAt'
+    ])
+    && d.ownerUid == request.auth.uid
+    && d.label is string
+    && d.label.size() > 0
+    && d.label.size() <= 200
+    && d.category is string
+    && d.category.size() > 0
+    && d.category.size() <= 60
+    && d.category != '__new_category__'
+    && d.category.matches('.*[^ ].*')
+    && d.amountCents is int
+    && d.amountCents > 0
+    && d.amountCents <= 100000000
+    && civilDate(d.date)
+    && dateStamp(d.date) <= parisToday()
+    && d.payer is string
+    && d.payer.size() > 0
+    && d.payer.size() <= 120
+    && d.createdAt is timestamp
+    && d.updatedAt == request.time;
+   }
+
+   allow read: if member();
+
+   allow create: if member()
+    && validExpense()
+    && request.resource.data.createdAt == request.time;
+
+   allow update: if member()
+    && resource.data.ownerUid == request.auth.uid
+    && validExpense()
+    && request.resource.data.diff(resource.data)
+     .affectedKeys().hasOnly([
+      'label','category','amountCents',
+      'date','payer','updatedAt'
+     ]);
+
+   allow delete: if member()
+    && resource.data.ownerUid == request.auth.uid;
+  }
+
+  // Favoris culinaires personnels (indépendants des annotations et des lieux)
+  match /recipeFavorites/{uid}/items/{key} {
+    allow get, list: if member() && request.auth.uid == uid;
+    allow create, update: if member() && request.auth.uid == uid
+      && key.size() <= 80 && validRecipeAnnotationKey(key)
+      && request.resource.data.keys().hasOnly(['updatedAt'])
+      && request.resource.data.keys().hasAll(['updatedAt'])
+      && request.resource.data.updatedAt == request.time;
+    allow delete: if member() && request.auth.uid == uid;
+  }
+
+  // Top 10 des lieux : document par membre, clés de favoris uniquement.
+  // Les points sont calculés sur l'intersection avec les favoris réels du membre.
+  function validTop10Key(keys, i) {
+   return keys.size() <= i || (keys[i] is string && keys[i].matches('^[a-f0-9]{64}$'));
+  }
+  match /familyTop10/{uid} {
+   allow read: if member();
+   allow create, update: if member() && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['keys','updatedAt'])
+    && request.resource.data.keys().hasAll(['keys','updatedAt'])
+    && request.resource.data.updatedAt == request.time
+    && request.resource.data['keys'] is list
+    && request.resource.data['keys'].size() <= 10
+    && request.resource.data['keys'].toSet().size() == request.resource.data['keys'].size()
+    && validTop10Key(request.resource.data['keys'], 0)
+    && validTop10Key(request.resource.data['keys'], 1)
+    && validTop10Key(request.resource.data['keys'], 2)
+    && validTop10Key(request.resource.data['keys'], 3)
+    && validTop10Key(request.resource.data['keys'], 4)
+    && validTop10Key(request.resource.data['keys'], 5)
+    && validTop10Key(request.resource.data['keys'], 6)
+    && validTop10Key(request.resource.data['keys'], 7)
+    && validTop10Key(request.resource.data['keys'], 8)
+    && validTop10Key(request.resource.data['keys'], 9);
+   allow delete: if member() && request.auth.uid == uid;
+  }
+
+  // Signalements de la maison — état partagé, texte uniquement (photos privées ATC).
+  function validIssue(data) {
+   return data.keys().hasAll(['ownerUid','location','description','createdAt','status','updatedAt','updatedBy'])
+    && data.keys().hasOnly(['ownerUid','location','description','createdAt','status','updatedAt','updatedBy'])
+    && data.ownerUid is string
+    && data.location is string && data.location.size() > 0 && data.location.size() <= 200
+    && data.location.matches('.*[^ ].*')
+    && data.description is string && data.description.size() > 0 && data.description.size() <= 4000
+    && data.createdAt is timestamp
+    && data.status in ['open','resolved']
+    && data.updatedAt == request.time
+    && data.updatedBy == request.auth.uid;
+  }
+
+  match /familyIssues/{id} {
+   allow read: if member();
+   allow create: if member() && id.matches('^[A-Za-z0-9]{20}$')
+    && validIssue(request.resource.data)
+    && request.resource.data.ownerUid == request.auth.uid
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.status == 'open';
+   allow update: if member() && validIssue(request.resource.data)
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt','updatedBy'])
+    && request.resource.data.status != resource.data.status;
+   allow delete: if member() && resource.data.ownerUid == request.auth.uid;
+  }
+
+  // Refus general des acces non autorises
+
+  match /{document=**} {
+   allow read, write: if false;
+  }
+ }
+}
