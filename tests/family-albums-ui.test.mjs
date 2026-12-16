@@ -40,8 +40,8 @@ events.pagehide();assert.ok(revoked.includes("blob:fictional"));assert.doesNotMa
 events.pageshow({persisted:true});await tick();assert.match(text(),/Vacances/);
 // Une boîte de progression ne doit pas survivre au changement d’identité.
 authCallback(user);await tick();all(host).find(n=>n.className==="family-album-card").click();selectFiles([{name:"z.png",size:2000}]);uploadMode="pending";find("button","Envoyer les photos").click();await tick();assert.ok(modal());authCallback(null);assert.equal(modal(),undefined);stub.resolveUpload({verified:true,duplicate:false});await tick();assert.equal(modal(),undefined);uploadMode="ok";
-authCallback(user);await tick();all(host).find(n=>n.className==="family-album-card").click();selectFiles([{name:"denied.png",size:2000}]);uploadMode="denied";find("button","Envoyer les photos").click();await tick();assert.match(modalText(),/Accès non autorisé/);assert.doesNotMatch(text(),/Vacances/);acknowledge();assert.match(text(),/réservé aux comptes habilités/);uploadMode="ok";
-mode="denied";authCallback(other);await tick();assert.match(text(),/réservé aux comptes habilités/);assert.doesNotMatch(text(),/Vacances/);assert.equal(find("button","Créer l’album"),undefined);
+authCallback(user);await tick();all(host).find(n=>n.className==="family-album-card").click();selectFiles([{name:"denied.png",size:2000}]);uploadMode="denied";find("button","Envoyer les photos").click();await tick();assert.match(modalText(),/Accès non autorisé/);assert.doesNotMatch(text(),/Vacances/);acknowledge();assert.match(text(),/réservé aux membres autorisés/);uploadMode="ok";
+mode="denied";authCallback(other);await tick();assert.match(text(),/réservé aux membres autorisés/);assert.doesNotMatch(text(),/Vacances/);assert.equal(find("button","Créer l’album"),undefined);
 mode="pending";authCallback(user);await tick();const resolve=stub.resolve;authCallback(null);resolve({albums:[album],photos:[photo]});await tick();assert.match(text(),/Connecte-toi/);assert.doesNotMatch(text(),/Vacances/);
 mode="ok";thumbMode=2;multiple=true;authCallback(user);await tick();
 all(host).find(n=>n.className==="family-album-card").click();await tick();
@@ -58,3 +58,4 @@ all(host).find(n=>n.className==="family-photo-tile").click();await tick();assert
 all(host).find(n=>n.className==="family-photo-tile").click();await tick();find("button","Supprimer").click();find("button","Supprimer la photo").click();await tick();assert.deepEqual(removed,[photo.id]);assert.match(modalText(),/Suppression confirmée/);acknowledge();
 find("button","Supprimer l’album").click();assert.match(modalText(),/Supprimer cet album/);all(modal()).find(n=>n.tag==="button"&&n.textContent==="Supprimer l’album").click();await tick();assert.equal(deletedAlbum,true);assert.match(modalText(),/Suppression confirmée/);acknowledge();
 console.log("Suppression : album collectif protégé, photo d’autrui non supprimable, annulation et confirmation OK.");
+

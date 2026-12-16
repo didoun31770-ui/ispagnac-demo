@@ -74,6 +74,8 @@ const photoBytes=r=>r.size+(r.thumbnail?.size??0);
 const thumbDimensions=b=>{const d=photoDimensions(b,"image/jpeg");return d&&d.width<=360&&d.height<=360?d:null;};
 const FAMILY_PHOTO_INDEX="familyPhotoIndexV1";
 const PHOTO_INDEX="photoIndexV1", PHOTO_ALBUMS=10, PHOTO_COUNT=30, PHOTO_BYTES=100000000;
+// Separate operational limits: original owner laboratory is unchanged.
+const FAMILY_ALBUMS=100,FAMILY_PHOTOS=1000,FAMILY_PHOTO_BYTES=2_500_000_000;
 const PHOTO_MIMES=new Set(["image/jpeg","image/png","image/webp"]);
 const PUBLIC_ID=/^[a-f0-9]{64}$/;
 const FILE_ID = /^[A-Za-z0-9_-]{1,256}$/;
@@ -194,9 +196,8 @@ async function verifiedMember(request, env, acceptsUid) {
 }
 async function owner(request,env){return !!await verifiedMember(request,env,uid=>uid===env.ATC_OWNER_FIREBASE_UID);}
 async function familyMember(request,env){
-  // Closed pilot: only the current owner and a single explicitly configured test UID.
-  return verifiedMember(request,env,uid=>uid===env.ATC_OWNER_FIREBASE_UID||
-    (typeof env.ATC_FAMILY_PILOT_UID==="string"&&env.ATC_FAMILY_PILOT_UID.length>0&&uid===env.ATC_FAMILY_PILOT_UID));
+  // Every active, verified portal member may participate. Owner routes remain separate.
+  return receiptMember(request,env);
 }
 async function receiptMember(request,env){
   // Separate access policy: all active, verified portal members; album pilot remains unchanged.
@@ -467,7 +468,7 @@ export default {
      const familyRoute=family&&url.pathname==="/family/"+route&&(FAMILY_PHOTO_ROUTES.has(route)||receiptRoute||standaloneRoute||recipePhotoRoute||guestbookPhotoRoute||issuePhotoRoute);
     if(family&&!familyRoute)return response(404,{error:"Introuvable"});
     if(!familyRoute&& !["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder","/oauth/pilot","/oauth/doc-upload","/oauth/doc-list","/oauth/doc-download","/oauth/photo-album","/oauth/photo-move","/oauth/photo-list","/oauth/photo-upload","/oauth/photo-read"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.21",mode:"oauth-lab",drive:false});
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.22",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -481,7 +482,7 @@ export default {
       if(!callback&&!(familyRoute&&route==="photo-thumb-batch")) {
         let authorized=false;
         try { authorized=(receiptRoute||standaloneRoute||recipePhotoRoute||guestbookPhotoRoute||issuePhotoRoute)?!!await receiptMember(request,env):familyRoute?!!await familyMember(request,env):await owner(request,env); } catch { /* fail closed */ }
-        if(!authorized) return response(403,{error:familyRoute?"Acces familial pilote requis":"Proprietaire requis"},cors);
+        if(!authorized) return response(403,{error:familyRoute?"Acces familial requis":"Proprietaire requis"},cors);
       }
       const store=env.OAUTH_STORE.get(env.OAUTH_STORE.idFromName("atc-owner-v1"));
       const path=url.pathname.split("/").pop();
@@ -635,18 +636,24 @@ export class OAuthStore {
     });
     const p=await this.storage.get("pending");
     let next=p?.expires??Infinity;
-    // Pilot bound: 30 family photos. Only this cache prefix is enumerated.
-    const entries=await this.storage.list({prefix:THUMB_CACHE_PREFIX,limit:PHOTO_COUNT+1});
-    for(const [key] of entries){
-      const expiry=await this.storage.transaction(async tx=>{
-        const item=await tx.get(key),idx=await tx.get(FAMILY_PHOTO_INDEX);
-        const source=idx?.photos?.find(p=>cacheKey(p)===key);
-        if(!item||!Number.isSafeInteger(item.expires)||item.expires<=Date.now()||item.expires>Date.now()+THUMB_CACHE_TTL||!sourceStamp(source)||sourceStamp(source)!==item.stamp){
-          if(item)await tx.delete(key);return null;
+    // Bounded pages so expanding the family gallery does not load every thumbnail at once.
+    let cursor;
+    for(;;){
+      const page=await this.storage.transaction(async tx=>{
+        const entries=await tx.list({prefix:THUMB_CACHE_PREFIX,limit:40,...(cursor?{startAfter:cursor}:{})});
+        const idx=await tx.get(FAMILY_PHOTO_INDEX),sources=new Map((idx?.photos||[]).map(p=>[cacheKey(p),p]));
+        let expiry=Infinity,last;
+        for(const [key,item] of entries){
+          last=key;const source=sources.get(key),stamp=sourceStamp(source);
+          if(!item||!Number.isSafeInteger(item.expires)||item.expires<=Date.now()||item.expires>Date.now()+THUMB_CACHE_TTL||!stamp||stamp!==item.stamp){
+            if(item)await tx.delete(key);
+          }else expiry=Math.min(expiry,item.expires);
         }
-        return item.expires;
+        return {size:entries.size,last,expiry};
       });
-      if(expiry!==null)next=Math.min(next,expiry);
+      next=Math.min(next,page.expiry);
+      if(page.size<40)break;
+      cursor=page.last;
     }
     if(Number.isFinite(next))await scheduleEarlier(this.storage,Math.max(Date.now()+1000,next));
   }
@@ -654,9 +661,10 @@ export class OAuthStore {
     const e=this.env,s=this.storage,family=path.startsWith("/family/");
     if(family){path=path.slice("/family".length);if(!FAMILY_PHOTO_ROUTES.has(path.slice(1)))return response(404,{error:"Introuvable"});}
     const indexKey=family?FAMILY_PHOTO_INDEX:PHOTO_INDEX;
+    const maxAlbums=family?FAMILY_ALBUMS:PHOTO_ALBUMS,maxPhotos=family?FAMILY_PHOTOS:PHOTO_COUNT,maxBytes=family?FAMILY_PHOTO_BYTES:PHOTO_BYTES;
     let uid=null;
     const identity=async()=>{try{return family?await familyMember(request,e):await owner(request,e);}catch{return false;}};
-    const initial=await identity();if(!initial)return response(403,{error:family?"Acces familial pilote requis":"Proprietaire requis"});
+    const initial=await identity();if(!initial)return response(403,{error:family?"Acces familial requis":"Proprietaire requis"});
     if(family)uid=initial;
     const recheck=async()=>{const current=await identity();return family?current===uid:current===true;};
     const albumView=a=>family?familyAlbum(a,uid):publicAlbum(a),photoView=p=>family?familyPhoto(p,uid):publicPhoto(p);
@@ -665,8 +673,8 @@ export class OAuthStore {
     const empty=()=>({albums:[],photos:[]});
     const read=async()=>(await s.get(indexKey))??empty();
     if(path==="/photo-list"){
-      const idx=await read();
-      return response(200,{albums:idx.albums.filter(a=>a.folder===folder&&(!family||!a.deleting||a.creatorUid===uid)).map(a=>family?{...albumView(a),deleting:a.deleting===true,canDelete:a.creatorUid===uid&&idx.photos.filter(p=>p.album===a.key&&p.folder===folder).every(p=>p.contributorUid===uid)}:albumView(a)),albumYearVersion:2,...(family?{thumbnailVersion:2,deletionVersion:1}:{}),photos:idx.photos.filter(p=>p.folder===folder&&(!family||(!p.deleting&&p.complete===true)||p.contributorUid===uid)).map(photoView),quota:{albums:idx.albums.length,maxAlbums:PHOTO_ALBUMS,count:idx.photos.length,maxCount:PHOTO_COUNT,bytes:idx.photos.reduce((n,r)=>n+photoBytes(r),0),maxBytes:PHOTO_BYTES}});
+      const idx=await read(),visibleAlbums=new Set(idx.albums.filter(a=>a.folder===folder&&(!family||!a.deleting||a.creatorUid===uid)).map(a=>a.key));
+      return response(200,{albums:idx.albums.filter(a=>a.folder===folder&&(!family||!a.deleting||a.creatorUid===uid)).map(a=>family?{...albumView(a),deleting:a.deleting===true,canDelete:a.creatorUid===uid&&idx.photos.filter(p=>p.album===a.key&&p.folder===folder).every(p=>p.contributorUid===uid)}:albumView(a)),albumYearVersion:2,...(family?{thumbnailVersion:2,deletionVersion:1}:{}),photos:idx.photos.filter(p=>p.folder===folder&&visibleAlbums.has(p.album)&&(!family||(!p.deleting&&p.complete===true)||p.contributorUid===uid)).map(photoView),quota:{albums:idx.albums.length,maxAlbums,count:idx.photos.length,maxCount:maxPhotos,bytes:idx.photos.reduce((n,r)=>n+photoBytes(r),0),maxBytes}});
     }
     if(path==="/photo-delete"||path==="/photo-album-delete"){
       if(!family)return response(404,{error:"Introuvable"});
@@ -675,9 +683,10 @@ export class OAuthStore {
       const index=await read(),source=albumDelete?null:index.photos.find(p=>p.key===id&&p.folder===folder);
       const album=index.albums.find(a=>a.key===(albumDelete?id:source?.album)&&a.folder===folder);
       if(!album||(!albumDelete&&!source))return response(404,{error:"Album ou photo indisponible"});
-      const photos=albumDelete?index.photos.filter(p=>p.album===album.key&&p.folder===folder):[source];
-      if(albumDelete?(album.creatorUid!==uid||photos.some(p=>p.contributorUid!==uid)):source.contributorUid!==uid)return response(403,{error:"Auteur requis"});
+      const allPhotos=albumDelete?index.photos.filter(p=>p.album===album.key&&p.folder===folder):[source];
+      if(albumDelete?(album.creatorUid!==uid||allPhotos.some(p=>p.contributorUid!==uid)):source.contributorUid!==uid)return response(403,{error:"Auteur requis"});
       if(!albumDelete&&album.deleting)return response(409,{error:"Suppression de l album en cours"});
+      const photos=albumDelete?allPhotos.slice(0,2):allPhotos;
       // Keep the managed folders intact: drive.file cannot prove absence of independently created children.
       // Only indexed, individually verified app files are trashed. No recursive folder mutation.
       const credential=await s.get("credential");if(!credential)return response(409,{error:"OAuth non configure"});
@@ -709,33 +718,35 @@ export class OAuthStore {
       };
       // Verify every target before the first destructive action. Pending reservations may not exist yet.
       for(const f of files)await verify(f);
-      if(!await recheck())return response(403,{error:"Acces familial pilote requis"});
+      if(!await recheck())return response(403,{error:"Acces familial requis"});
       const keys=new Set(photos.map(p=>p.key));
       await s.transaction(async tx=>{
         const i=await tx.get(indexKey),a=i.albums.find(a=>a.key===album.key&&a.folder===folder);
         if(!a||albumDelete&&a.creatorUid!==uid||!albumDelete&&a.deleting)throw Error("delete-state");
         const selected=i.photos.filter(p=>p.folder===folder&&(albumDelete?p.album===album.key:p.key===id));
-        if(selected.length!==photos.length||selected.some(p=>!keys.has(p.key)||p.contributorUid!==uid))throw Error("delete-state");
+        if(selected.length!==allPhotos.length||selected.some(p=>p.contributorUid!==uid)||photos.some(p=>!selected.some(q=>q.key===p.key)))throw Error("delete-state");
         await tx.put(indexKey,{...i,albums:albumDelete?i.albums.map(a=>a.key===album.key?{...a,deleting:true}:a):i.albums,photos:i.photos.map(p=>keys.has(p.key)?{...p,deleting:true}:p)});
-        for(const p of selected)await tx.delete(cacheKey(p));
+        for(const p of photos)await tx.delete(cacheKey(p));
       });
       // Operation may be retried after a network interruption; read state and confirm each file again.
       for(const f of files){
         const m=await verify(f);
         if(m&&!m.trashed){
-          if(!await recheck())return response(403,{error:"Acces familial pilote requis"});
+          if(!await recheck())return response(403,{error:"Acces familial requis"});
           await upstream("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(f.id)+"?fields=id,trashed",{method:"PATCH",headers:{Authorization:"Bearer "+access,"Content-Type":"application/json"},body:JSON.stringify({trashed:true})});
           const after=await verify(f);if(!after||after.trashed!==true)throw Error("delete-not-confirmed");
         }
       }
-      if(!await recheck())return response(403,{error:"Acces familial pilote requis"});
-      await s.transaction(async tx=>{
+      if(!await recheck())return response(403,{error:"Acces familial requis"});
+      const remaining=await s.transaction(async tx=>{
         const i=await tx.get(indexKey),a=i.albums.find(a=>a.key===album.key&&a.folder===folder);
         if(!a||albumDelete&&!a.deleting||photos.some(p=>!i.photos.some(q=>q.key===p.key&&q.deleting===true)))throw Error("delete-state");
-        await tx.put(indexKey,{...i,albums:albumDelete?i.albums.filter(a=>a.key!==album.key):i.albums,photos:i.photos.filter(p=>!keys.has(p.key))});
+        const rest=i.photos.filter(p=>!keys.has(p.key)),remaining=albumDelete?rest.filter(p=>p.album===album.key&&p.folder===folder).length:0;
+        await tx.put(indexKey,{...i,albums:albumDelete&&!remaining?i.albums.filter(a=>a.key!==album.key):i.albums,photos:rest});
         for(const p of photos)await tx.delete(cacheKey(p));
+        return remaining;
       });
-      return response(200,{deleted:true,id});
+      return response(200,remaining?{deleted:false,pending:true,remaining,id}:{deleted:true,id});
     }
     if(path==="/photo-album"){
       const name=labelName(request.headers.get("X-Album-Name"));let year=albumYear(request.headers.get("X-Album-Year"));
@@ -747,7 +758,7 @@ export class OAuthStore {
         const old=idx.albums.find(a=>a.folder===folder&&(a.year??null)===year&&a.name.toLowerCase()===name.toLowerCase());
         if(old)return old.deleting||old.moveTo!==undefined?{conflict:true}:{album:old,duplicate:true};
         if(idx.albums.some(a=>a.folder===folder&&a.moveTo===year&&a.name.toLowerCase()===name.toLowerCase()))return {conflict:true};
-        if(idx.albums.length>=PHOTO_ALBUMS)return null;
+        if(idx.albums.length>=maxAlbums)return null;
         const album={key:random(),folder,name,year,createdAt:new Date().toISOString(),...(family?{creatorUid:uid,start:dates.start,end:dates.end}:{})};
         await tx.put(indexKey,{...idx,albums:[...idx.albums,album]});
         return {album,duplicate:false};
@@ -831,19 +842,19 @@ export class OAuthStore {
       const index=await read(),sources=ids.map(id=>index.photos.find(p=>p.key===id&&p.folder===folder&&p.complete===true&&p.thumbnail?.complete===true));
       if(!sources.some(Boolean))return response(404,{error:"Miniatures absentes"});
       const credential=await s.get("credential");if(!credential)return response(409,{error:"OAuth non configure"});
-      const albumFor=source=>source&&index.albums.find(a=>a.key===source.album&&a.folder===folder&&a.folderReady===true&&a.year!=null&&a.moveTo===undefined);
+      const albumFor=source=>source&&index.albums.find(a=>a.key===source.album&&a.folder===folder&&a.folderReady===true&&!a.deleting&&a.year!=null&&a.moveTo===undefined);
       const items=await Promise.all(sources.map(source=>albumFor(source)?cachedThumb(s,source,e.ATC_OWNER_GOOGLE_EMAIL):null));
       const misses=sources.map((source,i)=>source&&albumFor(source)&&sourceStamp(source)&&!items[i]?i:-1).filter(i=>i>=0);
       if(!misses.length){
         // No network operations since Firebase verified the active member.
         const current=await read();
-        return thumbBatchResponse(packThumbnails(items.map((b,i)=>b&&current.photos.some(p=>sourceStamp(p)===sourceStamp(sources[i])&&p.key===sources[i].key)&&current.albums.some(a=>a.key===sources[i].album&&a.folder===folder&&a.folderReady===true&&a.year!=null&&a.moveTo===undefined)?b:null)));
+        return thumbBatchResponse(packThumbnails(items.map((b,i)=>b&&current.photos.some(p=>sourceStamp(p)===sourceStamp(sources[i])&&p.key===sources[i].key)&&current.albums.some(a=>a.key===sources[i].album&&a.folder===folder&&a.folderReady===true&&!a.deleting&&a.year!=null&&a.moveTo===undefined)?b:null)));
       }
       const t=await token(e,{grant_type:"refresh_token",refresh_token:await decrypt(e,credential)});
       if(typeof t.access_token!=="string"||(t.scope&&t.scope!==SCOPE)||t.token_type?.toLowerCase()!=="bearer")return response(403,{error:"Autorisation insuffisante"});
       const access=t.access_token;await account(e,access);
       if(!isPrivateFolder(await driveFolder(folder,access)))return response(403,{error:"Dossier non conforme"});
-      if(!await recheck())return response(403,{error:"Acces familial pilote requis"});
+      if(!await recheck())return response(403,{error:"Acces familial requis"});
       // Parent chains shared by photos of the same album, only within this request.
       const parents=new Map();
       async function parentFor(a){
@@ -857,7 +868,7 @@ export class OAuthStore {
       async function readOne(source){
         if(!source)return null;
         const a=index.albums.find(a=>a.key===source.album&&a.folder===folder&&a.folderReady===true);
-        if(!a||a.year==null||a.moveTo!==undefined||!FILE_ID.test(source.id)||!FILE_ID.test(source.parent)||!PUBLIC_ID.test(source.hash))return null;
+        if(!a||a.deleting||a.year==null||a.moveTo!==undefined||!FILE_ID.test(source.id)||!FILE_ID.test(source.parent)||!PUBLIC_ID.test(source.hash))return null;
         const {parent,thumbParent}=await parentFor(a),thumb=source.thumbnail;
         if(parent!==source.parent||!FILE_ID.test(thumb.id)||thumb.folder!==thumbParent||thumb.sourceHash!==source.hash||thumb.name!==source.key+".jpg"||thumb.mime!=="image/jpeg"||!PUBLIC_ID.test(thumb.hash)||!Number.isSafeInteger(thumb.size)||thumb.size<16||thumb.size>THUMB_MAX)return null;
         const [original,mini]=await Promise.all([pilotMetadata(source.id,access),pilotMetadata(thumb.id,access)]);
@@ -870,10 +881,10 @@ export class OAuthStore {
         const positions=misses.slice(i,i+3),group=await Promise.allSettled(positions.map(j=>readOne(sources[j])));
         for(const [k,result] of group.entries())items[positions[k]]=result.status==="fulfilled"?result.value:null;
       }
-      if(!await recheck())return response(403,{error:"Acces familial pilote requis"});
+      if(!await recheck())return response(403,{error:"Acces familial requis"});
       for(const i of misses)if(items[i])await storeThumbCache(s,sources[i],items[i],e.ATC_OWNER_GOOGLE_EMAIL);
       const current=await read();
-      return thumbBatchResponse(packThumbnails(items.map((b,i)=>b&&current.photos.some(p=>p.key===sources[i].key&&sourceStamp(p)===sourceStamp(sources[i]))&&current.albums.some(a=>a.key===sources[i].album&&a.folder===folder&&a.folderReady===true&&a.year!=null&&a.moveTo===undefined)?b:null)));
+      return thumbBatchResponse(packThumbnails(items.map((b,i)=>b&&current.photos.some(p=>p.key===sources[i].key&&sourceStamp(p)===sourceStamp(sources[i]))&&current.albums.some(a=>a.key===sources[i].album&&a.folder===folder&&a.folderReady===true&&!a.deleting&&a.year!=null&&a.moveTo===undefined)?b:null)));
     }
     if(path==="/photo-thumb-read"||path==="/photo-thumb-upload"){
       if(!family)return response(404,{error:"Introuvable"});
@@ -890,7 +901,7 @@ export class OAuthStore {
         if(!thumbDimensions(bytes))return response(415,{error:"Miniature non conforme"});
         hash=await fileHash(bytes);
         if(thumb&&(!thumb.complete&&(thumb.hash!==hash||thumb.size!==bytes.length)))return response(409,{error:"Reprendre la miniature reservee"});
-        if(!thumb&&index.photos.reduce((n,p)=>n+photoBytes(p),0)+bytes.length>PHOTO_BYTES)return response(429,{error:"Quota photos atteint"});
+        if(!thumb&&index.photos.reduce((n,p)=>n+photoBytes(p),0)+bytes.length>maxBytes)return response(429,{error:"Quota photos atteint"});
       }
       const credential=await s.get("credential");if(!credential)return response(409,{error:"OAuth non configure"});
       const t=await token(e,{grant_type:"refresh_token",refresh_token:await decrypt(e,credential)});
@@ -898,15 +909,15 @@ export class OAuthStore {
       const access=t.access_token;await account(e,access);
       if(!isPrivateFolder(await driveFolder(folder,access)))return response(403,{error:"Dossier non conforme"});
       const a=index.albums.find(a=>a.key===source.album&&a.folder===folder&&a.folderReady===true);
-      if(!a||a.year==null||a.moveTo!==undefined||!FILE_ID.test(source.id)||!FILE_ID.test(source.parent)||!PUBLIC_ID.test(source.hash))return response(409,{error:"Album non conforme"});
+      if(!a||a.deleting||a.year==null||a.moveTo!==undefined||!FILE_ID.test(source.id)||!FILE_ID.test(source.parent)||!PUBLIC_ID.test(source.hash))return response(409,{error:"Album non conforme"});
       const parent=await albumParent(s,folder,a,access,recheck,false,true);
       if(parent!==source.parent||!validPilot(await pilotMetadata(source.id,access),{...source,folder:parent}))return response(409,{error:"Photo non conforme"});
-      if(!await recheck())return response(403,{error:"Acces familial pilote requis"});
+      if(!await recheck())return response(403,{error:"Acces familial requis"});
       const thumbParent=await photoFolder(s,"familyPhotoFoldersV1:"+folder+":thumb:"+a.key,parent,"Miniatures",access,recheck,writing);
       if(!thumb){
         const ids=await upstream("https://www.googleapis.com/drive/v3/files/generateIds?count=1&space=drive",{headers:{Authorization:"Bearer "+access}});
         const fileId=ids.ids?.[0];if(!FILE_ID.test(fileId||""))throw Error("thumb-id");
-        if(!await recheck())return response(403,{error:"Acces familial pilote requis"});
+        if(!await recheck())return response(403,{error:"Acces familial requis"});
         thumb={id:fileId,sourceHash:source.hash,folder:thumbParent,name:source.key+".jpg",mime:"image/jpeg",size:bytes.length,hash,complete:false};
         await s.transaction(async tx=>{
           const i=await tx.get(indexKey),p=i.photos.find(p=>p.key===id);
@@ -917,14 +928,14 @@ export class OAuthStore {
       if(!FILE_ID.test(thumb.id)||thumb.folder!==thumbParent||thumb.sourceHash!==source.hash||thumb.name!==source.key+".jpg"||thumb.mime!=="image/jpeg"||!PUBLIC_ID.test(thumb.hash)||!Number.isSafeInteger(thumb.size)||thumb.size<16||thumb.size>THUMB_MAX)return response(409,{error:"Miniature non conforme"});
       let meta;try{meta=await pilotMetadata(thumb.id,access);}catch(err){
         if(!(err instanceof UpstreamError)||err.status!==404||thumb.complete||!writing)throw err;
-        if(!await recheck())return response(403,{error:"Acces familial pilote requis"});
+        if(!await recheck())return response(403,{error:"Acces familial requis"});
         try{await createPilot(thumb,bytes,access);}catch(err){if(!(err instanceof UpstreamError)||err.status!==409)throw err;}
         meta=await pilotMetadata(thumb.id,access);
       }
       if(!validPilot(meta,thumb))return response(409,{error:"Miniature non conforme"});
       const content=await verifiedBytes(thumb,access);
       if(!content||!thumbDimensions(content))return response(409,{error:"Integrite miniature non verifiee"});
-      if(!await recheck())return response(403,{error:"Acces familial pilote requis"});
+      if(!await recheck())return response(403,{error:"Acces familial requis"});
       if(!writing){const latest=await read();if(!latest.photos.some(p=>p.key===source.key&&!p.deleting)||latest.albums.some(a=>a.key===source.album&&a.deleting))return response(404,{error:"Photo indisponible"});return photoResponse(content,"image/jpeg");}
       if(!thumb.complete)await s.transaction(async tx=>{
         const i=await tx.get(indexKey),p=i.photos.find(p=>p.key===id);
@@ -968,7 +979,7 @@ export class OAuthStore {
         const existing=index.photos.find(r=>r.hash===hash&&(!family||r.album===album));
         if(existing)return family&&!existing.complete&&existing.contributorUid!==uid?{conflict:true}:{record:existing,duplicate:true};
         if(!index.albums.some(a=>a.key===album&&a.folder===folder))throw new Error("album");
-        if(index.photos.length>=PHOTO_COUNT||index.photos.reduce((n,r)=>n+photoBytes(r),0)+bytes.length>PHOTO_BYTES)return null;
+        if(index.photos.length>=maxPhotos||index.photos.reduce((n,r)=>n+photoBytes(r),0)+bytes.length>maxBytes)return null;
         const candidate={id,key:random(),folder,...(parent!==folder?{parent}:{}),album,hash,name,mime,size:bytes.length,...dims,createdAt:new Date().toISOString(),complete:false,...(family?{contributorUid:uid}:{})};
         await tx.put(indexKey,{...index,photos:[...index.photos,candidate]});
         return {record:candidate,duplicate:false};

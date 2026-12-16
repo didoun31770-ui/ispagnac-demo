@@ -42,6 +42,8 @@ next=()=>Response.json({deleted:true,id:pid});assert.equal((await api.deletePhot
 await assert.rejects(api.deletePhoto({...photo,mine:false}),/non supprimable/);
 next=()=>Response.json({deleted:true,id});assert.equal((await api.deleteAlbum({...album,canDelete:true})).deleted,true);assert.match(requests.at(-1)[0],/photo-album-delete$/);
 await assert.rejects(api.deleteAlbum({...album,canDelete:false}),/non supprimable/);
+let steps=[{deleted:false,pending:true,remaining:3,id},{deleted:false,pending:true,remaining:1,id},{deleted:true,id}],progress=[];next=()=>Response.json(steps.shift());await api.deleteAlbum({...album,canDelete:true},n=>progress.push(n));assert.deepEqual(progress,[3,1]);next=()=>Response.json({deleted:false,pending:true,remaining:1,id});await assert.rejects(api.deleteAlbum({...album,canDelete:true}),/non confirmée/);
 current=false;const n=requests.length;await assert.rejects(api.list(),e=>e.name==="AbortError");assert.equal(requests.length,n);
 current=true;controller.abort();await assert.rejects(api.list(),e=>e.name==="AbortError");
 console.log("Albums familiaux : dates souples, routes dédiées, jeton par appel, transferts vérifiés, refus et annulation de session OK.");
+

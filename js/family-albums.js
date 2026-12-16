@@ -1,7 +1,7 @@
 import {observeIdentity} from "./firebase-auth.js";
 import {readFamilyNames} from "./firebase-family-profiles.js";
 import {photoMime,photoIssue,optimizePhoto,BATCH_MAX} from "./atc-photo-optimize.mjs?v=2";
-import {createFamilyAlbumApi,groupFamilyAlbums,periodText,albumHeaders,FamilyAlbumError} from "./family-albums-api.mjs?v=5";
+import {createFamilyAlbumApi,groupFamilyAlbums,periodText,albumHeaders,FamilyAlbumError} from "./family-albums-api.mjs?v=6";
 
 import {makePhotoThumbnail} from "./atc-media-photo.mjs?v=1";
 
@@ -59,8 +59,8 @@ function mount(){
   if(e?.status===403||e?.status===401){
    view.cleanup?.();if(view.dialog?.open)view.dialog.close();view.dialog?.remove();for(const url of view.urls)URL.revokeObjectURL(url);view.urls.clear();
    if(view.message?.dialog.open)view.message.dialog.close();view.message?.dialog.remove();view.message=null;
-   controller.abort();albumFeedback=null;host.replaceChildren(status);status.hidden=false;status.textContent="Accès aux albums partagés réservé aux comptes habilités pour le pilote.";
-   host.append(button("Réessayer",mount));if(interactive)result("Accès non autorisé","Ce compte n’est pas habilité à accéder aux albums partagés du pilote. Réessaie avec un compte habilité.");return;
+   controller.abort();albumFeedback=null;host.replaceChildren(status);status.hidden=false;status.textContent="Accès aux albums partagés réservé aux membres autorisés.";
+   host.append(button("Réessayer",mount));if(interactive)result("Accès non autorisé","Ce compte n’est pas autorisé à accéder aux albums partagés.");return;
   }
   const text=e?.message||"Opération non confirmée. Réessaie.";if(interactive)result("Opération non aboutie",text);else state(text);
  }
@@ -100,7 +100,7 @@ function mount(){
   dialogAction(m,"Annuler",closeMessage,"family-secondary");title.focus();
  }
  function quotaText(){
-  const q=data.quota;return q?"Capacité du pilote : "+q.albums+" / "+q.maxAlbums+" albums · "+q.count+" / "+q.maxCount+" photos · "+(q.bytes/1e6).toFixed(2)+" / "+(q.maxBytes/1e6).toFixed(0)+" Mo":"";
+  const q=data.quota;return q?"Capacité familiale : "+q.albums+" / "+q.maxAlbums+" albums · "+q.count+" / "+q.maxCount+" photos · "+(q.bytes/1e6).toFixed(2)+" / "+(q.maxBytes/1e6).toFixed(0)+" Mo":"";
  }
  function clearThumbs(){
   thumbEpoch++;thumbObserver?.disconnect();thumbObserver=null;thumbQueue=[];
@@ -202,7 +202,7 @@ function mount(){
   const m=messageBox(title,details+" Les fichiers seront mis dans la corbeille du stockage privé. Tes originaux sur ton appareil restent inchangés.");if(!m)return;
   m.actions.replaceChildren();dialogAction(m,isAlbum?"Supprimer l’album":"Supprimer la photo",()=>void run(async()=>{
     messageBox("Suppression en cours","Retrait des fichiers et des miniatures…",true);
-    try{if(isAlbum)await api.deleteAlbum(target);else await api.deletePhoto(target);}
+    try{if(isAlbum)await api.deleteAlbum(target,remaining=>{if(current())messageBox("Suppression en cours",remaining+" photo(s) et leurs miniatures restent à retirer…",true);});else await api.deletePhoto(target);}
     catch(e){if(!current())return;try{await refresh()}catch{}if(!current())return;result("Suppression non confirmée","Le retrait n’a pas été confirmé. Vérifie la liste ou reprends la suppression si elle est en cours. "+(e.message||""));return;}
     if(!current())return;try{await refresh()}catch{result("Suppression confirmée","Le stockage a confirmé le retrait. Réessaie le chargement pour actualiser la liste.");return;}
     result("Suppression confirmée",isAlbum?"L’album a été retiré d’Ispagnac.":"Ta photo a été retirée d’Ispagnac.");
@@ -309,3 +309,4 @@ window.addEventListener("family-albums-open",mount);
 window.addEventListener("family-albums-close",dispose);
 window.addEventListener("pagehide",()=>{dispose();const host=document.getElementById("familyAlbums");if(host)host.replaceChildren(el("p","Reconnexion aux albums familiaux…"));});
 window.addEventListener("pageshow",e=>{if(e.persisted)mount();});
+

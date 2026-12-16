@@ -18,7 +18,7 @@ function lab(){
   async delete(k){data.delete(k);},
   async setAlarm(v){alarm=v;},
   async getAlarm(){return alarm;},
-  async list({prefix="",limit=1000}={}){return new Map([...data].filter(([k])=>k.startsWith(prefix)).slice(0,limit).map(([k,v])=>[k,structuredClone(v)]));},
+  async list({prefix="",limit=1000,startAfter=""}={}){return new Map([...data].filter(([k])=>k.startsWith(prefix)&&k>startAfter).sort(([a],[b])=>a<b?-1:a>b?1:0).slice(0,limit).map(([k,v])=>[k,structuredClone(v)]));},
   transaction(fn){const p=queue.then(async()=>{const snapshot=structuredClone(data);try{return await fn(storage);}catch(e){data.clear();for(const [k,v] of snapshot)data.set(k,v);throw e;}});queue=p.catch(()=>{});return p;}
  };
  const store=new OAuthStore({storage},env);
@@ -425,10 +425,10 @@ test('photos: owner-only, format spoof, pixel limits, quotas and invalid album r
   assert.equal((await l.photo('upload',{bytes:pngHeader(12000,12000),album:album.id})).status,415);
   assert.equal((await l.photo('upload',{bytes:Buffer.alloc(5000001),album:album.id})).status,413);
   const idx=l.data.get('photoIndexV1');
-  for(let i=1;i<10;i++)idx.albums.push({key:String(i).padStart(64,'0'),folder:l.data.get('managedFolderId'),name:'Album '+i});
+  for(let i=1;i<100;i++)idx.albums.push({key:String(i).padStart(64,'0'),folder:l.data.get('managedFolderId'),name:'Album '+i});
   l.data.set('photoIndexV1',idx);
   assert.equal((await l.photo('album',{name:'Quota'})).status,429);
-  idx.photos=Array.from({length:20},(_,i)=>({id:'fake'+i,key:String(i).padStart(64,'0'),folder:l.data.get('managedFolderId'),album:album.id,hash:'fake'+i,size:5000000,complete:false,name:'Image.png',mime:'image/png'}));
+  idx.photos=Array.from({length:500},(_,i)=>({id:'fake'+i,key:String(i).padStart(64,'0'),folder:l.data.get('managedFolderId'),album:album.id,hash:'fake'+i,size:5000000,complete:false,name:'Image.png',mime:'image/png'}));
   l.data.set('photoIndexV1',idx);
   assert.equal((await l.photo('upload',{bytes:pngHeader(),album:album.id})).status,429);
   assert.equal(docCreates,n);
@@ -531,11 +531,11 @@ test('reclassification interruption resumes same move and blocks conflicting wri
 });
 
 const memberAuth=uid=>'Bearer '+Buffer.from('{}').toString('base64url')+'.'+Buffer.from(JSON.stringify({...claims,sub:uid})).toString('base64url')+'.fictional';
-test('family pilot: verified owner and configured member only; owner routes remain private; separate index and folder',async()=>{
+test('family access: all verified active members; owner routes remain private; separate index and folder',async()=>{
  const l=await photoLab(),testAuth=memberAuth('family-test'),other=memberAuth('other-test');
  const family=(action,opts={})=>l.photo(action,{family:true,auth:testAuth,...opts});
  try{
-  assert.equal((await family('list',{auth:other})).status,403);
+  assert.equal((await family('list',{auth:other})).status,200);
   memberActive=false;assert.equal((await family('list')).status,403);memberActive=true;
   assert.equal((await family('list',{auth:'invalid'})).status,403);
   assert.equal((await family('list',{origin:'https://example.invalid'})).status,403);
@@ -564,7 +564,7 @@ test('family pilot: verified owner and configured member only; owner routes rema
   const view=await (await family('list')).json();
   assert.equal(view.photos.length,2);assert.equal(view.photos.find(x=>x.id===p2.id).mine,false);
   assert.ok(!JSON.stringify(view).includes('new-file-'));assert.ok(!JSON.stringify(view).includes('hash'));
-  const r=await family('read',{auth:authorization,id:p.id});assert.equal(r.status,200);assert.deepEqual(Buffer.from(await r.arrayBuffer()),pngHeader());
+  const r=await family('read',{auth:other,id:p.id});assert.equal(r.status,200);assert.deepEqual(Buffer.from(await r.arrayBuffer()),pngHeader());
   assert.equal((await l.photo('read',{id:p.id})).status,404);
   const dup=await (await family('upload',{auth:authorization,album:album.id,bytes:pngHeader()})).json();assert.equal(dup.duplicate,true);assert.equal(dup.photo.contributorUid,'family-test');
   const otherAlbum=await (await family('upload',{album:dateAlbum.id,bytes:pngHeader()})).json();assert.equal(otherAlbum.duplicate,false);
@@ -572,13 +572,13 @@ test('family pilot: verified owner and configured member only; owner routes rema
   revokeOnGoogle=true;assert.equal((await family('read',{id:p.id})).status,403);
  }finally{docMode=false;pilotMode=false;memberActive=true;revoked=false;revokeOnGoogle=false;}
 });
-test('family pilot: absent configured UID denies ordinary member, interruption cannot be attributed to another member',async()=>{
+test('family access: absent configured pilot UID does not deny ordinary member, interruption cannot be attributed to another member',async()=>{
  const saved=env.ATC_FAMILY_PILOT_UID;
  delete env.ATC_FAMILY_PILOT_UID;
  let l;
  try{
   l=await photoLab();const testAuth=memberAuth('family-test');
-  assert.equal((await l.photo('list',{family:true,auth:testAuth})).status,403);
+  assert.equal((await l.photo('list',{family:true,auth:testAuth})).status,200);
   assert.equal((await l.photo('list',{family:true,auth:authorization})).status,200);
  }finally{env.ATC_FAMILY_PILOT_UID=saved;docMode=false;pilotMode=false;}
  l=await photoLab();const opts={family:true,auth:memberAuth('family-test')};
@@ -590,21 +590,22 @@ test('family pilot: absent configured UID denies ordinary member, interruption c
   const retry=await l.photo('upload',{...opts,album:a.id,bytes:pngHeader(27)});assert.equal(retry.status,200);assert.equal((await retry.json()).photo.contributorUid,'family-test');
  }finally{docMode=false;pilotMode=false;docLost=false;}
 });
-test('family pilot: quota isolation, direct durable-object checks, no legacy reads through family routes',async()=>{
+test('family access: enlarged quota isolation, direct durable-object checks, no legacy reads through family routes',async()=>{
  const l=await photoLab(),auth=memberAuth('family-test');
  const call=(action,opts={})=>l.photo(action,{family:true,auth,...opts});
  try{
   const a=(await (await call('album',{name:'Limite',year:2023})).json()).album;
   const idx=l.data.get('familyPhotoIndexV1'),folder=l.data.get('managedFolderId');
-  for(let i=1;i<10;i++)idx.albums.push({key:String(i).padStart(64,'0'),folder,name:'Album '+i,year:2023,creatorUid:'family-test',folderReady:true});
+  for(let i=1;i<100;i++)idx.albums.push({key:String(i).padStart(64,'0'),folder,name:'Album '+i,year:2023,creatorUid:'family-test',folderReady:true});
   l.data.set('familyPhotoIndexV1',idx);
   assert.equal((await call('album',{name:'Quota'})).status,429);
   assert.equal((await l.photo('album',{name:'Owner indépendant'})).status,200);
-  idx.photos=Array.from({length:20},(_,i)=>({id:'fake'+i,key:String(i).padStart(64,'0'),folder,album:a.id,hash:'fake'+i,size:5000000,complete:false,name:'Image.png',mime:'image/png',contributorUid:'family-test'}));
+  idx.photos=Array.from({length:500},(_,i)=>({id:'fake'+i,key:String(i).padStart(64,'0'),folder,album:a.id,hash:'fake'+i,size:5000000,complete:false,name:'Image.png',mime:'image/png',contributorUid:'family-test'}));
   l.data.set('familyPhotoIndexV1',idx);
   assert.equal((await call('upload',{album:a.id,bytes:pngHeader()})).status,429);
   const direct=new Request('https://internal/family/photo-list',{method:'POST',headers:{Authorization:memberAuth('other-test')}});
-  assert.equal((await l.store.fetch(direct)).status,403);
+  assert.equal((await l.store.fetch(direct)).status,200);
+  memberActive=false;assert.equal((await l.store.fetch(direct)).status,403);memberActive=true;
   const directOwner=new Request('https://internal/photo-list',{method:'POST',headers:{Authorization:auth}});
   assert.equal((await l.store.fetch(directOwner)).status,403);
  }finally{docMode=false;pilotMode=false;}
@@ -710,7 +711,7 @@ test('private persistent cache: warm batch uses only Firebase, denies revoked me
   console.log("Warm batch upstream calls: "+(calls-before)+" (Firebase only)");
   memberActive=false;assert.equal((await call('thumb-batch',{ids})).status,403);memberActive=true;
   revoked=true;assert.equal((await call('thumb-batch',{ids})).status,403);revoked=false;
-  assert.equal((await call('thumb-batch',{ids,auth:memberAuth('other-test')})).status,403);
+  assert.equal((await call('thumb-batch',{ids,auth:memberAuth('other-test')})).status,200);
   const direct=new Request('https://internal/family/photo-thumb-batch',{method:'POST',headers:{Authorization:'invalid','X-Photo-Ids':ids}});
   assert.equal((await l.store.fetch(direct)).status,403);
   // Expiry and external Drive tampering: expired copies are never served.
@@ -978,4 +979,39 @@ test('private app support: member reports and administrator only, idempotency, r
   revoked=true;assert.equal((await call('list')).status,403);revoked=false;
   memberActive=false;assert.equal((await call('list',undefined,authorization)).status,403);
  }finally{revoked=false;memberActive=true;}
+});
+
+test('expanded gallery: 100 albums 1000 photos 2.5 GB; owner laboratory remains at 30; cache sweep paginates',async()=>{
+ const l=await photoLab();
+ try{
+  const shared=await (await l.photo('list',{family:true,auth:memberAuth('other-test')})).json();
+  assert.deepEqual([shared.quota.maxAlbums,shared.quota.maxCount,shared.quota.maxBytes],[100,1000,2500000000]);
+  const own=await (await l.photo('list')).json();
+  assert.deepEqual([own.quota.maxAlbums,own.quota.maxCount,own.quota.maxBytes],[10,30,100000000]);
+  for(let i=0;i<95;i++)l.data.set('familyThumbCacheV1:'+String(i).padStart(64,'0'),{expires:Date.now()-1});
+  await l.store.alarm();
+  assert.equal([...l.data.keys()].filter(k=>k.startsWith('familyThumbCacheV1:')).length,0);
+ }finally{docMode=false;pilotMode=false;}
+});
+
+test('large personal album deletion resumes in bounded chunks; hidden from other members including cache',async()=>{
+ const l=await photoLab(),auth=memberAuth('family-test'),reader=memberAuth('other-test');
+ const call=(action,opts={})=>l.photo(action,{family:true,auth,...opts});
+ try{
+  const a=(await (await call('album',{name:'Album personnel étendu'})).json()).album;
+  const photos=[];
+  for(const w of [24,25,26]){
+   const p=(await (await call('upload',{album:a.id,bytes:pngHeader(w)})).json()).photo;photos.push(p);
+   assert.equal((await call('thumb-upload',{id:p.id,bytes:jpegHeader,mime:'image/jpeg'})).status,200);
+  }
+  assert.equal((await call('album-delete',{album:a.id,auth:reader})).status,403);
+  const first=await (await call('album-delete',{album:a.id})).json();
+  assert.deepEqual(first,{deleted:false,pending:true,remaining:1,id:a.id});
+  const list=await (await call('list',{auth:reader})).json();
+  assert.equal(list.albums.length,0);assert.equal(list.photos.length,0);
+  assert.equal((await call('read',{id:photos[2].id,auth:reader})).status,404);
+  const cached=await call('thumb-batch',{ids:photos[2].id,auth:reader});
+  if(cached.status===200)assert.deepEqual(Buffer.from(await cached.arrayBuffer()),Buffer.alloc(4));else assert.equal(cached.status,404);
+  const last=await (await call('album-delete',{album:a.id})).json();assert.deepEqual(last,{deleted:true,id:a.id});
+ }finally{docMode=false;pilotMode=false;}
 });
