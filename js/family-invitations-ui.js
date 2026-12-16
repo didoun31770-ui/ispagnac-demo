@@ -24,49 +24,60 @@ export function initInvitationUI({refresh,checkMember,registerEmail,verifyEmail,
  el("forgetInvitation").onclick=forget;
  async function renderList(rev=revision,type=kind){
   const all=await invitations.list(user);if(!current(rev,type))return null;
-  const list=all.filter(item=>item.kind===type);
+  const list=all.filter(item=>type==="manage"||item.kind===type);
   const container=el("invitationList");container.replaceChildren();
-  const history=document.createElement("details");history.className="invite-history";const summary=document.createElement("summary");summary.textContent="Invitations utilisées ou révoquées";history.append(summary);
+  const history=document.createElement("details");history.className="invite-history";const summary=document.createElement("summary");summary.textContent="Invitations utilisées ou désactivées";history.append(summary);
   let inactiveCount=0;
   for(const item of list){
    const row=document.createElement("div");row.className="invite-row";
-   const name=document.createElement("strong");name.textContent=item.kind==="group"?"Invitation groupée":"Invitation individuelle";
+   const name=document.createElement("strong");name.textContent=item.kind==="group"?"Invitation collective":"Invitation individuelle";
    const detail=document.createElement("p");const exhausted=item.kind==="individual"&&item.uses>0;
-   detail.textContent=(item.revoked?"Révoquée":exhausted?"Utilisée":"Active")+" · "+item.uses+" inscription"+(item.uses>1?"s":"");
+   detail.textContent=(item.revoked?"Désactivée":exhausted?"Utilisée":"Active")+" · "+item.uses+" inscription"+(item.uses>1?"s":"");
    row.append(name,detail);
-   if(active(item)){
+   const reference=document.createElement("p");reference.className="invite-reference";
+   const stamp=item.createdAt?.toMillis?.();const date=Number.isFinite(stamp)?new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeStyle:"short"}).format(new Date(stamp)):"Date inconnue";
+   reference.textContent=date+" · Lien se terminant par "+item.id.slice(-8);row.append(reference);
+   if(active(item)&&type==="manage"){
+    const revoke=document.createElement("button");revoke.type="button";revoke.className="invite-disable";revoke.textContent="Désactiver ce lien";
+    revoke.onclick=()=>{if(current(rev,type)&&confirm("Désactiver ce lien d’invitation ? Les membres déjà inscrits conserveront leur accès."))perform(async()=>{await invitations.revoke(user,item.id);if(!current(rev,type))return;await renderList(rev,type);if(current(rev,type))message("Lien désactivé.")})};row.append(revoke);
+   }else if(active(item)){
     const link=invitationUrl(item.id,location.href);
     const input=document.createElement("input");input.type="text";input.readOnly=true;input.value=link;input.setAttribute("aria-label","Lien d’invitation");input.onclick=()=>input.select();
     const actions=document.createElement("div");actions.className="invite-actions";
     const copy=document.createElement("button");copy.type="button";copy.textContent="Copier";
     copy.onclick=async()=>{try{await navigator.clipboard.writeText(link);if(current(rev,type))message("Lien copié.")}catch{if(current(rev,type)){input.focus();input.select();message("Copie le lien sélectionné.")}}};
     const whatsapp=document.createElement("a");whatsapp.textContent="Partager sur WhatsApp";whatsapp.href="https://wa.me/?text="+encodeURIComponent("Rejoins notre espace familial Ispagnac : "+link);whatsapp.target="_blank";whatsapp.rel="noopener noreferrer";
-    const revoke=document.createElement("button");revoke.type="button";revoke.className="secondary";revoke.textContent="Révoquer";
-    revoke.onclick=()=>{if(current(rev,type)&&confirm("Désactiver ce lien ? Les membres déjà inscrits conserveront leur accès."))perform(async()=>{await invitations.revoke(user,item.id);if(!current(rev,type))return;await renderList(rev,type);if(current(rev,type))message("Invitation révoquée.")})};
-    actions.append(copy,revoke,whatsapp);row.append(input,actions);
+    actions.append(copy,whatsapp);row.append(input,actions);
    }
-   if(active(item))container.append(row);else{history.append(row);inactiveCount++;}
+   if(active(item))container.append(row);else if(type==="manage"){history.append(row);inactiveCount++;}
   }
   if(!list.some(active)){const p=document.createElement("p");p.textContent="Aucune invitation active.";container.append(p);}
   if(inactiveCount)container.append(history);
   return list;
  }
- function controls(){for(const id of ["inviteGroup","inviteSingle","inviteNew","inviteClose"])el(id).disabled=busy;joinState();}
+ function controls(){for(const id of ["inviteGroup","inviteSingle","inviteManageLinks","inviteNew","inviteClose"])el(id).disabled=busy;joinState();}
  async function perform(action){
   if(busy)return;const rev=revision,type=kind;busy=true;controls();
   try{await action()}catch(e){if(current(rev,type))message(e.code==="permission-denied"?"Action refusée. Vérifie ton accès ou attends 10 secondes entre deux invitations.":"Action impossible. Réessaie plus tard.")}finally{busy=false;controls();}
  }
  async function issueLink(rev,type){
-  if(!current(rev,type))return;
+  if(!current(rev,type)||!["group","individual"].includes(type))return;
   await invitations.issue(user,type);if(!current(rev,type))return;
   await renderList(rev,type);if(current(rev,type))message("Invitation créée. Tu peux la partager.");
  }
  for(const [id,type] of [["inviteGroup","group"],["inviteSingle","individual"]])el(id).onclick=()=>{
   if(busy||!allowed||!user||dialog.open)return;
-  kind=type;const rev=revision;el("invitationTitle").textContent=type==="group"?"Invitation collective":"Invitation individuelle";
+  kind=type;const rev=revision;el("inviteNew").hidden=false;el("invitationTitle").textContent=type==="group"?"Invitation collective":"Invitation individuelle";
   el("invitationExplanation").textContent=type==="group"?"Ce lien peut être partagé avec plusieurs personnes, par exemple dans le groupe WhatsApp familial. Toute personne qui le reçoit peut s’inscrire tant qu’il reste actif.":"Ce lien permet à une seule personne de rejoindre la famille. Après son utilisation, il ne fonctionne plus.";
   el("invitationList").replaceChildren();message("Chargement…");dialog.showModal();
   return perform(async()=>{const list=await renderList(rev,type);if(!current(rev,type)||!list)return;message("");if(!list.some(active))await issueLink(rev,type);});
+ };
+ el("inviteManageLinks").onclick=()=>{
+  if(busy||!allowed||!user||dialog.open)return;
+  kind="manage";const rev=revision;el("inviteNew").hidden=true;el("invitationTitle").textContent="Désactiver un lien d’invitation";
+  el("invitationExplanation").textContent="Retrouve les liens que tu as créés, du plus récent au plus ancien. Désactiver un lien empêche de nouvelles inscriptions, sans retirer les accès déjà accordés.";
+  el("invitationList").replaceChildren();message("Chargement…");dialog.showModal();
+  return perform(async()=>{await renderList(rev,"manage");if(current(rev,"manage"))message("")});
  };
  el("inviteNew").onclick=()=>{const rev=revision,type=kind;return perform(()=>issueLink(rev,type))};
  el("acceptInvitation").onclick=async()=>{
