@@ -14,8 +14,11 @@ const DOC_CATEGORIES=new Set(["notices","factures","maison","autres"]);
 const DOC_ROUTES=new Set(["doc-upload","doc-list","doc-download"]);
 const DOC_INDEX="documentIndexV1";
 const PHOTO_ROUTES=new Set(["photo-album","photo-move","photo-list","photo-upload","photo-read"]);
-const FAMILY_PHOTO_ROUTES=new Set(["photo-album","photo-list","photo-upload","photo-read","photo-thumb-read","photo-thumb-upload"]);
-const THUMB_MAX=50000;
+const FAMILY_PHOTO_ROUTES=new Set(["photo-album","photo-list","photo-upload","photo-read","photo-thumb-read","photo-thumb-upload","photo-thumb-batch"]);
+const THUMB_MAX=50000,THUMB_BATCH=4,THUMB_BATCH_MAX=THUMB_BATCH*(THUMB_MAX+4);
+const thumbIds=raw=>{const ids=(raw||"").split(",");return ids.length<=THUMB_BATCH&&ids.every(id=>PUBLIC_ID.test(id))&&new Set(ids).size===ids.length?ids:null;};
+function thumbBatchResponse(bytes,cors=false){const headers=new Headers(pdfResponse(null,cors).headers);headers.set("Content-Type","application/octet-stream");return new Response(bytes,{headers});}
+function packThumbnails(items){const bytes=new Uint8Array(items.reduce((n,b)=>n+4+(b?.length||0),0)),view=new DataView(bytes.buffer);let offset=0;for(const b of items){view.setUint32(offset,b?.length||0);offset+=4;if(b){bytes.set(b,offset);offset+=b.length;}}return bytes;}
 const photoBytes=r=>r.size+(r.thumbnail?.size??0);
 const thumbDimensions=b=>{const d=photoDimensions(b,"image/jpeg");return d&&d.width<=360&&d.height<=360?d:null;};
 const FAMILY_PHOTO_INDEX="familyPhotoIndexV1";
@@ -33,7 +36,7 @@ const fromHex = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
 const equal = (a,b) => { if(typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false; let x=0; for(let i=0;i<a.length;i++) x |= a.charCodeAt(i)^b.charCodeAt(i); return x===0; };
 function response(status, data, cors=false) {
   const headers = {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'","Vary":"Origin"};
-  if(cors) Object.assign(headers,{"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type, X-Document-Name, X-Document-Category, X-Document-Id, X-Album-Name, X-Album-Year, X-Album-Start, X-Album-End, X-Album-Id, X-Photo-Name, X-Photo-Id"});
+  if(cors) Object.assign(headers,{"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type, X-Document-Name, X-Document-Category, X-Document-Id, X-Album-Name, X-Album-Year, X-Album-Start, X-Album-End, X-Album-Id, X-Photo-Name, X-Photo-Id, X-Photo-Ids"});
   return new Response(data===null?null:JSON.stringify(data),{status,headers});
 }
 function pdfResponse(bytes,cors=false){
@@ -290,7 +293,7 @@ export default {
     const familyRoute=family&&url.pathname==="/family/"+route&&FAMILY_PHOTO_ROUTES.has(route);
     if(family&&!familyRoute)return response(404,{error:"Introuvable"});
     if(!familyRoute&& !["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder","/oauth/pilot","/oauth/doc-upload","/oauth/doc-list","/oauth/doc-download","/oauth/photo-album","/oauth/photo-move","/oauth/photo-list","/oauth/photo-upload","/oauth/photo-read"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.12",mode:"oauth-lab",drive:false});
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.13",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -330,6 +333,9 @@ export default {
           try{body=await boundedBytes(request);}catch{return response(413,{error:"Photo trop volumineuse ou illisible"},cors);}
           if(!photoDimensions(body,mime))return response(415,{error:"Format ou dimensions refuses"},cors);
           Object.assign(headers,{"Content-Type":mime,"X-Photo-Name":name,"X-Album-Id":album});
+        }else if(path==="photo-thumb-batch"){
+          const ids=thumbIds(request.headers.get("X-Photo-Ids"));if(!ids)return response(400,{error:"Identifiants invalides"},cors);
+          headers["X-Photo-Ids"]=ids.join(",");
         }else if(path==="photo-read"||path==="photo-thumb-read"||path==="photo-thumb-upload"){
           const id=request.headers.get("X-Photo-Id");if(!PUBLIC_ID.test(id||""))return response(400,{error:"Identifiant invalide"},cors);
           headers["X-Photo-Id"]=id;
@@ -341,6 +347,10 @@ export default {
           }
         }
         const result=await store.fetch("https://internal/"+(familyRoute?"family/":"")+path,{method:"POST",headers,body});
+        if(path==="photo-thumb-batch"&&result.ok){
+          if(result.headers.get("Content-Type")!=="application/octet-stream")return response(503,{error:"Miniatures indisponibles"},cors);
+          return thumbBatchResponse(await boundedBytes(result,THUMB_BATCH_MAX),cors);
+        }
         if((path==="photo-read"||path==="photo-thumb-read")&&result.ok){
           const mime=result.headers.get("Content-Type");
           if(!PHOTO_MIMES.has(mime))return response(503,{error:"Photo indisponible"},cors);
@@ -423,7 +433,7 @@ export class OAuthStore {
     const read=async()=>(await s.get(indexKey))??empty();
     if(path==="/photo-list"){
       const idx=await read();
-      return response(200,{albums:idx.albums.filter(a=>a.folder===folder).map(albumView),albumYearVersion:2,...(family?{thumbnailVersion:1}:{}),photos:idx.photos.filter(p=>p.folder===folder&&(!family||p.complete===true||p.contributorUid===uid)).map(photoView),quota:{albums:idx.albums.length,maxAlbums:PHOTO_ALBUMS,count:idx.photos.length,maxCount:PHOTO_COUNT,bytes:idx.photos.reduce((n,r)=>n+photoBytes(r),0),maxBytes:PHOTO_BYTES}});
+      return response(200,{albums:idx.albums.filter(a=>a.folder===folder).map(albumView),albumYearVersion:2,...(family?{thumbnailVersion:2}:{}),photos:idx.photos.filter(p=>p.folder===folder&&(!family||p.complete===true||p.contributorUid===uid)).map(photoView),quota:{albums:idx.albums.length,maxAlbums:PHOTO_ALBUMS,count:idx.photos.length,maxCount:PHOTO_COUNT,bytes:idx.photos.reduce((n,r)=>n+photoBytes(r),0),maxBytes:PHOTO_BYTES}});
     }
     if(path==="/photo-album"){
       const name=labelName(request.headers.get("X-Album-Name"));let year=albumYear(request.headers.get("X-Album-Year"));
@@ -512,6 +522,47 @@ export class OAuthStore {
         return updated;
       });
       return response(200,{album:publicAlbum(moved)});
+    }
+    if(path==="/photo-thumb-batch"){
+      if(!family)return response(404,{error:"Introuvable"});
+      const ids=thumbIds(request.headers.get("X-Photo-Ids"));if(!ids)return response(400,{error:"Identifiants invalides"});
+      const index=await read(),sources=ids.map(id=>index.photos.find(p=>p.key===id&&p.folder===folder&&p.complete===true&&p.thumbnail?.complete===true));
+      if(!sources.some(Boolean))return response(404,{error:"Miniatures absentes"});
+      const credential=await s.get("credential");if(!credential)return response(409,{error:"OAuth non configure"});
+      const t=await token(e,{grant_type:"refresh_token",refresh_token:await decrypt(e,credential)});
+      if(typeof t.access_token!=="string"||(t.scope&&t.scope!==SCOPE)||t.token_type?.toLowerCase()!=="bearer")return response(403,{error:"Autorisation insuffisante"});
+      const access=t.access_token;await account(e,access);
+      if(!isPrivateFolder(await driveFolder(folder,access)))return response(403,{error:"Dossier non conforme"});
+      if(!await recheck())return response(403,{error:"Acces familial pilote requis"});
+      // Parent chains shared by photos of the same album, only within this request.
+      const parents=new Map();
+      async function parentFor(a){
+        if(!parents.has(a.key))parents.set(a.key,(async()=>{
+          const parent=await albumParent(s,folder,a,access,recheck,false,true);
+          const thumbParent=await photoFolder(s,"familyPhotoFoldersV1:"+folder+":thumb:"+a.key,parent,"Miniatures",access,recheck,false);
+          return {parent,thumbParent};
+        })());
+        return parents.get(a.key);
+      }
+      async function readOne(source){
+        if(!source)return null;
+        const a=index.albums.find(a=>a.key===source.album&&a.folder===folder&&a.folderReady===true);
+        if(!a||a.year==null||a.moveTo!==undefined||!FILE_ID.test(source.id)||!FILE_ID.test(source.parent)||!PUBLIC_ID.test(source.hash))return null;
+        const {parent,thumbParent}=await parentFor(a),thumb=source.thumbnail;
+        if(parent!==source.parent||!FILE_ID.test(thumb.id)||thumb.folder!==thumbParent||thumb.sourceHash!==source.hash||thumb.name!==source.key+".jpg"||thumb.mime!=="image/jpeg"||!PUBLIC_ID.test(thumb.hash)||!Number.isSafeInteger(thumb.size)||thumb.size<16||thumb.size>THUMB_MAX)return null;
+        const [original,mini]=await Promise.all([pilotMetadata(source.id,access),pilotMetadata(thumb.id,access)]);
+        if(!validPilot(original,{...source,folder:parent})||!validPilot(mini,thumb))return null;
+        const bytes=await verifiedBytes(thumb,access);
+        return bytes&&thumbDimensions(bytes)?bytes:null;
+      }
+      const items=[];
+      // Bounded parallelism, no original image content retrieved.
+      for(let i=0;i<sources.length;i+=3){
+        const group=await Promise.allSettled(sources.slice(i,i+3).map(readOne));
+        items.push(...group.map(r=>r.status==="fulfilled"?r.value:null));
+      }
+      if(!await recheck())return response(403,{error:"Acces familial pilote requis"});
+      return thumbBatchResponse(packThumbnails(items));
     }
     if(path==="/photo-thumb-read"||path==="/photo-thumb-upload"){
       if(!family)return response(404,{error:"Introuvable"});
@@ -780,7 +831,7 @@ export class OAuthStore {
         });
         return saved?response(200,{authorized:true,folderVerified:false}):response(409,{error:"Autorisation expiree"});
       }
-      if(path.startsWith("/family/")){if(!FAMILY_PHOTO_ROUTES.has(path.slice("/family/".length)))return response(404,{error:"Introuvable"});if(path==="/family/photo-thumb-read")return await this.photos(request,path);return await this.queuedPhotos(request,path);}
+      if(path.startsWith("/family/")){if(!FAMILY_PHOTO_ROUTES.has(path.slice("/family/".length)))return response(404,{error:"Introuvable"});if(path==="/family/photo-thumb-read"||path==="/family/photo-thumb-batch")return await this.photos(request,path);return await this.queuedPhotos(request,path);}
       if(PHOTO_ROUTES.has(path.slice(1)))return await this.queuedPhotos(request,path);
       if(DOC_ROUTES.has(path.slice(1)))return await this.documents(request,path);
       if(path==="/pilot"){

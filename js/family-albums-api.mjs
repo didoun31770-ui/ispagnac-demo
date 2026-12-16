@@ -34,6 +34,23 @@ export function createFamilyAlbumApi({user,signal,current=()=>true,fetcher=fetch
   async create(fields){const x=await json("album",albumHeaders(fields));if(!validAlbum(x.album))throw Error("Création non confirmée.");return x},
   async upload(album,file,mime){if(!ID.test(album)||!PHOTO_MIMES.has(mime)||!Number.isSafeInteger(file.size)||file.size<16||file.size>5_000_000)throw Error("Photo non conforme.");const x=await json("upload",{"X-Album-Id":album,"X-Photo-Name":encodeURIComponent(file.name),"Content-Type":mime},file);if(x.verified!==true||!validPhoto(x.photo)||!x.photo.complete||x.photo.album!==album)throw Error("Transfert non confirmé.");return x},
   async uploadThumbnail(p,file){if(!validPhoto(p)||!p.complete||!p.mine||file.type!=="image/jpeg"||file.size<16||file.size>50000)throw Error("Miniature non conforme.");const x=await json("thumb-upload",{"X-Photo-Id":p.id,"Content-Type":"image/jpeg"},file);if(x.verified!==true||x.thumbnailReady!==true)throw Error("Miniature non confirmée.");return x},
+  async readThumbnails(photos){
+   if(!Array.isArray(photos)||photos.length<1||photos.length>4||!photos.every(p=>validPhoto(p)&&p.complete&&p.thumbnailReady===true)||new Set(photos.map(p=>p.id)).size!==photos.length)throw Error("Lot de miniatures non conforme.");
+   const res=await request("thumb-batch",{"X-Photo-Ids":photos.map(p=>p.id).join(",")});
+   if(res.headers.get("Content-Type")!=="application/octet-stream")throw Error("Format miniature non conforme.");
+   const bytes=await res.arrayBuffer();check();
+   if(bytes.byteLength>photos.length*50004)throw Error("Lot trop volumineux.");
+   const view=new DataView(bytes),items=[];let offset=0;
+   for(const p of photos){
+    if(offset+4>bytes.byteLength)throw Error("Lot tronqué.");
+    const size=view.getUint32(offset);offset+=4;
+    if(size===0){items.push(null);continue;}
+    if(size<16||size>50000||offset+size>bytes.byteLength)throw Error("Miniature non conforme.");
+    items.push(new Blob([bytes.slice(offset,offset+size)],{type:"image/jpeg"}));offset+=size;
+   }
+   if(offset!==bytes.byteLength)throw Error("Lot non conforme.");
+   return items;
+  },
   async readThumbnail(p){if(!validPhoto(p)||!p.complete||p.thumbnailReady!==true)throw Error("Miniature non disponible.");const res=await request("thumb-read",{"X-Photo-Id":p.id});if(res.headers.get("Content-Type")!=="image/jpeg")throw Error("Format miniature non conforme.");const blob=await res.blob();check();if(blob.size<16||blob.size>50000||blob.type!=="image/jpeg")throw Error("Taille ou format miniature non conforme.");return blob},
   async read(p){if(!validPhoto(p)||!p.complete)throw Error("Photo non disponible.");const res=await request("read",{"X-Photo-Id":p.id});if(res.headers.get("Content-Type")!==p.mime)throw Error("Format de réponse non conforme.");const blob=await res.blob();check();if(blob.size!==p.size||blob.type!==p.mime)throw Error("Taille ou format non conforme.");return blob}
  }

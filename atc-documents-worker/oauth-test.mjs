@@ -361,13 +361,14 @@ function webpHeader(){
 async function photoLab(){
  const l=await docLab();
  const e={...env,OAUTH_STORE:{idFromName:()=>1,get:()=>({fetch:(url,opts)=>l.store.fetch(new Request(url,opts))})}};
- const req=(action,{auth=authorization,origin=ORIGIN,bytes,name='Vacances.png',mime='image/png',album,id,year,family=false,start,end}={})=>{
+ const req=(action,{auth=authorization,origin=ORIGIN,bytes,name='Vacances.png',mime='image/png',album,id,ids,year,family=false,start,end}={})=>{
   const headers={Authorization:auth,Origin:origin};
   if(action==='album'){headers['X-Album-Name']=encodeURIComponent(name);if(year!==undefined)headers['X-Album-Year']=String(year);if(start!==undefined)headers['X-Album-Start']=start;if(end!==undefined)headers['X-Album-End']=end;}
   if(action==='move')Object.assign(headers,{'X-Album-Id':album??'invalid','X-Album-Year':String(year)});
   if(action==='upload')Object.assign(headers,{'Content-Type':mime,'X-Photo-Name':encodeURIComponent(name),'X-Album-Id':album??'invalid'});
   if(['read','thumb-read','thumb-upload'].includes(action))headers['X-Photo-Id']=id??'invalid';
   if(action==='thumb-upload')headers['Content-Type']=mime;
+  if(action==='thumb-batch')headers['X-Photo-Ids']=ids;
   return worker.fetch(new Request(HOST+(family?'/family/photo-':'/oauth/photo-')+action,{method:'POST',headers,body:bytes}),e);
  };
  return {...l,photo:req};
@@ -608,7 +609,7 @@ test('private thumbnails: old photo backfill, contributor only, isolated, quota 
   assert.equal(docCreates,n+1);
   assert.equal((await call('thumb-upload',{id:p.id,bytes:jpegHeader,mime:'image/jpeg'})).status,200);
   assert.equal(docCreates,n+1);
-  const list=await (await call('list')).json();assert.equal(list.thumbnailVersion,1);assert.equal(list.photos[0].thumbnailReady,true);
+  const list=await (await call('list')).json();assert.equal(list.thumbnailVersion,2);assert.equal(list.photos[0].thumbnailReady,true);
   assert.equal(list.quota.bytes,p.size+jpegHeader.length);
   assert.ok(!JSON.stringify(list).includes('sourceHash'));
   const before=mediaReads.length;const read=await call('thumb-read',{auth:authorization,id:p.id});
@@ -638,4 +639,33 @@ test('private thumbnails: lost upload resumes reservation; parallel reads do not
   const thumb=l.data.get('familyPhotoIndexV1').photos.find(x=>x.key===p.id).thumbnail.id;
   assert.deepEqual(mediaReads.slice(before),[thumb,thumb]);
  }finally{docMode=false;pilotMode=false;docLost=false;}
+});
+
+test('batch thumbnails: one request, shared parent, no full-byte reads, invalid IDs and revocation',async()=>{
+ const l=await photoLab(),auth=memberAuth('family-test');
+ const call=(action,opts={})=>l.photo(action,{family:true,auth,...opts});
+ try{
+  const a=(await (await call('album',{name:'Lot'})).json()).album;
+  const photos=[];
+  for(const w of [24,25,26]){
+   const p=(await (await call('upload',{album:a.id,bytes:pngHeader(w)})).json()).photo;
+   assert.equal((await call('thumb-upload',{id:p.id,bytes:jpegHeader,mime:'image/jpeg'})).status,200);photos.push(p);
+  }
+  const ids=photos.map(p=>p.id).join(",");
+  const n=calls,prior=mediaReads.length;
+  const r=await call('thumb-batch',{ids});assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');assert.equal(r.headers.get('Content-Type'),'application/octet-stream');
+  const batchCalls=calls-n,bytes=Buffer.from(await r.arrayBuffer());
+  let offset=0;for(const p of photos){const len=bytes.readUInt32BE(offset);offset+=4;assert.equal(len,jpegHeader.length);assert.deepEqual(bytes.subarray(offset,offset+len),jpegHeader);offset+=len;}
+  assert.equal(offset,bytes.length);
+  const thumbIds=l.data.get('familyPhotoIndexV1').photos.map(p=>p.thumbnail.id);
+  assert.deepEqual(mediaReads.slice(prior).sort(),thumbIds.sort());
+  const before=calls;for(const p of photos)assert.equal((await call('thumb-read',{id:p.id})).status,200);
+  assert.ok(batchCalls<calls-before);console.log('Batch upstream calls: '+batchCalls+' versus '+(calls-before)+' separate');
+  assert.equal((await call('thumb-batch',{ids:photos[0].id+','+photos[0].id})).status,400);
+  assert.equal((await call('thumb-batch',{ids,auth:'invalid'})).status,403);
+  const missing=await call('thumb-batch',{ids:photos[0].id+','+'f'.repeat(64)});assert.equal(missing.status,200);
+  const mb=Buffer.from(await missing.arrayBuffer());assert.equal(mb.readUInt32BE(4+jpegHeader.length),0);
+  pilotCorrupt=true;const bad=await call('thumb-batch',{ids});assert.deepEqual(Buffer.from(await bad.arrayBuffer()),Buffer.alloc(12));pilotCorrupt=false;
+  revokeOnGoogle=true;assert.equal((await call('thumb-batch',{ids})).status,403);
+ }finally{docMode=false;pilotMode=false;revoked=false;revokeOnGoogle=false;pilotCorrupt=false;}
 });

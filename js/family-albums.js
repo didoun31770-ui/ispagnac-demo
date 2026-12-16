@@ -1,7 +1,7 @@
 import {observeIdentity} from "./firebase-auth.js";
 import {readFamilyNames} from "./firebase-family-profiles.js";
 import {photoMime,photoIssue,optimizePhoto,BATCH_MAX} from "./atc-photo-optimize.mjs?v=2";
-import {createFamilyAlbumApi,groupFamilyAlbums,periodText,albumHeaders,FamilyAlbumError} from "./family-albums-api.mjs?v=3";
+import {createFamilyAlbumApi,groupFamilyAlbums,periodText,albumHeaders,FamilyAlbumError} from "./family-albums-api.mjs?v=4";
 
 import {makePhotoThumbnail} from "./atc-media-photo.mjs?v=1";
 
@@ -111,10 +111,21 @@ function mount(){
   if(!p)return tile;
   const item={p,tile,fallback,epoch:thumbEpoch};
   if(typeof IntersectionObserver==="function"){
-   if(!thumbObserver)thumbObserver=new IntersectionObserver((entries,observer)=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);const job=entry.target._familyThumb;if(job){thumbQueue.push(job);void loadThumbs();}}},{rootMargin:"150px"});
+   if(!thumbObserver)thumbObserver=new IntersectionObserver((entries,observer)=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);const job=entry.target._familyThumb;if(job){thumbQueue.push(job);scheduleThumbs();}}},{rootMargin:"150px"});
    tile._familyThumb=item;thumbObserver.observe(tile);
-  }else{thumbQueue.push(item);void loadThumbs();}
+  }else{thumbQueue.push(item);scheduleThumbs();}
   return tile;
+ }
+ let thumbScheduled=false;
+ function scheduleThumbs(){if(thumbScheduled)return;thumbScheduled=true;void Promise.resolve().then(()=>{thumbScheduled=false;void loadThumbs();});}
+ function displayThumb(job,url){
+  if(!current()||job.epoch!==thumbEpoch)return;
+  const img=el("img");img.alt="";img.src=url;img.decoding="async";img.onerror=()=>{if(thumbCache.get(job.p.id)===url){release(url);thumbCache.delete(job.p.id);}job.tile.replaceChildren(job.fallback);};job.tile.replaceChildren(img);
+ }
+ function rememberThumb(job,small){
+  if(!current()||job.epoch!==thumbEpoch)return;
+  let url=thumbCache.get(job.p.id);if(!url){url=URL.createObjectURL(small);view.urls.add(url);thumbCache.set(job.p.id,url);}
+  displayThumb(job,url);
  }
  async function loadThumbs(){
   if(thumbRunning>=2)return;thumbRunning++;
@@ -122,23 +133,40 @@ function mount(){
    const job=thumbQueue.shift();if(job.epoch!==thumbEpoch)continue;
    if(!job.tile.isConnected&&typeof IntersectionObserver==="function")continue;
    try{
+    if(data.thumbnailVersion>=2&&job.p.thumbnailReady===true&&!thumbCache.has(job.p.id)){
+     const batch=[job],seen=new Set([job.p.id]);
+     for(let i=0;i<thumbQueue.length&&batch.length<4;){
+      const next=thumbQueue[i];
+      if(next.epoch===thumbEpoch&&next.p.thumbnailReady===true&&!thumbCache.has(next.p.id)&&!seen.has(next.p.id)){
+       batch.push(next);seen.add(next.p.id);thumbQueue.splice(i,1);
+      }else i++;
+     }
+     try{
+      const items=await api.readThumbnails(batch.map(x=>x.p));
+      if(!current())return;
+      for(const [i,x] of batch.entries())if(x.epoch===thumbEpoch){
+       if(items[i])rememberThumb(x,items[i]);else x.fallback.textContent="Aperçu indisponible";
+      }
+     }catch(e){if(e?.status===401||e?.status===403)throw e;for(const x of batch)if(current()&&x.epoch===thumbEpoch)x.fallback.textContent="Aperçu indisponible";}
+     continue;
+    }
     let backfill=null,url=thumbCache.get(job.p.id);
     if(!url){
      let small;
-     if(data.thumbnailVersion===1&&job.p.thumbnailReady===true)small=await api.readThumbnail(job.p);
+     if(data.thumbnailVersion>=1&&job.p.thumbnailReady===true)small=await api.readThumbnail(job.p);
      else{
       const blob=await api.read(job.p);if(!current())return;
       // Compatibility with old Worker and legacy photos. Only their contributor may backfill.
       try{small=await makePhotoThumbnail(new File([blob],job.p.name,{type:job.p.mime}));}catch{small=blob;}
       if(!current())return;
-      if(small!==blob&&data.thumbnailVersion===1&&job.p.mine)backfill=small;
+      if(small!==blob&&data.thumbnailVersion>=1&&job.p.mine)backfill=small;
      }
      if(!current())return;
      if(job.epoch!==thumbEpoch)continue;
      url=URL.createObjectURL(small);view.urls.add(url);thumbCache.set(job.p.id,url);
     }
     if(!current()||job.epoch!==thumbEpoch)continue;
-    const img=el("img");img.alt="";img.src=url;img.decoding="async";img.onerror=()=>{if(thumbCache.get(job.p.id)===url){release(url);thumbCache.delete(job.p.id);}job.tile.replaceChildren(job.fallback);};job.tile.replaceChildren(img);
+    displayThumb(job,url);
     if(backfill){try{await api.uploadThumbnail(job.p,backfill);job.p.thumbnailReady=true;}catch(e){if(e?.status===401||e?.status===403)throw e;}}
    }catch(e){if(!current())continue;if(e?.status===401||e?.status===403){fail(e);return;}if(job.epoch!==thumbEpoch)continue;job.fallback.textContent="Aperçu indisponible";}
   }}finally{thumbRunning--;if(thumbQueue.length&&current())void loadThumbs();}
@@ -207,7 +235,7 @@ function mount(){
      progress("Envoi de la photo "+(i+1)+" / "+files.length+" vers Google Drive…");
      const r=await api.upload(a.id,f,photoMime(f));if(!current())return;
      if(r.duplicate)duplicates++;else added++;
-     if(data.thumbnailVersion===1&&r.photo.mine&&!r.photo.thumbnailReady){
+     if(data.thumbnailVersion>=1&&r.photo.mine&&!r.photo.thumbnailReady){
       try{
        progress("Création de la miniature "+(i+1)+" / "+files.length+"…");
        const miniature=await makePhotoThumbnail(f);

@@ -30,6 +30,14 @@ next=()=>new Response(new Uint8Array(16),{headers:{"Content-Type":"image/jpeg"}}
 assert.equal((await api.readThumbnail(thumbPhoto)).size,16);assert.match(requests.at(-1)[0],/photo-thumb-read$/);
 next=()=>new Response(new Uint8Array(50001),{headers:{"Content-Type":"image/jpeg"}});
 await assert.rejects(api.readThumbnail(thumbPhoto),/Taille/);
+const batchBuf=new Uint8Array(24),batchView=new DataView(batchBuf.buffer);batchView.setUint32(0,16);batchView.setUint32(20,0);
+const p2={...thumbPhoto,id:"c".repeat(64)};
+next=()=>new Response(batchBuf,{headers:{"Content-Type":"application/octet-stream"}});
+const previews=await api.readThumbnails([thumbPhoto,p2]);assert.equal(previews[0].size,16);assert.equal(previews[1],null);
+assert.match(requests.at(-1)[0],/photo-thumb-batch$/);
+next=()=>new Response(batchBuf.slice(0,22),{headers:{"Content-Type":"application/octet-stream"}});
+await assert.rejects(api.readThumbnails([thumbPhoto,p2]),/tronqué/);
+await assert.rejects(api.readThumbnails([thumbPhoto,thumbPhoto]),/non conforme/);
 current=false;const n=requests.length;await assert.rejects(api.list(),e=>e.name==="AbortError");assert.equal(requests.length,n);
 current=true;controller.abort();await assert.rejects(api.list(),e=>e.name==="AbortError");
 console.log("Albums familiaux : dates souples, routes dédiées, jeton par appel, transferts vérifiés, refus et annulation de session OK.");
