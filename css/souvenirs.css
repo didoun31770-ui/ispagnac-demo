@@ -1,1 +1,13 @@
 .memory-intro-compact{margin:0 0 14px}.memory-intro-compact>p{font-size:.9rem;font-style:italic;color:var(--muted);margin:0 0 12px}.memory-tabs-compact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--soft)}.memory-tabs-compact button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;margin:0;padding:12px 6px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-weight:600;white-space:nowrap}.memory-tabs-compact button.primary{background:var(--main);color:var(--on-main,#fff)}.memory-tabs-compact svg,.memory-empty svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.memory-tabs-compact span{display:flex}.memory-album .album-create>summary{display:flex;align-items:center;gap:8px;list-style:none;font-size:1rem;cursor:pointer}.memory-album .album-create>summary::-webkit-details-marker{display:none}.memory-album .album-create>summary>span{font-size:1.4em;color:var(--main)}.memory-album .album-create>summary:after{content:'⌄';margin-left:auto;color:var(--main)}.memory-album .album-create[open]>summary:after{content:'⌃'}.memory-empty{text-align:center;padding:32px 12px;color:var(--muted)}.memory-empty svg{width:44px;height:44px;color:var(--main);display:block;margin:0 auto 12px}.memory-empty strong{display:block;color:var(--main)}.memory-empty p{font-size:.9rem;margin:6px 0}
+/* Création libre : titre seul obligatoire, dates précises repliées. */
+.memory-album #albumYearHint{display:block;color:var(--muted);font-size:.83rem;margin:-2px 0 12px}
+.memory-album .album-required{font-size:.8rem;color:var(--muted);font-weight:normal}
+.memory-album #albumPeriod{margin:8px 0 12px}
+.memory-album #albumPeriod>summary{cursor:pointer;padding:8px 0}
+.album-date-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.album-date-fields input{min-width:0;width:100%;box-sizing:border-box}
+.album-clear-dates{font-size:.85rem;margin:4px 0}
+.album-year-heading{font-size:1.05rem;margin:20px 2px 6px;color:var(--main)}
+@media(max-width:390px){.album-date-fields{grid-template-columns:1fr}}
+
+.album-local-notice{margin:0 0 8px;color:var(--muted);font-size:.82rem}
