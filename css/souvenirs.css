@@ -79,3 +79,18 @@
 @media(min-width:700px){.family-photo-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.family-album-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .family-viewer-stage.family-viewer-zoom{display:block;touch-action:pan-x pan-y pinch-zoom}.family-viewer-stage.family-viewer-zoom img{width:180%;height:auto;max-width:none;max-height:none;object-fit:contain}
+/* Carnet familial */
+.family-photo-reminder{padding:12px;border-radius:10px;background:var(--soft);text-align:left;color:var(--ink)}
+.family-photo-reminder strong{display:block;color:var(--main);margin-bottom:5px}
+#familyGuestbook .guestbook-create{width:100%;margin:0 0 16px}
+#familyGuestbook .guestbook-year{font-size:1.04rem;color:var(--main);margin:18px 0 8px}
+#familyGuestbook .guestbook-card{position:relative;padding:16px;margin:0 0 12px;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
+.guestbook-author{display:flex;align-items:center;gap:10px;min-width:0}
+.guestbook-avatar{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:50%;background:var(--main);color:white;font-weight:700}
+.guestbook-author small{display:block;color:var(--muted);font-size:.8rem}
+.guestbook-author b{overflow-wrap:anywhere}
+.guestbook-card .memory-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0;line-height:1.6}
+.guestbook-card .album-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.guestbook-compose textarea{width:100%;box-sizing:border-box;min-height:120px;resize:vertical}
+.guestbook-compose .guestbook-error{color:var(--ink);font-size:.9rem}
+.guestbook-compose label{display:block;text-align:left}

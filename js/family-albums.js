@@ -24,6 +24,7 @@ function mount(){
  const current=()=>active===view&&host.isConnected&&identity===user&&!controller.signal.aborted;
  const api=createFamilyAlbumApi({user,signal:controller.signal,current});
  let data={albums:[],photos:[]},names=Object.create(null),selected=null,busy=false,albumFeedback=null;
+ let retry=null;
  let thumbEpoch=0,thumbObserver=null,thumbQueue=[],thumbRunning=0;const thumbCache=new Map();
  const panel=el("div");host.append(panel);
  const who=(uid,mine)=>mine?"Moi":names[uid]||"Membre de la famille";
@@ -69,7 +70,7 @@ function mount(){
  }
  async function run(fn){if(!current()||busy)return;lock(true);try{await fn()}catch(e){fail(e,true)}finally{if(current())lock(false)}}
  async function refresh(message=""){
-  const next=await api.list();if(!current())return;
+  let next;try{next=await api.list()}catch(e){if(current()&&e?.status!==401&&e?.status!==403&&!retry){retry=button("Réessayer le chargement",()=>run(()=>refresh()),"family-refresh");host.append(retry);}throw e;}if(!current())return;retry?.remove();retry=null;
   purgeThumbCache();data=next;if(selected&&!data.albums.some(a=>a.id===selected))selected=null;
   draw();state(message);
  }
@@ -175,7 +176,7 @@ function mount(){
   if(!current())return;clearThumbs();albumFeedback=null;status.hidden=false;panel.replaceChildren();
   const toolbar=el("div",undefined,"family-album-toolbar");
   if(selected)toolbar.append(button("‹ Tous les albums",()=>{selected=null;draw();state("");}));
-  toolbar.append(button("Actualiser",()=>run(()=>refresh("Albums actualisés.")),"family-refresh"));panel.append(toolbar);
+  if(selected)panel.append(toolbar);
   const album=data.albums.find(a=>a.id===selected);
   if(album){drawAlbum(album);return;}
   panel.append(button("+ Créer un album",createForm,"primary family-album-main-action"));
@@ -215,7 +216,8 @@ function mount(){
   const selection=el("p","","family-photo-selection"),choose=button("Choisir mes photos",()=>input.click(),"primary");
   const upload=button("Envoyer les photos",()=>{const files=Array.from(input.files||[]);if(!files.length)return;const quality=original.checked?"original":"optimized";void run(()=>transferPhotos(a,files,quality));},"portal-message-primary");upload.hidden=true;
   input.onchange=()=>{const files=Array.from(input.files||[]);selection.textContent=files.length?files.length+" photo(s) sélectionnée(s)":"Aucune photo sélectionnée.";upload.hidden=!files.length||files.length>BATCH_MAX;if(files.length>BATCH_MAX)selection.textContent="Sélectionne dix photos maximum à la fois.";choose.textContent=files.length?"Modifier la sélection":"Choisir mes photos";};
-  m.content.append(choose,input,selection,limits,advanced,el("small",quotaText(),"album-local-notice"));
+  const reminder=el("div",undefined,"family-photo-reminder");reminder.append(el("strong","Partageons nos plus beaux souvenirs"),el("p","Privilégie les photos qui racontent les meilleurs moments de ton séjour. Notre espace de stockage est limité : évitons les doublons et les photos trop similaires."));
+  m.content.append(reminder,choose,input,selection,limits,advanced,el("small",quotaText(),"album-local-notice"));
   m.actions.replaceChildren(upload);dialogAction(m,"Annuler",closeMessage,"family-secondary");
  }
  async function transferPhotos(a,files,quality){
@@ -243,10 +245,10 @@ function mount(){
        await api.uploadThumbnail(r.photo,miniature);
       }catch(e){if(!current())return;if(e?.status===401||e?.status===403)throw e;pendingThumbs++;}
      }
-    }catch(e){if(!current())return;if(e.status===401||e.status===403)throw e;const reason=e?.name==="TimeoutError"?"Délai de connexion dépassé.":e instanceof TypeError?"Connexion au stockage impossible. Vérifie le réseau.":e.message||"transfert non confirmé";const message=summary()+" Arrêt sur "+source.name+" : "+reason+" "+(files.length-i-1)+" fichier(s) suivant(s) non envoyé(s).";try{await refresh()}catch(err){if(err?.status===401||err?.status===403)throw err;result("Transfert interrompu",message+" Actualise les albums pour vérifier les fichiers déjà reçus.");return;}result("Transfert interrompu",message);return;}
+    }catch(e){if(!current())return;if(e.status===401||e.status===403)throw e;const reason=e?.name==="TimeoutError"?"Délai de connexion dépassé.":e instanceof TypeError?"Connexion au stockage impossible. Vérifie le réseau.":e.message||"transfert non confirmé";const message=summary()+" Arrêt sur "+source.name+" : "+reason+" "+(files.length-i-1)+" fichier(s) suivant(s) non envoyé(s).";try{await refresh()}catch(err){if(err?.status===401||err?.status===403)throw err;result("Transfert interrompu",message+" Réessaie le chargement pour vérifier les fichiers déjà reçus.");return;}result("Transfert interrompu",message);return;}
    }
    const message=summary(),title=skipped.length?(added||duplicates?"Transfert terminé avec des photos non ajoutées":"Aucune photo ajoutée"):"Transfert terminé";
-   if(added||duplicates){try{await refresh()}catch(err){if(err?.status===401||err?.status===403)throw err;result(title,message+" Actualise les albums pour afficher les photos.");return;}}
+   if(added||duplicates){try{await refresh()}catch(err){if(err?.status===401||err?.status===403)throw err;result(title,message+" Réessaie le chargement pour afficher les photos.");return;}}
    result(title,message);
  }
  function release(url){if(view.urls.delete(url))URL.revokeObjectURL(url);}
@@ -270,7 +272,7 @@ function mount(){
    info.textContent=p.name+" · Ajoutée par "+who(p.contributorUid,p.mine)+" · "+(p.size/1000).toFixed(1)+" Ko";
    img.hidden=true;img.removeAttribute("src");if(url){release(url);url=null;}feedback.hidden=false;feedback.textContent="Chargement…";
    try{const blob=await api.read(p);if(!alive()||id!==seq)return;url=URL.createObjectURL(blob);view.urls.add(url);img.src=url;img.hidden=false;feedback.hidden=true;download.disabled=false;zoom.disabled=false;img.onerror=()=>{if(!alive()||id!==seq)return;img.hidden=true;feedback.hidden=false;feedback.textContent="Aperçu indisponible. Le téléchargement reste possible.";};}
-   catch(e){if(!alive()||id!==seq)return;if(e?.status===401||e?.status===403){fail(e,true);return;}feedback.textContent="Photo indisponible. Passe à la suivante ou actualise l’album.";playing=false;play.textContent="Diaporama";}
+   catch(e){if(!alive()||id!==seq)return;if(e?.status===401||e?.status===403){fail(e,true);return;}feedback.textContent="Photo indisponible. Passe à la suivante ou ouvre de nouveau l’album.";playing=false;play.textContent="Diaporama";}
    finally{if(alive()&&id===seq){reading=false;prev.disabled=index===0;next.disabled=index===photos.length-1;schedule();}}
   }
   play.disabled=photos.length<2;
