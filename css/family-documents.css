@@ -1,0 +1,17 @@
+.family-document-toolbar{display:grid;gap:8px;margin-bottom:16px}
+.family-document-toolbar>button{width:100%;margin:0}
+.family-document-filters{display:flex;gap:8px}
+.family-document-filters select{flex:1;min-width:0;margin:0}
+.family-document-year{margin:20px 0 8px;color:var(--main);font-family:Georgia,serif}
+.family-document-list h4{margin:12px 0 5px}
+.family-document-card{margin:6px 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.family-document-card b{overflow-wrap:anywhere;display:block}
+.family-document-card small{display:block;color:var(--muted);margin:4px 0}
+.family-document-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.family-document-actions button{flex:1;min-height:44px;margin:0;padding:8px;font-size:.88rem}
+.family-document-dialog{max-height:85dvh;overflow-y:auto}
+.family-document-dialog label{display:block;text-align:left;margin:8px 0}
+.family-document-dialog input:not([type=file]),.family-document-dialog select{display:block;width:100%;box-sizing:border-box}
+.family-document-dialog input[hidden],.family-document-dialog button[hidden],.family-document-preview[hidden]{display:none}
+.family-document-preview{width:100%;max-height:60dvh;object-fit:contain;display:block}
+.family-document-dialog p{overflow-wrap:anywhere}

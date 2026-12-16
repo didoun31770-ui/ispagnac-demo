@@ -2428,3 +2428,14 @@ Cible proposée : créer dès acquisition un fichier photo de qualité et une vr
 
 - [ ] DOC-007-B.30.04 — développement Worker/portail/R195 réalisé, émulateur CI + activation et validation réelle à faire. Priorité haute.
 - [ ] DOC-007-B.30.05 — gestion documentaire autonome, priorité haute, à traiter.
+
+
+### V1.10.224 / Worker V0.6.20 candidat — DOC-007-B.30.05 (16/12/2026)
+- Base 626564551b72d9f465af93b9028ac075d272b8f2. Nouveau module Documents, accessible dans La vie de la maison > Prendre soin de la maison, et Gestion. Distinct des justificatifs rattachés au registre des dépenses ; aucun fichier historique déplacé ni donnée locale migrée.
+- Interface : recherche, filtres année/nature, classement décroissant par année, ajout guidé en dialogue (titre, année, catégorie, appareil photo/galerie/PDF), optimisation photo au moyen du moteur justificatifs existant, confirmation après relecture, aperçu photo, téléchargement, retrait confirmé réservé au déposant. Rafraîchissement après ajout/suppression. Aucun lien public.
+- Worker V0.6.20 candidat : routes /family/document-list, upload, read, delete ; index indépendant familyStandaloneDocumentIndexV1, dossiers privés Documents familiaux / année / nature ; notices, factures hors registre, garanties, entretien et maison, autres documents. Année 1800 à année suivante ; PDF 5 Mo max, photos optimisées ; quota autonome 200 fichiers/500 Mo ; contrôle identité membre actif vérifié, lecture/dépôt familial, suppression auteur, dédoublonnage par SHA-256 dans année/nature, vérification après écriture, reprise et corbeille. Pas de nouvelle règle Firestore : R195 reste candidate. Ancien moteur V0.6.15 en production selon dernier déploiement utilisateur, ne pas refaire OAuth.
+- Tests locaux : 41 tests Worker simulés et 5 tests API client PASS ; syntaxe JS, présence des nouveaux fichiers dans HTML/SW v1324, absence d'images encodées Base64/Data URI contrôlées. UI navigateur et vrais transferts non validés ; vérifier CI et smartphone après déploiement. Aucun déploiement Worker/Firebase effectué.
+- Suite : UX-SUPPORT-001 signalement de bugs (distinct des anomalies de la maison), puis audit de sécurité différé, tests consolidés, déploiement PC cumulatif et validation réelle. Préserver la version en production et comparer les règles Firebase avant tout déploiement.
+
+- [ ] DOC-007-B.30.05 — développement réalisé ; activation et validation réelle à faire. Priorité haute.
+- [ ] UX-SUPPORT-001 — formulaire de signalement des bugs à l'administrateur, priorité haute, prochaine étape.

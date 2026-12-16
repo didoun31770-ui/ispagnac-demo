@@ -21,6 +21,9 @@ const GUESTBOOK_PHOTO_INDEX="familyGuestbookPhotoIndexV1",GUESTBOOK_PHOTO_COUNT=
 const RECIPE_PHOTO_ROUTES=new Set(["recipe-photo-list","recipe-photo-upload","recipe-photo-read","recipe-photo-thumb","recipe-photo-delete"]);
 const RECIPE_PHOTO_INDEX="familyRecipePhotoIndexV1", RECIPE_PHOTO_MAX=2_000_000, RECIPE_PHOTO_COUNT=150, RECIPE_PHOTO_PER_RECIPE=10, RECIPE_PHOTO_BYTES=200_000_000;
 const RECIPE_KEY=/^(?:family-[A-Za-z0-9]{20}|discovery-decouverte-(?:[1-9]|[1-9][0-9]|1[0-4][0-9]|150))$/;
+const FAMILY_DOC_ROUTES=new Set(["document-list","document-upload","document-read","document-delete"]);
+const FAMILY_DOC_INDEX="familyStandaloneDocumentIndexV1",FAMILY_DOC_COUNT=200,FAMILY_DOC_BYTES=500_000_000;
+const FAMILY_DOC_CATEGORIES=new Map([["notices","Notices et modes d’emploi"],["factures","Factures hors registre"],["garanties","Garanties"],["maison","Entretien et maison"],["autres","Autres documents"]]);
 const RECEIPT_ROUTES=new Set(["receipt-list","receipt-upload","receipt-read","receipt-delete"]);
 const RECEIPT_INDEX="familyReceiptIndexV1", RECEIPT_MAX_COUNT=100, RECEIPT_MAX_BYTES=250_000_000, RECEIPT_PER_EXPENSE=10;
 const EXPENSE_ID=/^[A-Za-z0-9_-]{1,128}$/;
@@ -84,7 +87,7 @@ const fromHex = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
 const equal = (a,b) => { if(typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false; let x=0; for(let i=0;i<a.length;i++) x |= a.charCodeAt(i)^b.charCodeAt(i); return x===0; };
 function response(status, data, cors=false) {
   const headers = {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'","Vary":"Origin"};
-  if(cors) Object.assign(headers,{"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type, X-Document-Name, X-Document-Category, X-Document-Id, X-Album-Name, X-Album-Year, X-Album-Start, X-Album-End, X-Album-Id, X-Photo-Name, X-Photo-Id, X-Photo-Ids, X-Expense-Id, X-Receipt-Name, X-Receipt-Id, X-Recipe-Key, X-Recipe-Photo-Id, X-Guestbook-Key, X-Guestbook-Photo-Id, X-Issue-Key, X-Issue-Photo-Id"});
+  if(cors) Object.assign(headers,{"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type, X-Document-Name, X-Document-Category, X-Document-Id, X-Album-Name, X-Album-Year, X-Album-Start, X-Album-End, X-Album-Id, X-Photo-Name, X-Photo-Id, X-Photo-Ids, X-Expense-Id, X-Receipt-Name, X-Receipt-Id, X-Recipe-Key, X-Recipe-Photo-Id, X-Guestbook-Key, X-Guestbook-Photo-Id, X-Issue-Key, X-Issue-Photo-Id, X-Document-Year, X-Document-Title"});
   return new Response(data===null?null:JSON.stringify(data),{status,headers});
 }
 function pdfResponse(bytes,cors=false){
@@ -220,6 +223,14 @@ async function receiptParent(s,root,year,access,recheck,create){
   const y=await photoFolder(s,prefix+"year:"+year,docs,year,access,recheck,create);
   return photoFolder(s,prefix+"receipts:"+year,y,"Factures et justificatifs",access,recheck,create);
 }
+async function standaloneParent(s,root,year,category,access,recheck,create){
+  if(!/^\d{4}$/.test(year)||albumYear(year)===undefined||!FAMILY_DOC_CATEGORIES.has(category))throw Error("document-category-year");
+  const prefix="familyReceiptFoldersV1:"+root+":";
+  const docs=await photoFolder(s,prefix+"documents",root,"Documents familiaux",access,recheck,create);
+  const y=await photoFolder(s,prefix+"year:"+year,docs,year,access,recheck,create);
+  return photoFolder(s,prefix+"standalone:"+year+":"+category,y,FAMILY_DOC_CATEGORIES.get(category),access,recheck,create);
+}
+function publicStandalone(r,uid){return {id:r.key,title:r.title,category:r.category,year:r.year,name:r.name,mime:r.mime,size:r.size,createdAt:r.createdAt,complete:r.complete===true,deleting:r.deleting===true,mine:r.uid===uid};}
 // The catalogue currently contains discovery IDs 1–150; extend this allowlist when adding recipes.
 async function recipeInfo(request,key){
   if(!RECIPE_KEY.test(key||""))return null;
@@ -420,11 +431,12 @@ export default {
     const recipePhotoRoute=family&&url.pathname==="/family/"+route&&RECIPE_PHOTO_ROUTES.has(route);
     const issuePhotoRoute=family&&url.pathname==="/family/"+route&&ISSUE_PHOTO_ROUTES.has(route);
     const guestbookPhotoRoute=family&&url.pathname==="/family/"+route&&GUESTBOOK_PHOTO_ROUTES.has(route);
+    const standaloneRoute=family&&url.pathname==="/family/"+route&&FAMILY_DOC_ROUTES.has(route);
     const receiptRoute=family&&url.pathname==="/family/"+route&&RECEIPT_ROUTES.has(route);
-     const familyRoute=family&&url.pathname==="/family/"+route&&(FAMILY_PHOTO_ROUTES.has(route)||receiptRoute||recipePhotoRoute||guestbookPhotoRoute||issuePhotoRoute);
+     const familyRoute=family&&url.pathname==="/family/"+route&&(FAMILY_PHOTO_ROUTES.has(route)||receiptRoute||standaloneRoute||recipePhotoRoute||guestbookPhotoRoute||issuePhotoRoute);
     if(family&&!familyRoute)return response(404,{error:"Introuvable"});
     if(!familyRoute&& !["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder","/oauth/pilot","/oauth/doc-upload","/oauth/doc-list","/oauth/doc-download","/oauth/photo-album","/oauth/photo-move","/oauth/photo-list","/oauth/photo-upload","/oauth/photo-read"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.19",mode:"oauth-lab",drive:false});
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.20",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -437,7 +449,7 @@ export default {
       if(!configured(env)) return response(503,{error:"Configuration OAuth incomplete"},cors);
       if(!callback&&!(familyRoute&&route==="photo-thumb-batch")) {
         let authorized=false;
-        try { authorized=(receiptRoute||recipePhotoRoute||guestbookPhotoRoute||issuePhotoRoute)?!!await receiptMember(request,env):familyRoute?!!await familyMember(request,env):await owner(request,env); } catch { /* fail closed */ }
+        try { authorized=(receiptRoute||standaloneRoute||recipePhotoRoute||guestbookPhotoRoute||issuePhotoRoute)?!!await receiptMember(request,env):familyRoute?!!await familyMember(request,env):await owner(request,env); } catch { /* fail closed */ }
         if(!authorized) return response(403,{error:familyRoute?"Acces familial pilote requis":"Proprietaire requis"},cors);
       }
       const store=env.OAUTH_STORE.get(env.OAUTH_STORE.idFromName("atc-owner-v1"));
@@ -460,20 +472,25 @@ export default {
         if((path===prefix+"read"||path===prefix+"thumb")&&result.ok)return photoResponse(await boundedBytes(result,path===prefix+"thumb"?THUMB_MAX:RECIPE_PHOTO_MAX),"image/jpeg",cors);
         return response(result.status,await result.json(),cors);
       }
-      if(receiptRoute){
+      if(receiptRoute||standaloneRoute){
+         const prefix=standaloneRoute?"document-":"receipt-", idHeader=standaloneRoute?"X-Document-Id":"X-Receipt-Id";
          const headers={Authorization:request.headers.get("Authorization")};let body;
-         if(path==="receipt-upload"){
-           const id=request.headers.get("X-Expense-Id"),name=request.headers.get("X-Receipt-Name"),mime=request.headers.get("Content-Type");
-           if(!EXPENSE_ID.test(id||"")||!receiptMime(mime)||!receiptName(name,mime))return response(400,{error:"Justificatif non conforme"},cors);
+         if(path===prefix+"upload"){
+           const id=request.headers.get("X-Expense-Id"),name=request.headers.get(standaloneRoute?"X-Document-Name":"X-Receipt-Name"),mime=request.headers.get("Content-Type");
+           if(!receiptMime(mime)||!receiptName(name,mime)||!standaloneRoute&&!EXPENSE_ID.test(id||""))return response(400,{error:"Justificatif non conforme"},cors);
            try{body=await boundedBytes(request);}catch{return response(413,{error:"Fichier trop volumineux"},cors);}
            if(!receiptContent(body,mime))return response(415,{error:"Format non conforme"},cors);
-           Object.assign(headers,{"X-Expense-Id":id,"X-Receipt-Name":name,"Content-Type":mime});
-         }else if(path!=="receipt-list"){
-           const id=request.headers.get("X-Receipt-Id");if(!PUBLIC_ID.test(id||""))return response(400,{error:"Identifiant invalide"},cors);
-           headers["X-Receipt-Id"]=id;
+           if(standaloneRoute){
+             const year=request.headers.get("X-Document-Year"),category=request.headers.get("X-Document-Category"),title=request.headers.get("X-Document-Title");
+             if(!/^\d{4}$/.test(year||"")||albumYear(year)===undefined||!FAMILY_DOC_CATEGORIES.has(category)||!labelName(title))return response(400,{error:"Classement invalide"},cors);
+             Object.assign(headers,{"X-Document-Year":year,"X-Document-Category":category,"X-Document-Title":title,"X-Document-Name":name,"Content-Type":mime});
+           }else Object.assign(headers,{"X-Expense-Id":id,"X-Receipt-Name":name,"Content-Type":mime});
+         }else if(path!==prefix+"list"){
+           const id=request.headers.get(idHeader);if(!PUBLIC_ID.test(id||""))return response(400,{error:"Identifiant invalide"},cors);
+           headers[idHeader]=id;
          }
          const result=await store.fetch("https://internal/family/"+path,{method:"POST",headers,body});
-         if(path==="receipt-read"&&result.ok){
+         if(path===prefix+"read"&&result.ok){
            const mime=result.headers.get("Content-Type");
            if(!receiptMime(mime))return response(503,{error:"Justificatif indisponible"},cors);
            const b=await boundedBytes(result);return mime==="application/pdf"?pdfResponse(b,cors):photoResponse(b,mime,cors);
@@ -970,25 +987,32 @@ export class OAuthStore {
     const s=this.storage,e=this.env,identity=async()=>{try{return await receiptMember(request,e);}catch{return false;}};
     const uid=await identity();if(!uid)return response(403,{error:"Acces familial requis"});
     const recheck=async()=>await identity()===uid;
+    const standalone=path.startsWith("/family/document-"),prefix=standalone?"/family/document-":"/family/receipt-";
+    const index=standalone?FAMILY_DOC_INDEX:RECEIPT_INDEX,maxCount=standalone?FAMILY_DOC_COUNT:RECEIPT_MAX_COUNT,maxBytes=standalone?FAMILY_DOC_BYTES:RECEIPT_MAX_BYTES;
+    const view=standalone?publicStandalone:publicReceipt;
     const root=await s.get("managedFolderId");if(!FILE_ID.test(root||""))return response(409,{error:"Dossier prive non configure"});
-    const read=async()=>(await s.get(RECEIPT_INDEX))??[];
-    if(path==="/family/receipt-list"){
+    const read=async()=>(await s.get(index))??[];
+    if(path===prefix+"list"){
       const records=await read();
-      return response(200,{receiptVersion:1,receipts:records.filter(r=>r.root===root&&(r.complete&&!r.deleting||r.uid===uid)).map(r=>publicReceipt(r,uid)),quota:{count:records.length,maxCount:RECEIPT_MAX_COUNT,bytes:records.reduce((n,r)=>n+r.size,0),maxBytes:RECEIPT_MAX_BYTES}});
+      return response(200,{[standalone?"documentVersion":"receiptVersion"]:1,[standalone?"documents":"receipts"]:records.filter(r=>r.root===root&&(r.complete&&!r.deleting||r.uid===uid)).map(r=>view(r,uid)),quota:{count:records.length,maxCount,bytes:records.reduce((n,r)=>n+r.size,0),maxBytes}});
     }
-    const upload=path==="/family/receipt-upload",remove=path==="/family/receipt-delete";
-    let record,bytes,hash,expense,info,name,mime;
+    const upload=path===prefix+"upload",remove=path===prefix+"delete";
+    let record,bytes,hash,expense,info,name,mime,category,title;
     if(upload){
-      expense=request.headers.get("X-Expense-Id");mime=request.headers.get("Content-Type");name=receiptName(request.headers.get("X-Receipt-Name"),mime);
-      if(!EXPENSE_ID.test(expense||"")||!receiptMime(mime)||!name)return response(400,{error:"Justificatif non conforme"});
-      if(!(info=await receiptExpense(request,expense,uid)))return response(403,{error:"Auteur de la depense requis"});
+      expense=request.headers.get("X-Expense-Id");mime=request.headers.get("Content-Type");name=receiptName(request.headers.get(standalone?"X-Document-Name":"X-Receipt-Name"),mime);
+      if(!receiptMime(mime)||!name||!standalone&&!EXPENSE_ID.test(expense||""))return response(400,{error:"Justificatif non conforme"});
+      if(standalone){
+        const year=request.headers.get("X-Document-Year");category=request.headers.get("X-Document-Category");title=labelName(request.headers.get("X-Document-Title"));
+        if(!/^\d{4}$/.test(year||"")||albumYear(year)===undefined||!FAMILY_DOC_CATEGORIES.has(category)||!title)return response(400,{error:"Classement invalide"});
+        info={year};
+      }else if(!(info=await receiptExpense(request,expense,uid)))return response(403,{error:"Auteur de la depense requis"});
       try{bytes=await boundedBytes(request);}catch{return response(413,{error:"Fichier trop volumineux"});}
       if(!receiptContent(bytes,mime))return response(415,{error:"Format non conforme"});
       hash=await fileHash(bytes);
-      record=(await read()).find(r=>r.root===root&&r.expense===expense&&r.uid===uid&&r.hash===hash);
-      if(record?.deleting||record&&(record.mime!==mime||record.year!==info.year))return response(409,{error:"Justificatif en cours ou reclassement requis"});
+      record=(await read()).find(r=>r.root===root&&(standalone?r.year===info.year&&r.category===category:r.expense===expense&&r.uid===uid)&&r.hash===hash);
+      if(record?.deleting||standalone&&record&&!record.complete&&record.uid!==uid||record&&(record.mime!==mime||record.year!==info.year))return response(409,{error:"Justificatif en cours ou reclassement requis"});
     }else{
-      const key=request.headers.get("X-Receipt-Id");if(!PUBLIC_ID.test(key||""))return response(400,{error:"Identifiant invalide"});
+      const key=request.headers.get(standalone?"X-Document-Id":"X-Receipt-Id");if(!PUBLIC_ID.test(key||""))return response(400,{error:"Identifiant invalide"});
       record=(await read()).find(r=>r.key===key&&r.root===root);
       if(!record||!remove&&(!record.complete||record.deleting))return response(404,{error:"Justificatif introuvable"});
       if(remove&&record.uid!==uid)return response(403,{error:"Auteur du justificatif requis"});
@@ -1000,15 +1024,15 @@ export class OAuthStore {
     if(!isPrivateFolder(await driveFolder(root,access))||!await recheck())return response(403,{error:"Dossier non conforme"});
     const duplicate=!!record;
     const year=record?.year||info?.year;
-    const folder=await receiptParent(s,root,year,access,recheck,upload&&!record);
+    const folder=standalone?await standaloneParent(s,root,year,record?.category||category,access,recheck,upload&&!record):await receiptParent(s,root,year,access,recheck,upload&&!record);
     if(!record){
       const ids=await upstream("https://www.googleapis.com/drive/v3/files/generateIds?count=1&space=drive",{headers:{Authorization:"Bearer "+access}}),id=ids.ids?.[0];
       if(!FILE_ID.test(id||"")||!await recheck())return response(403,{error:"Reservation refusee"});
       record=await s.transaction(async tx=>{
-        const records=(await tx.get(RECEIPT_INDEX))??[];
-        if(records.length>=RECEIPT_MAX_COUNT||records.filter(r=>r.expense===expense).length>=RECEIPT_PER_EXPENSE||records.reduce((n,r)=>n+r.size,0)+bytes.length>RECEIPT_MAX_BYTES)return null;
-        const candidate={id,key:random(),root,folder,hash,name,mime,size:bytes.length,expense,expenseLabel:info.label,year,uid,complete:false,createdAt:new Date().toISOString()};
-        await tx.put(RECEIPT_INDEX,[...records,candidate]);return candidate;
+        const records=(await tx.get(index))??[];
+        if(records.length>=maxCount||!standalone&&records.filter(r=>r.expense===expense).length>=RECEIPT_PER_EXPENSE||records.reduce((n,r)=>n+r.size,0)+bytes.length>maxBytes)return null;
+        const candidate={id,key:random(),root,folder,hash,name,mime,size:bytes.length,...(standalone?{category,title}:{expense,expenseLabel:info.label}),year,uid,complete:false,createdAt:new Date().toISOString()};
+        await tx.put(index,[...records,candidate]);return candidate;
       });if(!record)return response(429,{error:"Quota justificatifs atteint"});
     }
     if(record.folder!==folder||!FILE_ID.test(record.id)||!PUBLIC_ID.test(record.hash)||!receiptMime(record.mime)||!Number.isSafeInteger(record.size)||record.size<5||record.size>PILOT_MAX||bytes&&(record.hash!==hash||record.size!==bytes.length))return response(409,{error:"Justificatif non conforme"});
@@ -1019,26 +1043,26 @@ export class OAuthStore {
     if(remove){
       if(meta&&!matches(meta))return response(409,{error:"Justificatif non conforme"});
       if(!await recheck())return response(403,{error:"Acces familial requis"});
-      await s.transaction(async tx=>{const rs=await tx.get(RECEIPT_INDEX);await tx.put(RECEIPT_INDEX,rs.map(x=>x.key===record.key?{...x,deleting:true}:x));});
+      await s.transaction(async tx=>{const rs=await tx.get(index);await tx.put(index,rs.map(x=>x.key===record.key?{...x,deleting:true}:x));});
       if(meta&&!meta.trashed){
         await upstream("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(record.id)+"?fields=id,trashed",{method:"PATCH",headers:{Authorization:"Bearer "+access,"Content-Type":"application/json"},body:JSON.stringify({trashed:true})});
         meta=await getMeta();if(!matches(meta)||meta.trashed!==true)throw Error("receipt-trash");
       }
       if(!await recheck())return response(403,{error:"Acces familial requis"});
-      await s.transaction(async tx=>{const rs=await tx.get(RECEIPT_INDEX);await tx.put(RECEIPT_INDEX,rs.filter(x=>x.key!==record.key));});
+      await s.transaction(async tx=>{const rs=await tx.get(index);await tx.put(index,rs.filter(x=>x.key!==record.key));});
       return response(200,{deleted:true,id:record.key});
     }
     if(!meta&&upload){
-      const latest=await receiptExpense(request,expense,uid);if(!latest||latest.year!==year||!await recheck())return response(403,{error:"Depense modifiee ou acces refuse"});
+      const latest=standalone?info:await receiptExpense(request,expense,uid);if(!latest||latest.year!==year||!await recheck())return response(403,{error:"Depense modifiee ou acces refuse"});
       try{await createPilot(record,bytes,access);}catch(err){if(!(err instanceof UpstreamError)||err.status!==409)throw err;}
       meta=await getMeta();
     }
     if(!validPilot(meta,record))return response(409,{error:"Justificatif non conforme"});
     const reread=await verifiedBytes(record,access);if(!reread||!await recheck())return response(409,{error:"Transfert non verifie"});
     if(!upload)return record.mime==="application/pdf"?pdfResponse(reread):photoResponse(reread,record.mime);
-    const latest=await receiptExpense(request,expense,uid);if(!latest||latest.year!==year)return response(409,{error:"Depense modifiee"});
-    if(!record.complete)await s.transaction(async tx=>{const rs=await tx.get(RECEIPT_INDEX);await tx.put(RECEIPT_INDEX,rs.map(x=>x.key===record.key?{...x,complete:true}:x));});
-    return response(200,{verified:true,duplicate,receipt:publicReceipt({...record,complete:true},uid)});
+    const latest=standalone?info:await receiptExpense(request,expense,uid);if(!latest||latest.year!==year)return response(409,{error:"Depense modifiee"});
+    if(!record.complete)await s.transaction(async tx=>{const rs=await tx.get(index);await tx.put(index,rs.map(x=>x.key===record.key?{...x,complete:true}:x));});
+    return response(200,{verified:true,duplicate,[standalone?"document":"receipt"]:view({...record,complete:true},uid)});
   }
   async queuedRecipePhotos(request,path){
     const previous=this.recipePhotoQueue;let release;this.recipePhotoQueue=new Promise(resolve=>{release=resolve;});
@@ -1269,7 +1293,7 @@ export class OAuthStore {
         return saved?response(200,{authorized:true,folderVerified:false}):response(409,{error:"Autorisation expiree"});
       }
       if(path.startsWith("/family/")&&(RECIPE_PHOTO_ROUTES.has(path.slice("/family/".length))||GUESTBOOK_PHOTO_ROUTES.has(path.slice("/family/".length))||ISSUE_PHOTO_ROUTES.has(path.slice("/family/".length))))return await this.queuedRecipePhotos(request,path);
-      if(path.startsWith("/family/")&&RECEIPT_ROUTES.has(path.slice("/family/".length)))return await this.queuedReceipts(request,path);
+      if(path.startsWith("/family/")&&(RECEIPT_ROUTES.has(path.slice("/family/".length))||FAMILY_DOC_ROUTES.has(path.slice("/family/".length))))return await this.queuedReceipts(request,path);
       if(path.startsWith("/family/")){if(!FAMILY_PHOTO_ROUTES.has(path.slice("/family/".length)))return response(404,{error:"Introuvable"});if(path==="/family/photo-thumb-read"||path==="/family/photo-thumb-batch")return await this.photos(request,path);return await this.queuedPhotos(request,path);}
       if(PHOTO_ROUTES.has(path.slice(1)))return await this.queuedPhotos(request,path);
       if(DOC_ROUTES.has(path.slice(1)))return await this.documents(request,path);
@@ -1399,7 +1423,7 @@ export class OAuthStore {
       return response(404,{error:"Introuvable"});
     } catch(err) {
       if(path.startsWith("/family/")&&(RECIPE_PHOTO_ROUTES.has(path.slice("/family/".length))||GUESTBOOK_PHOTO_ROUTES.has(path.slice("/family/".length))||ISSUE_PHOTO_ROUTES.has(path.slice("/family/".length))))return response(503,{error:"Photo de recette indisponible"});
-      if(path.startsWith("/family/")&&RECEIPT_ROUTES.has(path.slice("/family/".length)))return response(503,{error:"Justificatifs indisponibles"});
+      if(path.startsWith("/family/")&&(RECEIPT_ROUTES.has(path.slice("/family/".length))||FAMILY_DOC_ROUTES.has(path.slice("/family/".length))))return response(503,{error:"Justificatifs indisponibles"});
       if(path.startsWith("/family/")||PHOTO_ROUTES.has(path.slice(1)))return response(503,{error:"Gestion photo indisponible"});
       if(DOC_ROUTES.has(path.slice(1)))return response(503,{error:"Gestion documentaire indisponible"});
       if(path==="/pilot") return response(503,{error:"Transfert pilote indisponible"});

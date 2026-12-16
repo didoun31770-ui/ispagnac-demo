@@ -912,3 +912,37 @@ test('issue photo: three per authentic contribution, restricted author, family r
    revoked=true;assert.equal((await call('list',{token:reader})).status,403);revoked=false;
  }finally{docMode=false;pilotMode=false;pilotShared=false;trashLost=false;revoked=false;issueEntries.clear();}
 });
+
+test('standalone family documents: private year/category, PDF/photo, cross-member duplicate, owner withdrawal',async()=>{
+ const l=await photoLab(),auth=memberAuth('family-test'),reader=memberAuth('other-test');
+ const e={...env,OAUTH_STORE:{idFromName:()=>1,get:()=>({fetch:(url,opts)=>l.store.fetch(new Request(url,opts))})}};
+ const pdf=Buffer.from('%PDF-1.4\nNotice fictive\n%%EOF');
+ const call=(action,{token=auth,id,year='2026',category='notices',title='Notice chaudière',name='Notice.pdf',mime='application/pdf',bytes=pdf,origin=ORIGIN}={})=>{
+  const headers={Authorization:token,Origin:origin};
+  if(action==='upload')Object.assign(headers,{'X-Document-Year':year,'X-Document-Category':category,'X-Document-Title':encodeURIComponent(title),'X-Document-Name':encodeURIComponent(name),'Content-Type':mime});
+  if(action==='read'||action==='delete')headers['X-Document-Id']=id;
+  return worker.fetch(new Request(HOST+'/family/document-'+action,{method:'POST',headers,body:action==='upload'?bytes:undefined}),e);
+ };
+ try{
+  assert.equal((await call('list',{token:'bad'})).status,403);
+  assert.equal((await call('list',{origin:'https://other.invalid'})).status,403);
+  assert.equal((await call('upload',{category:'../secret'})).status,400);
+  assert.equal((await call('upload',{year:'9999'})).status,400);
+  assert.equal((await call('upload',{title:'../test'})).status,400);
+  assert.equal((await call('upload',{bytes:Buffer.from('bad')})).status,415);
+  docLost=true;assert.equal((await call('upload')).status,503);
+  assert.equal((await call('upload',{token:reader})).status,409);
+  const a=await call('upload');assert.equal(a.status,200);const r=(await a.json()).document;assert.equal(r.title,'Notice chaudière');assert.equal(r.category,'notices');assert.equal(r.year,'2026');
+  const same=await (await call('upload',{token:reader})).json();assert.equal(same.duplicate,true);assert.equal(same.document.id,r.id);assert.equal(same.document.mine,false);
+  const photo=await call('upload',{token:reader,name:'Garantie.jpg',title:'Garantie',category:'garanties',year:'2025',mime:'image/jpeg',bytes:jpegHeader});assert.equal(photo.status,200);
+  const list=await (await call('list',{token:reader})).json();assert.equal(list.documentVersion,1);assert.equal(list.documents.length,2);assert.ok(!JSON.stringify(list).includes('new-file-'));
+  const rec=l.data.get('familyStandaloneDocumentIndexV1').find(x=>x.key===r.id);const folder=photoFolders.get(rec.folder);assert.equal(folder.name,'Notices et modes d’emploi');assert.equal(photoFolders.get(folder.parents[0]).name,'2026');
+  assert.equal(l.data.has('familyReceiptIndexV1'),false);
+  const read=await call('read',{token:reader,id:r.id});assert.deepEqual(Buffer.from(await read.arrayBuffer()),pdf);
+  pilotShared=true;assert.equal((await call('read',{id:r.id})).status,409);pilotShared=false;
+  assert.equal((await call('delete',{token:reader,id:r.id})).status,403);
+  trashLost=true;assert.equal((await call('delete',{id:r.id})).status,503);assert.equal((await call('read',{id:r.id})).status,404);
+  assert.equal((await call('delete',{id:r.id})).status,200);assert.equal(docFiles.get(rec.id).trashed,true);
+  revoked=true;assert.equal((await call('list',{token:reader})).status,403);revoked=false;
+ }finally{docMode=false;pilotMode=false;pilotShared=false;trashLost=false;revoked=false;}
+});
