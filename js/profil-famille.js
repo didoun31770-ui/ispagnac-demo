@@ -3,6 +3,9 @@ import {palette,readFamilyProfiles,saveFamilyProfile} from "./firebase-family-pr
 const $=id=>document.getElementById(id);
 const labels={red:"Rouge",blue:"Bleu",green:"Vert",orange:"Orange",purple:"Violet",pink:"Rose",teal:"Turquoise",brown:"Brun",slate:"Ardoise",olive:"Olive",navy:"Marine",berry:"Framboise"};
 let user=null,chosen="",busy=false,revision=0;
+const savedDialog=$("profileSaved");
+savedDialog.addEventListener("cancel",e=>e.preventDefault());
+function saveMessage(message){$("saveMessage").textContent=message;$("saveMessage").hidden=!message}
 function render(data){
  const own=data.profiles.find(p=>p.uid===user.uid);
  $("name").value=own?.firstName||"";
@@ -19,17 +22,17 @@ function render(data){
  }
  sync();
 }
-function sync(){for(const b of $("palette").children)b.setAttribute("aria-pressed",String(b.dataset.color===chosen));$("save").disabled=busy||!chosen||!$("name").value.trim()}
+function sync(){for(const b of $("palette").children)b.setAttribute("aria-pressed",String(b.dataset.color===chosen));$("save").disabled=busy||!chosen||!$("name").value.trim();$("save").textContent=busy?"Enregistrement…":"Enregistrer mon profil";$("name").disabled=busy;$("colorFieldset").disabled=busy;}
 $("name").addEventListener("input",sync);
 observeIdentity(async identity=>{
- const rev=++revision;user=identity;$("profile").hidden=true;$("login").hidden=!!identity;
+ const rev=++revision;if(savedDialog.open)savedDialog.close();saveMessage("");user=identity;$("profile").hidden=true;$("login").hidden=!!identity;
  if(!identity){$("status").textContent="Connecte-toi pour personnaliser ton profil.";return}
  try{const data=await readFamilyProfiles(identity);if(rev!==revision)return;render(data);$("profile").hidden=false;$("status").textContent=""}
  catch{if(rev===revision)$("status").textContent="Profil indisponible. Vérifie ton accès familial ou réessaie plus tard."}
 });
 $("profile").addEventListener("submit",async e=>{
- e.preventDefault();if(busy||!user||!chosen)return;busy=true;sync();const rev=revision,identity=user,name=$("name").value.trim();
- try{await saveFamilyProfile(identity,name,chosen);if(rev===revision)$("status").textContent="Ton profil est enregistré !"}
- catch(e){if(rev!==revision)return;try{const data=await readFamilyProfiles(identity);if(rev!==revision)return;render(data);$("name").value=name}catch{}$("status").textContent=e.message==="Cette couleur est déjà choisie"?"Cette couleur vient d’être choisie. Sélectionne une autre couleur.":"Enregistrement impossible. Réessaie."}
+ e.preventDefault();if(busy||!user||!chosen||!$("name").value.trim())return;busy=true;saveMessage("");sync();const rev=revision,identity=user,name=$("name").value.trim(),color=chosen;
+ try{await saveFamilyProfile(identity,name,color);if(rev===revision){$("status").textContent="Ton profil est enregistré !";if(!savedDialog.open)savedDialog.showModal();}}
+ catch(e){if(rev!==revision)return;try{const data=await readFamilyProfiles(identity);if(rev!==revision)return;render(data);$("name").value=name}catch{}const message=e.message==="Cette couleur est déjà choisie"?"Cette couleur vient d’être choisie. Sélectionne une autre couleur.":"Enregistrement impossible. Réessaie.";$("status").textContent=message;saveMessage(message)}
  finally{busy=false;sync()}
 });
