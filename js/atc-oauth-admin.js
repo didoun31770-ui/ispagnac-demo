@@ -10,10 +10,16 @@ const categories={notices:"Notices et garanties",factures:"Factures",maison:"Mai
 const albumName=document.getElementById("album-name"),albumSelect=document.getElementById("album-select"),albumCreate=document.getElementById("album-create"),photoFile=document.getElementById("photo-file"),photoUpload=document.getElementById("photo-upload"),photoList=document.getElementById("photo-list"),photoStatus=document.getElementById("photo-status"),photoQuota=document.getElementById("photo-quota"),photoItems=document.getElementById("photo-items"),photoPreview=document.getElementById("photo-preview"),photoImage=document.getElementById("photo-image"),photoClose=document.getElementById("photo-close");
 let photoData={albums:[],photos:[]},previewUrl=null;
 const albumYear=document.getElementById("album-year"),albumYears=document.getElementById("album-years"),albumYearInfo=document.getElementById("album-year-info");
+const movePanel=document.getElementById("album-move-panel"),moveYear=document.getElementById("album-move-year"),moveButton=document.getElementById("album-move");
 const currentYear=new Date().getFullYear();
-albumYear.value=String(currentYear);albumYear.max=String(currentYear+1);
+albumYear.value=String(currentYear);albumYear.max=moveYear.max=String(currentYear+1);
 const validYear=y=>Number.isSafeInteger(y)&&y>=1800&&y<=currentYear+1;
-const selectedReady=()=>photoData.albums.some(a=>a.id===albumSelect.value&&a.folderReady!==false);
+const yearInput=el=>el.validity.badInput?null:el.value===""?"undated":validYear(Number(el.value))?String(Number(el.value)):null;
+const selectedAlbum=()=>photoData.albums.find(a=>a.id===albumSelect.value);
+const selectedReady=()=>photoData.albums.some(a=>a.id===albumSelect.value&&a.folderReady!==false&&!a.moving);
+function syncMove(){
+ const a=selectedAlbum();moveYear.value=a?.moving?(a.moveTarget==="undated"?"":a.moveTarget):a?.year??"";
+}
 const photoMimes={"jpg":"image/jpeg","jpeg":"image/jpeg","png":"image/png","webp":"image/webp"};
 const photoMode=document.getElementById("photo-mode"),photoModeInfo=document.getElementById("photo-mode-info");
 let prepared=new Map();
@@ -31,12 +37,16 @@ const update=()=>{
  for(const b of documents.querySelectorAll("button"))b.disabled=busy||!user;
  const off=busy||!user||location.origin!==ORIGIN;
  photoList.disabled=albumName.disabled=albumSelect.disabled=off;
- albumYear.disabled=off||photoData.albumYearVersion!==1;
- albumCreate.disabled=off||photoData.albumYearVersion!==1||!albumName.value.trim()||!validYear(Number(albumYear.value));
- photoMode.disabled=photoFile.disabled=off||!validKey(albumSelect.value)||!selectedReady();
+ albumYear.disabled=off||photoData.albumYearVersion!==2;
+ albumCreate.disabled=off||photoData.albumYearVersion!==2||!albumName.value.trim()||!yearInput(albumYear);
+ const a=selectedAlbum();movePanel.hidden=photoData.albumYearVersion!==2||!a?.managed||a.folderReady!==true;
+ moveYear.disabled=off||movePanel.hidden||a?.moving===true;
+ moveButton.disabled=off||movePanel.hidden||!yearInput(moveYear)||(!a?.moving&&yearInput(moveYear)===(a?.year?String(a.year):"undated"));
+ moveButton.textContent=a?.moving?"Reprendre le reclassement":"Reclasser cet album";
+ photoMode.disabled=photoFile.disabled=off||!photoData.albumYearVersion||!validKey(albumSelect.value)||!selectedReady();
  for(const b of albumYears.querySelectorAll("button"))b.disabled=off;
  photoUpload.disabled=photoFile.disabled||!validSelection();
- for(const b of photoItems.querySelectorAll("button"))b.disabled=off;
+ for(const b of photoItems.querySelectorAll("button"))b.disabled=off||!selectedReady();
 
 };
 const show=m=>{status.textContent=m;};
@@ -183,7 +193,7 @@ function clearPreview(){
 }
 function clearPhotos(){
  clearPreview();photoData={albums:[],photos:[]};albumName.value="";photoFile.value="";prepared.clear();
- albumSelect.replaceChildren(new Option("Choisir un album",""));albumYears.replaceChildren();albumYear.value=String(currentYear);albumYearInfo.textContent="Actualise les albums pour créer un dossier annuel.";photoItems.replaceChildren();photoQuota.textContent="";showPhoto("En attente.");
+ albumSelect.replaceChildren(new Option("Choisir un album",""));albumYears.replaceChildren();syncMove();albumYear.value=String(currentYear);albumYearInfo.textContent="Actualise les albums pour créer un dossier annuel.";photoItems.replaceChildren();photoQuota.textContent="";showPhoto("En attente.");
 }
 async function photoRequest(action,token,headers={},body){
  return fetch(HOST+"/oauth/photo-"+action,{method:"POST",headers:{Authorization:"Bearer "+token,...headers},body,credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(120000)});
@@ -211,16 +221,16 @@ function renderAlbumYears(selected){
  const fresh=albumYears.children.length===0;
  albumYears.replaceChildren();albumSelect.replaceChildren(new Option("Choisir un album",""));
  for(const [year,albums] of [...groups].sort(([a],[b])=>b-a)){
-  const label=year?String(year):"À dater (anciens albums)";
+  const label=year?String(year):"Non daté";
   const details=document.createElement("details"),summary=document.createElement("summary"),optgroup=document.createElement("optgroup");
   details.dataset.year=String(year);details.open=opened.has(String(year))||albums.some(a=>a.id===selected)||(fresh&&albumYears.children.length===0);
   summary.textContent=label+" · "+albums.length+" album(s)";details.append(summary);optgroup.label=label;
   for(const a of albums.slice().sort((x,y)=>String(y.createdAt).localeCompare(String(x.createdAt)))){
-   const pending=a.folderReady===false?" · dossier à terminer":"";
+   const pending=a.moving?" · reclassement à reprendre":a.folderReady===false?" · dossier à terminer":a.managed===false?" · ancien album":"";
    optgroup.append(new Option(a.name+pending,a.id));
    const b=document.createElement("button");b.type="button";b.textContent=a.name+" · "+photoData.photos.filter(p=>p.album===a.id).length+" photo(s)"+pending;
    b.setAttribute("aria-current",String(a.id===selected));
-   b.addEventListener("click",()=>{albumSelect.value=a.id;clearPreview();renderAlbumYears(a.id);renderPhotoItems();update();});details.append(b);
+   b.addEventListener("click",()=>{albumSelect.value=a.id;clearPreview();renderAlbumYears(a.id);syncMove();renderPhotoItems();update();});details.append(b);
   }
   albumYears.append(details);albumSelect.append(optgroup);
  }
@@ -231,13 +241,14 @@ async function loadPhotos(token,rev,selected=albumSelect.value){
  if(!res.ok){showPhoto("HTTP "+res.status+" — Albums indisponibles.");return false;}
  const d=await res.json();if(rev!==revision)return false;
  if(!Array.isArray(d.albums)||d.albums.length>10||!Array.isArray(d.photos)||d.photos.length>30||!d.quota)throw Error("Albums");
- if(!d.albums.every(a=>validKey(a.id)&&typeof a.name==="string"&&a.name.length<=120&&(a.year==null||validYear(a.year))&&(a.folderReady===undefined||typeof a.folderReady==="boolean")))throw Error("Album");
+ if(!d.albums.every(a=>(d.albumYearVersion!==2||(typeof a.managed==="boolean"&&typeof a.moving==="boolean"&&(!a.moving||a.moveTarget==="undated"||validYear(Number(a.moveTarget)))))&&validKey(a.id)&&typeof a.name==="string"&&a.name.length<=120&&(a.year==null||validYear(a.year))&&(a.folderReady===undefined||typeof a.folderReady==="boolean")))throw Error("Album");
  if(!d.photos.every(p=>validKey(p.id)&&d.albums.some(a=>a.id===p.album)&&typeof p.name==="string"&&p.name.length<=180&&Object.values(photoMimes).includes(p.mime)&&Number.isSafeInteger(p.size)&&p.size>=16&&p.size<=5000000&&Number.isSafeInteger(p.width)&&Number.isSafeInteger(p.height)&&p.width>0&&p.height>0&&p.width*p.height<=40000000))throw Error("Photo");
  const q=d.quota;if(![q.albums,q.maxAlbums,q.count,q.maxCount,q.bytes,q.maxBytes].every(Number.isSafeInteger))throw Error("Quota");
  photoData=d;
  const selection=d.albums.some(a=>a.id===selected)?selected:[...d.albums].sort((a,b)=>(b.year??0)-(a.year??0))[0]?.id??"";
  renderAlbumYears(selection);
- albumYearInfo.textContent=d.albumYearVersion===1?"Les dossiers annuels et albums datés sont créés automatiquement sur Drive. Pour reprendre un dossier incomplet, recrée le même nom et la même année.":"Classement annuel en attente du nouveau Worker. Les albums existants restent consultables.";
+ syncMove();
+ albumYearInfo.textContent=d.albumYearVersion===2?"Les dossiers sont créés automatiquement sur Drive. Pour reprendre un dossier incomplet, recrée le même nom et la même année.":"Classement annuel en attente du nouveau Worker. Les albums existants restent consultables.";
  photoQuota.textContent=q.albums+" / "+q.maxAlbums+" albums · "+q.count+" / "+q.maxCount+" photos · "+readableSize(q.bytes)+" / "+readableSize(q.maxBytes)+" (réservations incluses)";
  renderPhotoItems();return true;
 }
@@ -290,21 +301,38 @@ async function photoOperation(action){
  if(action==="upload")return uploadPhotos();
  if(busy||!user||location.origin!==ORIGIN)return;
  const name=albumName.value.trim(),album=albumSelect.value;
- if(action==="album"&&(!name||photoData.albumYearVersion!==1||!validYear(Number(albumYear.value))))return;
+ if(action==="album"&&(!name||photoData.albumYearVersion!==2||!yearInput(albumYear)))return;
  const current=user,rev=revision;busy=true;update();showPhoto("Chargement…");
  try{
  const tok=await current.getIdToken(true);if(rev!==revision)return;
  if(action==="list"){if(await loadPhotos(tok,rev)&&rev===revision)showPhoto("Albums actualisés.");return;}
- const res=await photoRequest("album",tok,{"X-Album-Name":encodeURIComponent(name),"X-Album-Year":String(Number(albumYear.value))});
+ const res=await photoRequest("album",tok,{"X-Album-Name":encodeURIComponent(name),"X-Album-Year":yearInput(albumYear)});
  if(rev!==revision)return;
  if(!res.ok){showPhoto("HTTP "+res.status+" — Création d’album non confirmée.");return;}
  const data=await res.json();if(rev!==revision)return;
  if(!validKey(data.album?.id))throw Error("Album");
- albumName.value="";const msg=data.duplicate===true?"Album déjà existant, dossier vérifié.":"Album et dossier annuel créés et vérifiés.";
+ albumName.value="";const msg=data.duplicate===true?"Album déjà existant, dossier vérifié.":"Album et dossier créés et vérifiés.";
  showPhoto(msg);clearPreview();
  try{if(await loadPhotos(tok,rev,data.album.id)&&rev===revision)showPhoto(msg);else if(rev===revision)showPhoto(msg+" Liste à actualiser.");}catch{if(rev===revision)showPhoto(msg+" Liste à actualiser.");}
  }catch{if(rev===revision)showPhoto("Résultat non confirmé. Actualise les albums.");}
  finally{busy=false;update();}
+}
+async function moveAlbum(){
+ const a=selectedAlbum(),target=yearInput(moveYear);
+ if(busy||!user||location.origin!==ORIGIN||moveButton.disabled||!a?.managed||!target)return;
+ if(!a.moving&&!window.confirm("Reclasser « "+a.name+" » dans "+(target==="undated"?"Non daté":target)+" ? Les photos seront conservées."))return;
+ const current=user,rev=revision;busy=true;update();clearPreview();showPhoto("Reclassement et vérification du dossier…");
+ let msg="Résultat non confirmé. Actualise les albums et reprends le reclassement.";
+ try{
+  const tok=await current.getIdToken(true);if(rev!==revision)return;
+  const res=await photoRequest("move",tok,{"X-Album-Id":a.id,"X-Album-Year":target});
+  if(rev!==revision)return;
+  if(res.ok){const d=await res.json();if(d.album?.id!==a.id||d.album.moving!==false||d.album.year!==(target==="undated"?null:Number(target)))throw Error("Album");msg="Album reclassé. Photos conservées.";}
+  else if(res.status===409)msg="HTTP 409 — Reclassement refusé (nom déjà utilisé, dossier non conforme ou opération à reprendre).";
+  else msg="HTTP "+res.status+" — "+msg;
+  if(rev===revision){const ok=await loadPhotos(tok,rev,a.id);if(!ok){photoData={...photoData,albumYearVersion:0};msg+=" Liste à actualiser.";}}
+ }catch{if(rev===revision)photoData={...photoData,albumYearVersion:0};}
+ finally{if(rev===revision)showPhoto(msg);busy=false;update();}
 }
 async function readPhoto(p,mode){
  if(busy||!user||location.origin!==ORIGIN)return;
@@ -338,7 +366,8 @@ else{
  albumName.addEventListener("input",update);
  albumYear.addEventListener("input",update);
  albumCreate.addEventListener("click",()=>photoOperation("album"));
- albumSelect.addEventListener("change",()=>{const id=albumSelect.value;clearPreview();renderAlbumYears(id);renderPhotoItems();update();});
+ moveYear.addEventListener("input",update);moveButton.addEventListener("click",moveAlbum);
+ albumSelect.addEventListener("change",()=>{const id=albumSelect.value;clearPreview();renderAlbumYears(id);syncMove();renderPhotoItems();update();});
  photoFile.addEventListener("change",selectionChanged);
  photoMode.addEventListener("change",selectionChanged);
  photoUpload.addEventListener("click",()=>photoOperation("upload"));
