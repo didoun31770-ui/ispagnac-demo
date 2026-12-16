@@ -17,3 +17,29 @@
 .expense-dialog .expense-error{margin:0;padding:8px;border:1px solid currentColor;border-radius:8px;text-align:left;font-weight:600}
 .expense-dialog .portal-message-actions{margin-top:4px}
 .expense-dialog button:disabled{opacity:.55}
+
+#familyExpenses [hidden]{display:none!important}
+#familyExpenses .expense-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:12px;background:color-mix(in srgb,var(--main,#455967) 12%,var(--surface,#fff));border-radius:10px}
+#familyExpenses .expense-tabs button{min-height:44px;background:transparent;color:inherit;border:0;border-radius:8px;font-weight:600}
+#familyExpenses .expense-tabs [aria-pressed=true]{background:var(--main,#455967);color:var(--on-main,#fff)}
+#familyExpenses .expense-filters{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+#familyExpenses .expense-filters select:last-child{grid-column:1/-1}
+#familyExpenses .expense-total{background:var(--main,#455967);color:var(--on-main,#fff)}
+#familyExpenses .expense-chart h3{margin:0 0 4px}#familyExpenses .expense-chart p{margin:0 0 10px}
+#familyExpenses .expense-chart button.expense-bar{display:grid;gap:4px;text-align:left;width:100%;margin:4px 0;padding:8px;border:1px solid #8883;border-radius:8px;background:var(--surface,#fff);color:var(--ink,#273744);min-height:48px}
+#familyExpenses .expense-chart button.expense-bar[aria-pressed=true]{border:2px solid var(--main,#455967);background:color-mix(in srgb,var(--main,#455967) 10%,var(--surface,#fff));padding:7px}
+#familyExpenses .expense-bar-label{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:.95em}
+#familyExpenses .expense-bar-label strong{white-space:nowrap}#familyExpenses .expense-bar-track{height:12px;display:block;background:color-mix(in srgb,var(--main,#455967) 12%,var(--surface,#fff));border-radius:5px;overflow:hidden}
+#familyExpenses .expense-bar-fill{display:block;height:100%;background:#455967;border-radius:5px}
+#familyExpenses .expense-bar-fill[data-tone="1"]{background:#709dbb}#familyExpenses .expense-bar-fill[data-tone="2"]{background:#d4a044}#familyExpenses .expense-bar-fill[data-tone="3"]{background:#578d78}#familyExpenses .expense-bar-fill[data-tone="4"]{background:#9982ac}#familyExpenses .expense-bar-fill[data-tone="5"]{background:#b36b57}
+#familyExpenses .expense-month-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#familyExpenses .expense-month-grid button.expense-bar{margin:0;min-width:0;padding:6px;min-height:64px}
+#familyExpenses .expense-month-grid button.expense-bar[aria-pressed=true]{padding:5px}
+#familyExpenses .expense-month-grid .expense-bar-label{display:grid;gap:3px;font-size:.8em}
+#familyExpenses .expense-month-grid .expense-bar-label strong{white-space:normal;overflow-wrap:anywhere}
+#familyExpenses .expense-result-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;scroll-margin-top:80px}
+#familyExpenses .expense-result-head h3{flex:1 1 100%;margin:0}#familyExpenses .expense-clear{min-height:44px}
+#familyExpenses .expense-dashboard{scroll-margin-top:80px}
+@media(max-width:350px){#familyExpenses .expense-month-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.expense-dialog [hidden]{display:none!important}

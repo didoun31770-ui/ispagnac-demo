@@ -1,10 +1,36 @@
 import assert from 'node:assert/strict';
-import {centsFromInput,validateExpense,expenseSummary} from '../js/family-expenses-core.mjs';
+import {centsFromInput,validateExpense,expenseSummary,expenseCategories} from '../js/family-expenses-core.mjs';
 for(const [v,n] of [['1,25',125],['12.34',1234],['0,01',1],['10',1000],['1000000,00',100000000],['0.1',10]])assert.equal(centsFromInput(v),n);
 for(const v of ['0','-1','1e2','1.005','1000000.01','NaN','1,2.3',''])assert.equal(centsFromInput(v),null);
 const good={label:'  Facture eau ',category:'Eau',date:'2026-12-15',amount:'17,80',payer:' Moi '};
 assert.deepEqual(validateExpense(good,'2026-12-16').data,{label:'Facture eau',category:'Eau',date:'2026-12-15',amountCents:1780,payer:'Moi'});
-for(const [key,value] of [['label',' '],['date','2026-12-17'],['date','2026-02-31'],['amount','0'],['payer',' '],['category','n/a']])assert.ok(validateExpense({...good,[key]:value},'2026-12-16').error);
+for(const [key,value] of [['label',' '],['date','2026-12-17'],['date','2026-02-31'],['amount','0'],['payer',' '],['category','']])assert.ok(validateExpense({...good,[key]:value},'2026-12-16').error);
 const entries=[{amountCents:125,category:'Eau',date:'2026-01-01'},{amountCents:500,category:'Autre',date:'2026-12-01'},{amountCents:10000,category:'Eau',date:'2025-12-01'}];
 const summary=expenseSummary(entries,'2026','Eau');assert.equal(summary.annualTotal,625);assert.equal(summary.filteredTotal,125);assert.equal(summary.shown.length,1);assert.deepEqual(summary.byCategory,[{name:'Autre',cents:500},{name:'Eau',cents:125}]);
 console.log('Dépenses : montants décimaux, validation, année, catégories et totaux OK');
+
+const april=[{amountCents:125,category:'Eau',date:'2026-04-04'},{amountCents:48,category:'Eau',date:'2026-05-04'},{amountCents:500,category:'Autre',date:'2026-04-05'},{amountCents:900,category:'Autre',date:'2025-04-05'}];
+const selected=expenseSummary(april,'2026','Eau','04');
+assert.equal(selected.annualTotal,673);
+assert.equal(selected.filteredTotal,125);
+assert.equal(selected.categoryTotal,625);
+assert.equal(selected.monthTotal,173);
+assert.equal(selected.byMonth.length,12);
+assert.equal(selected.byMonth[3].cents,125);
+assert.equal(selected.byMonth[4].cents,48);
+assert.equal(selected.byMonth.reduce((s,x)=>s+x.cents,0),selected.monthTotal);
+assert.equal(selected.byCategory.reduce((s,x)=>s+x.cents,0),selected.categoryTotal);
+assert.deepEqual(selected.shown,[april[0]]);
+assert.equal(expenseSummary(april,'2026','Autre','05').shown.length,0);
+assert.equal(expenseSummary([],'2026','Eau','04').annualTotal,0);
+console.log('Bilan : ventilation croisée, totaux mensuels, année et absence de résultats OK');
+
+const custom=[{amountCents:125,category:'Jardin',date:'2026-04-04'},{amountCents:75,category:'jardín',date:'2026-05-04'}];
+assert.ok(expenseCategories(custom).includes('Jardin'));
+assert.equal(expenseCategories(custom).filter(x=>x.toLowerCase().includes('jard')).length,1);
+assert.equal(expenseSummary(custom,'2026','Jardin').filteredTotal,200);
+assert.equal(validateExpense({...good,category:'  Jardin  '},'2026-12-16',expenseCategories(custom)).data.category,'Jardin');
+assert.equal(validateExpense({...good,category:'Électricité'},'2026-12-16').data.category,'Electricité');
+assert.ok(validateExpense({...good,category:'a'.repeat(61)},'2026-12-16').error);
+assert.ok(validateExpense({...good,category:'__new_category__'},'2026-12-16').error);
+console.log('Catégories évolutives : ajout, normalisation et consolidation OK');
