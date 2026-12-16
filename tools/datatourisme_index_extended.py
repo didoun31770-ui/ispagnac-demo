@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "data" / "tourisme"
-ZONES = {"ispagnac": (44.371538, 3.534206), "jalberterie": (44.16, 1.89), "savignac": (43.52, .98)}
+ZONES = {"ispagnac": (44.371538, 3.534206), "jalberterie": (44.16, 1.89), "savignac": (43.48883, 1.00875)}
 
 def label(value):
     if isinstance(value, str):
