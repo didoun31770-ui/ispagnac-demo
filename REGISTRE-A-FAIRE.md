@@ -2036,3 +2036,7 @@ Priorité haute, conception avant ouverture familiale. Demande confirmée de Syl
 
 ### DOC-007-B.27 — Compilation à blanc V0.6.10 réussie, 16/12/2026
 Sylvain confirme Wrangler 4.173.1 dry-run : 63,39 KiB / gzip 12,91 KiB, OAUTH_STORE (OAuthStore) reconnu, sortie normale sans erreur. Première tentative depuis mauvais répertoire corrigée ; ancienne compilation 57,10 KiB identifiée, fichier V0.6.10 retéléchargé dans C:\Users\sylva\ATC-Documents. Déploiement puis essai réel du classement Non daté/reclassement restant à faire, aucun nouveau consentement ni secret. V0.6.9 reste référence déployée jusqu'à confirmation.
+
+
+### DOC-007-B.27 — V0.6.10 déployée, 16/12/2026
+Sylvain confirme déploiement Wrangler 4.173.1 : 63,39 KiB / gzip 12,91 KiB, startup 3 ms, OAUTH_STORE reconnu, upload 6,43 s, triggers 1,86 s, version active b93b8599-6395-4266-b240-84444b8b98c5. Déploiement seul validé. Essai réel restant : depuis administration propriétaire Ctrl+F5, actualiser albums, créer un album année vide, déposer photo, reclasser vers année connue puis vérifier photo et arborescence Drive ; ne pas répéter tests OAuth déjà validés. B.28 contributions familiales et suppression à traiter, pas d'ouverture familiale à ce stade.
