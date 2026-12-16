@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const explorer=read('prototype-tourisme-v92/index.html'),portal=read('js/app.js'),gallery=read('prototype-tourisme-v92/gallery.js');
+assert.match(explorer,/id="sourceTour" aria-pressed="true">À découvrir<\/button>/);
+assert.match(explorer,/id="sourceFamily" aria-pressed="false">Nos coups de cœur<\/button>/);
+assert.match(explorer,/Données touristiques : DATAtourisme/);
+assert.match(explorer,/class="source-credit">DATAtourisme<\/small>/);
+assert.match(portal,/<a href="prototype-tourisme-v92\/">À découvrir<\/a>/);
+assert.match(gallery,/"DATAtourisme"/);
+console.log('Libellés de navigation et crédits DATAtourisme préservés.');

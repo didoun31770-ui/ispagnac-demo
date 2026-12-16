@@ -2516,3 +2516,11 @@ Cible proposée : créer dès acquisition un fichier photo de qualité et une vr
 - Suite : vérifier la ligne dédiée et le pied de fenêtre Top 10 sur téléphone, poursuivre validation collective et modules documentaires ; contrôles sécurité différés inchangés.
 
 - [ ] UX-FAVORIS-TOP10-003 — développement et tests simulés réussis, publication Pages et affichage réel à confirmer. Priorité haute.
+
+
+### V1.10.232 / Explorer V9.9.9 — UX-EXPLORER-LIBELLE-001 (16/12/2026)
+- Sylvain valide « À découvrir » à la place du nom technique DATAtourisme dans la navigation, en complément de « Nos coups de cœur ».
+- Libellé de la source touristique dans Explorer et lien de navigation de la carte du portail renommés. Identifiants sourceTour/tour, logique de recherche, URL de destination, crédits de provenance DATAtourisme (données, photographies, source dans réglages) conservés. Aucun changement de données, droits ou moteur. V1.10.232 / app v1332 / SW v1332 ; Explorer V9.9.9 et URL iframe v1029 ; script et CSS Explorer inchangés.
+- Tests : syntaxe JS, test tests/explorer-source-label.test.mjs (deux libellés, lien carte, crédits données et photos) réussi ; contrôle absence d'images encodées et références versionnées. Publication Pages et affichage réel à confirmer. Reprendre ensuite la recette finale collaborative, documentaire et les contrôles différés sans refaire les autorisations OAuth.
+
+- [ ] UX-EXPLORER-LIBELLE-001 — libellés modifiés et contrôlés, publication Pages et affichage utilisateur à confirmer. Priorité normale.
