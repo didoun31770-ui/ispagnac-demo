@@ -2552,3 +2552,8 @@ Cible proposée : créer dès acquisition un fichier photo de qualité et une vr
 
 - [ ] DOC-007-B.30.03-INC-001 — P0 avant ouverture familiale : transfert photo recette échoué, reproduit sous limite simulée ; diagnostic production et correction à faire.
 - [ ] UX-RECETTE-PHOTO-001 — priorité haute : refonte fenêtre photo proposée, à valider et développer.
+
+### Savignac — géographie et photographies (16/12/2026)
+- Origine du château confirmée pour la collecte et l'index : (43.48883, 1.00875), fichiers `ispagnac-demo/tools/datatourisme_collect_radius.py` et `datatourisme_index_extended.py`, commits `fa323685` et `8c80a559`. L'ancienne base publiée et le workflow quotidien épinglé à une ancienne révision sont volontairement inchangés.
+- Campagne préparée dans `tourisme-mutualise` : `tools/compare_savignac_photos.py` (`2884345e`) et workflow manuel `.github/workflows/savignac-photos-rayon-staging.yml` (`83207d5a`). Collecte API uniquement Savignac 60 km depuis le château en zone temporaire, comparaison des UUID, couverture géographique et nouvelles URL médias ; aucun téléchargement ni publication.
+- **À faire, priorité haute :** exécuter workflow manuel, examiner rapport et éventuelles anomalies, vérifier liens et droits, produire une génération candidate complète, contrôler non-régression puis seulement actualiser la publication et la collecte quotidienne. Ne pas prétendre que le site est déjà actualisé. Aucune validation utilisateur encore.
