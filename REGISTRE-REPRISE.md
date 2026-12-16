@@ -2084,3 +2084,7 @@ Pages commit 2789ef256b315444ef5e5bbf20e59705656fbe20 et commit documentaire b96
 
 ### DOC-007-B.25 — Contrôle réel compte Test, premier refus confirmé, 16/12/2026
 Sylvain répond « HTTP 403 » aux instructions de connexion en navigation privée avec compte Test et essais Actualiser les albums/Actualiser la liste documents sur administration V0.6.10. Refus réel confirmé par utilisateur ; route(s) précise(s), identité distincte affichée, compte actif et email vérifié non explicitement confirmés. Demander uniquement confirmation de ces points avant de déclarer les 2 routes testées par membre valide. Aucun consentement Google supplémentaire, aucune modification code, secrets ou permissions.
+
+
+### DOC-007-B.25 — Séparation propriétaire/membre confirmée, 16/12/2026
+Sylvain confirme à la demande de contrôle du compte Test actif/vérifié et des deux listes : « Oui, c'est bien ça, avec mon compte administrateur j'accède à tout. Avec mon compte test j'ai bien HTTP 403 ». Validation utilisateur du refus réel de l'administration propriétaire pour compte Test, accès administrateur opérationnel. Ne pas répéter ce test ni OAuth. Ce contrôle ne valide pas les autres scénarios de sécurité différés (révocation, expiration, journalisation, quotas, etc.) ni les futures routes familiales. Prochaine étape : conception et réalisation du mécanisme d'invitations réutilisables révocables, vérifier règles Firestore réelles et admission sécurisée avant ouverture familiale ; B.28 contributions et retrait direct au contributeur. Worker/V0.6.10 inchangés.
