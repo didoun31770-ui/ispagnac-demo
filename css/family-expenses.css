@@ -43,3 +43,12 @@
 @media(max-width:350px){#familyExpenses .expense-month-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .expense-dialog [hidden]{display:none!important}
+
+.expense-dialog .expense-receipt-picker{min-width:0;margin:6px 0;padding:10px;border:1px solid #8885;border-radius:10px}
+.expense-dialog .expense-receipt-picker legend{font-weight:600}.expense-dialog .expense-receipt-picker p{font-size:.9em;margin:4px 0 8px}
+.expense-dialog .expense-receipt-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.expense-dialog .expense-receipt-choices button{min-height:44px;min-width:0}.expense-dialog .expense-receipt-choices button:last-of-type{grid-column:1/-1}
+.expense-dialog .expense-receipt-picker .expense-line{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere;justify-content:space-between;margin-top:8px;flex-wrap:wrap}
+#familyExpenses .expense-receipt-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid #8883}
+#familyExpenses .expense-receipt-line span{flex:1 1 100%;overflow-wrap:anywhere}#familyExpenses .expense-receipt-line button{min-height:44px}
+.receipt-preview{max-height:90dvh;overflow:auto}.receipt-preview img{max-width:100%;height:auto;object-fit:contain}

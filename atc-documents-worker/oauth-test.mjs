@@ -33,6 +33,7 @@ let docMode=false,docFiles=new Map(),docCreates=0,docLost=false,mediaReads=[];
 let pilotMode=false,pilotFile=null,pilotCreates=0,pilotLost=false,pilotCorrupt=false,pilotShared=false;
 let folderCreates=0, generatedIds=0, createdFolder=null, lostCreateResponse=false;
 let photoFolders=new Map(),photoFolderCreates=0,photoFolderLost=false, photoMoveLost=false, photoMoves=0;
+let receiptExpenses=new Map();
 let memberActive=true, revoked=false, revokeOnGoogle=false, identity='owner@example.invalid', shared=false, wrongScope=false, calls=0, refreshSeen=false;
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async (input,opts={})=>{
@@ -42,7 +43,13 @@ globalThis.fetch=async (input,opts={})=>{
   const jwt=JSON.parse(opts.body).idToken;let uid='owner-test';try{const sub=JSON.parse(Buffer.from(jwt.split('.')[1],'base64url').toString()).sub;if(['family-test','other-test'].includes(sub))uid=sub}catch{}
   return Response.json({users:[{localId:uid,emailVerified:true,disabled:false,validSince:String(revoked?now-10:now-200)}]});
  }
- if(u.hostname==='firestore.googleapis.com')return Response.json({fields:{active:{booleanValue:memberActive}}});
+ if(u.hostname==='firestore.googleapis.com'){
+ if(u.pathname.includes('/familyExpenses/')){
+  const row=receiptExpenses.get(decodeURIComponent(u.pathname.split('/').pop()));
+  return row?Response.json({fields:{ownerUid:{stringValue:row.uid},label:{stringValue:row.label},date:{stringValue:row.date}}}):Response.json({}, {status:404});
+ }
+ return Response.json({fields:{active:{booleanValue:memberActive}}});
+}
  if(u.hostname==='oauth2.googleapis.com' && u.pathname==='/token'){
   const p=new URLSearchParams(opts.body);
   if(p.get('grant_type')==='refresh_token'){assert.equal(p.get('refresh_token'),'fake-refresh');refreshSeen=true;if(refreshStatus!==200)return Response.json({private:'not returned'},{status:refreshStatus});}
@@ -758,4 +765,40 @@ test('family removal: creator alone, own contribution, thumbnail, retry, quota a
   revoked=true;assert.equal((await call('album-delete',{album:empty.id})).status,403);revoked=false;
   assert.equal((await call('album-delete',{album:empty.id})).status,200);
  }finally{docMode=false;pilotMode=false;trashLost=false;revoked=false;}
+});
+
+test('family expense receipts: authentic parent, shared membership, private PDF/photo, deduplication, deletion and archives',async()=>{
+ const l=await photoLab(),auth=memberAuth('family-test'),reader=memberAuth('other-test');
+ receiptExpenses=new Map([['expense1',{uid:'family-test',label:'Facture eau',date:'2026-03-01'}],['expense2',{uid:'other-test',label:'Ticket',date:'2025-01-02'}]]);
+ const e={...env,OAUTH_STORE:{idFromName:()=>1,get:()=>({fetch:(url,opts)=>l.store.fetch(new Request(url,opts))})}};
+ const call=(action,{token=auth,id,expense='expense1',bytes,name='Ticket.pdf',mime='application/pdf',origin=ORIGIN}={})=>{
+  const headers={Authorization:token,Origin:origin};
+  if(action==='upload')Object.assign(headers,{'X-Expense-Id':expense,'X-Receipt-Name':encodeURIComponent(name),'Content-Type':mime});
+  if(action==='read'||action==='delete')headers['X-Receipt-Id']=id;
+  return worker.fetch(new Request(HOST+'/family/receipt-'+action,{method:'POST',headers,body:bytes}),e);
+ };
+ const pdf=Buffer.from('%PDF-1.4\nFacture fictive\n%%EOF');
+ try{
+  assert.equal((await call('list',{token:reader})).status,200);
+  assert.equal((await call('list',{token:'bad'})).status,403);
+  assert.equal((await call('list',{origin:'https://other.invalid'})).status,403);
+  assert.equal((await call('upload',{token:reader,bytes:pdf})).status,403);
+  assert.equal((await call('upload',{expense:'missing',bytes:pdf})).status,403);
+  assert.equal((await call('upload',{bytes:pdf,name:'../ticket.pdf'})).status,400);
+  assert.equal((await call('upload',{bytes:Buffer.from('invalid')})).status,415);
+  const a=await call('upload',{bytes:pdf});assert.equal(a.status,200);const r=(await a.json()).receipt;assert.equal(r.year,'2026');assert.equal(r.expense,'expense1');
+  const same=await (await call('upload',{bytes:pdf})).json();assert.equal(same.duplicate,true);assert.equal(same.receipt.id,r.id);
+  docLost=true;const lost=await call('upload',{bytes:jpegHeader,name:'Ticket.jpg',mime:'image/jpeg'});assert.equal(lost.status,503);
+  const photo=await call('upload',{bytes:jpegHeader,name:'Ticket.jpg',mime:'image/jpeg'});assert.equal(photo.status,200);const p=(await photo.json()).receipt;
+  const list=await (await call('list',{token:reader})).json();assert.equal(list.receipts.length,2);assert.equal(list.receipts.every(x=>!x.mine),true);assert.ok(!JSON.stringify(list).includes('new-file-'));
+  const rec=l.data.get('familyReceiptIndexV1').find(x=>x.key===r.id);const folder=photoFolders.get(rec.folder);assert.equal(folder.name,'Factures et justificatifs');assert.equal(photoFolders.get(folder.parents[0]).name,'2026');
+  const read=await call('read',{token:reader,id:r.id});assert.equal(read.status,200);assert.deepEqual(Buffer.from(await read.arrayBuffer()),pdf);
+  pilotShared=true;assert.equal((await call('read',{token:reader,id:r.id})).status,409);pilotShared=false;
+  receiptExpenses.delete('expense1');assert.equal((await call('read',{token:reader,id:p.id})).status,200); // archived receipt remains accessible.
+  assert.equal((await call('delete',{token:reader,id:r.id})).status,403);
+  trashLost=true;assert.equal((await call('delete',{id:r.id})).status,503);assert.equal((await call('read',{id:r.id})).status,404);
+  assert.equal((await call('delete',{id:r.id})).status,200);assert.equal(docFiles.get(rec.id).trashed,true);
+  revoked=true;assert.equal((await call('list',{token:reader})).status,403);revoked=false;
+  assert.equal((await call('delete',{id:p.id})).status,200);
+ }finally{docMode=false;pilotMode=false;pilotShared=false;trashLost=false;revoked=false;receiptExpenses.clear();}
 });

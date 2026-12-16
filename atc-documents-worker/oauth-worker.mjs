@@ -13,6 +13,9 @@ const DOC_MAX_COUNT=20, DOC_MAX_BYTES=50000000;
 const DOC_CATEGORIES=new Set(["notices","factures","maison","autres"]);
 const DOC_ROUTES=new Set(["doc-upload","doc-list","doc-download"]);
 const DOC_INDEX="documentIndexV1";
+const RECEIPT_ROUTES=new Set(["receipt-list","receipt-upload","receipt-read","receipt-delete"]);
+const RECEIPT_INDEX="familyReceiptIndexV1", RECEIPT_MAX_COUNT=100, RECEIPT_MAX_BYTES=250_000_000, RECEIPT_PER_EXPENSE=10;
+const EXPENSE_ID=/^[A-Za-z0-9_-]{1,128}$/;
 const PHOTO_ROUTES=new Set(["photo-album","photo-move","photo-list","photo-upload","photo-read"]);
 const FAMILY_PHOTO_ROUTES=new Set(["photo-album","photo-list","photo-upload","photo-read","photo-thumb-read","photo-thumb-upload","photo-thumb-batch","photo-delete","photo-album-delete"]);
 const THUMB_MAX=50000,THUMB_BATCH=4,THUMB_BATCH_MAX=THUMB_BATCH*(THUMB_MAX+4);
@@ -73,7 +76,7 @@ const fromHex = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
 const equal = (a,b) => { if(typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false; let x=0; for(let i=0;i<a.length;i++) x |= a.charCodeAt(i)^b.charCodeAt(i); return x===0; };
 function response(status, data, cors=false) {
   const headers = {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'","Vary":"Origin"};
-  if(cors) Object.assign(headers,{"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type, X-Document-Name, X-Document-Category, X-Document-Id, X-Album-Name, X-Album-Year, X-Album-Start, X-Album-End, X-Album-Id, X-Photo-Name, X-Photo-Id, X-Photo-Ids"});
+  if(cors) Object.assign(headers,{"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type, X-Document-Name, X-Document-Category, X-Document-Id, X-Album-Name, X-Album-Year, X-Album-Start, X-Album-End, X-Album-Id, X-Photo-Name, X-Photo-Id, X-Photo-Ids, X-Expense-Id, X-Receipt-Name, X-Receipt-Id"});
   return new Response(data===null?null:JSON.stringify(data),{status,headers});
 }
 function pdfResponse(bytes,cors=false){
@@ -183,6 +186,31 @@ async function familyMember(request,env){
   // Closed pilot: only the current owner and a single explicitly configured test UID.
   return verifiedMember(request,env,uid=>uid===env.ATC_OWNER_FIREBASE_UID||
     (typeof env.ATC_FAMILY_PILOT_UID==="string"&&env.ATC_FAMILY_PILOT_UID.length>0&&uid===env.ATC_FAMILY_PILOT_UID));
+}
+async function receiptMember(request,env){
+  // Separate access policy: all active, verified portal members; album pilot remains unchanged.
+  return verifiedMember(request,env,uid=>typeof uid==="string"&&uid.length>0&&uid.length<=128);
+}
+async function receiptExpense(request,id,uid){
+  if(!EXPENSE_ID.test(id||""))return null;
+  let row;try{row=await upstream("https://firestore.googleapis.com/v1/projects/ispagnac-famille/databases/(default)/documents/familyExpenses/"+encodeURIComponent(id),{headers:{Authorization:request.headers.get("Authorization")}});}
+  catch(err){if(err instanceof UpstreamError&&(err.status===404||err.status===403))return null;throw err;}
+  const fields=row?.fields||{},date=fields.date?.stringValue,ownerUid=fields.ownerUid?.stringValue,label=fields.label?.stringValue;
+  if(ownerUid!==uid||typeof label!=="string"||!label||label.length>200||typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+  const dt=new Date(date+"T00:00:00Z");
+  if(!Number.isFinite(dt.getTime())||dt.toISOString().slice(0,10)!==date||albumYear(date.slice(0,4))===undefined)return null;
+  return {year:date.slice(0,4),label};
+}
+const receiptMime=m=>m==="application/pdf"||PHOTO_MIMES.has(m);
+const receiptName=(n,m)=>m==="application/pdf"?documentName(n):photoName(n,m);
+const receiptContent=(b,m)=>m==="application/pdf"?isPdf(b):!!photoDimensions(b,m);
+function publicReceipt(r,uid){return {id:r.key,expense:r.expense,expenseLabel:r.expenseLabel,year:r.year,name:r.name,mime:r.mime,size:r.size,createdAt:r.createdAt,complete:r.complete===true,deleting:r.deleting===true,mine:r.uid===uid};}
+async function receiptParent(s,root,year,access,recheck,create){
+  if(!/^\d{4}$/.test(year)||albumYear(year)===undefined)throw Error("receipt-year");
+  const prefix="familyReceiptFoldersV1:"+root+":";
+  const docs=await photoFolder(s,prefix+"documents",root,"Documents familiaux",access,recheck,create);
+  const y=await photoFolder(s,prefix+"year:"+year,docs,year,access,recheck,create);
+  return photoFolder(s,prefix+"receipts:"+year,y,"Factures et justificatifs",access,recheck,create);
 }
 function familyDates(request,year){
   const start=request.headers.get("X-Album-Start")||"",end=request.headers.get("X-Album-End")||"";
@@ -327,10 +355,11 @@ export default {
   async fetch(request,env) {
     const url=new URL(request.url);
     const family=url.pathname.startsWith("/family/"),route=url.pathname.split("/").pop();
-    const familyRoute=family&&url.pathname==="/family/"+route&&FAMILY_PHOTO_ROUTES.has(route);
+    const receiptRoute=family&&url.pathname==="/family/"+route&&RECEIPT_ROUTES.has(route);
+     const familyRoute=family&&url.pathname==="/family/"+route&&(FAMILY_PHOTO_ROUTES.has(route)||receiptRoute);
     if(family&&!familyRoute)return response(404,{error:"Introuvable"});
     if(!familyRoute&& !["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder","/oauth/pilot","/oauth/doc-upload","/oauth/doc-list","/oauth/doc-download","/oauth/photo-album","/oauth/photo-move","/oauth/photo-list","/oauth/photo-upload","/oauth/photo-read"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.15",mode:"oauth-lab",drive:false});
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.16",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -343,12 +372,32 @@ export default {
       if(!configured(env)) return response(503,{error:"Configuration OAuth incomplete"},cors);
       if(!callback&&!(familyRoute&&route==="photo-thumb-batch")) {
         let authorized=false;
-        try { authorized=familyRoute?!!await familyMember(request,env):await owner(request,env); } catch { /* fail closed */ }
+        try { authorized=receiptRoute?!!await receiptMember(request,env):familyRoute?!!await familyMember(request,env):await owner(request,env); } catch { /* fail closed */ }
         if(!authorized) return response(403,{error:familyRoute?"Acces familial pilote requis":"Proprietaire requis"},cors);
       }
       const store=env.OAUTH_STORE.get(env.OAUTH_STORE.idFromName("atc-owner-v1"));
       const path=url.pathname.split("/").pop();
-      if(PHOTO_ROUTES.has(path)||familyRoute){
+      if(receiptRoute){
+         const headers={Authorization:request.headers.get("Authorization")};let body;
+         if(path==="receipt-upload"){
+           const id=request.headers.get("X-Expense-Id"),name=request.headers.get("X-Receipt-Name"),mime=request.headers.get("Content-Type");
+           if(!EXPENSE_ID.test(id||"")||!receiptMime(mime)||!receiptName(name,mime))return response(400,{error:"Justificatif non conforme"},cors);
+           try{body=await boundedBytes(request);}catch{return response(413,{error:"Fichier trop volumineux"},cors);}
+           if(!receiptContent(body,mime))return response(415,{error:"Format non conforme"},cors);
+           Object.assign(headers,{"X-Expense-Id":id,"X-Receipt-Name":name,"Content-Type":mime});
+         }else if(path!=="receipt-list"){
+           const id=request.headers.get("X-Receipt-Id");if(!PUBLIC_ID.test(id||""))return response(400,{error:"Identifiant invalide"},cors);
+           headers["X-Receipt-Id"]=id;
+         }
+         const result=await store.fetch("https://internal/family/"+path,{method:"POST",headers,body});
+         if(path==="receipt-read"&&result.ok){
+           const mime=result.headers.get("Content-Type");
+           if(!receiptMime(mime))return response(503,{error:"Justificatif indisponible"},cors);
+           const b=await boundedBytes(result);return mime==="application/pdf"?pdfResponse(b,cors):photoResponse(b,mime,cors);
+         }
+         return response(result.status,await result.json(),cors);
+       }
+       if(PHOTO_ROUTES.has(path)||familyRoute){
         const headers={Authorization:request.headers.get("Authorization")};let body;
         if(path==="photo-album"){
           const name=request.headers.get("X-Album-Name");if(!labelName(name))return response(400,{error:"Nom album invalide"},cors);
@@ -440,7 +489,7 @@ export default {
   }
 };
 export class OAuthStore {
-  constructor(ctx,env){this.storage=ctx.storage;this.env=env;this.photoQueue=Promise.resolve();}
+  constructor(ctx,env){this.storage=ctx.storage;this.env=env;this.photoQueue=Promise.resolve();this.receiptQueue=Promise.resolve();}
   // Serialize photo mutations/read verification in this single owner Durable Object.
   async queuedPhotos(request,path){
     const previous=this.photoQueue;
@@ -830,6 +879,84 @@ export class OAuthStore {
     });
     return response(200,{verified:true,duplicate,photo:photoView({...record,complete:true})});
   }
+  async queuedReceipts(request,path){
+    const previous=this.receiptQueue;let release;this.receiptQueue=new Promise(resolve=>{release=resolve;});
+    await previous;try{return await this.receipts(request,path);}finally{release();}
+  }
+  async receipts(request,path){
+    const s=this.storage,e=this.env,identity=async()=>{try{return await receiptMember(request,e);}catch{return false;}};
+    const uid=await identity();if(!uid)return response(403,{error:"Acces familial requis"});
+    const recheck=async()=>await identity()===uid;
+    const root=await s.get("managedFolderId");if(!FILE_ID.test(root||""))return response(409,{error:"Dossier prive non configure"});
+    const read=async()=>(await s.get(RECEIPT_INDEX))??[];
+    if(path==="/family/receipt-list"){
+      const records=await read();
+      return response(200,{receiptVersion:1,receipts:records.filter(r=>r.root===root&&(r.complete&&!r.deleting||r.uid===uid)).map(r=>publicReceipt(r,uid)),quota:{count:records.length,maxCount:RECEIPT_MAX_COUNT,bytes:records.reduce((n,r)=>n+r.size,0),maxBytes:RECEIPT_MAX_BYTES}});
+    }
+    const upload=path==="/family/receipt-upload",remove=path==="/family/receipt-delete";
+    let record,bytes,hash,expense,info,name,mime;
+    if(upload){
+      expense=request.headers.get("X-Expense-Id");mime=request.headers.get("Content-Type");name=receiptName(request.headers.get("X-Receipt-Name"),mime);
+      if(!EXPENSE_ID.test(expense||"")||!receiptMime(mime)||!name)return response(400,{error:"Justificatif non conforme"});
+      if(!(info=await receiptExpense(request,expense,uid)))return response(403,{error:"Auteur de la depense requis"});
+      try{bytes=await boundedBytes(request);}catch{return response(413,{error:"Fichier trop volumineux"});}
+      if(!receiptContent(bytes,mime))return response(415,{error:"Format non conforme"});
+      hash=await fileHash(bytes);
+      record=(await read()).find(r=>r.root===root&&r.expense===expense&&r.uid===uid&&r.hash===hash);
+      if(record?.deleting||record&&(record.mime!==mime||record.year!==info.year))return response(409,{error:"Justificatif en cours ou reclassement requis"});
+    }else{
+      const key=request.headers.get("X-Receipt-Id");if(!PUBLIC_ID.test(key||""))return response(400,{error:"Identifiant invalide"});
+      record=(await read()).find(r=>r.key===key&&r.root===root);
+      if(!record||!remove&&(!record.complete||record.deleting))return response(404,{error:"Justificatif introuvable"});
+      if(remove&&record.uid!==uid)return response(403,{error:"Auteur du justificatif requis"});
+    }
+    const credential=await s.get("credential");if(!credential)return response(409,{error:"OAuth non configure"});
+    const t=await token(e,{grant_type:"refresh_token",refresh_token:await decrypt(e,credential)});
+    if(typeof t.access_token!=="string"||(t.scope&&t.scope!==SCOPE)||t.token_type?.toLowerCase()!=="bearer")return response(403,{error:"Autorisation insuffisante"});
+    const access=t.access_token;await account(e,access);
+    if(!isPrivateFolder(await driveFolder(root,access))||!await recheck())return response(403,{error:"Dossier non conforme"});
+    const duplicate=!!record;
+    const year=record?.year||info?.year;
+    const folder=await receiptParent(s,root,year,access,recheck,upload&&!record);
+    if(!record){
+      const ids=await upstream("https://www.googleapis.com/drive/v3/files/generateIds?count=1&space=drive",{headers:{Authorization:"Bearer "+access}}),id=ids.ids?.[0];
+      if(!FILE_ID.test(id||"")||!await recheck())return response(403,{error:"Reservation refusee"});
+      record=await s.transaction(async tx=>{
+        const records=(await tx.get(RECEIPT_INDEX))??[];
+        if(records.length>=RECEIPT_MAX_COUNT||records.filter(r=>r.expense===expense).length>=RECEIPT_PER_EXPENSE||records.reduce((n,r)=>n+r.size,0)+bytes.length>RECEIPT_MAX_BYTES)return null;
+        const candidate={id,key:random(),root,folder,hash,name,mime,size:bytes.length,expense,expenseLabel:info.label,year,uid,complete:false,createdAt:new Date().toISOString()};
+        await tx.put(RECEIPT_INDEX,[...records,candidate]);return candidate;
+      });if(!record)return response(429,{error:"Quota justificatifs atteint"});
+    }
+    if(record.folder!==folder||!FILE_ID.test(record.id)||!PUBLIC_ID.test(record.hash)||!receiptMime(record.mime)||!Number.isSafeInteger(record.size)||record.size<5||record.size>PILOT_MAX||bytes&&(record.hash!==hash||record.size!==bytes.length))return response(409,{error:"Justificatif non conforme"});
+    const getMeta=async()=>{try{return await pilotMetadata(record.id,access);}catch(err){if(err instanceof UpstreamError&&err.status===404&&!record.complete)return null;throw err;}};
+    // Verify exact parent, MIME, size and private ownership before any operation.
+    let meta=await getMeta();
+    const matches=meta=>!!meta&&typeof meta.trashed==="boolean"&&validPilot({...meta,trashed:false},record);
+    if(remove){
+      if(meta&&!matches(meta))return response(409,{error:"Justificatif non conforme"});
+      if(!await recheck())return response(403,{error:"Acces familial requis"});
+      await s.transaction(async tx=>{const rs=await tx.get(RECEIPT_INDEX);await tx.put(RECEIPT_INDEX,rs.map(x=>x.key===record.key?{...x,deleting:true}:x));});
+      if(meta&&!meta.trashed){
+        await upstream("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(record.id)+"?fields=id,trashed",{method:"PATCH",headers:{Authorization:"Bearer "+access,"Content-Type":"application/json"},body:JSON.stringify({trashed:true})});
+        meta=await getMeta();if(!matches(meta)||meta.trashed!==true)throw Error("receipt-trash");
+      }
+      if(!await recheck())return response(403,{error:"Acces familial requis"});
+      await s.transaction(async tx=>{const rs=await tx.get(RECEIPT_INDEX);await tx.put(RECEIPT_INDEX,rs.filter(x=>x.key!==record.key));});
+      return response(200,{deleted:true,id:record.key});
+    }
+    if(!meta&&upload){
+      const latest=await receiptExpense(request,expense,uid);if(!latest||latest.year!==year||!await recheck())return response(403,{error:"Depense modifiee ou acces refuse"});
+      try{await createPilot(record,bytes,access);}catch(err){if(!(err instanceof UpstreamError)||err.status!==409)throw err;}
+      meta=await getMeta();
+    }
+    if(!validPilot(meta,record))return response(409,{error:"Justificatif non conforme"});
+    const reread=await verifiedBytes(record,access);if(!reread||!await recheck())return response(409,{error:"Transfert non verifie"});
+    if(!upload)return record.mime==="application/pdf"?pdfResponse(reread):photoResponse(reread,record.mime);
+    const latest=await receiptExpense(request,expense,uid);if(!latest||latest.year!==year)return response(409,{error:"Depense modifiee"});
+    if(!record.complete)await s.transaction(async tx=>{const rs=await tx.get(RECEIPT_INDEX);await tx.put(RECEIPT_INDEX,rs.map(x=>x.key===record.key?{...x,complete:true}:x));});
+    return response(200,{verified:true,duplicate,receipt:publicReceipt({...record,complete:true},uid)});
+  }
   async documents(request,path){
     const e=this.env,s=this.storage;
     const recheck=async()=>{try{return await owner(request,e);}catch{return false;}};
@@ -964,6 +1091,7 @@ export class OAuthStore {
         });
         return saved?response(200,{authorized:true,folderVerified:false}):response(409,{error:"Autorisation expiree"});
       }
+      if(path.startsWith("/family/")&&RECEIPT_ROUTES.has(path.slice("/family/".length)))return await this.queuedReceipts(request,path);
       if(path.startsWith("/family/")){if(!FAMILY_PHOTO_ROUTES.has(path.slice("/family/".length)))return response(404,{error:"Introuvable"});if(path==="/family/photo-thumb-read"||path==="/family/photo-thumb-batch")return await this.photos(request,path);return await this.queuedPhotos(request,path);}
       if(PHOTO_ROUTES.has(path.slice(1)))return await this.queuedPhotos(request,path);
       if(DOC_ROUTES.has(path.slice(1)))return await this.documents(request,path);
@@ -1092,6 +1220,7 @@ export class OAuthStore {
       }
       return response(404,{error:"Introuvable"});
     } catch(err) {
+      if(path.startsWith("/family/")&&RECEIPT_ROUTES.has(path.slice("/family/".length)))return response(503,{error:"Justificatifs indisponibles"});
       if(path.startsWith("/family/")||PHOTO_ROUTES.has(path.slice(1)))return response(503,{error:"Gestion photo indisponible"});
       if(DOC_ROUTES.has(path.slice(1)))return response(503,{error:"Gestion documentaire indisponible"});
       if(path==="/pilot") return response(503,{error:"Transfert pilote indisponible"});

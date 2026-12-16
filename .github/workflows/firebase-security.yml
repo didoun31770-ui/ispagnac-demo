@@ -74,6 +74,7 @@ jobs:
       - run: node tests/recipe-favorites.test.mjs
       - run: node tests/family-top10.test.mjs
       - run: node tests/family-expenses.test.mjs
+      - run: node tests/family-receipts.test.mjs
       - working-directory: tests/firestore-emulator
         run: |
           cp ../../firestore.calendar-proposed.rules firestore.rules
