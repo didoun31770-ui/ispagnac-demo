@@ -1,0 +1,30 @@
+import {initializeTestEnvironment,assertFails,assertSucceeds} from "@firebase/rules-unit-testing";
+import {readFile} from "node:fs/promises";
+import assert from "node:assert/strict";
+import {collection,doc,getDoc,getDocs,setDoc,deleteDoc,serverTimestamp} from "firebase/firestore";
+const base=await readFile("../../firebase-rules/production-r192-candidate.rules","utf8");
+const rules=await readFile("../../firebase-rules/production-r193-candidate.rules","utf8");
+assert.equal(rules.replace(/  \/\/ Top 10 des lieux[^]*?(?=  \/\/ Refus general)/,"").replace("REVISION 193","REVISION 192"),base);
+const env=await initializeTestEnvironment({projectId:"demo-ispagnac",firestore:{rules}});
+const db=(uid,verified=true)=>env.authenticatedContext(uid,{email_verified:verified}).firestore();
+const ref=(d,uid)=>doc(d,"familyTop10",uid),valid=keys=>({keys,updatedAt:serverTimestamp()});
+try{
+ await env.clearFirestore();
+ await env.withSecurityRulesDisabled(async c=>{for(const [uid,active] of [["alice",true],["bob",true],["inactive",false]])await setDoc(doc(c.firestore(),"members",uid),{active})});
+ const a=db("alice"),b=db("bob"),keys=Array.from({length:10},(_,i)=>i.toString(16).repeat(64));
+ await assertSucceeds(setDoc(ref(a,"alice"),valid(keys)));
+ await assertSucceeds(getDoc(ref(b,"alice")));
+ await assertSucceeds(getDocs(collection(b,"familyTop10")));
+ await assertFails(setDoc(ref(b,"alice"),valid([])));
+ await assertFails(deleteDoc(ref(b,"alice")));
+ await assertFails(setDoc(ref(a,"alice"),valid([...keys,"f".repeat(64)])));
+ await assertFails(setDoc(ref(a,"alice"),valid([keys[0],keys[0]])));
+ await assertFails(setDoc(ref(a,"alice"),valid(["bad"])));
+ await assertFails(setDoc(ref(a,"alice"),{...valid([]),extra:1}));
+ await assertFails(getDoc(ref(db("inactive"),"alice")));
+ await assertFails(getDoc(ref(db("alice",false),"alice")));
+ await assertFails(getDoc(ref(db("outside"),"alice")));
+ await assertSucceeds(setDoc(ref(a,"alice"),valid([])));
+ await assertSucceeds(deleteDoc(ref(a,"alice")));
+ console.log("R193 Top 10 : lecture familiale, écriture personnelle, taille et schéma OK");
+}finally{await env.cleanup()}

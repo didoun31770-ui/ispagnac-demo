@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-ispagnac \"node ../family-invitations.test.mjs && node ../family-profile-onboarding.test.mjs && node ../email-change-state.test.mjs && node ../profile-save-feedback.test.mjs && node ../invitation-dialog.test.mjs && node security.mjs && node invitations.mjs && node recipe-favorites.mjs\""
+    "test": "firebase emulators:exec --only firestore --project demo-ispagnac \"node ../family-invitations.test.mjs && node ../family-profile-onboarding.test.mjs && node ../email-change-state.test.mjs && node ../profile-save-feedback.test.mjs && node ../invitation-dialog.test.mjs && node security.mjs && node invitations.mjs && node recipe-favorites.mjs && node family-top10.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",

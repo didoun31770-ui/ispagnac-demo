@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {ownCandidates,normalizedRanking,topScores,moveRank} from '../js/family-top10-core.mjs';
+const a={id:'a',ownerUid:'u',placeId:'x',snapshot:{label:'X'}},b={id:'b',ownerUid:'u',placeId:'y',snapshot:{label:'Y'}},c={id:'c',ownerUid:'v',placeId:'x',snapshot:{label:'X'}},d={id:'d',ownerUid:'u',placeId:'x',snapshot:{label:'X'}};
+const all=[a,b,c,d];
+assert.deepEqual(ownCandidates(all,'u').map(e=>e.id),['a','b']);
+assert.deepEqual(normalizedRanking(['c','a','d','b','missing','a'],all,'u'),['a','b']);
+assert.deepEqual([...topScores([{uid:'u',keys:['a','b','c','d']},{uid:'v',keys:['c','b']}],all)], [['x',20],['y',9]]);
+assert.deepEqual(moveRank(['a','b'],0,1),['b','a']);
+assert.deepEqual(moveRank(['a','b'],0,-1),['a','b']);
+assert.equal(normalizedRanking(Array.from({length:12},(_,i)=>String(i)),Array.from({length:12},(_,i)=>({id:String(i),ownerUid:'u',placeId:String(i)})),'u').length,10);
+console.log('Top 10 : sélection, ordre, limite, doublons, isolation et points OK');

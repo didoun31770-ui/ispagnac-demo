@@ -111,9 +111,57 @@ async function toggleFavorite(r){
  const user=sharedUser,token=sessionEpoch;sharedBusy=true;try{const active=!ownFavorites().has(r.id);await sharedApi.setFamilyFavorite(user,r,active);if(!currentSession(user,token))throw Error('Session modifiée');await refreshShared(user,token);return ownFavorites()}finally{if(currentSession(user,token))sharedBusy=false}
 }
 function sharedRecords(){if(!collaborative())return familyRecords();const byId=new Map((placesReady?remotePlaces.map(remotePlaceRecord):[]).map(r=>[r.id,r]));if(!sharedReady)return [...byId.values()];for(const g of sharedApi.rankFamilyFavorites(sharedEntries)){const full=tourRecords.find(r=>r.id===g.placeId)||byId.get(g.placeId);const s=g.snapshot||{};const loc=s.location;const rad=Math.PI/180;const a=loc?Math.sin((loc.lat-44.371538)*rad/2)**2+Math.cos(44.371538*rad)*Math.cos(loc.lat*rad)*Math.sin((loc.lon-3.534206)*rad/2)**2:0;byId.set(g.placeId,{...(full||{id:g.placeId,label:s.label||"Lieu",family:true,notes:[],taxonomy:{groups:s.groups?.length?s.groups:["autres"],sourceTypes:[]},categories:s.groups||[],location:loc?{...loc,distanceKm:Math.round(6371*2*Math.asin(Math.sqrt(Math.min(1,a))))}:null}),familyCount:g.count})}return [...byId.values()]}
+
+let topApi=null,topCore=null,topRankings=[],topReady=false,stopTop=()=>{},topEditor=null;
+function resetTop10(){stopTop();stopTop=()=>{};topReady=false;topRankings=[];if(topEditor?.open)topEditor.close();topEditor=null;}
+async function connectTop10(user,token){
+ try{
+  [topApi,topCore]=await Promise.all([import("../js/firebase-family-top10.js?v=1"),import("../js/family-top10-core.mjs?v=1")]);
+  if(!currentSession(user,token))return;
+  stopTop=topApi.observeTop10(user,rows=>{if(!currentSession(user,token))return;topRankings=rows;topReady=true;render()},()=>{if(!currentSession(user,token))return;topReady=false;topRankings=[];render()});
+ }catch{if(currentSession(user,token))topReady=false}
+}
+function openMyTop10(){
+ if(!sharedReady||!sharedUser)return;
+ if(topEditor?.open)return;
+ const user=sharedUser,token=sessionEpoch,dialog=el("dialog","");topEditor=dialog;dialog.id="myTop10Dialog";dialog.setAttribute("aria-label","Mon Top 10");
+ document.body.append(dialog);dialog.addEventListener("close",()=>{dialog.remove();if(topEditor===dialog)topEditor=null},{once:true});
+ const title=el("h3","Mon Top 10"),status=el("p",""),ranked=el("div",""),available=el("div",""),actions=el("div","");status.setAttribute("role","status");actions.className="top10-actions";
+ const button=(label,fn)=>{const b=el("button",label);b.type="button";b.onclick=fn;return b};
+ const close=button("Fermer",()=>dialog.close());
+ dialog.append(title,status,ranked,available,actions);actions.append(close);dialog.showModal();
+ if(!topReady||!topCore){status.textContent="Le classement n’est pas encore disponible. Tes favoris habituels restent accessibles.";return}
+ let candidates=topCore.ownCandidates(sharedEntries,user.uid),byId=new Map(candidates.map(x=>[x.id,x]));
+ let keys=topCore.normalizedRanking(topRankings.find(x=>x.uid===user.uid)?.keys||[],sharedEntries,user.uid);
+ // Canonicalize duplicates to the candidate representing the same place.
+ keys=keys.map(id=>{const place=sharedEntries.find(x=>x.id===id)?.placeId;return candidates.find(x=>x.placeId===place)?.id}).filter(Boolean);
+ let busy=false;
+ const save=button("Enregistrer mon Top 10",async()=>{
+  if(busy||!currentSession(user,token))return;busy=true;draw();
+  try{await topApi.saveTop10(user,keys,sharedEntries);if(currentSession(user,token)&&dialog.open){topRankings=[...topRankings.filter(x=>x.uid!==user.uid),{uid:user.uid,keys:[...keys]}];render();status.textContent="Ton classement est enregistré.";ranked.replaceChildren();available.replaceChildren();save.remove();close.disabled=false;close.textContent="J’ai compris"}}
+  catch{if(currentSession(user,token)&&dialog.open){busy=false;draw();status.textContent="Enregistrement impossible. Vérifie ta connexion et réessaie."}}
+ });actions.prepend(save);
+ function draw(){
+  ranked.replaceChildren(el("h4","Mon classement · "+keys.length+"/10"));available.replaceChildren(el("h4","Mes autres favoris"));
+  status.textContent=busy?"Enregistrement…":"Choisis jusqu’à dix lieux et classe-les avec les flèches.";
+  save.disabled=busy;close.disabled=busy;
+  keys.forEach((id,i)=>{const row=el("div",""),name=el("strong",(i+1)+". "+(byId.get(id)?.snapshot?.label||"Lieu"));row.className="top10-row";
+   const up=button("↑",()=>{keys=topCore.moveRank(keys,i,-1);draw()}),down=button("↓",()=>{keys=topCore.moveRank(keys,i,1);draw()}),remove=button("×",()=>{keys=keys.filter(x=>x!==id);draw()});
+   up.setAttribute("aria-label","Monter "+name.textContent);down.setAttribute("aria-label","Descendre "+name.textContent);remove.setAttribute("aria-label","Retirer du classement "+name.textContent);
+   up.disabled=busy||!i;down.disabled=busy||i===keys.length-1;remove.disabled=busy;row.append(name,up,down,remove);ranked.append(row)
+  });
+  const others=candidates.filter(x=>!keys.includes(x.id));
+  if(!candidates.length)available.append(el("p","Ajoute d’abord des lieux à tes favoris avec le cœur."));
+  else if(!others.length)available.append(el("p","Tous tes favoris sont classés."));
+  for(const entry of others){const row=el("div",""),add=button("+",()=>{if(keys.length<10){keys.push(entry.id);draw()}});row.className="top10-row";add.disabled=busy||keys.length>=10;add.setAttribute("aria-label","Classer "+entry.snapshot?.label);row.append(el("span",entry.snapshot?.label||"Lieu"),add);available.append(row)}
+ }
+ dialog.addEventListener("cancel",e=>{if(busy)e.preventDefault()});draw();
+}
+function collectiveScores(){return topReady&&topCore?topCore.topScores(topRankings,sharedEntries):new Map()}
+
 let sessionEpoch=0,retryTimer=null,retryCount=0;
 function currentSession(user,token){return sharedUser===user&&sessionEpoch===token}
-function stopFamilySession(){sessionEpoch++;clearTimeout(retryTimer);retryTimer=null;stopShared();stopPlaces()}
+function stopFamilySession(){sessionEpoch++;clearTimeout(retryTimer);retryTimer=null;stopShared();stopPlaces();resetTop10()}
 function retryFamily(user,token,error){
  if(!currentSession(user,token))return;
  if(["permission-denied","unauthenticated"].includes(error?.code)||retryCount>=5)return;
@@ -126,7 +174,7 @@ async function connectFamily(user){
  refreshPlacesView();updateFamilyControls();
  if(!user)return;
  try{
- await refreshShared(user,token);if(!currentSession(user,token))return;
+ await refreshShared(user,token);if(!currentSession(user,token))return;connectTop10(user,token);
  stopPlaces=placesApi.observeFamilyPlaces(user,rows=>{if(!currentSession(user,token))return;remotePlaces=rows;placesReady=true;if(sharedReady)retryCount=0;refreshPlacesView()},error=>{if(!currentSession(user,token))return;placesReady=false;remotePlaces=[];refreshPlacesView();$("status").textContent="Lieux familiaux indisponibles : "+error.message;retryFamily(user,token,error)});
  stopShared=sharedApi.observeFamilyFavorites(user,entries=>{if(!currentSession(user,token))return;sharedEntries=entries;sharedReady=true;if(placesReady)retryCount=0;refreshPlacesView();updateFamilyControls()},error=>{if(!currentSession(user,token))return;sharedReady=false;sharedEntries=[];refreshPlacesView();updateFamilyControls();$("status").textContent="Synchronisation interrompue : "+error.message;retryFamily(user,token,error)});
  }catch(error){if(!currentSession(user,token))return;$("status").textContent="Favoris familiaux indisponibles : "+error.message;retryFamily(user,token,error)}
@@ -140,13 +188,13 @@ function updateFamilyControls(){
   const member=el("button",""),trophy=el("button",""),menu=el("dialog","");
   member.id="familyMemberToggle";trophy.id="familyTopToggle";menu.id="familyFilterMenu";
   for(const [button,name,label] of [[member,"members","Recommandations par membre"],[trophy,"trophy","Les incontournables de la famille"]]){button.type="button";button.setAttribute("aria-label",label);compactIcon(button,name)}
-  document.body.append(menu);document.querySelector(".quick-search").append(member,trophy);
+  document.body.append(menu);document.querySelector(".quick-search").append(member,trophy);const myTop=el("button","Mon Top 10");myTop.id="myTop10";myTop.type="button";myTop.hidden=true;myTop.onclick=openMyTop10;$("explorerSources").after(myTop);
   function choose(title,options,selected,apply){menu.replaceChildren(el("h3",title));menu.setAttribute("aria-label",title);for(const [value,label] of options){const button=el("button",(value===selected?"✓  ":"")+label);button.type="button";button.setAttribute("aria-pressed",String(value===selected));button.onclick=()=>{apply(value);menu.close();updateFamilyControls();limit=40;render()};menu.append(button)}const close=el("button","Fermer");close.type="button";close.onclick=()=>menu.close();menu.append(close);menu.showModal()}
   member.onclick=()=>choose("Recommandations par membre",[["","Tous les membres"],...sharedProfiles.slice().sort((a,b)=>a.firstName.localeCompare(b.firstName,"fr")).map(p=>[p.uid,p.firstName])],familyMemberFilter,v=>familyMemberFilter=v);
-  trophy.onclick=()=>choose("Les incontournables de la famille",[["","Désactiver le classement"],["5","Top 5"],["10","Top 10"],["20","Top 20"],["all","Tous"]],familyTop,v=>familyTop=v);
-  familyControls={member,trophy,menu};
+  trophy.onclick=()=>choose(topReady?"Les incontournables · points des Top 10":"Les incontournables · recommandations",[["","Désactiver le classement"],["5","Top 5"],["10","Top 10"],["20","Top 20"],["all","Tous"]],familyTop,v=>familyTop=v);
+  familyControls={member,trophy,menu,myTop};
  }
- const {member,trophy,menu}=familyControls;const hidden=!sharedReady||explorerSource!=="family";member.hidden=trophy.hidden=hidden;if(hidden&&menu.open)menu.close();
+ const {member,trophy,menu,myTop}=familyControls;const hidden=!sharedReady||explorerSource!=="family";myTop.hidden=hidden;member.hidden=trophy.hidden=hidden;if(hidden&&menu.open)menu.close();
  if(!sharedProfiles.some(p=>p.uid===familyMemberFilter))familyMemberFilter="";
  member.title="Membres : "+(sharedProfiles.find(p=>p.uid===familyMemberFilter)?.firstName||"Tous");member.setAttribute("aria-label",member.title);member.setAttribute("aria-pressed",String(!!familyMemberFilter));
  trophy.title="Incontournables : "+(familyTop==="all"?"Tous":familyTop?"Top "+familyTop:"Désactivé");trophy.setAttribute("aria-label",trophy.title);trophy.setAttribute("aria-pressed",String(!!familyTop));
@@ -154,7 +202,7 @@ function updateFamilyControls(){
 function familySelection(rows){
  if(!collaborative()||!sharedReady||explorerSource!=="family")return rows;
  let result=familyMemberFilter?rows.filter(r=>favoriteMembers(r.id).includes(familyMemberFilter)):rows;
- if(familyTop){result=result.filter(r=>favoriteMembers(r.id).length).sort((a,b)=>favoriteMembers(b.id).length-favoriteMembers(a.id).length||a.label.localeCompare(b.label,"fr")||a.id.localeCompare(b.id));if(familyTop!=="all")result=result.slice(0,Number(familyTop))}
+ if(familyTop){const scores=collectiveScores();result=result.filter(r=>favoriteMembers(r.id).length).sort((a,b)=>(scores.get(b.id)||0)-(scores.get(a.id)||0)||favoriteMembers(b.id).length-favoriteMembers(a.id).length||a.label.localeCompare(b.label,"fr")||a.id.localeCompare(b.id));if(familyTop!=="all")result=result.slice(0,Number(familyTop))}
  return result;
 }
 const lodgingPreferenceKey="ispagnac:explorer:lodging";
@@ -206,19 +254,19 @@ function setupSortControl(){
 }
 function render(){
  updateSortControl();refreshFavoriteDetail();
- const fav=ownFavorites();
+ const fav=ownFavorites(),topPoints=familyTop?collectiveScores():new Map();
  $("dates").hidden=true;if($("dates").hidden){$("from").value="";$("to").value="";}
  const options={query:$("query").value,category:$("category").value,radius:Number($("radius").value),favoritesOnly:explorerSource!=="family"&&$("favorites").checked,favorites:fav};
  if(!$("dates").hidden){options.from=$("from").value;options.to=$("to").value}
  const sourceRows=explorerMode&&!agendaMode?(explorerSource==="family"?sharedRecords().filter(r=>!r.location||r.location.distanceKm<=options.radius):tourRecords):records;
- let list=familySelection(filterRecords(sourceRows,options).filter(r=>!agendaMode||eventDate(r,agendaFrom,agendaTo)).sort((a,b)=>agendaMode?eventDate(a,agendaFrom,agendaTo).localeCompare(eventDate(b,agendaFrom,agendaTo)):0));if(explorerMode&&!agendaMode&&view!=="map"){const counts=new Map();for(const e of sharedEntries){if(!counts.has(e.placeId))counts.set(e.placeId,new Set());counts.get(e.placeId).add(e.ownerUid)}list=sortExplorerRows(list,selectedSort(),fav,new Map([...counts].map(([id,uids])=>[id,uids.size])))}visibleRecords=list;drawMap();
+ let list=familySelection(filterRecords(sourceRows,options).filter(r=>!agendaMode||eventDate(r,agendaFrom,agendaTo)).sort((a,b)=>agendaMode?eventDate(a,agendaFrom,agendaTo).localeCompare(eventDate(b,agendaFrom,agendaTo)):0));if(explorerMode&&!agendaMode&&view!=="map"&&!(explorerSource==="family"&&familyTop)){const counts=new Map();for(const e of sharedEntries){if(!counts.has(e.placeId))counts.set(e.placeId,new Set());counts.get(e.placeId).add(e.ownerUid)}list=sortExplorerRows(list,selectedSort(),fav,new Map([...counts].map(([id,uids])=>[id,uids.size])))}visibleRecords=list;drawMap();
  $("count").textContent=(explorerSource==="family"&&familyTop?"Les incontournables de la famille · ":"")+list.length+(agendaMode?" événement(s)":" résultat(s)");
  photoObserver?.disconnect();$("results").replaceChildren();
  for(const r of list.slice(0,limit)){
   const row=el("div","");row.className="item";
   const name=el("button",r.label);name.className="name";
   const tag=el("span",r.taxonomy.groups.map(c=>labels[c]||c).join(" · "));tag.className="category-tag";tag.prepend(pictogram(groupOf(r)));name.append(tag);if(agendaMode){const date=el("span",eventDate(r,agendaFrom,agendaTo).split("-").reverse().join("/"));date.className="event-date";name.prepend(date)}
-  const dist=el("span",r.location?r.location.distanceKm+" km à vol d’oiseau":"Lieu non géolocalisé");dist.className="distance";name.append(dist);const members=collaborative()&&sharedReady?favoriteMembers(r.id):[];if(members.length){const info=el("span","♥ "+members.length+" · "+favoriteNames(members));info.className="family-favorite-info";info.style.color=favoriteColor(members);name.append(info)}
+  const dist=el("span",r.location?r.location.distanceKm+" km à vol d’oiseau":"Lieu non géolocalisé");dist.className="distance";name.append(dist);const members=collaborative()&&sharedReady?favoriteMembers(r.id):[];if(members.length){const info=el("span","♥ "+members.length+" · "+favoriteNames(members));info.className="family-favorite-info";info.style.color=favoriteColor(members);if(familyTop&&topReady){const points=topPoints.get(r.id)||0;info.textContent+=" · "+points+" pts Top 10"}name.append(info)}
   name.onclick=()=>detail(r);
   const star=el("button",fav.has(r.id)?"♥":"♡");star.className="star";star.setAttribute("aria-label","Basculer le favori "+r.label);star.setAttribute("aria-pressed",String(fav.has(r.id)));
   star.onclick=async()=>{try{await toggleFavorite(r);render()}catch(e){$("status").textContent=e.message||"Impossible d’enregistrer le favori."}};
