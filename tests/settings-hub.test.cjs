@@ -4,7 +4,7 @@ const app=read('js/app.js'),html=read('index.html'),account=read('connexion.html
 const extract=(start,end)=>app.slice(app.indexOf(start),app.indexOf(end,app.indexOf(start)));
 const hub=vm.runInNewContext(extract('function settingsHub()','function saveNavSettings')+';settingsHub()');
 assert.deepEqual([...hub.matchAll(/<strong>([^<]+)<\/strong>/g)].map(v=>v[1]),['Mon compte','Invitations','Navigation','Apparence','Animations','Aide']);
-assert.match(hub,/connexion.html\?vue=compte/);assert.match(hub,/connexion.html\?vue=invitations/);
+assert.match(hub,/Réglages · Mon compte/);assert.match(hub,/connexion.html\?vue=invitations/);
 assert.match(html,/onclick="openContextSettings\(\)"/);
 let workshop=false,ready=false,settings=0,posted=[];
 const frame={dataset:{},contentWindow:{postMessage:(data,origin)=>posted.push([data.type,origin])}};
@@ -20,6 +20,7 @@ const openSub=vm.runInNewContext(sub+';openAtelierSettings',subCtx);openSub();ac
 for(const label of ['Préférences des fiches','Photographies en ligne · Sources et crédits','Sauvegardes et restauration'])assert.ok(atelier.includes(label));
 assert.match(account,/id="invitationManage"[^>]+hidden/);assert.match(account,/id="profileLink"/);
 assert.match(accountJs,/invitationView&&allowed/);assert.match(accountJs,/classList\.remove\('invitation-member'\)/);
-assert.match(account,/index.html\?reglages=preferences/);assert.match(app,/function saveProfileSettings/);
+assert.match(account,/index.html\?reglages=compte/);assert.match(app,/id="familyAccount"/);assert.doesNotMatch(app,/function saveProfileSettings/);
 const css=read('css/connexion.css');assert.match(css,/not\(\.invitation-view\) #invitationManage/);assert.match(css,/\.invitation-member #account/);
 console.log('Six cartes, destinations distinctes, roue contextuelle, garde origine/parent, trois fonctions atelier et préférences locales : OK.');
+

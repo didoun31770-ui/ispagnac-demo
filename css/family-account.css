@@ -1,0 +1,31 @@
+.wa-split{display:flex;align-items:stretch;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.wa-split .compact-tile{flex:1;min-width:0;border:0;border-radius:0;background:transparent;padding-inline:0}
+.wa-split .wa-chevron{flex:0 0 32px;width:32px;min-width:0;padding:0;margin:0;border:0;border-left:1px solid var(--border);border-radius:0;background:transparent;color:var(--ink);font-size:20px;align-self:stretch}
+.essential-grid .wa-split{background:transparent}
+.compact-home-page .essential-grid .wa-split .compact-tile span{font-size:clamp(9px,2.7vw,14px)}
+.wa-split button:focus-visible{outline:2px solid var(--main);outline-offset:-3px}
+.account-panel h3{margin-top:0}
+.account-panel .account-actions{display:grid;gap:8px}
+.account-panel .account-actions button,.wa-modal button{margin:0}
+.wa-modal{width:min(94vw,480px);max-width:480px;max-height:85dvh;overflow:auto;padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--ink)}
+.wa-modal::backdrop{background:#0007}
+.wa-modal h2{margin-top:0}
+.wa-modal form{display:grid;gap:10px}
+.wa-modal .wa-actions{display:grid;gap:8px;margin-top:12px}
+.wa-row{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border);padding:8px 0}
+.wa-row .wa-name{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;background:transparent;border:0;color:var(--ink);padding:8px}
+.wa-row small{display:block;color:var(--muted)}
+.wa-row .wa-star{width:44px;min-width:44px;padding:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink)}
+.wa-row .wa-star[aria-pressed=true]{color:#a67a18}
+.wa-modal .wa-help{font-size:.9rem}
+.account-colors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.account-colors button{display:grid;justify-items:center;gap:5px;padding:8px 2px;font-size:.8rem}
+.account-colors button[aria-pressed=true]{outline:2px solid var(--main)}
+.account-color-dot{display:inline-block;width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:8px}
+.account-panel .account-error,.wa-modal .account-error{color:var(--ink);font-weight:bold}
+.wa-row{flex-wrap:wrap}
+.wa-row .wa-name{flex:1 1 130px}
+.wa-row button{min-height:44px}
+.wa-modal button{color:var(--ink);background:var(--surface);border-color:var(--border)}
+.wa-modal button.primary,.account-panel button.primary{background:var(--main);color:var(--on-main)}
+.wa-modal input{background:var(--surface);color:var(--ink)}
