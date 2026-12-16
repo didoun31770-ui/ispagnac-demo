@@ -28,6 +28,7 @@ function lab(){
 }
 async function start(l){const res=await l.call('start');assert.equal(res.status,200);return new URL((await res.json()).authorizationUrl);}
 let refreshStatus=200, accountStatus=200, folderStatus=200;
+let trashLost=false,trashWrites=0;
 let docMode=false,docFiles=new Map(),docCreates=0,docLost=false,mediaReads=[];
 let pilotMode=false,pilotFile=null,pilotCreates=0,pilotLost=false,pilotCorrupt=false,pilotShared=false;
 let folderCreates=0, generatedIds=0, createdFolder=null, lostCreateResponse=false;
@@ -100,8 +101,9 @@ globalThis.fetch=async (input,opts={})=>{
   const file=docMode&&docFiles.has(id)?docFiles.get(id):pilotFile?.meta.id===id?pilotFile:null;
   if(!file)return Response.json({}, {status:404});
   if(u.searchParams.get('alt')==='media'){mediaReads.push(id);return new Response(pilotCorrupt?Buffer.from('%PDF-9.9 damaged'):file.bytes);}
+  if(opts.method==='PATCH'){assert.deepEqual(JSON.parse(opts.body),{trashed:true});file.trashed=true;trashWrites++;if(trashLost){trashLost=false;throw Error('response lost');}}
   const {meta,bytes}=file;
-  return Response.json({...meta,trashed:false,ownedByMe:true,shared:pilotShared,size:String(bytes.length),capabilities:{canDownload:true}});
+  return Response.json({...meta,trashed:file.trashed===true,ownedByMe:true,shared:pilotShared,size:String(bytes.length),capabilities:{canDownload:true}});
  }
  if(u.hostname==='www.googleapis.com' && u.pathname.startsWith('/drive/v3/files/new-folder-'))return u.pathname.endsWith('/'+createdFolder)?Response.json({mimeType:'application/vnd.google-apps.folder',trashed:false,ownedByMe:true,shared:false}):Response.json({}, {status:404});
  if(u.hostname==='www.googleapis.com' && u.pathname==='/drive/v3/files/fake-folder')return folderStatus!==200?Response.json({private:'not returned'},{status:folderStatus}):Response.json({mimeType:'application/vnd.google-apps.folder',trashed:false,ownedByMe:true,shared});
@@ -368,7 +370,8 @@ async function photoLab(){
   if(action==='album'){headers['X-Album-Name']=encodeURIComponent(name);if(year!==undefined)headers['X-Album-Year']=String(year);if(start!==undefined)headers['X-Album-Start']=start;if(end!==undefined)headers['X-Album-End']=end;}
   if(action==='move')Object.assign(headers,{'X-Album-Id':album??'invalid','X-Album-Year':String(year)});
   if(action==='upload')Object.assign(headers,{'Content-Type':mime,'X-Photo-Name':encodeURIComponent(name),'X-Album-Id':album??'invalid'});
-  if(['read','thumb-read','thumb-upload'].includes(action))headers['X-Photo-Id']=id??'invalid';
+  if(action==='album-delete')headers['X-Album-Id']=album??'invalid';
+  if(['read','thumb-read','thumb-upload','delete'].includes(action))headers['X-Photo-Id']=id??'invalid';
   if(action==='thumb-upload')headers['Content-Type']=mime;
   if(action==='thumb-batch')headers['X-Photo-Ids']=ids;
   return worker.fetch(new Request(HOST+(family?'/family/photo-':'/oauth/photo-')+action,{method:'POST',headers,body:bytes}),e);
@@ -711,4 +714,48 @@ test('private persistent cache: warm batch uses only Firebase, denies revoked me
   const fixed=await call('thumb-batch',{ids:photos[1].id});assert.equal(fixed.status,200);assert.equal(mediaReads.length,readBefore+1);
   assert.deepEqual(Buffer.from(l.data.get(keys[1]).bytes),jpegHeader);
  }finally{docMode=false;pilotMode=false;memberActive=true;revoked=false;pilotCorrupt=false;}
+});
+
+test('family removal: creator alone, own contribution, thumbnail, retry, quota and isolation',async()=>{
+ const l=await photoLab(),auth=memberAuth('family-test');
+ const call=(action,opts={})=>l.photo(action,{family:true,auth,...opts});
+ try{
+  const a=(await (await call('album',{name:'Suppression'})).json()).album;
+  const p=(await (await call('upload',{album:a.id,bytes:pngHeader()})).json()).photo;
+  const q=(await (await call('upload',{auth:authorization,album:a.id,bytes:pngHeader(25)})).json()).photo;
+  assert.equal((await call('thumb-upload',{id:p.id,bytes:jpegHeader,mime:'image/jpeg'})).status,200);
+  let idx=l.data.get('familyPhotoIndexV1'),record=idx.photos.find(x=>x.key===p.id);
+  const n=trashWrites;
+  assert.equal((await call('list')).status,200);
+  assert.equal((await (await call('list')).json()).albums[0].canDelete,false);
+  assert.equal((await call('album-delete',{album:a.id})).status,403);
+  assert.equal((await call('album-delete',{album:a.id,auth:authorization})).status,403);
+  assert.equal((await call('delete',{id:q.id})).status,403);
+  assert.equal((await call('delete',{id:p.id,auth:authorization})).status,403);
+  assert.equal((await call('delete',{id:'ab'.repeat(32)})).status,404);
+  assert.equal(trashWrites,n);
+  trashLost=true;assert.equal((await call('delete',{id:p.id})).status,503);
+  assert.equal(l.data.get('familyPhotoIndexV1').photos.find(x=>x.key===p.id).deleting,true);
+  assert.equal(l.data.has('familyThumbCacheV1:'+p.id),false);
+  assert.equal((await call('read',{id:p.id})).status,404);
+  assert.equal((await call('thumb-read',{id:p.id})).status,404);
+  assert.equal((await call('delete',{id:p.id})).status,200);
+  assert.equal(docFiles.get(record.id).trashed,true);assert.equal(docFiles.get(record.thumbnail.id).trashed,true);
+  let list=await (await call('list')).json();assert.equal(list.quota.count,1);assert.equal(list.albums[0].canDelete,false);
+  assert.equal((await call('delete',{id:q.id,auth:authorization})).status,200);
+  assert.equal((await (await call('list')).json()).albums[0].canDelete,true);
+  const own=(await (await call('upload',{album:a.id,bytes:pngHeader(29)})).json()).photo;
+  const ownRecord=l.data.get('familyPhotoIndexV1').photos.find(x=>x.key===own.id);
+  trashLost=true;assert.equal((await call('album-delete',{album:a.id})).status,503);
+  assert.equal((await (await call('list')).json()).albums[0].deleting,true);
+  assert.equal((await (await call('list',{auth:authorization})).json()).albums.length,0);
+  assert.equal((await call('upload',{album:a.id,bytes:pngHeader(37)})).status,400);
+  assert.equal((await call('album-delete',{album:a.id})).status,200);
+  assert.equal(docFiles.get(ownRecord.id).trashed,true);
+  list=await (await call('list')).json();assert.equal(list.quota.albums,0);assert.equal(list.quota.count,0);
+  assert.equal((await call('album-delete',{album:a.id})).status,404);
+  const empty=(await (await call('album',{name:'Vide'})).json()).album;
+  revoked=true;assert.equal((await call('album-delete',{album:empty.id})).status,403);revoked=false;
+  assert.equal((await call('album-delete',{album:empty.id})).status,200);
+ }finally{docMode=false;pilotMode=false;trashLost=false;revoked=false;}
 });

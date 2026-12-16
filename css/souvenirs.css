@@ -94,3 +94,7 @@
 .guestbook-compose textarea{width:100%;box-sizing:border-box;min-height:120px;resize:vertical}
 .guestbook-compose .guestbook-error{color:var(--ink);font-size:.9rem}
 .guestbook-compose label{display:block;text-align:left}
+
+.family-danger-outline{background:var(--surface);color:var(--ink);border:1px solid var(--border);width:auto;min-height:44px;margin:6px 0}
+.family-album-message .family-danger{background:#a33232;color:#fff}
+.family-gallery-viewer .family-danger{background:#a33232;color:#fff}

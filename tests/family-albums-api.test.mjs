@@ -38,7 +38,10 @@ assert.match(requests.at(-1)[0],/photo-thumb-batch$/);
 next=()=>new Response(batchBuf.slice(0,22),{headers:{"Content-Type":"application/octet-stream"}});
 await assert.rejects(api.readThumbnails([thumbPhoto,p2]),/tronqué/);
 await assert.rejects(api.readThumbnails([thumbPhoto,thumbPhoto]),/non conforme/);
+next=()=>Response.json({deleted:true,id:pid});assert.equal((await api.deletePhoto({...photo,mine:true})).deleted,true);assert.match(requests.at(-1)[0],/photo-delete$/);
+await assert.rejects(api.deletePhoto({...photo,mine:false}),/non supprimable/);
+next=()=>Response.json({deleted:true,id});assert.equal((await api.deleteAlbum({...album,canDelete:true})).deleted,true);assert.match(requests.at(-1)[0],/photo-album-delete$/);
+await assert.rejects(api.deleteAlbum({...album,canDelete:false}),/non supprimable/);
 current=false;const n=requests.length;await assert.rejects(api.list(),e=>e.name==="AbortError");assert.equal(requests.length,n);
 current=true;controller.abort();await assert.rejects(api.list(),e=>e.name==="AbortError");
 console.log("Albums familiaux : dates souples, routes dédiées, jeton par appel, transferts vérifiés, refus et annulation de session OK.");
-

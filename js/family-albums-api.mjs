@@ -31,6 +31,8 @@ export function createFamilyAlbumApi({user,signal,current=()=>true,fetcher=fetch
  async function json(action,headers,body){const res=await request(action,headers,body),value=await res.json();check();return value}
  return {
   async list(){const x=await json("list");if(!Array.isArray(x.albums)||!Array.isArray(x.photos)||!x.albums.every(validAlbum)||!x.photos.every(validPhoto))throw Error("Liste familiale non conforme.");return x},
+  async deleteAlbum(a){if(!validAlbum(a)||a.canDelete!==true)throw Error("Album non supprimable.");const x=await json("album-delete",{"X-Album-Id":a.id});if(x.deleted!==true||x.id!==a.id)throw Error("Suppression non confirmée.");return x},
+  async deletePhoto(p){if(!validPhoto(p)||p.mine!==true)throw Error("Photo non supprimable.");const x=await json("delete",{"X-Photo-Id":p.id});if(x.deleted!==true||x.id!==p.id)throw Error("Suppression non confirmée.");return x},
   async create(fields){const x=await json("album",albumHeaders(fields));if(!validAlbum(x.album))throw Error("Création non confirmée.");return x},
   async upload(album,file,mime){if(!ID.test(album)||!PHOTO_MIMES.has(mime)||!Number.isSafeInteger(file.size)||file.size<16||file.size>5_000_000)throw Error("Photo non conforme.");const x=await json("upload",{"X-Album-Id":album,"X-Photo-Name":encodeURIComponent(file.name),"Content-Type":mime},file);if(x.verified!==true||!validPhoto(x.photo)||!x.photo.complete||x.photo.album!==album)throw Error("Transfert non confirmé.");return x},
   async uploadThumbnail(p,file){if(!validPhoto(p)||!p.complete||!p.mine||file.type!=="image/jpeg"||file.size<16||file.size>50000)throw Error("Miniature non conforme.");const x=await json("thumb-upload",{"X-Photo-Id":p.id,"Content-Type":"image/jpeg"},file);if(x.verified!==true||x.thumbnailReady!==true)throw Error("Miniature non confirmée.");return x},
@@ -55,4 +57,3 @@ export function createFamilyAlbumApi({user,signal,current=()=>true,fetcher=fetch
   async read(p){if(!validPhoto(p)||!p.complete)throw Error("Photo non disponible.");const res=await request("read",{"X-Photo-Id":p.id});if(res.headers.get("Content-Type")!==p.mime)throw Error("Format de réponse non conforme.");const blob=await res.blob();check();if(blob.size!==p.size||blob.type!==p.mime)throw Error("Taille ou format non conforme.");return blob}
  }
 }
-
