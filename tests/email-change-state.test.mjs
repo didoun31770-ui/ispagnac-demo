@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import {emailChangeState} from "../js/email-change-state.mjs";
+const store=new Map(),storage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+const one={uid:"one",email:"old@example.test",emailVerified:true},two={uid:"two",email:"other@example.test",emailVerified:true};
+let state=emailChangeState(storage);
+assert.equal(state.inspect(one),"none");assert.equal(state.inspect(null),"none");
+state.begin(one,"  New@example.test ");assert.equal(state.inspect(one),"pending");assert.equal(state.inspect(two),"none");
+state=emailChangeState(storage);assert.equal(state.inspect(one),"pending");
+assert.equal(state.inspect({...one,email:"new@example.test",emailVerified:false}),"pending");
+assert.equal(state.inspect({...one,email:"NEW@example.test",emailVerified:true}),"confirmed");assert.equal(state.inspect(one),"none");
+state.begin(one,"new@example.test");assert.equal(state.inspect({...one,email:"different@example.test"}),"none");
+state.begin(one,"new@example.test");state.clear(one);assert.equal(state.inspect(one),"none");
+state.begin(one,"OLD@example.test");assert.equal(state.inspect(one),"none");
+const fallback=emailChangeState({getItem(){throw Error()},setItem(){throw Error()},removeItem(){throw Error()}});
+fallback.begin(one,"new@example.test");assert.equal(fallback.inspect(one),"pending");assert.equal(fallback.inspect({...one,email:"new@example.test"}),"confirmed");
+console.log("Changement e-mail : masquage par défaut, demande, persistance, isolation UID, validation, abandon et stockage indisponible.");
