@@ -158,3 +158,17 @@ header .header-settings{display:grid;place-items:center;width:44px;height:44px;p
 .settings-hub-page .settings-tile strong{font-size:clamp(.95rem,3.8vw,1.1rem);line-height:1.2}
 .settings-hub-page .settings-tile small{font-size:.82rem;line-height:1.25}
 @media(max-height:650px){.settings-hub-page .settings-tile{min-height:88px}.settings-hub-page .settings-tile img{width:28px;height:28px}}
+
+/* Signalement guidé : même style que les autres boîtes du portail. */
+.alert-add{margin:8px 0 12px;width:100%;min-height:44px}
+.issue-dialog{max-height:90dvh;overflow:auto}
+.issue-dialog-fields{display:grid;gap:8px;text-align:left}
+.issue-dialog-fields label{font-size:.92rem;display:block}
+.issue-dialog-fields label input,.issue-dialog-fields label textarea{width:100%;box-sizing:border-box;margin:4px 0 0}
+.issue-dialog-fields textarea{resize:vertical;min-height:80px}
+.issue-dialog [hidden]{display:none!important}
+.issue-dialog .issue-photo-label,.issue-dialog .issue-dialog-error,.issue-dialog .issue-dialog-progress{margin:0;font-size:.86rem}
+.issue-dialog .issue-dialog-error{color:#a33232}
+.issue-dialog .issue-dialog-error:empty{display:none}
+.issue-dialog-hint{font-size:.82rem;color:var(--muted)}
+.issue-dialog .issue-secondary{color:var(--ink);background:transparent;border:1px solid var(--border)}
