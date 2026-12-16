@@ -32,3 +32,6 @@
 .family-photo-preview h3{overflow-wrap:anywhere;margin:0 0 8px}
 .family-photo-preview img{display:block;width:100%;max-height:65dvh;object-fit:contain}
 .family-photo-preview button{min-height:44px}
+
+.family-photo-selection{font-size:.86rem;color:var(--muted);margin:4px 0;overflow-wrap:anywhere}
+.family-upload-feedback:not(:empty){border-left:3px solid var(--main);background:var(--soft);border-radius:8px;padding:12px;color:var(--ink);margin:10px 0 0}

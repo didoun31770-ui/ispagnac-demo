@@ -25,7 +25,7 @@ export function createFamilyAlbumApi({user,signal,current=()=>true,fetcher=fetch
   check();const token=await user.getIdToken();check();
   if(!token)throw new FamilyAlbumError(401,messages[401]);
   const res=await fetcher(HOST+"/family/photo-"+action,{method:"POST",headers:{Authorization:"Bearer "+token,...headers},body,credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer",signal:typeof AbortSignal.any==='function'&&typeof AbortSignal.timeout==='function'?AbortSignal.any([signal,AbortSignal.timeout(120000)]):signal});check();
-  if(!res.ok)throw new FamilyAlbumError(res.status,messages[res.status]||"Opération non confirmée par le stockage familial.");
+  if(!res.ok)throw new FamilyAlbumError(res.status,(action==="upload"&&res.status===400?"Nom de fichier ou album refusé par le stockage.":messages[res.status]||"Opération non confirmée par le stockage familial.")+" (HTTP "+res.status+")");
   return res;
  }
  async function json(action,headers,body){const res=await request(action,headers,body),value=await res.json();check();return value}
