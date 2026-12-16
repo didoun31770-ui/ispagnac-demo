@@ -26,7 +26,7 @@ function lab(){
 }
 async function start(l){const res=await l.call('start');assert.equal(res.status,200);return new URL((await res.json()).authorizationUrl);}
 let refreshStatus=200, accountStatus=200, folderStatus=200;
-let docMode=false,docFiles=new Map(),docCreates=0,docLost=false;
+let docMode=false,docFiles=new Map(),docCreates=0,docLost=false,mediaReads=[];
 let pilotMode=false,pilotFile=null,pilotCreates=0,pilotLost=false,pilotCorrupt=false,pilotShared=false;
 let folderCreates=0, generatedIds=0, createdFolder=null, lostCreateResponse=false;
 let photoFolders=new Map(),photoFolderCreates=0,photoFolderLost=false, photoMoveLost=false, photoMoves=0;
@@ -97,7 +97,7 @@ globalThis.fetch=async (input,opts={})=>{
   const id=u.pathname.split('/').pop();
   const file=docMode&&docFiles.has(id)?docFiles.get(id):pilotFile?.meta.id===id?pilotFile:null;
   if(!file)return Response.json({}, {status:404});
-  if(u.searchParams.get('alt')==='media')return new Response(pilotCorrupt?Buffer.from('%PDF-9.9 damaged'):file.bytes);
+  if(u.searchParams.get('alt')==='media'){mediaReads.push(id);return new Response(pilotCorrupt?Buffer.from('%PDF-9.9 damaged'):file.bytes);}
   const {meta,bytes}=file;
   return Response.json({...meta,trashed:false,ownedByMe:true,shared:pilotShared,size:String(bytes.length),capabilities:{canDownload:true}});
  }
@@ -366,7 +366,8 @@ async function photoLab(){
   if(action==='album'){headers['X-Album-Name']=encodeURIComponent(name);if(year!==undefined)headers['X-Album-Year']=String(year);if(start!==undefined)headers['X-Album-Start']=start;if(end!==undefined)headers['X-Album-End']=end;}
   if(action==='move')Object.assign(headers,{'X-Album-Id':album??'invalid','X-Album-Year':String(year)});
   if(action==='upload')Object.assign(headers,{'Content-Type':mime,'X-Photo-Name':encodeURIComponent(name),'X-Album-Id':album??'invalid'});
-  if(action==='read')headers['X-Photo-Id']=id??'invalid';
+  if(['read','thumb-read','thumb-upload'].includes(action))headers['X-Photo-Id']=id??'invalid';
+  if(action==='thumb-upload')headers['Content-Type']=mime;
   return worker.fetch(new Request(HOST+(family?'/family/photo-':'/oauth/photo-')+action,{method:'POST',headers,body:bytes}),e);
  };
  return {...l,photo:req};
@@ -585,4 +586,56 @@ test('family pilot: quota isolation, direct durable-object checks, no legacy rea
   const directOwner=new Request('https://internal/photo-list',{method:'POST',headers:{Authorization:auth}});
   assert.equal((await l.store.fetch(directOwner)).status,403);
  }finally{docMode=false;pilotMode=false;}
+});
+
+
+test('private thumbnails: old photo backfill, contributor only, isolated, quota and bytes verified',async()=>{
+ const l=await photoLab(),auth=memberAuth('family-test');
+ const call=(action,opts={})=>l.photo(action,{family:true,auth,...opts});
+ try{
+  const a=(await (await call('album',{name:'Miniatures'})).json()).album;
+  const p=(await (await call('upload',{album:a.id,bytes:pngHeader()})).json()).photo;
+  assert.equal(p.thumbnailReady,false);
+  assert.equal((await call('thumb-read',{id:p.id})).status,404);
+  assert.equal((await call('thumb-upload',{auth:authorization,id:p.id,bytes:jpegHeader,mime:'image/jpeg'})).status,403);
+  assert.equal((await call('thumb-upload',{id:p.id,bytes:pngHeader(),mime:'image/jpeg'})).status,415);
+  assert.equal((await call('thumb-upload',{id:p.id,bytes:Buffer.alloc(50001),mime:'image/jpeg'})).status,413);
+  const large=Buffer.from(jpegHeader);large.writeUInt16BE(361,9);
+  assert.equal((await call('thumb-upload',{id:p.id,bytes:large,mime:'image/jpeg'})).status,415);
+  const n=docCreates;
+  const r=await call('thumb-upload',{id:p.id,bytes:jpegHeader,mime:'image/jpeg'});
+  assert.equal(r.status,200);assert.equal((await r.json()).thumbnailReady,true);
+  assert.equal(docCreates,n+1);
+  assert.equal((await call('thumb-upload',{id:p.id,bytes:jpegHeader,mime:'image/jpeg'})).status,200);
+  assert.equal(docCreates,n+1);
+  const list=await (await call('list')).json();assert.equal(list.thumbnailVersion,1);assert.equal(list.photos[0].thumbnailReady,true);
+  assert.equal(list.quota.bytes,p.size+jpegHeader.length);
+  assert.ok(!JSON.stringify(list).includes('sourceHash'));
+  const before=mediaReads.length;const read=await call('thumb-read',{auth:authorization,id:p.id});
+  const stored=l.data.get('familyPhotoIndexV1').photos.find(x=>x.key===p.id);assert.deepEqual(mediaReads.slice(before),[stored.thumbnail.id]);
+  assert.equal(read.status,200);assert.equal(read.headers.get('Cache-Control'),'no-store');assert.deepEqual(Buffer.from(await read.arrayBuffer()),jpegHeader);
+  assert.equal((await call('thumb-read',{auth:'invalid',id:p.id})).status,403);
+  assert.equal((await call('thumb-read',{id:'ab'.repeat(32)})).status,404);
+  assert.equal((await l.photo('thumb-read',{id:p.id})).status,404);
+  pilotCorrupt=true;assert.notEqual((await call('thumb-read',{id:p.id})).status,200);pilotCorrupt=false;
+  revokeOnGoogle=true;assert.equal((await call('thumb-read',{id:p.id})).status,403);
+ }finally{docMode=false;pilotMode=false;pilotCorrupt=false;revoked=false;revokeOnGoogle=false;}
+});
+test('private thumbnails: lost upload resumes reservation; parallel reads do not fetch full image',async()=>{
+ const l=await photoLab(),auth=memberAuth('family-test');
+ const call=(action,opts={})=>l.photo(action,{family:true,auth,...opts});
+ try{
+  const a=(await (await call('album',{name:'Reprise miniatures'})).json()).album;
+  const p=(await (await call('upload',{album:a.id,bytes:pngHeader()})).json()).photo;
+  docLost=true;const n=docCreates;
+  assert.equal((await call('thumb-upload',{id:p.id,bytes:jpegHeader,mime:'image/jpeg'})).status,503);
+  assert.equal((await call('thumb-read',{id:p.id})).status,404);
+  assert.equal((await call('thumb-upload',{id:p.id,bytes:jpegHeader,mime:'image/jpeg'})).status,200);
+  assert.equal(docCreates,n+1);
+  const before=mediaReads.length;
+  const results=await Promise.all([call('thumb-read',{id:p.id}),call('thumb-read',{id:p.id})]);
+  assert.ok(results.every(r=>r.status===200));
+  const thumb=l.data.get('familyPhotoIndexV1').photos.find(x=>x.key===p.id).thumbnail.id;
+  assert.deepEqual(mediaReads.slice(before),[thumb,thumb]);
+ }finally{docMode=false;pilotMode=false;docLost=false;}
 });

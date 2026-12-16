@@ -1,7 +1,9 @@
 import {observeIdentity} from "./firebase-auth.js";
 import {readFamilyNames} from "./firebase-family-profiles.js";
 import {photoMime,photoIssue,optimizePhoto,BATCH_MAX} from "./atc-photo-optimize.mjs?v=2";
-import {createFamilyAlbumApi,groupFamilyAlbums,periodText,albumHeaders,FamilyAlbumError} from "./family-albums-api.mjs?v=2";
+import {createFamilyAlbumApi,groupFamilyAlbums,periodText,albumHeaders,FamilyAlbumError} from "./family-albums-api.mjs?v=3";
+
+import {makePhotoThumbnail} from "./atc-media-photo.mjs?v=1";
 
 let identity=null,ready=false,active=null;
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
@@ -22,7 +24,7 @@ function mount(){
  const current=()=>active===view&&host.isConnected&&identity===user&&!controller.signal.aborted;
  const api=createFamilyAlbumApi({user,signal:controller.signal,current});
  let data={albums:[],photos:[]},names=Object.create(null),selected=null,busy=false,albumFeedback=null;
- let thumbEpoch=0,thumbObserver=null,thumbQueue=[],thumbRunning=false;const thumbUrls=new Set();
+ let thumbEpoch=0,thumbObserver=null,thumbQueue=[],thumbRunning=0;const thumbCache=new Map();
  const panel=el("div");host.append(panel);
  const who=(uid,mine)=>mine?"Moi":names[uid]||"Membre de la famille";
  const state=text=>{if(current()){status.textContent=text;if(albumFeedback)albumFeedback.textContent=text;}};
@@ -68,7 +70,7 @@ function mount(){
  async function run(fn){if(!current()||busy)return;lock(true);try{await fn()}catch(e){fail(e,true)}finally{if(current())lock(false)}}
  async function refresh(message=""){
   const next=await api.list();if(!current())return;
-  data=next;if(selected&&!data.albums.some(a=>a.id===selected))selected=null;
+  purgeThumbCache();data=next;if(selected&&!data.albums.some(a=>a.id===selected))selected=null;
   draw();state(message);
  }
  function closeMessage(){if(view.message?.dialog.open)view.message.dialog.close();}
@@ -101,9 +103,9 @@ function mount(){
  }
  function clearThumbs(){
   thumbEpoch++;thumbObserver?.disconnect();thumbObserver=null;thumbQueue=[];
-  for(const url of thumbUrls)release(url);thumbUrls.clear();
  }
- view.cleanup=clearThumbs;
+ function purgeThumbCache(){for(const url of thumbCache.values())release(url);thumbCache.clear();}
+ view.cleanup=()=>{clearThumbs();purgeThumbCache();};
  function thumbnail(p,cls){
   const tile=el("span",undefined,cls),fallback=el("span","Photo","family-thumb-placeholder");tile.append(fallback);
   if(!p)return tile;
@@ -115,25 +117,31 @@ function mount(){
   return tile;
  }
  async function loadThumbs(){
-  if(thumbRunning)return;thumbRunning=true;
+  if(thumbRunning>=2)return;thumbRunning++;
   try{while(thumbQueue.length&&current()){
    const job=thumbQueue.shift();if(job.epoch!==thumbEpoch)continue;
    if(!job.tile.isConnected&&typeof IntersectionObserver==="function")continue;
    try{
-    const blob=await api.read(job.p);if(!current()||job.epoch!==thumbEpoch)continue;
-    let small=blob;
-    if(typeof createImageBitmap==="function"){
-     let bitmap,canvas;try{bitmap=await createImageBitmap(blob);if(!current()||job.epoch!==thumbEpoch)continue;
-      canvas=el("canvas");const scale=Math.min(1,360/Math.max(bitmap.width,bitmap.height));canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-      const ctx=canvas.getContext("2d");if(!ctx)throw Error("Miniature indisponible");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-      small=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.78));if(!small)throw Error("Miniature indisponible");
-     }finally{bitmap?.close();if(canvas)canvas.width=canvas.height=0;}
+    let backfill=null,url=thumbCache.get(job.p.id);
+    if(!url){
+     let small;
+     if(data.thumbnailVersion===1&&job.p.thumbnailReady===true)small=await api.readThumbnail(job.p);
+     else{
+      const blob=await api.read(job.p);if(!current())return;
+      // Compatibility with old Worker and legacy photos. Only their contributor may backfill.
+      try{small=await makePhotoThumbnail(new File([blob],job.p.name,{type:job.p.mime}));}catch{small=blob;}
+      if(!current())return;
+      if(small!==blob&&data.thumbnailVersion===1&&job.p.mine)backfill=small;
+     }
+     if(!current())return;
+     if(job.epoch!==thumbEpoch)continue;
+     url=URL.createObjectURL(small);view.urls.add(url);thumbCache.set(job.p.id,url);
     }
     if(!current()||job.epoch!==thumbEpoch)continue;
-    const url=URL.createObjectURL(small);view.urls.add(url);thumbUrls.add(url);
-    const img=el("img");img.alt="";img.src=url;img.decoding="async";img.onerror=()=>{release(url);thumbUrls.delete(url);job.tile.replaceChildren(job.fallback);};job.tile.replaceChildren(img);
-   }catch(e){if(!current()||job.epoch!==thumbEpoch)continue;if(e?.status===401||e?.status===403){fail(e);return;}job.fallback.textContent="Aperçu indisponible";}
-  }}finally{thumbRunning=false;}
+    const img=el("img");img.alt="";img.src=url;img.decoding="async";img.onerror=()=>{if(thumbCache.get(job.p.id)===url){release(url);thumbCache.delete(job.p.id);}job.tile.replaceChildren(job.fallback);};job.tile.replaceChildren(img);
+    if(backfill){try{await api.uploadThumbnail(job.p,backfill);job.p.thumbnailReady=true;}catch(e){if(e?.status===401||e?.status===403)throw e;}}
+   }catch(e){if(!current())continue;if(e?.status===401||e?.status===403){fail(e);return;}if(job.epoch!==thumbEpoch)continue;job.fallback.textContent="Aperçu indisponible";}
+  }}finally{thumbRunning--;if(thumbQueue.length&&current())void loadThumbs();}
  }
  function draw(){
   if(!current())return;clearThumbs();albumFeedback=null;status.hidden=false;panel.replaceChildren();
@@ -184,8 +192,8 @@ function mount(){
  }
  async function transferPhotos(a,files,quality){
   if(!files.length||files.length>BATCH_MAX)return;
-   let added=0,duplicates=0,skipped=[];
-   const summary=()=>added+" photo(s) transférée(s) et vérifiée(s), "+duplicates+" déjà présente(s)."+(skipped.length?" "+skipped.length+" photo(s) non ajoutée(s) : "+skipped.join(" ; ")+".":"");
+   let added=0,duplicates=0,skipped=[],pendingThumbs=0;
+   const summary=()=>added+" photo(s) transférée(s) et vérifiée(s), "+duplicates+" déjà présente(s)."+(skipped.length?" "+skipped.length+" photo(s) non ajoutée(s) : "+skipped.join(" ; ")+".":"")+(pendingThumbs?" "+pendingThumbs+" miniature(s) à préparer ultérieurement.":"");
    for(const [i,source] of files.entries()){
     if(!current())return;
     let f;
@@ -199,6 +207,14 @@ function mount(){
      progress("Envoi de la photo "+(i+1)+" / "+files.length+" vers Google Drive…");
      const r=await api.upload(a.id,f,photoMime(f));if(!current())return;
      if(r.duplicate)duplicates++;else added++;
+     if(data.thumbnailVersion===1&&r.photo.mine&&!r.photo.thumbnailReady){
+      try{
+       progress("Création de la miniature "+(i+1)+" / "+files.length+"…");
+       const miniature=await makePhotoThumbnail(f);
+       if(!current())return;
+       await api.uploadThumbnail(r.photo,miniature);
+      }catch(e){if(!current())return;if(e?.status===401||e?.status===403)throw e;pendingThumbs++;}
+     }
     }catch(e){if(!current())return;if(e.status===401||e.status===403)throw e;const reason=e?.name==="TimeoutError"?"Délai de connexion dépassé.":e instanceof TypeError?"Connexion au stockage impossible. Vérifie le réseau.":e.message||"transfert non confirmé";const message=summary()+" Arrêt sur "+source.name+" : "+reason+" "+(files.length-i-1)+" fichier(s) suivant(s) non envoyé(s).";try{await refresh()}catch(err){if(err?.status===401||err?.status===403)throw err;result("Transfert interrompu",message+" Actualise les albums pour vérifier les fichiers déjà reçus.");return;}result("Transfert interrompu",message);return;}
    }
    const message=summary(),title=skipped.length?(added||duplicates?"Transfert terminé avec des photos non ajoutées":"Aucune photo ajoutée"):"Transfert terminé";
@@ -244,3 +260,4 @@ window.addEventListener("family-albums-open",mount);
 window.addEventListener("family-albums-close",dispose);
 window.addEventListener("pagehide",()=>{dispose();const host=document.getElementById("familyAlbums");if(host)host.replaceChildren(el("p","Reconnexion aux albums familiaux…"));});
 window.addEventListener("pageshow",e=>{if(e.persisted)mount();});
+

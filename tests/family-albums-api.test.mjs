@@ -22,6 +22,15 @@ next=()=>new Response(new Uint8Array(16),{headers:{"Content-Type":"text/html"}})
 next=()=>new Response(null,{status:403});await assert.rejects(api.list(),e=>e instanceof FamilyAlbumError&&e.status===403);
 next=()=>Response.json({albums:[{id:"bad"}],photos:[]});await assert.rejects(api.list(),/non conforme/);
 next=()=>Response.json({photo:{...photo,album:"c".repeat(64)},verified:true});await assert.rejects(api.upload(id,file,"image/jpeg"),/non confirmé/);
+const thumbPhoto={...photo,mine:true,thumbnailReady:true};
+next=()=>Response.json({verified:true,thumbnailReady:true});await api.uploadThumbnail(thumbPhoto,file);
+assert.match(requests.at(-1)[0],/photo-thumb-upload$/);assert.equal(requests.at(-1)[1].headers["X-Photo-Id"],pid);
+await assert.rejects(api.uploadThumbnail({...thumbPhoto,mine:false},file),/non conforme/);
+next=()=>new Response(new Uint8Array(16),{headers:{"Content-Type":"image/jpeg"}});
+assert.equal((await api.readThumbnail(thumbPhoto)).size,16);assert.match(requests.at(-1)[0],/photo-thumb-read$/);
+next=()=>new Response(new Uint8Array(50001),{headers:{"Content-Type":"image/jpeg"}});
+await assert.rejects(api.readThumbnail(thumbPhoto),/Taille/);
 current=false;const n=requests.length;await assert.rejects(api.list(),e=>e.name==="AbortError");assert.equal(requests.length,n);
 current=true;controller.abort();await assert.rejects(api.list(),e=>e.name==="AbortError");
 console.log("Albums familiaux : dates souples, routes dédiées, jeton par appel, transferts vérifiés, refus et annulation de session OK.");
+
