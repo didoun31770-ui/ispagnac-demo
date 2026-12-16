@@ -126,10 +126,10 @@ function openMyTop10(){
  if(topEditor?.open)return;
  const user=sharedUser,token=sessionEpoch,dialog=el("dialog","");topEditor=dialog;dialog.id="myTop10Dialog";dialog.setAttribute("aria-label","Mon Top 10");
  document.body.append(dialog);dialog.addEventListener("close",()=>{dialog.remove();if(topEditor===dialog)topEditor=null},{once:true});
- const title=el("h3","Mon Top 10"),status=el("p",""),ranked=el("div",""),available=el("div",""),actions=el("div","");status.setAttribute("role","status");actions.className="top10-actions";
+ const title=el("h3","Mon Top 10"),status=el("p",""),ranked=el("div",""),available=el("div",""),list=el("div",""),actions=el("div","");status.setAttribute("role","status");list.className="top10-scroll";list.tabIndex=0;list.setAttribute("role","region");list.setAttribute("aria-label","Classement et autres favoris");actions.className="top10-actions";
  const button=(label,fn)=>{const b=el("button",label);b.type="button";b.onclick=fn;return b};
  const close=button("Fermer",()=>dialog.close());
- dialog.append(title,status,ranked,available,actions);actions.append(close);dialog.showModal();
+ list.append(ranked,available);dialog.append(title,status,list,actions);actions.append(close);dialog.showModal();
  if(!topReady||!topCore){status.textContent="Le classement n’est pas encore disponible. Tes favoris habituels restent accessibles.";return}
  let candidates=topCore.ownCandidates(sharedEntries,user.uid),byId=new Map(candidates.map(x=>[x.id,x]));
  let keys=topCore.normalizedRanking(topRankings.find(x=>x.uid===user.uid)?.keys||[],sharedEntries,user.uid);
@@ -140,7 +140,7 @@ function openMyTop10(){
   if(busy||!currentSession(user,token))return;busy=true;draw();
   try{await topApi.saveTop10(user,keys,sharedEntries);if(currentSession(user,token)&&dialog.open){topRankings=[...topRankings.filter(x=>x.uid!==user.uid),{uid:user.uid,keys:[...keys]}];render();status.textContent="Ton classement est enregistré.";ranked.replaceChildren();available.replaceChildren();save.remove();close.disabled=false;close.textContent="J’ai compris"}}
   catch{if(currentSession(user,token)&&dialog.open){busy=false;draw();status.textContent="Enregistrement impossible. Vérifie ta connexion et réessaie."}}
- });actions.prepend(save);
+ });actions.prepend(save);close.textContent="Annuler";
  function draw(){
   ranked.replaceChildren(el("h4","Mon classement · "+keys.length+"/10"));available.replaceChildren(el("h4","Mes autres favoris"));
   status.textContent=busy?"Enregistrement…":"Choisis jusqu’à dix lieux et classe-les avec les flèches.";

@@ -2498,3 +2498,12 @@ Cible proposée : créer dès acquisition un fichier photo de qualité et une vr
 - Suite : vérifier les accès caméra/galerie et la confirmation de transfert sur téléphone lors de la recette des nouveaux modules ; reprendre ensuite la recette collective et les contrôles différés déjà recensés. Aucun redéploiement manuel Worker/Firebase requis.
 
 - [ ] FINAL-UX-PHOTO-003 — harmonisation développée et tests simulés réussis ; publication Pages et validation sur téléphone à confirmer. Priorité haute.
+
+
+### V1.10.230 / DATAtourisme V9.9.7 — UX-FAVORIS-TOP10-002 (16/12/2026)
+- Sylvain constate que dans le Top 10 personnel il faut défiler jusqu'au bas de la liste pour enregistrer/annuler. Demande : boutons fixes au pied de la fenêtre.
+- Correction limitée au dialogue #myTop10Dialog dans prototype-tourisme-v92 : structure flex à hauteur maximale 85 % de la fenêtre, en-tête et statut stables ; classement et autres favoris réunis dans une région défilante accessible au clavier, min-height:0, overflow-y:auto ; pied de dialogue hors zone défilante, boutons Enregistrer mon Top 10 et Annuler côte à côte, 44 px minimum et bouton unique pleine largeur après confirmation. Préserve l'ordre, les flèches, les limites, le statut d'erreur, la confirmation et la protection pendant enregistrement. Aucun changement de classement, de données utilisateur ou de règles Firebase.
+- Tests : test existant tests/family-top10.test.mjs et nouveau test tests/family-top10-layout.test.mjs réussis (24 favoris simulés, région et pied séparés, remontée d'erreur, enregistrement/annulation, ordre inchangé), syntaxe JS, références versionnées portail V1.10.230 / app v1330 / SW v1330 et Explorer V9.9.7 / app v1027 / CSS v12 vérifiées ; aucun ajout d'image encodée. Contrôle du rendu physique sur smartphone et publication Pages encore à vérifier. Pas de nouvel OAuth, Worker ou Firebase.
+- Suite : vérifier que les boutons restent visibles pendant le défilement dans le Top 10, puis poursuivre la recette finale et les contrôles différés déjà recensés.
+
+- [ ] UX-FAVORIS-TOP10-002 — développement et tests simulés réussis ; publication Pages et affichage réel sur téléphone à confirmer. Priorité haute.
