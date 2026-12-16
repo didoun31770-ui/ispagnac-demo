@@ -242,7 +242,7 @@ const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;ret
 let originMarker, originZone, map,markers,visibleRecords=[],mapZone="";let photoObserver,photoCache=new Map();
 async function loadPhotoInto(box,r){try{const url=new URL(r.detail,base).href;let p=photoCache.get(url);if(!p){p=getJSON(url).catch(()=>getJSON(new URL(r.detail,localRoot)));photoCache.set(url,p);p.catch(()=>{if(photoCache.get(url)===p)photoCache.delete(url)})}const data=await p;if(!box.isConnected)return;window.TourismGallery.mountThumbnail(box,data.normalized,r.label)}catch{if(box.isConnected)box.textContent="Photo indisponible"}}
 function observePhoto(box,r){if(!photoObserver)photoObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){photoObserver.unobserve(e.target);e.target.loadPhoto()}},{rootMargin:"100px"});const root=base;box.loadPhoto=async()=>{try{const url=new URL(r.detail,root).href;let p=photoCache.get(url);if(!p){p=getJSON(url);photoCache.set(url,p)}const data=await p;if(!box.isConnected)return;window.TourismGallery.mountThumbnail(box,data.normalized,r.label)}catch{box.textContent="Photo indisponible"}};photoObserver.observe(box)}
-const origins={ispagnac:{coords:[44.371538,3.534206],name:"Ispagnac"},savignac:{coords:[43.52,.98],name:"Savignac-Mona"},jalberterie:{coords:[44.16,1.89],name:"Varen — Jalberterie"}};
+const origins={ispagnac:{coords:[44.371538,3.534206],name:"Ispagnac"},savignac:{coords:[43.48883,1.00875],name:"Château de Savignac-Mona — 51 rue de l’Église, 32130 Savignac-Mona"},jalberterie:{coords:[44.16,1.89],name:"Varen — Jalberterie"}};
 function recenterOrigin(){const o=origins[$("zone").value];if(map&&o){map.setView(o.coords,14)}}
 function drawMap(){
  if($("map").hidden||!window.L)return;
