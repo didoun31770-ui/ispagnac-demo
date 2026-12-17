@@ -29,14 +29,14 @@
 }
 .recipe-photo-upload [data-state=working]{--msg-base:url('../images/animations/pan.svg');--msg-moving:url('../images/animations/steam.svg');--msg-motion:msg-steam}
 .guestbook-compose [data-state=working]{--msg-base:url('../images/animations/book.svg');--msg-moving:url('../images/animations/pen.svg');--msg-motion:msg-write}
-.issue-dialog [data-state=working],.family-support-dialog [data-state=working]{--msg-base:url('../images/animations/tools.svg');--msg-moving:url('../images/animations/hammer.svg');--msg-motion:msg-hammer}
+.issue-dialog [data-state=working],.family-support-dialog [data-state=working]{--msg-base:url('../images/animations/beacon.svg');--msg-moving:url('../images/animations/beaconrays.svg');--msg-motion:msg-beacon}
 .family-album-message [data-state=working]{--msg-base:url('../images/animations/album.svg');--msg-moving:url('../images/animations/photo.svg')}
 .expense-dialog [data-state=working]{--msg-base:url('../images/animations/receipt.svg');--msg-moving:url('../images/animations/coin.svg');--msg-motion:msg-coin}
 .portal-message-box [data-state=working][data-motion=delete]{--msg-base:url('../images/animations/trash.svg');--msg-moving:url('../images/animations/paper.svg')}
 @keyframes msg-insert{0%{transform:translateY(-68%);opacity:.2}35%{opacity:1}78%,100%{transform:translateY(-34%);opacity:0}}
 @keyframes msg-steam{0%{transform:translateY(-40%);opacity:.25}45%{opacity:1}100%{transform:translateY(-65%);opacity:0}}
 @keyframes msg-write{0%,100%{transform:translate(-5px,-54%) rotate(-12deg)}50%{transform:translate(5px,-45%) rotate(9deg)}}
-@keyframes msg-hammer{0%,100%{transform:translateY(-56%) rotate(-27deg)}50%{transform:translateY(-45%) rotate(16deg)}}
+@keyframes msg-beacon{0%,100%{clip-path:inset(0 48% 0 0);opacity:.85}50%{clip-path:inset(0 0 0 48%);opacity:1}}
 @keyframes msg-coin{0%,100%{transform:translateY(-57%) scale(.8)}50%{transform:translateY(-43%) scale(1)}}
 
 /* Semantic results remain identifiable regardless of the decorative palette. */

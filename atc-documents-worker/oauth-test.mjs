@@ -833,7 +833,14 @@ test('recipe photos: valid parent, pair, collaborative access, retry, private re
    assert.equal((await call('upload',{recipe:'family-'+'B'.repeat(20)})).status,403);
    assert.equal((await call('upload',{bytes:Buffer.alloc(40)})).status,415);
    docLost=true;assert.equal((await call('upload')).status,503);
+   // An interrupted write leaves a private, dated reservation, not a confirmed photo.
+   const pending=(await (await call('list')).json()).photos;
+   assert.equal(pending.length,1);assert.equal(pending[0].complete,false);assert.equal(pending[0].mine,true);
+   assert.ok(Number.isFinite(Date.parse(pending[0].createdAt)));
+   assert.equal((await (await call('list',{token:reader})).json()).photos.length,0);
+   assert.equal((await call('thumb',{id:pending[0].id})).status,404);
    const completed=await call('upload');assert.equal(completed.status,200);const r=(await completed.json()).photo;
+   assert.equal(r.id,pending[0].id);assert.equal(r.createdAt,pending[0].createdAt);assert.equal(r.complete,true);
    const same=await (await call('upload')).json();assert.equal(same.duplicate,true);assert.equal(same.photo.id,r.id);
    const other=await call('upload',{token:reader,recipe:'discovery-decouverte-150'});assert.equal(other.status,200);
    const list=await (await call('list',{token:reader})).json();assert.equal(list.photos.length,2);assert.equal(list.photos.find(x=>x.id===r.id).mine,false);assert.ok(!JSON.stringify(list).includes('new-file-'));

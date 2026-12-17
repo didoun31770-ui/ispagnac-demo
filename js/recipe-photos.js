@@ -60,8 +60,14 @@ async function drawPhotos(s,host,rows,refresh){
   if(r.complete&&!r.deleting){
    const b=btn('Voir la photo',()=>preview(s,r,complete));b.className='recipe-photo-tile';cell.append(b);
    jobs.push({row:r,run:blob=>{try{if(!blob)return;if(!s.current()||!b.isConnected)return;const img=el('img');img.alt='Aperçu de la photo';img.src=s.url(blob);b.replaceChildren(img)}catch{if(s.current()&&b.isConnected)b.textContent='Voir la photo'}}});
-  }else cell.append(el('small',r.deleting?'Suppression à terminer':'Transfert à terminer'));
-  if(r.mine){const remove=btn(r.deleting?'Terminer la suppression':'Supprimer',async()=>{if(!s.current()||!await portalConfirm('Supprimer ta photo de cette recette ?')||!s.current()||!remove.isConnected)return;remove.disabled=true;try{await s.api.remove(r);if(s.current())refresh()}catch{if(s.current())portalNotice('Suppression non confirmée. Réessaie.')}finally{remove.disabled=false}});remove.className='recipe-photo-remove';cell.append(remove)}
+  }else{
+   const status=el('div');status.className='recipe-photo-unfinished';
+   const label=el('strong',r.deleting?'Suppression à terminer':'Envoi incomplet');
+   status.append(label);
+   if(!r.deleting){const date=typeof r.createdAt==='string'?new Date(r.createdAt):null;status.append(el('small',date&&Number.isFinite(date.getTime())?'Début : '+date.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'Date de début inconnue'),el('small','Transfert non confirmé.'))}
+   cell.append(status);
+  }
+  if(r.mine){const remove=btn(r.deleting?'Terminer la suppression':r.complete?'Supprimer':'Retirer l’envoi',async()=>{if(!s.current()||!await portalConfirm(r.deleting||r.complete?'Supprimer ta photo de cette recette ?':'Retirer cet envoi incomplet et ses éventuels fichiers transférés ?')||!s.current()||!remove.isConnected)return;remove.disabled=true;try{await s.api.remove(r);if(s.current())refresh()}catch{if(s.current())portalNotice('Suppression non confirmée. Réessaie.')}finally{remove.disabled=false}});remove.className='recipe-photo-remove';cell.append(remove)}
  }
  // Keep two thumbnail reads in flight at most, stop when the gallery is detached.
  let index=0;async function worker(){while(s.current()&&gallery.isConnected&&index<jobs.length){const group=jobs.slice(index,index+4);index+=4;try{const blobs=await s.api.readThumbnails(group.map(j=>j.row));group.forEach((j,i)=>j.run(blobs[i]))}catch{/* private thumbnails unavailable */}}}await Promise.all([worker(),worker()]);

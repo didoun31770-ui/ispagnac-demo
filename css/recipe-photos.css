@@ -32,3 +32,9 @@
 .recipe-photo-upload [role=status]:empty{display:none}
 .recipe-photo-upload [role=status]{padding:10px 12px;border-radius:10px;background:var(--soft);text-align:left;font-size:.95rem;line-height:1.5}
 .recipe-photo-upload .recipe-upload-footer{position:sticky;bottom:0;background:var(--surface,#fff);padding:8px 0 0}
+
+/* A reservation not yet verified is not a photo thumbnail. */
+.recipe-photo-unfinished{display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:90px;padding:8px;box-sizing:border-box;border:1px dashed var(--border);border-radius:10px;background:var(--soft);color:var(--ink);font-size:.82rem;overflow-wrap:anywhere;line-height:1.35}
+.recipe-photo-unfinished strong{font-size:.88rem;color:var(--main)}
+.recipe-photo-unfinished small{font-size:.75rem}
+.recipe-photo-unfinished strong::before{content:"";display:inline-block;width:1em;height:1em;margin-right:.35em;vertical-align:-.1em;background:currentColor;mask:url('../images/animations/alert.svg') center/contain no-repeat;-webkit-mask:url('../images/animations/alert.svg') center/contain no-repeat}
