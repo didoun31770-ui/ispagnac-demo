@@ -24,7 +24,7 @@ async function subscribe(identity){
   },()=>{if(run!==session)return;available=false;rows=null;notify();cleanup();mount()});
  }catch{if(run===session){available=false;rows=null;notify();mount()}}
 }
-function refreshView(){if(view?.dialog?.open||view?.native?.pending){if(view)view.refreshQueued=true;return}mount()}
+function refreshView(){if(view?.dialog?.open||view?.native?.pending||view?.isBusy()){if(view)view.refreshQueued=true;return}mount()}
 function localMode(shared){
  const legacy=document.getElementById('localIssues');if(!legacy)return;
  legacy.hidden=shared&&Number(legacy.dataset.count||0)===0;
@@ -39,7 +39,7 @@ function mount(){
  const current=()=>!disposed&&host.isConnected&&user===identity&&available;
  const native=createNativePhotoPicker({host,current,onError:()=>{window.portalNotice?.("Sélection indisponible. Réessaie.");if(s.refreshQueued&&current())mount()},onCancel:()=>{if(s.refreshQueued&&current())mount()}});
  const api=createIssuePhotoApi({user:identity,signal:abort.signal,current});
- const s={dialog:null,native,refreshQueued:false,dispose(){if(disposed)return;disposed=true;native.cancel();abort.abort();observer?.disconnect();intersection?.disconnect();if(s.dialog?.open)s.dialog.close();s.dialog?.remove();for(const url of urls)URL.revokeObjectURL(url);urls.clear()}};
+ const s={dialog:null,native,refreshQueued:false,isBusy:()=>busy,dispose(){if(disposed)return;disposed=true;native.cancel();abort.abort();observer?.disconnect();intersection?.disconnect();if(s.dialog?.open)s.dialog.close();s.dialog?.remove();for(const url of urls)URL.revokeObjectURL(url);urls.clear()}};
  view=s;observer=new MutationObserver(()=>{if(!host.isConnected)s.dispose()});observer.observe(document.body,{childList:true,subtree:true});
  function objectUrl(blob){const url=URL.createObjectURL(blob);urls.add(url);return url}
  function revoke(url){if(urls.delete(url))URL.revokeObjectURL(url)}
@@ -74,9 +74,46 @@ function mount(){
    finally{busy=false;if(current()){cancel.disabled=false;if(!finished){location.disabled=description.disabled=save.disabled=false;pick?.lock(false)}}}
   },'portal-message-primary');const actions=el('div',undefined,'portal-message-actions');actions.append(cancel,save);footer.append(status,actions);d.append(body,footer);d.showModal();if(!entry)location.focus()
  }
+ // The private media API removes the image and thumbnail together and invalidates their cache.
+ async function removeEntryPhotos(entry){
+  // Read the authoritative index, including incomplete/deleting reservations belonging to the author.
+  const list=(await api.list()).filter(p=>p.entry===entry);
+  if(list.some(p=>!p.mine))throw Error('Photo appartenant à un autre membre');
+  for(const p of list){if(!current())throw Error('Session modifiée');await api.remove(p)}
+  if((await api.list()).some(p=>p.entry===entry))throw Error('Des photos restent à supprimer');
+ }
  async function mutate(r,operation){
-  if(busy||!current())return;const question=operation==='delete'?'Retirer définitivement ce signalement ? Les photos associées resteront dans les archives.':operation==='resolved'?'Confirmer la résolution ?':'Rouvrir cette anomalie ?';if(!await window.portalConfirm(question)||!current())return;
-  busy=true;try{if(operation==='delete')await deleteDoc(doc(ref,r.id));else await updateDoc(doc(ref,r.id),{status:operation,updatedAt:serverTimestamp(),updatedBy:identity.uid})}catch{if(current())window.portalNotice?.('Opération non confirmée. Réessaie.')}finally{busy=false}
+  if(busy||!current())return;const question=operation==='delete'?'Supprimer ce signalement et toutes ses photos ?':operation==='resolved'?'Confirmer la résolution ?':'Rouvrir cette anomalie ?';if(!await window.portalConfirm(question)||!current()||busy)return;
+  busy=true;let parentDeleted=false;
+  try{
+   if(operation==='delete'){
+    if(r.ownerUid!==identity.uid)throw Error('Auteur requis');
+    // Keep the parent if storage is unavailable or any photo removal is not confirmed.
+    await removeEntryPhotos(r.id);if(!current())return;
+    await deleteDoc(doc(ref,r.id));parentDeleted=true;
+    // Catch a photo reserved concurrently from another device before the parent disappeared.
+    if(current())await removeEntryPhotos(r.id);
+    if(current())window.portalNotice?.('Signalement et photos supprimés.');
+   }else await updateDoc(doc(ref,r.id),{status:operation,updatedAt:serverTimestamp(),updatedBy:identity.uid});
+  }catch{if(current())window.portalNotice?.(operation==='delete'?(parentDeleted?'Signalement supprimé. Nettoyage des photos à terminer.':'Suppression non terminée. Le signalement est conservé ; réessaie.'):'Opération non confirmée. Réessaie.')}
+  finally{busy=false;if(current())mount()}
+ }
+ async function cleanRetiredPhotos(){
+  if(busy||!current()||!await window.portalConfirm('Supprimer tes anciennes photos associées à des signalements déjà supprimés ?')||!current()||busy)return;
+  busy=true;
+  try{
+   const list=await api.list();
+   // Only delete own photos; a fresh server snapshot after the media list excludes live/resolved parents.
+   const snap=await getDocsFromServer(ref);
+   if(!current())return;
+   const ids=new Set(snap.docs.map(d=>d.id));
+   for(const p of list.filter(p=>p.mine&&!ids.has(p.entry))) {
+    if(!current())return;
+    await api.remove(p);
+   }
+   if(current())window.portalNotice?.('Anciennes photos supprimées.');
+  }catch{if(current())window.portalNotice?.('Nettoyage non terminé. Réessaie.')}
+  finally{busy=false;if(current())mount()}
  }
  async function preview(photo){if(!current()||busy)return;const d=dialog('Photo du signalement');if(!d)return;const img=el('img',undefined,'shared-issue-preview'),status=el('p','Chargement…');img.hidden=true;d.append(img,status,btn('Fermer',()=>d.close()));let url=null;d.addEventListener('close',()=>{if(url)revoke(url)},{once:true});d.showModal();try{const blob=await api.read(photo);if(!current()||!d.open)return;url=objectUrl(blob);img.src=url;img.hidden=false;status.textContent=''}catch{if(current()&&d.open)status.textContent='Photo indisponible.'}}
  const tabs=el('div',undefined,'alert-tabs');for(const [key,title,n] of [['open','En cours',count()],['resolved','Historique',rows.length-count()]]){const b=btn(title+' ('+n+')',()=>{mode=key;mount()});b.setAttribute('aria-pressed',String(mode===key));tabs.append(b)}host.append(tabs);
@@ -90,11 +127,11 @@ function mount(){
  }
  if(!cards.size)host.append(el('p',mode==='open'?'Aucune anomalie en cours.':'Aucune anomalie résolue.'));
  const jobs=[];
- function renderPhotos(box,list,entry,owner){for(const p of list){const cell=el('div',undefined,'shared-issue-photo');box.append(cell);if(p.complete&&!p.deleting){const tile=btn('Voir la photo',()=>preview(p),'shared-issue-tile');cell.append(tile);jobs.push({tile,row:p,run:blob=>{try{if(!blob)return;if(!current()||!tile.isConnected)return;const img=el('img');img.alt='Photo du signalement';img.src=objectUrl(blob);tile.replaceChildren(img)}catch{}}})}else cell.append(el('small',p.deleting?'Suppression à terminer':'Transfert à terminer'));if(p.mine)cell.append(btn('Retirer',async()=>{if(busy||!current()||!await window.portalConfirm('Retirer cette photo ?')||!current())return;busy=true;try{await api.remove(p);if(current())mount()}catch{if(current())window.portalNotice?.('Suppression non confirmée. Réessaie.')}finally{busy=false}}))}
+ function renderPhotos(box,list,entry,owner){for(const p of list){const cell=el('div',undefined,'shared-issue-photo');box.append(cell);if(p.complete&&!p.deleting){const tile=btn('Voir la photo',()=>preview(p),'shared-issue-tile');cell.append(tile);jobs.push({tile,row:p,run:blob=>{try{if(!blob)return;if(!current()||!tile.isConnected)return;const img=el('img');img.alt='Photo du signalement';img.src=objectUrl(blob);tile.replaceChildren(img)}catch{}}})}else cell.append(el('small',p.deleting?'Suppression à terminer':'Transfert à terminer'));if(p.mine)cell.append(btn('Retirer',async()=>{if(busy||!current()||!await window.portalConfirm('Retirer cette photo ?')||!current())return;busy=true;try{await api.remove(p)}catch{if(current())window.portalNotice?.('Suppression non confirmée. Réessaie.')}finally{busy=false;if(current())mount()}}))}
   if(owner&&list.length<3){const sources=el('div',undefined,'photo-source-actions');const start=camera=>{if(busy||!current()||s.dialog?.open)return;native.open({camera,onFiles:files=>{if(!rows?.some(r=>r.id===entry&&r.ownerUid===identity.uid)){mount();return}compose(entry,3-list.length,files)}})};sources.append(btn('+ Ajouter des photos',()=>start(false),'shared-issue-attach'),btn('Prendre une photo',()=>start(true),'shared-issue-attach'));box.append(sources)}
  }
  api.list().then(list=>{if(!current())return;photos=list;for(const [entry,card] of cards)renderPhotos(card.box,list.filter(p=>p.entry===entry),entry,card.owner);
- const archives=list.filter(p=>!allIds.has(p.entry));if(archives.length){const section=el('details');section.append(el('summary','Photos des signalements retirés'));const box=el('div',undefined,'shared-issue-photos');section.append(box);host.append(section);renderPhotos(box,archives,null,false)}
+ const retired=list.filter(p=>p.mine&&!allIds.has(p.entry));if(retired.length)host.append(btn('Nettoyer mes anciennes photos ('+retired.length+')',cleanRetiredPhotos,'alert-delete'));
  let running=0;const queue=[];function pump(){while(current()&&running<2&&queue.length){running++;const group=queue.splice(0,4);api.readThumbnails(group.map(j=>j.row)).then(blobs=>group.forEach((j,i)=>j.run(blobs[i]))).catch(()=>{}).finally(()=>{running--;pump()})}}
  if(typeof IntersectionObserver==='function'){const lookup=new Map(jobs.map(j=>[j.tile,j]));intersection=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){intersection.unobserve(entry.target);const job=lookup.get(entry.target);lookup.delete(entry.target);if(job)queue.push(job)}pump()},{rootMargin:'180px'});for(const j of jobs)intersection.observe(j.tile)}else{queue.push(...jobs);pump()}
  }).catch(()=>{/* Retain text-only sharing while media endpoint is not deployed. */});
