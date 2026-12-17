@@ -61,3 +61,32 @@ async function renderBatches(module){
  console.log(module+': cinq aperçus par deux lots OK');
 }
 for(const p of ['recipe-photos.js','family-guestbook.js','family-issues.js'])await renderBatches(p);
+
+async function deletionLab(){
+ const host=new Node('div'),body=new Node('body');body.append(host);
+ let auth,snapshot,confirm=true,fail=false,failList=false,serverError=false,addConcurrent=false;
+ const notices=[],calls=[];
+ let rows=[{id:'active',ownerUid:'one',location:'Cuisine',description:'Fuite',status:'open'},{id:'resolved',ownerUid:'one',location:'Salle',description:'Réparée',status:'resolved'},{id:'other',ownerUid:'two',location:'Autre',description:'Autre',status:'open'}];
+ const photo=(id,entry,mine=true,complete=true,deleting=false)=>({id:id.repeat(64),entry,mine,complete,deleting});
+ let photos=[photo('a','active'),photo('b','active',true,false),photo('c','resolved'),photo('d','orphan'),photo('e','orphan2',false),photo('f','other',false)];
+ const snap=()=>({docs:rows.map(r=>({id:r.id,data:()=>r})),metadata:{fromCache:false,hasPendingWrites:false}});
+ const api={list:async()=>{if(failList)throw Error('offline');return [...photos]},remove:async p=>{calls.push('photo:'+p.id[0]);if(fail)throw Error('offline');photos=photos.filter(x=>x.id!==p.id)},readThumbnails:async group=>group.map(()=>new Blob([new Uint8Array(20)],{type:'image/jpeg'}))};
+ const window={addEventListener(){},dispatchEvent(){},portalNotice:t=>notices.push(t),portalConfirm:async()=>confirm};
+ const ctx={document:{body,createElement:t=>new Node(t),getElementById:id=>id==='familyIssues'?host:null},window,observeIdentity:f=>auth=f,checkMembership:async()=>true,app:{},getFirestore:()=>({}),collection:(_,name)=>name,doc:(_,id)=>id,getDocsFromServer:async ref=>{if(ref==='familyProfiles')return {docs:[]};if(serverError)throw Error('offline');return snap()},deleteDoc:async id=>{calls.push('parent:'+id);rows=rows.filter(r=>r.id!==id);if(addConcurrent)photos.push(photo('9',id));snapshot(snap())},updateDoc:async(id,change)=>{calls.push('status:'+change.status);rows=rows.map(r=>r.id===id?{...r,status:change.status}:r);snapshot(snap())},serverTimestamp:()=>0,onSnapshot:(_ref,_opts,fn)=>{snapshot=fn;return()=>{}},CustomEvent:class{},MutationObserver:class{observe(){}disconnect(){}},createIssuePhotoApi:()=>api,AbortController,URL,Blob};
+ vm.runInNewContext(helper+'\n'+read('family-issues.js'),ctx);auth(user);await tick();snapshot(snap());await tick();
+ const find=label=>all(host).find(n=>n.tag==='button'&&n.textContent===label&&n.isConnected);
+ const click=async label=>{assert.ok(find(label),label);find(label).click();await tick();await tick()};
+ assert.equal(all(host).some(n=>n.textContent==='Photos des signalements retirés'),false);
+ assert.ok(find('Nettoyer mes anciennes photos (1)'));
+ assert.equal(all(host).filter(n=>n.tag==='img').length,2); // active and other, never orphan previews
+ confirm=false;await click('Supprimer');assert.deepEqual(calls,[]);
+ confirm=true;failList=true;await click('Supprimer');assert.deepEqual(calls,[]);assert.ok(rows.some(x=>x.id==='active'));
+ failList=false;snapshot(snap());await tick();fail=true;await click('Supprimer');assert.deepEqual(calls,['photo:a']);assert.ok(rows.some(x=>x.id==='active'));assert.ok(notices.at(-1).includes('conservé'));
+ fail=false;calls.length=0;addConcurrent=true;await click('Supprimer');assert.deepEqual(calls,['photo:a','photo:b','parent:active','photo:9']);assert.ok(!photos.some(x=>x.entry==='active'));assert.ok(photos.some(x=>x.entry==='resolved'));assert.ok(notices.at(-1).includes('supprimés'));
+ serverError=true;await click('Nettoyer mes anciennes photos (1)');assert.ok(photos.some(x=>x.entry==='orphan'));
+ serverError=false;await click('Nettoyer mes anciennes photos (1)');assert.equal(find('Nettoyer mes anciennes photos (1)'),undefined);assert.ok(!photos.some(x=>x.entry==='orphan'));assert.ok(photos.some(x=>x.entry==='orphan2'));assert.ok(photos.some(x=>x.entry==='other'));
+ await click('Historique (1)');await click('Rouvrir');assert.ok(photos.some(x=>x.entry==='resolved'));assert.ok(calls.includes('status:open'));
+ await click('En cours (2)');await click('Marquer comme résolue');assert.ok(photos.some(x=>x.entry==='resolved'));assert.ok(calls.includes('status:resolved'));
+ console.log('family-issues: annulation, stockage indisponible, retrait des paires avant parent, photo concurrente, nettoyage auteur seul, conservation historique OK');
+}
+await deletionLab();
