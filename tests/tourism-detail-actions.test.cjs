@@ -48,7 +48,17 @@ test('coordonnées et URL invalides, carte indisponible : pas de navigation exte
 });
 test('versions et branchement du moteur partagé',()=>{
  const portal=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'../prototype-tourisme-v92/index.html'),'utf8');
- assert.match(portal,/prototype-tourisme-v92\/\?explorer=1&v=1025/);assert.match(portal,/prototype-tourisme-v92\/\?explorer=1&agenda=1&v=1025/);assert.match(html,/app.js\?v=1025/);assert.match(src,/function setView\(v\).*render\(\)/);
+ // The cache-busting version may evolve, but both portal modes must load
+ // the same real entry point and the actual version of its script.
+ const explorer=portal.match(/prototype-tourisme-v92\/\?explorer=1&v=(\d+)&source=/);
+ const agenda=portal.match(/prototype-tourisme-v92\/\?explorer=1&agenda=1&v=(\d+)/);
+ const script=html.match(/<script\b[^>]*\bsrc=["'](?:\.\/)?app\.js\?v=(\d+)["']/);
+ assert.ok(explorer,'Raccordement Explorer (avec source)');
+ assert.ok(agenda,'Raccordement agenda');
+ assert.ok(script,'Script versionné chargé par la page Explorer');
+ assert.equal(explorer[1],script[1],'La version Explorer doit suivre le script');
+ assert.equal(agenda[1],script[1],'La version agenda doit suivre le script');
+ assert.match(src,/function setView\(v\).*render\(\)/);
 });
 
 test('la vue d’ouverture de la fiche est conservée pendant le chargement',async()=>{
