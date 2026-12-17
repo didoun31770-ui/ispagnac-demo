@@ -2,7 +2,7 @@ import {createNativePhotoPicker} from './native-photo-picker.mjs?v=1';
 import {app} from './firebase-config.js';
 import {observeIdentity} from './firebase-auth.js';
 import {checkMembership} from './firebase-members.js';
-import {createIssuePhotoApi,prepareRecipePhoto} from './recipe-photos-api.mjs?v=4';
+import {createIssuePhotoApi,prepareRecipePhoto} from './recipe-photos-api.mjs?v=5';
 import {getFirestore,collection,doc,onSnapshot,getDocsFromServer,addDoc,updateDoc,deleteDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
 const db=getFirestore(app),ref=collection(db,'familyIssues');
 const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n};
@@ -90,12 +90,12 @@ function mount(){
  }
  if(!cards.size)host.append(el('p',mode==='open'?'Aucune anomalie en cours.':'Aucune anomalie résolue.'));
  const jobs=[];
- function renderPhotos(box,list,entry,owner){for(const p of list){const cell=el('div',undefined,'shared-issue-photo');box.append(cell);if(p.complete&&!p.deleting){const tile=btn('Voir la photo',()=>preview(p),'shared-issue-tile');cell.append(tile);jobs.push({tile,run:async()=>{try{const blob=await api.read(p,true);if(!current()||!tile.isConnected)return;const img=el('img');img.alt='Photo du signalement';img.src=objectUrl(blob);tile.replaceChildren(img)}catch{}}})}else cell.append(el('small',p.deleting?'Suppression à terminer':'Transfert à terminer'));if(p.mine)cell.append(btn('Retirer',async()=>{if(busy||!current()||!await window.portalConfirm('Retirer cette photo ?')||!current())return;busy=true;try{await api.remove(p);if(current())mount()}catch{if(current())window.portalNotice?.('Suppression non confirmée. Réessaie.')}finally{busy=false}}))}
+ function renderPhotos(box,list,entry,owner){for(const p of list){const cell=el('div',undefined,'shared-issue-photo');box.append(cell);if(p.complete&&!p.deleting){const tile=btn('Voir la photo',()=>preview(p),'shared-issue-tile');cell.append(tile);jobs.push({tile,row:p,run:blob=>{try{if(!blob)return;if(!current()||!tile.isConnected)return;const img=el('img');img.alt='Photo du signalement';img.src=objectUrl(blob);tile.replaceChildren(img)}catch{}}})}else cell.append(el('small',p.deleting?'Suppression à terminer':'Transfert à terminer'));if(p.mine)cell.append(btn('Retirer',async()=>{if(busy||!current()||!await window.portalConfirm('Retirer cette photo ?')||!current())return;busy=true;try{await api.remove(p);if(current())mount()}catch{if(current())window.portalNotice?.('Suppression non confirmée. Réessaie.')}finally{busy=false}}))}
   if(owner&&list.length<3){const sources=el('div',undefined,'photo-source-actions');const start=camera=>{if(busy||!current()||s.dialog?.open)return;native.open({camera,onFiles:files=>{if(!rows?.some(r=>r.id===entry&&r.ownerUid===identity.uid)){mount();return}compose(entry,3-list.length,files)}})};sources.append(btn('+ Ajouter des photos',()=>start(false),'shared-issue-attach'),btn('Prendre une photo',()=>start(true),'shared-issue-attach'));box.append(sources)}
  }
  api.list().then(list=>{if(!current())return;photos=list;for(const [entry,card] of cards)renderPhotos(card.box,list.filter(p=>p.entry===entry),entry,card.owner);
  const archives=list.filter(p=>!allIds.has(p.entry));if(archives.length){const section=el('details');section.append(el('summary','Photos des signalements retirés'));const box=el('div',undefined,'shared-issue-photos');section.append(box);host.append(section);renderPhotos(box,archives,null,false)}
- let running=0;const queue=[];function pump(){while(current()&&running<2&&queue.length){running++;queue.shift().run().finally(()=>{running--;pump()})}}
+ let running=0;const queue=[];function pump(){while(current()&&running<2&&queue.length){running++;const group=queue.splice(0,4);api.readThumbnails(group.map(j=>j.row)).then(blobs=>group.forEach((j,i)=>j.run(blobs[i]))).catch(()=>{}).finally(()=>{running--;pump()})}}
  if(typeof IntersectionObserver==='function'){const lookup=new Map(jobs.map(j=>[j.tile,j]));intersection=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){intersection.unobserve(entry.target);const job=lookup.get(entry.target);lookup.delete(entry.target);if(job)queue.push(job)}pump()},{rootMargin:'180px'});for(const j of jobs)intersection.observe(j.tile)}else{queue.push(...jobs);pump()}
  }).catch(()=>{/* Retain text-only sharing while media endpoint is not deployed. */});
 }

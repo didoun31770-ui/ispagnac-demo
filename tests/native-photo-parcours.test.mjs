@@ -45,3 +45,19 @@ async function run(module){
  console.log(module+': accès direct, appareil photo, annulation, confirmation, envoi explicite, création et changement de compte OK');
 }
 for(const p of ['recipe-photos.js','family-guestbook.js','family-issues.js'])await run(p);
+
+async function renderBatches(module){
+ const host=new Node('div'),body=new Node('body');body.append(host);let auth,snapshot;const batches=[];
+ const rows=Array.from({length:5},(_,i)=>({id:'entry'+i,ownerUid:'one',location:'Cuisine',description:'Fuite',status:'open',text:'Souvenir',createdAt:null}));
+ const snap={docs:rows.map(row=>({id:row.id,data:()=>row})),metadata:{fromCache:false,hasPendingWrites:false}};
+ const photos=rows.map((row,i)=>({id:String(i).repeat(64),entry:row.id,recipe:'recipe',mine:true,complete:true,deleting:false,title:'Photo'}));
+ const api={list:async()=>photos,read:async()=>{throw Error('individual read should not be used')},readThumbnails:async(group)=>{batches.push(group.map(p=>p.id));return group.map(()=>new Blob([new Uint8Array(20)],{type:'image/jpeg'}))}};
+ const window={addEventListener(){},dispatchEvent(){},portalNotice(){},portalConfirm:async()=>true};
+ const ctx={document:{body,createElement:t=>new Node(t),getElementById:id=>['familyGuestbook','familyIssues'].includes(id)?host:null},window,observeIdentity:f=>auth=f,checkMembership:async()=>true,app:{},palette:{},getFirestore:()=>({}),collection:(db,name)=>name,doc:()=>({}),getDocsFromServer:async ref=>ref==='familyProfiles'?{docs:[]}:snap,onSnapshot:(_ref,_opts,fn)=>{snapshot=fn;return()=>{}},CustomEvent:class{},MutationObserver:class{observe(){}disconnect(){}},recipeKey:()=> 'recipe',photoLimit:10,createRecipePhotoApi:()=>api,createGuestbookPhotoApi:()=>api,createIssuePhotoApi:()=>api,AbortController,URL,Blob};
+ vm.runInNewContext(helper+'\n'+read(module),ctx);auth(user);await tick();if(module==='recipe-photos.js')await window.RecipePhotos.mount(host,{});if(module==='family-issues.js'){snapshot(snap);await tick()}await tick();await tick();
+ assert.deepEqual(batches.map(g=>g.length),[4,1],module);
+ assert.equal(all(host).filter(n=>n.tag==='img'&&String(n.src).startsWith('blob:')).length,5);
+ auth(null);await tick();
+ console.log(module+': cinq aperçus par deux lots OK');
+}
+for(const p of ['recipe-photos.js','family-guestbook.js','family-issues.js'])await renderBatches(p);

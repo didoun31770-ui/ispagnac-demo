@@ -1040,3 +1040,51 @@ test('staged paired uploads stay within a cold 50-call budget for all three dest
   }finally{budgetEnd=Infinity;docMode=false;pilotMode=false;docLost=false;revoked=false;familyRecipes.clear();guestbookEntries.clear();issueEntries.clear();}
  }
 });
+
+test('paired thumbnails: seeded private cache, cold batches, expiry, member denial and author deletion',async()=>{
+ for(const [kind,keyHeader,idHeader,index] of [
+  ['recipe','X-Recipe-Key','X-Recipe-Photo-Id','familyRecipePhotoIndexV1'],
+  ['guestbook','X-Guestbook-Key','X-Guestbook-Photo-Id','familyGuestbookPhotoIndexV1'],
+  ['issue','X-Issue-Key','X-Issue-Photo-Id','familyIssuePhotoIndexV1']
+ ]){
+  const l=await photoLab(),auth=memberAuth('family-test'),reader=memberAuth('other-test');
+  const keys=['A','B','C','D'].map((ch,i)=>kind==='recipe'?'discovery-decouverte-'+(i+1):ch.repeat(20));
+  keys.forEach(key=>{guestbookEntries.set(key,'family-test');issueEntries.set(key,'family-test')});
+  const e={...env,OAUTH_STORE:{idFromName:()=>1,get:()=>({fetch:async(url,opts)=>{const start=calls;budgetEnd=start+50;try{const result=await l.store.fetch(new Request(url,opts));assert.ok(calls-start<=50);return result}finally{budgetEnd=Infinity}}})}};
+  const length=Buffer.alloc(4);length.writeUInt32BE(jpegHeader.length);const pair=Buffer.concat([length,jpegHeader,jpegHeader]);
+  const call=(action,{token=auth,key=keys[0],id,ids,origin=ORIGIN}={})=>{const headers={Authorization:token,Origin:origin};if(action==='upload')Object.assign(headers,{[keyHeader]:key,'Content-Type':'application/octet-stream'});else if(action==='thumb-batch')headers['X-Photo-Ids']=ids;else if(action!=='list')headers[idHeader]=id;return worker.fetch(new Request(HOST+'/family/'+kind+'-photo-'+action+(action==='upload'?'?staged=1':''),{method:'POST',headers,body:action==='upload'?pair:undefined}),e)};
+  const batch=ids=>call('thumb-batch',{ids,token:reader});
+  try{
+   const records=[];
+   for(const key of keys){let r=await call('upload',{key});assert.equal(r.status,202);r=await call('upload',{key});assert.equal(r.status,200);records.push((await r.json()).photo)}
+   assert.equal((await (await call('list')).json()).thumbnailVersion,2);
+   const ids=records.map(r=>r.id).join(','),cache=records.map(r=>'familyThumbCacheV1:paired:'+index+':'+r.id);
+   assert.ok(cache.every(k=>l.data.has(k)));
+   const before=calls,prior=mediaReads.length;
+   let r=await batch(ids);assert.equal(r.status,200);assert.equal(calls-before,2);assert.equal(mediaReads.length,prior);assert.equal((await r.arrayBuffer()).byteLength,4*(4+jpegHeader.length));assert.equal(r.headers.get('Cache-Control'),'no-store');
+   let old=0;for(const p of records){const n=calls;assert.equal((await call('thumb',{id:p.id,token:reader})).status,200);old+=calls-n}console.log(kind,'four strict individual reads:',old,'calls; cached batch: 2 calls');
+   assert.equal((await call('thumb-batch',{ids,origin:'https://invalid.example'})).status,403);
+   assert.equal((await call('thumb-batch',{ids,token:'bad'})).status,403);
+   revoked=true;assert.equal((await batch(ids)).status,403);revoked=false;
+   memberActive=false;assert.equal((await batch(ids)).status,403);memberActive=true;
+   assert.equal((await batch(records[0].id+','+records[0].id)).status,400);
+   assert.equal((await batch(ids+','+'f'.repeat(64))).status,400);
+   const direct=new Request('https://internal/family/'+kind+'-photo-thumb-batch',{method:'POST',headers:{Authorization:'invalid','X-Photo-Ids':ids}});
+   assert.equal((await l.store.fetch(direct)).status,403);
+   // All four cold, distinct parent paths; only thumbnail bytes ever read.
+   cache.forEach(k=>l.data.delete(k));const start=calls,reads=mediaReads.length;
+   r=await batch(ids);assert.equal(r.status,200);assert.equal((await r.arrayBuffer()).byteLength,4*(4+jpegHeader.length));assert.equal(mediaReads.length,reads+4);
+   const photoIds=l.data.get(index).map(x=>x.photo.id);assert.ok(mediaReads.slice(reads).every(id=>!photoIds.includes(id)));
+   console.log(kind,'four cold:',calls-start,'calls');assert.ok(cache.every(k=>l.data.has(k)));
+   const corrupt=l.data.get(cache[0]);corrupt.bytes=new Uint8Array(jpegHeader.length).buffer;l.data.set(cache[0],corrupt);
+   const n=mediaReads.length;r=await batch(records[0].id);assert.equal((await r.arrayBuffer()).byteLength,4+jpegHeader.length);assert.equal(mediaReads.length,n+1);
+   const expired=l.data.get(cache[0]);expired.expires=Date.now()-1;l.data.set(cache[0],expired);pilotShared=true;r=await batch(records[0].id);assert.equal(r.status,200);assert.deepEqual(Buffer.from(await r.arrayBuffer()),Buffer.alloc(4));pilotShared=false;
+   await l.store.alarm();assert.equal(l.data.has(cache[0]),false);assert.equal(l.data.has(cache[1]),true);
+   assert.equal((await call('delete',{id:records[1].id,token:reader})).status,403);
+   trashLost=true;assert.equal((await call('delete',{id:records[1].id})).status,503);assert.equal(l.data.has(cache[1]),false);assert.equal((await batch(records[1].id)).status,404);
+   assert.equal((await call('delete',{id:records[1].id})).status,200);
+   r=await batch(records[1].id+','+records[2].id);const packed=Buffer.from(await r.arrayBuffer());assert.equal(packed.readUInt32BE(0),0);assert.equal(packed.readUInt32BE(4),jpegHeader.length);
+   const current=l.data.get(index);current[0].complete=false;l.data.set(index,current);assert.equal((await batch(current[0].key)).status,404);
+  }finally{budgetEnd=Infinity;docMode=false;pilotMode=false;pilotShared=false;trashLost=false;revoked=false;memberActive=true;guestbookEntries.clear();issueEntries.clear();}
+ }
+});

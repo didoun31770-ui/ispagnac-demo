@@ -24,8 +24,9 @@ function createPairedPhotoApi({user,signal,current=()=>true,fetcher=fetch},prefi
   return r;
  }
  const json=async(...args)=>{const r=await request(...args),data=await r.json();check();return data};
- return {
-  async list(){const x=await json('list');if(x[issue?"issuePhotoVersion":guestbook?"guestbookPhotoVersion":"recipePhotoVersion"]!==1||!Array.isArray(x.photos)||!x.photos.every(valid))throw Error('Réponse non conforme.');return x.photos},
+ let batchReady=false;
+ const api={
+  async list(){const x=await json('list');if(x[issue?"issuePhotoVersion":guestbook?"guestbookPhotoVersion":"recipePhotoVersion"]!==1||!Array.isArray(x.photos)||!x.photos.every(valid))throw Error('Réponse non conforme.');batchReady=x.thumbnailVersion===2;return x.photos},
   async upload(key,pair){
    if(!keyPattern.test(key))throw Error('Destination non conforme.');
    const body=packRecipePhoto(pair),headers={[keyHeader]:key,'Content-Type':'application/octet-stream'};
@@ -39,6 +40,16 @@ function createPairedPhotoApi({user,signal,current=()=>true,fetcher=fetch},prefi
    throw Error('Stockage temporairement indisponible.');
   },
   async read(r,mini=false){if(!valid(r)||!r.complete||r.deleting)throw Error('Photo indisponible.');const res=await request(mini?'thumb':'read',{[idHeader]:r.id});if(res.headers.get('Content-Type')!=='image/jpeg')throw Error('Format non conforme.');const blob=await res.blob();check();if(blob.type!=='image/jpeg'||blob.size<16||(mini?blob.size>50000:blob.size!==r.size))throw Error('Photo non conforme.');return blob},
+  async readThumbnails(rows){
+   if(!Array.isArray(rows)||rows.length<1||rows.length>4||!rows.every(r=>valid(r)&&r.complete&&!r.deleting)||new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('Lot non conforme.');
+   if(!batchReady){const out=[];for(const r of rows){try{out.push(await api.read(r,true))}catch(e){if(signal.aborted||!current()||e.status===403)throw e;out.push(null)}}return out}
+   const r=await request('thumb-batch',{'X-Photo-Ids':rows.map(x=>x.id).join(',')});
+   if(r.headers.get('Content-Type')!=='application/octet-stream')throw Error('Format miniature non conforme.');
+   const bytes=await r.arrayBuffer();check();if(bytes.byteLength>rows.length*50004)throw Error('Lot trop volumineux.');
+   const view=new DataView(bytes),items=[];let offset=0;
+   for(const row of rows){if(offset+4>bytes.byteLength)throw Error('Lot tronqué.');const n=view.getUint32(offset);offset+=4;if(!n){items.push(null);continue}if(n<16||n>50000||offset+n>bytes.byteLength)throw Error('Miniature non conforme.');items.push(new Blob([bytes.slice(offset,offset+n)],{type:'image/jpeg'}));offset+=n}
+   if(offset!==bytes.byteLength)throw Error('Lot non conforme.');return items;
+  },
   async remove(r){if(!valid(r)||!r.mine)throw Error('Auteur requis.');const x=await json('delete',{[idHeader]:r.id});if(!x.deleted||x.id!==r.id)throw Error('Suppression non confirmée.');return x}
- }
+ };return api;
 }

@@ -1,6 +1,6 @@
 import {createNativePhotoPicker} from './native-photo-picker.mjs?v=1';
 import {observeIdentity} from './firebase-auth.js';
-import {recipeKey,photoLimit,prepareRecipePhoto,createRecipePhotoApi} from './recipe-photos-api.mjs?v=4';
+import {recipeKey,photoLimit,prepareRecipePhoto,createRecipePhotoApi} from './recipe-photos-api.mjs?v=5';
 const el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
 const btn=(t,f)=>{const b=el('button',t);b.type='button';b.onclick=f;return b};
 let user=null,enabled=false;const sessions=new Set();
@@ -59,12 +59,12 @@ async function drawPhotos(s,host,rows,refresh){
   const cell=el('div');cell.className='recipe-photo-cell';gallery.append(cell);
   if(r.complete&&!r.deleting){
    const b=btn('Voir la photo',()=>preview(s,r,complete));b.className='recipe-photo-tile';cell.append(b);
-   jobs.push(async()=>{try{const blob=await s.api.read(r,true);if(!s.current()||!b.isConnected)return;const img=el('img');img.alt='Aperçu de la photo';img.src=s.url(blob);b.replaceChildren(img)}catch{if(s.current()&&b.isConnected)b.textContent='Voir la photo'}});
+   jobs.push({row:r,run:blob=>{try{if(!blob)return;if(!s.current()||!b.isConnected)return;const img=el('img');img.alt='Aperçu de la photo';img.src=s.url(blob);b.replaceChildren(img)}catch{if(s.current()&&b.isConnected)b.textContent='Voir la photo'}}});
   }else cell.append(el('small',r.deleting?'Suppression à terminer':'Transfert à terminer'));
   if(r.mine){const remove=btn(r.deleting?'Terminer la suppression':'Supprimer',async()=>{if(!s.current()||!await portalConfirm('Supprimer ta photo de cette recette ?')||!s.current()||!remove.isConnected)return;remove.disabled=true;try{await s.api.remove(r);if(s.current())refresh()}catch{if(s.current())portalNotice('Suppression non confirmée. Réessaie.')}finally{remove.disabled=false}});remove.className='recipe-photo-remove';cell.append(remove)}
  }
  // Keep two thumbnail reads in flight at most, stop when the gallery is detached.
- let index=0;async function worker(){while(s.current()&&gallery.isConnected&&index<jobs.length)await jobs[index++]()}await Promise.all([worker(),worker()]);
+ let index=0;async function worker(){while(s.current()&&gallery.isConnected&&index<jobs.length){const group=jobs.slice(index,index+4);index+=4;try{const blobs=await s.api.readThumbnails(group.map(j=>j.row));group.forEach((j,i)=>j.run(blobs[i]))}catch{/* private thumbnails unavailable */}}}await Promise.all([worker(),worker()]);
 }
 async function mount(host,r,knownKeys=null){
  host.hidden=true;const key=r&&recipeKey(r);if(r&&!key)return;

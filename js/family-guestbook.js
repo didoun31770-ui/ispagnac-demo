@@ -3,7 +3,7 @@ import {app} from './firebase-config.js';
 import {observeIdentity} from './firebase-auth.js';
 import {checkMembership} from './firebase-members.js';
 import {palette} from './firebase-family-profiles.js';
-import {createGuestbookPhotoApi,prepareRecipePhoto} from './recipe-photos-api.mjs?v=4';
+import {createGuestbookPhotoApi,prepareRecipePhoto} from './recipe-photos-api.mjs?v=5';
 import {getFirestore,collection,doc,getDocsFromServer,addDoc,deleteDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
 const db=getFirestore(app),ref=collection(db,'familyGuestbook');
 let user=null,ready=false,epoch=0,activeDialog=null,mediaCleanup=null;
@@ -73,7 +73,7 @@ async function mount(){
   const thumbJobs=[];
   function renderPhoto(box,row,owner,entry){
    if(!row){if(owner){const sources=el('div',undefined,'photo-source-actions');const start=camera=>{if(busy||!current()||activeDialog)return;native.open({camera,multiple:false,onFiles:files=>addPhoto(entry,files[0])})};sources.append(button('+ Ajouter une photo',()=>start(false),'guestbook-attach'),button('Prendre une photo',()=>start(true),'guestbook-attach'));box.append(sources)}return}
-   if(row.complete&&!row.deleting){const tile=button('Voir la photo',()=>preview(row),'guestbook-picture');box.append(tile);thumbJobs.push({tile,run:async()=>{try{const blob=await media.read(row,true);if(!current()||!tile.isConnected)return;const img=el('img');img.alt='Photographie souvenir';img.src=makeUrl(blob);tile.replaceChildren(img)}catch{}}})}
+   if(row.complete&&!row.deleting){const tile=button('Voir la photo',()=>preview(row),'guestbook-picture');box.append(tile);thumbJobs.push({tile,row,run:blob=>{try{if(!blob)return;if(!current()||!tile.isConnected)return;const img=el('img');img.alt='Photographie souvenir';img.src=makeUrl(blob);tile.replaceChildren(img)}catch{}}})}
    else box.append(el('small',row.deleting?'Suppression à terminer':'Transfert à terminer. Tu peux retirer la réservation et recommencer.'));
    if(row.mine){const del=button(row.deleting?'Terminer la suppression':'Retirer ma photo',async()=>{
     if(busy||!current()||!await window.portalConfirm('Retirer définitivement cette photo du livre d’or ?')||!current())return;
@@ -92,7 +92,7 @@ async function mount(){
   try{const all=await media.list();if(!current())return;photoRows=all;for(const [entry,{box,owner}] of cards)renderPhoto(box,all.find(r=>r.entry===entry),owner,entry);
    const archives=all.filter(r=>!cards.has(r.entry));if(archives.length){const section=el('details',undefined,'guestbook-archives');section.append(el('summary','Photos des souvenirs retirés'));for(const row of archives){const box=el('div',undefined,'guestbook-photo-box');section.append(box);renderPhoto(box,row,false,row.entry)}host.append(section)}
    const queue=[];let running=0;
-   function pump(){while(current()&&running<2&&queue.length){running++;const job=queue.shift();job.run().finally(()=>{running--;pump()})}}
+   function pump(){while(current()&&running<2&&queue.length){running++;const group=queue.splice(0,4);media.readThumbnails(group.map(j=>j.row)).then(blobs=>group.forEach((j,i)=>j.run(blobs[i]))).catch(()=>{}).finally(()=>{running--;pump()})}}
    if(typeof IntersectionObserver==="function"){const jobs=new Map(thumbJobs.map(job=>[job.tile,job]));thumbObserver=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){thumbObserver.unobserve(entry.target);const job=jobs.get(entry.target);jobs.delete(entry.target);if(job)queue.push(job)}pump()},{rootMargin:"180px"});for(const job of thumbJobs)thumbObserver.observe(job.tile)}
    else{queue.push(...thumbJobs);pump()}
   }catch{/* Photo service not activated; existing guestbook remains available. */}

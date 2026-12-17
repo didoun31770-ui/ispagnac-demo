@@ -13,12 +13,12 @@ const DOC_MAX_COUNT=20, DOC_MAX_BYTES=50000000;
 const DOC_CATEGORIES=new Set(["notices","factures","maison","autres"]);
 const DOC_ROUTES=new Set(["doc-upload","doc-list","doc-download"]);
 const DOC_INDEX="documentIndexV1";
-const ISSUE_PHOTO_ROUTES=new Set(["issue-photo-list","issue-photo-upload","issue-photo-read","issue-photo-thumb","issue-photo-delete"]);
+const ISSUE_PHOTO_ROUTES=new Set(["issue-photo-list","issue-photo-upload","issue-photo-read","issue-photo-thumb","issue-photo-thumb-batch","issue-photo-delete"]);
 const ISSUE_PHOTO_INDEX="familyIssuePhotoIndexV1",ISSUE_PHOTO_COUNT=150,ISSUE_PHOTO_BYTES=200_000_000;
-const GUESTBOOK_PHOTO_ROUTES=new Set(["guestbook-photo-list","guestbook-photo-upload","guestbook-photo-read","guestbook-photo-thumb","guestbook-photo-delete"]);
+const GUESTBOOK_PHOTO_ROUTES=new Set(["guestbook-photo-list","guestbook-photo-upload","guestbook-photo-read","guestbook-photo-thumb","guestbook-photo-thumb-batch","guestbook-photo-delete"]);
 const GUESTBOOK_KEY=/^[A-Za-z0-9]{20}$/;
 const GUESTBOOK_PHOTO_INDEX="familyGuestbookPhotoIndexV1",GUESTBOOK_PHOTO_COUNT=100,GUESTBOOK_PHOTO_BYTES=150_000_000;
-const RECIPE_PHOTO_ROUTES=new Set(["recipe-photo-list","recipe-photo-upload","recipe-photo-read","recipe-photo-thumb","recipe-photo-delete"]);
+const RECIPE_PHOTO_ROUTES=new Set(["recipe-photo-list","recipe-photo-upload","recipe-photo-read","recipe-photo-thumb","recipe-photo-thumb-batch","recipe-photo-delete"]);
 const RECIPE_PHOTO_INDEX="familyRecipePhotoIndexV1", RECIPE_PHOTO_MAX=2_000_000, RECIPE_PHOTO_COUNT=150, RECIPE_PHOTO_PER_RECIPE=10, RECIPE_PHOTO_BYTES=200_000_000;
 const RECIPE_KEY=/^(?:family-[A-Za-z0-9]{20}|discovery-decouverte-(?:[1-9]|[1-9][0-9]|1[0-4][0-9]|150))$/;
 const FAMILY_DOC_ROUTES=new Set(["document-list","document-upload","document-read","document-delete"]);
@@ -42,15 +42,18 @@ async function scheduleEarlier(storage,when){
   const current=await storage.getAlarm();if(current===null||current>when)await storage.setAlarm(when);
 }
 async function cachedThumb(storage,source,ownerEmail){
-  const stamp=sourceStamp(source);if(!stamp)return null;
+  return readPrivateThumbCache(storage,cacheKey(source),sourceStamp(source),source?.thumbnail,ownerEmail);
+}
+async function readPrivateThumbCache(storage,key,stamp,thumbnail,ownerEmail){
+  if(!stamp)return null;
   try{
-    const hit=await storage.get(cacheKey(source));
+    const hit=await storage.get(key);
     if(!hit)return null;
     if(hit.stamp!==stamp||hit.ownerEmail!==ownerEmail||!Number.isSafeInteger(hit.expires)||hit.expires<=Date.now()||hit.expires>Date.now()+THUMB_CACHE_TTL||!(hit.bytes instanceof ArrayBuffer)){
       return null;
     }
     const bytes=new Uint8Array(hit.bytes);
-    return bytes.length===source.thumbnail.size&&thumbDimensions(bytes)&&await fileHash(bytes)===source.thumbnail.hash?bytes:null;
+    return bytes.length===thumbnail.size&&thumbDimensions(bytes)&&await fileHash(bytes)===thumbnail.hash?bytes:null;
   }catch{return null;}
 }
 async function storeThumbCache(storage,source,bytes,ownerEmail){
@@ -67,6 +70,27 @@ async function storeThumbCache(storage,source,bytes,ownerEmail){
   }catch{/* cache failure cannot undo verified Drive transfer */}
 }
 
+const pairedCacheKey=(index,r)=>THUMB_CACHE_PREFIX+"paired:"+index+":"+r.key;
+const pairedStamp=(index,r)=>{
+  if(!r||r.complete!==true||r.deleting===true||!PUBLIC_ID.test(r.key||"")||!FILE_ID.test(r.root||"")||
+     !(index===RECIPE_PHOTO_INDEX?RECIPE_KEY:GUESTBOOK_KEY).test(r.recipe||"")||typeof r.uid!=="string"||!r.uid)return null;
+  const valid=(f,max)=>f&&FILE_ID.test(f.id||"")&&FILE_ID.test(f.folder||"")&&PUBLIC_ID.test(f.hash||"")&&f.name===r.key+".jpg"&&f.mime==="image/jpeg"&&Number.isSafeInteger(f.size)&&f.size>=16&&f.size<=max;
+  if(!valid(r.photo,RECIPE_PHOTO_MAX)||!valid(r.thumbnail,THUMB_MAX)||r.photo.id===r.thumbnail.id)return null;
+  return JSON.stringify([index,r.root,r.key,r.recipe,r.uid,r.photo.id,r.photo.folder,r.photo.hash,r.photo.size,r.thumbnail.id,r.thumbnail.folder,r.thumbnail.hash,r.thumbnail.size]);
+};
+async function storePairedThumbCache(storage,index,source,bytes,ownerEmail){
+  const stamp=pairedStamp(index,source);if(!stamp||!bytes||bytes.length!==source.thumbnail.size||!thumbDimensions(bytes))return;
+  try{
+    if(await fileHash(bytes)!==source.thumbnail.hash)return;
+    const expires=Date.now()+THUMB_CACHE_TTL;
+    await scheduleEarlier(storage,expires);
+    await storage.transaction(async tx=>{
+      const current=(await tx.get(index))?.find(r=>r.key===source.key);
+      if(pairedStamp(index,current)!==stamp||await tx.get("managedFolderId")!==source.root)return;
+      await tx.put(pairedCacheKey(index,source),{stamp,ownerEmail,expires,bytes:bytes.slice().buffer});
+    });
+  }catch{/* cache failure does not invalidate Drive */}
+}
 const thumbIds=raw=>{const ids=(raw||"").split(",");return ids.length<=THUMB_BATCH&&ids.every(id=>PUBLIC_ID.test(id))&&new Set(ids).size===ids.length?ids:null;};
 function thumbBatchResponse(bytes,cors=false){const headers=new Headers(pdfResponse(null,cors).headers);headers.set("Content-Type","application/octet-stream");return new Response(bytes,{headers});}
 function packThumbnails(items){const bytes=new Uint8Array(items.reduce((n,b)=>n+4+(b?.length||0),0)),view=new DataView(bytes.buffer);let offset=0;for(const b of items){view.setUint32(offset,b?.length||0);offset+=4;if(b){bytes.set(b,offset);offset+=b.length;}}return bytes;}
@@ -468,7 +492,7 @@ export default {
      const familyRoute=family&&url.pathname==="/family/"+route&&(FAMILY_PHOTO_ROUTES.has(route)||receiptRoute||standaloneRoute||recipePhotoRoute||guestbookPhotoRoute||issuePhotoRoute);
     if(family&&!familyRoute)return response(404,{error:"Introuvable"});
     if(!familyRoute&& !["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder","/oauth/pilot","/oauth/doc-upload","/oauth/doc-list","/oauth/doc-download","/oauth/photo-album","/oauth/photo-move","/oauth/photo-list","/oauth/photo-upload","/oauth/photo-read"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.23",mode:"oauth-lab",drive:false});
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.24",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -479,7 +503,7 @@ export default {
       if(!callback && request.method==="OPTIONS") return response(204,null,true);
       if(request.method!==(callback?"GET":"POST")) return response(405,{error:"Methode refusee"},cors);
       if(!configured(env)) return response(503,{error:"Configuration OAuth incomplete"},cors);
-      if(!callback&&!(familyRoute&&route==="photo-thumb-batch")) {
+      if(!callback&&!(familyRoute&&route.endsWith("photo-thumb-batch"))) {
         let authorized=false;
         try { authorized=(receiptRoute||standaloneRoute||recipePhotoRoute||guestbookPhotoRoute||issuePhotoRoute)?!!await receiptMember(request,env):familyRoute?!!await familyMember(request,env):await owner(request,env); } catch { /* fail closed */ }
         if(!authorized) return response(403,{error:familyRoute?"Acces familial requis":"Proprietaire requis"},cors);
@@ -496,12 +520,15 @@ export default {
           headers[keyHeader]=key;headers["Content-Type"]="application/octet-stream";
           try{body=await boundedBytes(request,RECIPE_PHOTO_MAX+THUMB_MAX+4);}catch{return response(413,{error:"Photo trop volumineuse"},cors);}
           if(!recipePair(body))return response(415,{error:"Photo ou miniature non conforme"},cors);
+        }else if(path===prefix+"thumb-batch"){
+          const ids=thumbIds(request.headers.get("X-Photo-Ids"));if(!ids)return response(400,{error:"Identifiants invalides"},cors);headers["X-Photo-Ids"]=ids.join(",");
         }else if(path!==prefix+"list"){
           const id=request.headers.get(idHeader);if(!PUBLIC_ID.test(id||""))return response(400,{error:"Identifiant invalide"},cors);
           headers[idHeader]=id;
         }
         const staged=path===prefix+"upload"&&url.searchParams.get("staged")==="1";
         const result=await store.fetch("https://internal/family/"+path+(staged?"?staged=1":""),{method:"POST",headers,body});
+        if(path===prefix+"thumb-batch"&&result.ok)return thumbBatchResponse(await boundedBytes(result,THUMB_BATCH_MAX),cors);
         if((path===prefix+"read"||path===prefix+"thumb")&&result.ok)return photoResponse(await boundedBytes(result,path===prefix+"thumb"?THUMB_MAX:RECIPE_PHOTO_MAX),"image/jpeg",cors);
         return response(result.status,await result.json(),cors);
       }
@@ -642,10 +669,11 @@ export class OAuthStore {
     for(;;){
       const page=await this.storage.transaction(async tx=>{
         const entries=await tx.list({prefix:THUMB_CACHE_PREFIX,limit:40,...(cursor?{startAfter:cursor}:{})});
-        const idx=await tx.get(FAMILY_PHOTO_INDEX),sources=new Map((idx?.photos||[]).map(p=>[cacheKey(p),p]));
+        const idx=await tx.get(FAMILY_PHOTO_INDEX),stamps=new Map((idx?.photos||[]).map(p=>[cacheKey(p),sourceStamp(p)]));
+        for(const key of [RECIPE_PHOTO_INDEX,GUESTBOOK_PHOTO_INDEX,ISSUE_PHOTO_INDEX])for(const r of (await tx.get(key))??[])stamps.set(pairedCacheKey(key,r),pairedStamp(key,r));
         let expiry=Infinity,last;
         for(const [key,item] of entries){
-          last=key;const source=sources.get(key),stamp=sourceStamp(source);
+          last=key;const stamp=stamps.get(key);
           if(!item||!Number.isSafeInteger(item.expires)||item.expires<=Date.now()||item.expires>Date.now()+THUMB_CACHE_TTL||!stamp||stamp!==item.stamp){
             if(item)await tx.delete(key);
           }else expiry=Math.min(expiry,item.expires);
@@ -1125,7 +1153,45 @@ export class OAuthStore {
     const total=rs=>rs.reduce((n,r)=>n+r.photo.size+r.thumbnail.size,0);
     if(path===prefix+"list"){
       const records=await read();
-      return response(200,{[issue?"issuePhotoVersion":guestbook?"guestbookPhotoVersion":"recipePhotoVersion"]:1,photos:records.filter(r=>r.root===root&&(r.complete&&!r.deleting||r.uid===uid)).map(view),quota:{count:records.length,maxCount,maxPerRecipe:maxPer,bytes:total(records),maxBytes}});
+      return response(200,{[issue?"issuePhotoVersion":guestbook?"guestbookPhotoVersion":"recipePhotoVersion" ]:1,thumbnailVersion:2,photos:records.filter(r=>r.root===root&&(r.complete&&!r.deleting||r.uid===uid)).map(view),quota:{count:records.length,maxCount,maxPerRecipe:maxPer,bytes:total(records),maxBytes}});
+    }
+    if(path===prefix+"thumb-batch"){
+      const ids=thumbIds(request.headers.get("X-Photo-Ids"));if(!ids)return response(400,{error:"Identifiants invalides"});
+      const records=await read(),sources=ids.map(id=>records.find(r=>r.root===root&&r.key===id&&pairedStamp(index,r)));
+      if(!sources.some(Boolean))return response(404,{error:"Miniatures absentes"});
+      const credential=await s.get("credential");if(!credential)return response(409,{error:"OAuth non configure"});
+      const ownerEmail=e.ATC_OWNER_GOOGLE_EMAIL;
+      const items=await Promise.all(sources.map(r=>r?readPrivateThumbCache(s,pairedCacheKey(index,r),pairedStamp(index,r),r.thumbnail,ownerEmail):null));
+      const misses=sources.map((r,i)=>r&&!items[i]?i:-1).filter(i=>i>=0);
+      if(misses.length){
+        const t=await token(e,{grant_type:"refresh_token",refresh_token:await decrypt(e,credential)});
+        if(typeof t.access_token!=="string"||(t.scope&&t.scope!==SCOPE)||t.token_type?.toLowerCase()!=="bearer")return response(403,{error:"Autorisation insuffisante"});
+        const access=t.access_token;await account(e,access);
+        if(!isPrivateFolder(await driveFolder(root,access))||!await recheck())return response(403,{error:"Dossier non conforme"});
+        const parents=new Map(),foldersFor=r=>{
+          if(!parents.has(r.recipe))parents.set(r.recipe,(issue?issuePhotoFolders:guestbook?guestbookPhotoFolders:recipePhotoFolders)(s,root,r.recipe,access,recheck,false));
+          return parents.get(r.recipe);
+        };
+        async function readOne(r){
+          const folders=await foldersFor(r);
+          if(r.photo.folder!==folders.parent||r.thumbnail.folder!==folders.thumb)return null;
+          const [original,mini]=await Promise.all([pilotMetadata(r.photo.id,access),pilotMetadata(r.thumbnail.id,access)]);
+          if(!validPilot(original,r.photo)||!validPilot(mini,r.thumbnail))return null;
+          const bytes=await verifiedBytes(r.thumbnail,access);
+          return bytes&&thumbDimensions(bytes)?bytes:null;
+        }
+        for(let i=0;i<misses.length;i+=3){
+          const positions=misses.slice(i,i+3),results=await Promise.allSettled(positions.map(j=>readOne(sources[j])));
+          for(const [k,result] of results.entries())items[positions[k]]=result.status==="fulfilled"?result.value:null;
+        }
+        if(!await recheck())return response(403,{error:"Acces familial requis"});
+        for(const i of misses)if(items[i])await storePairedThumbCache(s,index,sources[i],items[i],ownerEmail);
+      }
+      // Never return a cache entry for a removed, incomplete, moved or replaced record.
+      const currentRoot=await s.get("managedFolderId"),current=await read();
+      if(currentRoot!==root)return response(409,{error:"Dossier modifie"});
+      const stamps=new Map(current.map(r=>[r.key,pairedStamp(index,r)]));
+      return thumbBatchResponse(packThumbnails(items.map((b,i)=>b&&stamps.get(sources[i].key)===pairedStamp(index,sources[i])?b:null)));
     }
     const upload=path===prefix+"upload",remove=path===prefix+"delete",mini=path===prefix+"thumb";
     let record,recipe,info,pair,hash,miniHash;
@@ -1180,6 +1246,7 @@ export class OAuthStore {
       if(metas.some((m,i)=>m&&!matches(m,items[i])))return response(409,{error:"Photo non conforme"});
       if(!await recheck())return response(403,{error:"Acces familial requis"});
       await change(rs=>rs.map(x=>x.key===record.key?{...x,deleting:true}:x));
+      await s.delete(pairedCacheKey(index,record));
       for(let i=0;i<items.length;i++){
         const r=items[i],m=metas[i];if(!m||m.trashed)continue;
         if(!await recheck())return response(403,{error:"Acces familial requis"});
@@ -1210,6 +1277,7 @@ export class OAuthStore {
     if(!a||!b||!await recheck())return response(409,{error:"Transfert non verifie"});
     if(!await parentInfo(recipe))return response(409,{error:"Recette retiree"});
     if(!record.complete)await change(rs=>rs.map(x=>x.key===record.key?{...x,complete:true}:x));
+    await storePairedThumbCache(s,index,{...record,complete:true},b,e.ATC_OWNER_GOOGLE_EMAIL);
     return response(200,{verified:true,duplicate,photo:view({...record,complete:true})});
   }
   async documents(request,path){
@@ -1386,7 +1454,7 @@ export class OAuthStore {
         });
         return saved?response(200,{authorized:true,folderVerified:false}):response(409,{error:"Autorisation expiree"});
       }
-      if(path.startsWith("/family/")&&(RECIPE_PHOTO_ROUTES.has(path.slice("/family/".length))||GUESTBOOK_PHOTO_ROUTES.has(path.slice("/family/".length))||ISSUE_PHOTO_ROUTES.has(path.slice("/family/".length))))return await this.queuedRecipePhotos(request,path);
+      if(path.startsWith("/family/")&&(RECIPE_PHOTO_ROUTES.has(path.slice("/family/".length))||GUESTBOOK_PHOTO_ROUTES.has(path.slice("/family/".length))||ISSUE_PHOTO_ROUTES.has(path.slice("/family/".length)))){if(path.endsWith("photo-thumb-batch"))return await this.recipePhotos(request,path);return await this.queuedRecipePhotos(request,path);}
       if(path.startsWith("/family/")&&(RECEIPT_ROUTES.has(path.slice("/family/".length))||FAMILY_DOC_ROUTES.has(path.slice("/family/".length))))return await this.queuedReceipts(request,path);
       if(path.startsWith("/family/")){if(!FAMILY_PHOTO_ROUTES.has(path.slice("/family/".length)))return response(404,{error:"Introuvable"});if(path==="/family/photo-thumb-read"||path==="/family/photo-thumb-batch")return await this.photos(request,path);return await this.queuedPhotos(request,path);}
       if(PHOTO_ROUTES.has(path.slice(1)))return await this.queuedPhotos(request,path);

@@ -76,3 +76,22 @@ test('preparation and transient failure resume the exact same pair, bounded, and
  n=0;await assert.rejects(make(async()=>{n++;return Response.json({prepared:true},{status:202})}).upload(recipe,pair));assert.equal(n,2);
  n=0;await assert.rejects(make(async()=>{n++;return Response.json({},{status:503})}).upload(recipe,pair));assert.equal(n,2);
 });
+
+test('paired thumbnail batches validate packet, isolate routes and retain old worker compatibility',async()=>{
+ const {createIssuePhotoApi,createGuestbookPhotoApi}=await import('../js/recipe-photos-api.mjs');
+ for(const [kind,make] of [['recipe',createRecipePhotoApi],['issue',createIssuePhotoApi],['guestbook',createGuestbookPhotoApi]]){
+  const p={...photo},q={...photo,id:'b'.repeat(64)};if(kind!=='recipe'){p.entry=q.entry='I'.repeat(20);delete p.recipe;delete q.recipe}
+  const bytes=new Uint8Array(4+18+4);new DataView(bytes.buffer).setUint32(0,18);
+  let mode='batch',calls=[];
+  const api=make({user:{getIdToken:async()=> 'token'},signal:new AbortController().signal,fetcher:async(url,opts)=>{
+   calls.push(url);assert.ok(url.includes('/family/'+kind+'-photo-'));
+   if(url.endsWith('-list'))return json({[kind+'PhotoVersion']:1,thumbnailVersion:mode==='old'?1:2,photos:[p,q]});
+   if(url.endsWith('-thumb-batch')){assert.equal(opts.headers['X-Photo-Ids'],p.id+','+q.id);return new Response(mode==='bad'?bytes.slice(0,-1):bytes,{headers:{'Content-Type':'application/octet-stream'}})}
+   assert.ok(url.endsWith('-thumb'));return new Response(jpg,{headers:{'Content-Type':'image/jpeg'}});
+  }});
+  await api.list();const rows=await api.readThumbnails([p,q]);assert.equal(rows[0].size,18);assert.equal(rows[1],null);assert.equal(calls.length,2);
+  await assert.rejects(api.readThumbnails([p,p]));await assert.rejects(api.readThumbnails([{...p,deleting:true}]));
+  mode='bad';await assert.rejects(api.readThumbnails([p,q]));
+  mode='old';await api.list();const legacy=await api.readThumbnails([p,q]);assert.equal(legacy[0].size,18);assert.equal(legacy[1].size,18);
+ }
+});
