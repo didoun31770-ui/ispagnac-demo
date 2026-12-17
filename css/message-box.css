@@ -1,0 +1,58 @@
+/* Shared visual layer: preserve each dialog's existing form and async lifecycle.
+   Masks are external artwork; colors follow the active root palette instantly. */
+.portal-message-box{background:var(--surface);color:var(--ink);border-color:var(--border);max-height:90dvh}
+.portal-message-box:not(.contribution-dialog)>h2{color:var(--main)}
+.portal-message-box.contribution-dialog>h2{background:var(--main);color:var(--on-main)}
+.portal-message-box .portal-message-actions button:not(.portal-message-primary):not(.family-danger){background:var(--surface);color:var(--ink);border-color:var(--border)}
+.portal-message-box .portal-message-primary:not(.portal-message-danger){background:var(--main);color:var(--on-main)}
+.portal-message-box :is(input:not([type=file]),select,textarea){background:var(--surface);color:var(--ink);border-color:var(--border)}
+.portal-message-box .expense-receipt-picker{border-color:var(--border)}
+.portal-message-box .recipe-upload-sources button{background:var(--surface);color:var(--ink)}
+.portal-message-box [hidden]{display:none!important}
+
+/* Working status uses two independently moving parts, not a fake percentage. */
+.portal-message-box [data-state=working]{
+ --msg-base:url('../images/animations/folder.svg');--msg-moving:url('../images/animations/paper.svg');
+ --msg-motion:msg-insert;position:relative;min-height:44px;box-sizing:border-box;
+ padding:10px 10px 10px 64px;text-align:left;background:var(--soft);color:var(--ink);
+ border:1px solid var(--border);border-radius:10px;overflow-wrap:anywhere;line-height:1.4
+}
+.portal-message-box [data-state=working]::before,.portal-message-box [data-state=working]::after{
+ content:"";position:absolute;display:block;width:44px;height:44px;left:8px;top:50%;
+ border:0;border-radius:0;margin:0;background:var(--main);transform:translateY(-50%);
+ mask:var(--msg-base) center/contain no-repeat;-webkit-mask:var(--msg-base) center/contain no-repeat;
+ animation:none;pointer-events:none
+}
+.portal-message-box [data-state=working]::after{
+ mask-image:var(--msg-moving);-webkit-mask-image:var(--msg-moving);
+ animation:var(--msg-motion) 1.65s ease-in-out infinite
+}
+.recipe-photo-upload [data-state=working]{--msg-base:url('../images/animations/pan.svg');--msg-moving:url('../images/animations/steam.svg');--msg-motion:msg-steam}
+.guestbook-compose [data-state=working]{--msg-base:url('../images/animations/book.svg');--msg-moving:url('../images/animations/pen.svg');--msg-motion:msg-write}
+.issue-dialog [data-state=working],.family-support-dialog [data-state=working]{--msg-base:url('../images/animations/tools.svg');--msg-moving:url('../images/animations/hammer.svg');--msg-motion:msg-hammer}
+.family-album-message [data-state=working]{--msg-base:url('../images/animations/album.svg');--msg-moving:url('../images/animations/photo.svg')}
+.expense-dialog [data-state=working]{--msg-base:url('../images/animations/receipt.svg');--msg-moving:url('../images/animations/coin.svg');--msg-motion:msg-coin}
+.portal-message-box [data-state=working][data-motion=delete]{--msg-base:url('../images/animations/trash.svg');--msg-moving:url('../images/animations/paper.svg')}
+@keyframes msg-insert{0%{transform:translateY(-68%);opacity:.2}35%{opacity:1}78%,100%{transform:translateY(-34%);opacity:0}}
+@keyframes msg-steam{0%{transform:translateY(-40%);opacity:.25}45%{opacity:1}100%{transform:translateY(-65%);opacity:0}}
+@keyframes msg-write{0%,100%{transform:translate(-5px,-54%) rotate(-12deg)}50%{transform:translate(5px,-45%) rotate(9deg)}}
+@keyframes msg-hammer{0%,100%{transform:translateY(-56%) rotate(-27deg)}50%{transform:translateY(-45%) rotate(16deg)}}
+@keyframes msg-coin{0%,100%{transform:translateY(-57%) scale(.8)}50%{transform:translateY(-43%) scale(1)}}
+
+/* Semantic results remain identifiable regardless of the decorative palette. */
+.portal-message-box [data-state=success],.portal-message-box [data-state=error],.portal-message-box [data-state=warning]{
+ position:relative;padding:10px 10px 10px 48px;min-height:42px;box-sizing:border-box;border-radius:10px;text-align:left;overflow-wrap:anywhere
+}
+.portal-message-box [data-state=success]{background:#e8f1e8;color:#284f31;--msg-result:url('../images/animations/check.svg')}
+.portal-message-box [data-state=error],.portal-message-box [data-state=warning]{background:#f8eae6;color:#783527;--msg-result:url('../images/animations/alert.svg')}
+.portal-message-box [data-state=warning]{background:#fff0d6;color:#62420a}
+.portal-message-box :is([data-state=success],[data-state=error],[data-state=warning])::before{
+ content:"";position:absolute;width:30px;height:30px;left:8px;top:50%;transform:translateY(-50%);
+ background:currentColor;mask:var(--msg-result) center/contain no-repeat;-webkit-mask:var(--msg-result) center/contain no-repeat;pointer-events:none
+}
+.portal-message-box [data-state=success]::before{animation:msg-confirm .45s ease-out both}
+@keyframes msg-confirm{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.recipe-photo-upload [role=status]:not([data-state]){background:var(--soft);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){
+ .portal-message-box [data-state=working]::after,.portal-message-box [data-state=success]::before{animation:none}
+}

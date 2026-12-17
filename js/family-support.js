@@ -29,10 +29,10 @@ function mount(){
    const version=document.querySelector('.brand-title small')?.textContent?.trim().replace(/^V/,'')||'1.10.225';
    const draft={area:area.value,description:text,name:name.value.trim(),version};
    if(lastDraft&&JSON.stringify(lastDraft)!==JSON.stringify(draft))id=createId();lastDraft=draft;
-   busy=true;for(const c of [name,area,description,state,reply,cancel,save])c.disabled=true;status.textContent=creating?'Envoi en cours…':'Enregistrement…';
+   busy=true;for(const c of [name,area,description,state,reply,cancel,save])c.disabled=true;status.dataset.state='working';status.textContent=creating?'Envoi en cours…':'Enregistrement…';
    try{if(creating)await api.create({id,...draft});else await api.update(report.id,state.value,answer);if(!current())return;
-    status.textContent=creating?'Ton signalement a bien été transmis. Tu pourras suivre son traitement ici.':'Le signalement a été actualisé.';save.hidden=true;cancel.textContent='Terminer';cancel.disabled=false;d.addEventListener('close',()=>{if(current())mount()},{once:true});cancel.onclick=()=>d.close();
-   }catch(e){if(current()){status.textContent=e.message+' Tu peux réessayer avec le même message.';for(const c of [name,area,description,state,reply,cancel,save])c.disabled=false}}
+    status.dataset.state='success';status.textContent=creating?'Ton signalement a bien été transmis. Tu pourras suivre son traitement ici.':'Le signalement a été actualisé.';save.hidden=true;cancel.textContent='Terminer';cancel.disabled=false;d.addEventListener('close',()=>{if(current())mount()},{once:true});cancel.onclick=()=>d.close();
+   }catch(e){if(current()){status.dataset.state='error';status.textContent=e.message+' Tu peux réessayer avec le même message.';for(const c of [name,area,description,state,reply,cancel,save])c.disabled=false}}
    finally{busy=false}
   },'portal-message-primary');
   const actions=el('div',undefined,'portal-message-actions');actions.append(save,cancel);d.append(status,actions);d.showModal();(creating?description:state).focus()

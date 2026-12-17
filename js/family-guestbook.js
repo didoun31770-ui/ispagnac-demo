@@ -52,7 +52,7 @@ async function mount(){
     try{if(await action(async()=>{
      const row=await addDoc(ref,{ownerUid:identity.uid,text,createdAt:serverTimestamp()});published=true;if(!current())return;
      if(pick?.file){try{feedback.textContent='Optimisation de la photo…';const pair=await prepareRecipePhoto(pick.file);if(!current())return;feedback.textContent='Envoi de la photo…';await media.upload(row.id,pair);photoAdded=true}catch{photoProblem=true}}
-    })){closeDialog();await mount();if(user===identity)window.portalNotice?.(photoProblem?'Ton souvenir est publié, mais la photo n’a pas pu être confirmée. Tu peux reprendre son ajout sur la carte.':photoAdded?'Ton souvenir et sa photo ont bien été publiés.':'Ton souvenir a bien été publié dans le livre d’or.');}}
+    })){closeDialog();await mount();if(user===identity)window.portalNotice?.(photoProblem?'Ton souvenir est publié, mais la photo n’a pas pu être confirmée. Tu peux reprendre son ajout sur la carte.':photoAdded?'Ton souvenir et sa photo ont bien été publiés.':'Ton souvenir a bien été publié dans le livre d’or.',{state:photoProblem?'warning':'success'});}}
     catch{if(current()){feedback.dataset.state='error';feedback.textContent=published?'Ton souvenir est enregistré. Ferme cette fenêtre avant de poursuivre.':'Publication non confirmée. Réessaie.';publish.disabled=published;cancel.disabled=false;input.disabled=published;pick?.lock(published)}}
    },'portal-message-primary');actions.append(cancel,publish);body.append(label);if(pick)body.append(pick.box);footer.append(feedback,actions);d.append(body,footer);try{d.showModal();input.focus()}catch{closeDialog()}
   }
@@ -61,7 +61,7 @@ async function mount(){
    const cancel=button('Annuler',closeDialog,'family-secondary'),send=button('Envoyer',async()=>{
     if(busy||!current())return;const file=pick.file;if(!file){status.dataset.state='error';status.textContent='Choisis une photo avant de l’envoyer.';return}
     cancel.disabled=send.disabled=true;pick.lock(true);
-    try{if(await action(async()=>{status.dataset.state='working';status.textContent='Optimisation…';if(file!==lastFile){pair=await prepareRecipePhoto(file);lastFile=file}if(!current())return;status.textContent='Envoi de la photo…';await media.upload(entry,pair)})){closeDialog();await mount();if(user===identity)window.portalNotice?.('Photo enregistrée.');}}
+    try{if(await action(async()=>{status.dataset.state='working';status.textContent='Optimisation…';if(file!==lastFile){pair=await prepareRecipePhoto(file);lastFile=file}if(!current())return;status.textContent='Envoi de la photo…';await media.upload(entry,pair)})){closeDialog();await mount();if(user===identity)window.portalNotice?.('Photo enregistrée.',{state:'success'});}}
     catch(e){if(current()){status.dataset.state='error';status.textContent='Photo non confirmée. '+e.message;send.disabled=cancel.disabled=false;pick.lock(false)}}},'portal-message-primary');
    const actions=el('div',undefined,'portal-message-actions');actions.append(cancel,send);body.append(pick.box);footer.append(status,actions);d.append(body,footer);d.showModal()
   }

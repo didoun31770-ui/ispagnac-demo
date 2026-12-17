@@ -2607,7 +2607,7 @@ Prompt de reprise : Reprendre ISPAGNAC V1.10.237 / candidat ATC Documents V0.6.2
 - Sylvain confirme dry-run puis déploiement Wrangler 4.175.0 réussis : 140.36 KiB, gzip 26.60 KiB, démarrage 3 ms, liaison OAUTH_STORE conservée. Version Cloudflare `44788c70-519f-45a7-ba3a-e29e069daedc`, code `a849913511efbfd1bf1d877de3a0b9c298f6636a`.
 - Déploiement confirmé par le journal utilisateur ; publication Pages V1.10.237 et gain réel de rapidité restent à valider. Vérifier affichage initial puis retour dans les trois rubriques. Aucune réimportation requise et aucun changement OAuth/Firebase.
 
-- [ ] UX-PHOTO-ANIMATION-001 — priorité normale : propositions thématiques à valider avant développement.
+- [x] UX-PHOTO-ANIMATION-001 — accord Sylvain 17/12/2026 ; développement V1.10.239 et tests locaux ciblés réussis. Validation réelle séparée ci-dessous.
 
 
 ### FINAL-PERF-PAIRED-THUMB-001 / UX-PHOTO-ANIMATION-001 — validation performance et idée d’animation (17/12/2026)
@@ -2624,3 +2624,8 @@ Prompt de reprise : Reprendre ISPAGNAC V1.10.237 / candidat ATC Documents V0.6.2
 - Suite immédiate : vérifier publication Pages V1.10.238, tester un PDF et une photo dans Documents, puis reprendre la feuille de route (animations thématiques restant à valider et contrôles de sécurité différés). Aucun redéploiement Worker nécessaire.
 
 Prompt de reprise : Reprendre ISPAGNAC V1.10.238 et ATC Documents V0.6.24 au jalon UX-DOCUMENT-DIALOG-001. Lire REGISTRE-REPRISE.md et REGISTRE-A-FAIRE.md, vérifier HEAD/Pages, ne pas refaire les validations acquises ; vérifier la fenêtre Documents sur téléphone avec PDF/photo, reprendre la feuille de route et la sécurité différée. 
+
+### UX-PHOTO-ANIMATION-001 / UX-MESSAGE-THEME-001 — moteur visuel commun (17/12/2026)
+- [x] UX-MESSAGE-THEME-001 — priorité haute : couche commune CSS, héritage immédiat des huit palettes existantes, états réels et animations thématiques, version V1.10.239. Développement et contrôles locaux réussis.
+- [ ] UX-MESSAGE-THEME-001-VALIDATION — priorité haute : vérifier publication Pages puis, sur PC et PWA téléphone, changer de thème (dont Nuit étoilée), tester une acquisition photo recette/livre d’or/anomalie/album, un PDF Documents, une dépense avec justificatif et une confirmation de suppression ; vérifier l'arrêt sur résultat ou erreur, reprise et confort de lecture. Ne pas répéter OAuth ou déploiement Worker.
+- [ ] QA-LEGACY-TESTS-001 — priorité normale : deux tests historiques échouent déjà sur le commit V1.10.238 : family-guestbook-ui (mock createNativePhotoPicker absent) et tourism-detail-actions (attente obsolète v1025). Actualiser les tests séparément sans régression ; les parcours natifs récents passent.

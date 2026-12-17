@@ -32,7 +32,7 @@ function openIssueDialog({host,isCurrent,prepare,store,discard,persist,completed
   state.busy=true;for(const c of [loc,desc,choose,remove,saveButton,cancel])c.disabled=true;
   let photo='',saved=false;
   try{
-   progress.hidden=false;progress.textContent=f?'Préparation de la photo…':'Enregistrement du signalement…';
+   progress.hidden=false;progress.setAttribute("data-state","working");progress.textContent=f?'Préparation de la photo…':'Enregistrement du signalement…';
    if(f){const copy=await prepare(f);if(!current())return;progress.textContent='Enregistrement de la photo sur cet appareil…';photo=await store(copy);}
    if(!current())return;
    persist({loc:location,desc:description,photo});saved=true;

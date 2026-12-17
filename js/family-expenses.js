@@ -69,7 +69,7 @@ async function mount(){
   block.append(choices,fileList);form.append(block);return {files,block};
  }
  async function uploadReceipts(id,files,notice){
-  let count=0,duplicate=0;const failures=[];for(const f of files){if(!current())break;try{notice.textContent='Envoi '+(count+duplicate+failures.length+1)+' / '+files.length+'…';const prepared=await prepareReceipt(f);if(!current())break;const x=await receiptApi.upload(id,prepared);if(x.duplicate)duplicate++;else count++}catch(e){if(!current())break;failures.push(f.name+': '+e.message)}}
+  let count=0,duplicate=0;const failures=[];for(const f of files){if(!current())break;try{notice.textContent='Préparation du justificatif '+(count+duplicate+failures.length+1)+' / '+files.length+'…';const prepared=await prepareReceipt(f);if(!current())break;notice.textContent='Transfert et vérification du justificatif '+(count+duplicate+failures.length+1)+' / '+files.length+'…';const x=await receiptApi.upload(id,prepared);if(x.duplicate)duplicate++;else count++}catch(e){if(!current())break;failures.push(f.name+': '+e.message)}}
   return {count,duplicate,failures};
  }
  async function readReceipt(r,download=false){
@@ -100,18 +100,18 @@ async function mount(){
  const date=field(form,'Date',el('input'));date.type='date';date.required=true;date.max=today();date.value=row?.date||today();
  const payer=field(form,'Payé par',el('input'));payer.required=true;payer.maxLength=120;payer.value=row?.payer||names[identity.uid]||'';
  const picker=receiptReady?receiptPicker(form):null;
- const error=el('p');error.className='expense-error';error.setAttribute('role','alert');error.hidden=true;
+ const error=el('p');error.className='expense-error';error.setAttribute('role','status');error.setAttribute('aria-live','polite');error.hidden=true;
  const actions=el('div');actions.className='portal-message-actions';const save=el('button','Enregistrer');save.type='submit';save.className='portal-message-primary';const cancel=btn('Annuler',()=>dialog.close());actions.append(cancel,save);form.append(error,actions);dialog.append(title,form);document.body.append(dialog);activeEditor=dialog;
  const previous=document.activeElement,fields={label,category:cat,custom,amount,date,payer},target=row?doc(ref,row.id):doc(ref);let saving=false,attempted=false;
  dialog.addEventListener('close',()=>{dialog.remove();if(activeEditor===dialog)activeEditor=null;if(previous?.isConnected)previous.focus()},{once:true});
  dialog.addEventListener('cancel',e=>{if(saving)e.preventDefault()});
- function fail(text,field){error.textContent=text;error.hidden=false;if(field)fields[field]?.focus()}
+ function fail(text,field){error.dataset.state='error';error.textContent=text;error.hidden=false;if(field)fields[field]?.focus()}
  function lock(value){saving=value;for(const e of [...Object.values(fields),save,cancel])e.disabled=value;if(picker)for(const e of picker.block.querySelectorAll('button,input'))e.disabled=value;save.textContent=value?'Enregistrement…':'Enregistrer'}
  form.onsubmit=async e=>{
   e.preventDefault();if(saving||!current())return;error.hidden=true;
   const result=validateExpense({label:label.value,category:cat.value==='__new_category__'?custom.value:cat.value,amount:amount.value,date:date.value,payer:payer.value},today(),cats);
   if(result.error){fail(result.error,result.field==='category'&&cat.value==='__new_category__'?'custom':result.field);return}
-  lock(true);busy=true;
+  lock(true);busy=true;error.dataset.state='working';error.textContent='Enregistrement de la dépense…';error.hidden=false;
   try{
    if(!await checkMembership(identity)||!current())throw Error('session');
    if(row){await updateDoc(target,{...result.data,updatedAt:serverTimestamp()})}
@@ -125,7 +125,7 @@ async function mount(){
    if(!current())return;let transfer=null;
    if(picker?.files.length){error.hidden=false;transfer=await uploadReceipts(target.id,picker.files,error);if(!current())return;}
    year=result.data.date.slice(0,4);category='';month='';dialog.close();await mount();
-   if(user===identity&&host.isConnected){let message=row?'La dépense a été modifiée.':'La dépense est enregistrée.';if(transfer){message+=' '+transfer.count+' justificatif(s) ajouté(s), '+transfer.duplicate+' déjà présent(s).';if(transfer.failures.length)message+=' '+transfer.failures.length+' non envoyé(s) : '+transfer.failures.join(' ; ')+' Réessaie depuis Modifier.'}await window.portalNotice(message)}
+   if(user===identity&&host.isConnected){let message=row?'La dépense a été modifiée.':'La dépense est enregistrée.';if(transfer){message+=' '+transfer.count+' justificatif(s) ajouté(s), '+transfer.duplicate+' déjà présent(s).';if(transfer.failures.length)message+=' '+transfer.failures.length+' non envoyé(s) : '+transfer.failures.join(' ; ')+' Réessaie depuis Modifier.'}await window.portalNotice(message,{state:transfer?.failures.length?'warning':'success'})}
   }catch(err){
    if(current()&&dialog.open){lock(false);fail(err.message==='already-saved'?'Une dépense a déjà été enregistrée. Ferme cette fenêtre et consulte le registre avant toute nouvelle saisie.':err.code==='permission-denied'&&cat.value==='__new_category__'?'Cette nouvelle catégorie ne peut pas encore être enregistrée. Choisis une catégorie existante ou attends l’activation des règles.':'Enregistrement non confirmé. Vérifie ta connexion et réessaie.')}
   }finally{busy=false}

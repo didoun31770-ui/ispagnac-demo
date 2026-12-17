@@ -4,7 +4,7 @@
  function show(message,options={}){
  const run=()=>new Promise(resolve=>{
  const previous=document.activeElement,dialog=document.createElement('dialog');dialog.className='portal-message-box';dialog.setAttribute('aria-label',options.title||'Information');
- const title=document.createElement('h2');title.textContent=options.title||'Information';const p=document.createElement('p');p.textContent=String(message);dialog.append(title,p);
+ const title=document.createElement('h2');title.textContent=options.title||'Information';const p=document.createElement('p');p.textContent=String(message);if(["success","warning","error"].includes(options.state))p.dataset.state=options.state;dialog.append(title,p);
  let input;if(options.kind==='prompt'){input=document.createElement('input');input.value=options.value||'';input.setAttribute('aria-label',String(message));dialog.append(input);}
  const actions=document.createElement('div');actions.className='portal-message-actions';
  const button=(label,value,primary)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(primary)b.className='portal-message-primary'+(options.danger?' portal-message-danger':'');b.onclick=()=>dialog.close(value);actions.append(b);return b};
@@ -13,7 +13,7 @@
  dialog.addEventListener('close',()=>{const ok=dialog.returnValue==='accept',value=input?.value;dialog.remove();if(previous?.isConnected)previous.focus();resolve(options.kind==='choice'?dialog.returnValue:options.kind==='prompt'?(ok?value:null):ok)},{once:true});document.body.append(dialog);dialog.showModal();(input||actions.firstElementChild||accept).focus();
  });const result=queue.then(run);queue=result.catch(()=>{});return result;
  }
- window.portalNotice=message=>show(message);
+ window.portalNotice=(message,options={})=>show(message,{state:options.state});
  window.portalYesNo=(message,title)=>show(message,{kind:'confirm',title,accept:'Oui',cancel:'Non',danger:true});
  window.portalChoice=(message,options)=>show(message,{...options,kind:'choice'});
  window.portalConfirm=message=>{const danger=/^(Supprimer|Retirer)/i.test(message);return show(message,{kind:'confirm',title:danger?'Confirmer la suppression':'Confirmation',danger,accept:danger?(/^Retirer/i.test(message)?'Retirer':'Supprimer'):/^Rouvrir/i.test(message)?'Rouvrir':/^Restaurer/i.test(message)?'Restaurer':'Confirmer'})};
