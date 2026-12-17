@@ -41,22 +41,37 @@ function mount(){
   year.onchange=()=>{yearFilter=year.value;paint()};category.onchange=()=>{categoryFilter=category.value;paint()};search.oninput=()=>{query=search.value;paint()};paint();
  }).catch(()=>{if(current()){status.textContent='Le stockage documentaire familial n’est pas encore accessible.';host.append(btn('Réessayer',mount))}});
  function compose(){
-  if(!current()||busy)return;const d=dialog('Ajouter un document');if(!d)return;
-  const title=el('input'),year=el('input'),category=el('select'),camera=el('input'),file=el('input'),chosen=el('p','Aucun fichier sélectionné'),info=el('p');let selected=null,prepared=null,preparedFile=null;
+  if(!current()||busy)return;const d=dialog('Ajouter un document','contribution-dialog document-compose');if(!d)return;
+  const title=el('input'),year=el('input'),category=el('select'),camera=el('input'),gallery=el('input'),pdf=el('input'),info=el('p',undefined,'contribution-status'),files=el('div',undefined,'contribution-file-list');let selected=null,prepared=null,preparedFile=null,localUrl=null;
   title.maxLength=120;title.placeholder='Ex. Notice du chauffe-eau';year.type='number';year.min='1800';year.max=String(new Date().getFullYear()+1);year.value=yearFilter||String(new Date().getFullYear());
   for(const [key,label] of Object.entries(categories)){const o=el('option',label);o.value=key;category.append(o)}if(categoryFilter)category.value=categoryFilter;
   function label(t,n){const l=el('label',t);l.append(n);return l}
-  camera.type=file.type='file';camera.accept='image/jpeg,image/png,image/webp';camera.setAttribute('capture','environment');file.accept='application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp';camera.hidden=file.hidden=true;
-  const take=btn('Prendre une photo',()=>camera.click()),choose=btn('Choisir un fichier',()=>file.click()),clear=btn('Retirer le fichier',()=>{selected=null;chosen.textContent='Aucun fichier sélectionné';clear.hidden=true});clear.hidden=true;
-  for(const input of [camera,file])input.onchange=()=>{const f=input.files?.[0];input.value='';if(!f)return;selected=f;chosen.textContent=f.name;clear.hidden=false;if(!title.value.trim())title.value=f.name.replace(/\.[^.]+$/,'').replace(/[\/\\\p{Cc}\p{Cf}]/gu,' ').trim().slice(0,120)};
+  function status(text,state=''){info.textContent=text;info.setAttribute('data-state',state)}
+  function resetPreview(){if(localUrl){revoke(localUrl);localUrl=null}files.replaceChildren()}
+  d.addEventListener('close',resetPreview,{once:true});
+  for(const input of [camera,gallery,pdf]){input.type='file';input.hidden=true}
+  camera.accept=gallery.accept='image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp';camera.setAttribute('capture','environment');pdf.accept='application/pdf,.pdf';
+  const take=btn('Prendre une photo',()=>camera.click()),choose=btn('Choisir une photo',()=>gallery.click()),choosePdf=btn('Choisir un PDF',()=>pdf.click()),clear=btn('Retirer',()=>{selected=prepared=preparedFile=null;resetPreview();status('')});
+  for(const input of [camera,gallery,pdf])input.onchange=()=>{
+   const f=input.files?.[0];input.value='';if(!f||busy||!current()||!d.open)return;
+   resetPreview();selected=f;prepared=preparedFile=null;status('');
+   const card=el('div',undefined,'contribution-file'),meta=el('div',undefined,'document-file-meta');
+   if(/^image\/(?:jpeg|png|webp)$/.test(f.type)||/\.(?:jpe?g|png|webp)$/i.test(f.name)){const img=el('img');img.alt='';localUrl=makeUrl(f);img.src=localUrl;img.onerror=()=>{img.hidden=true};card.append(img)}
+   else card.append(el('b',f.type==='application/pdf'||/\.pdf$/i.test(f.name)?'PDF':'Fichier','document-file-badge'));
+   meta.append(el('span',f.name),el('small',sizeText(f.size)));card.append(meta,clear);files.append(card);
+   if(!title.value.trim())title.value=f.name.replace(/\.[^.]+$/,'').replace(/[\/\\\p{Cc}\p{Cf}]/gu,' ').trim().slice(0,120)
+  };
   const cancel=btn('Annuler',()=>d.close()),send=btn('Enregistrer',async()=>{
-   if(busy||!current())return;const meta={title:title.value.trim(),year:year.value,category:category.value};if(!validTitle(meta.title)){info.textContent='Renseigne un titre valide (120 caractères maximum, sans barre oblique).';title.focus();return}if(!validYear(meta.year)){info.textContent='Renseigne une année valide.';year.focus();return}if(!selected){info.textContent='Choisis un PDF ou une photo.';return}
-   busy=true;for(const c of [title,year,category,take,choose,clear,cancel,send])c.disabled=true;info.textContent='Préparation du fichier…';
-   try{if(preparedFile!==selected){prepared=await prepareDocument(selected);preparedFile=selected}if(!current())return;info.textContent='Transfert et vérification…';const result=await api.upload(meta,prepared);if(!current())return;yearFilter=meta.year;categoryFilter=meta.category;query='';d.close();mount();window.portalNotice?.(result.duplicate?'Ce fichier est déjà présent dans ce classement.':'Document enregistré et vérifié.')}
-   catch(e){if(current()){info.textContent=e.message+' Tu peux corriger le fichier ou réessayer.';for(const c of [title,year,category,take,choose,clear,cancel,send])c.disabled=false}}
+   if(busy||!current())return;const meta={title:title.value.trim(),year:year.value,category:category.value};if(!validTitle(meta.title)){status('Renseigne un titre valide (120 caractères maximum, sans barre oblique).','error');title.focus();return}if(!validYear(meta.year)){status('Renseigne une année valide.','error');year.focus();return}if(!Object.hasOwn(categories,meta.category)){status('Choisis la nature du document.','error');category.focus();return}if(!selected){status('Choisis un PDF ou une photo.','error');return}
+   const controls=[title,year,category,take,choose,choosePdf,clear,cancel,send];busy=true;for(const c of controls)c.disabled=true;status('Préparation du fichier…','working');
+   try{if(preparedFile!==selected){prepared=await prepareDocument(selected);preparedFile=selected}if(!current())return;status('Transfert et vérification sur Drive…','working');const result=await api.upload(meta,prepared);if(!current())return;yearFilter=meta.year;categoryFilter=meta.category;query='';d.close();mount();window.portalNotice?.(result.duplicate?'Ce fichier est déjà présent dans ce classement.':'Document enregistré et vérifié.')}
+   catch(e){if(current()){status(e.message+' Tu peux corriger le fichier ou réessayer.','error');for(const c of controls)c.disabled=false}}
    finally{busy=false}
-  },'portal-message-primary');info.setAttribute('role','status');const pick=el('div',undefined,'family-document-actions'),actions=el('div',undefined,'portal-message-actions');pick.append(take,choose);actions.append(send,cancel);
-  d.append(label('Titre',title),label('Année du document',year),label('Nature du document',category),el('p','PDF de 5 Mo maximum ou photo optimisée automatiquement (source de 25 Mo maximum).'),pick,camera,file,chosen,clear,info,actions);d.showModal();title.focus()
+  },'portal-message-primary');
+  info.setAttribute('role','status');info.setAttribute('aria-live','polite');
+  const body=el('div',undefined,'contribution-body'),classify=el('div',undefined,'document-classification'),attachment=el('section',undefined,'contribution-photos'),heading=el('div',undefined,'contribution-photo-heading'),pick=el('div',undefined,'document-source-grid'),footer=el('div',undefined,'contribution-footer'),actions=el('div',undefined,'portal-message-actions');
+  classify.append(label('Année du document',year),label('Nature du document',category));heading.append(el('b','Document à déposer'),el('small','1 fichier'));pick.append(take,choose,choosePdf);attachment.append(heading,pick,camera,gallery,pdf,files,el('small','PDF : 5 Mo maximum. Photos : optimisation automatique, source de 25 Mo maximum.','contribution-photo-help'));
+  body.append(label('Titre',title),classify,attachment);actions.append(send,cancel);footer.append(info,actions);d.append(body,footer);d.showModal();title.focus()
  }
  async function preview(r){if(busy||!current())return;const d=dialog('Aperçu du document');if(!d)return;const img=el('img',undefined,'family-document-preview'),status=el('p','Chargement…');img.hidden=true;img.alt=r.title;let url=null;d.append(img,status,btn('Fermer',()=>d.close()));d.addEventListener('close',()=>{if(url)revoke(url)},{once:true});d.showModal();try{const blob=await api.read(r);if(!current()||!d.open)return;url=makeUrl(blob);img.src=url;img.hidden=false;status.textContent=''}catch{if(current()&&d.open)status.textContent='Aperçu indisponible.'}}
  async function download(r){if(busy||!current())return;busy=true;try{const blob=await api.read(r);if(!current())return;const url=makeUrl(blob),a=el('a');a.href=url;a.download=r.name;a.click();setTimeout(()=>revoke(url),60000)}catch{if(current())window.portalNotice?.('Téléchargement impossible. Réessaie.')}finally{busy=false}}
