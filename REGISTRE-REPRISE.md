@@ -2561,3 +2561,8 @@ Prompt de reprise : Reprendre ISPAGNAC V1.10.235 / candidat Worker V0.6.23 au ja
 ### DOC-007-B.30.03-INC-001 — déploiement Worker V0.6.23 (17/12/2026)
 - Sylvain confirme dry-run puis déploiement Wrangler 4.175.0 réussis : 134.20 KiB / gzip 25.70 KiB, démarrage 2 ms, liaison OAUTH_STORE (OAuthStore) conservée. Version Cloudflare `c4b816e8-2c7e-4c33-a64c-eb6d77731241`, code `c9bcba08149934113d6386eb6d61b7aa44fa3dac`.
 - Déploiement confirmé par journal utilisateur ; publication effective du portail V1.10.235 et tests réels de transfert, aperçu et fenêtre encore à confirmer. Prochain test ciblé : photo dans une recette sans dossier ; ne pas refaire OAuth ni Firebase.
+
+
+### DOC-007-B.30.03-INC-001 / UX-RECETTE-PHOTO-001 — validation réelle recette (17/12/2026)
+- Après déploiement V0.6.23 (`c4b816e8-2c7e-4c33-a64c-eb6d77731241`), Sylvain confirme « Ça marche très bien. Nous pouvons poursuivre » à la suite du test demandé d’ajout de photo de recette et de sa nouvelle fenêtre. Incident recette levé par validation utilisateur ; ne pas recommencer ce test. Les détails de l’appareil, du code HTTP, de la relecture Drive et du test de suppression n’ont pas été communiqués séparément ; ne pas les déclarer validés.
+- Prochaines validations ciblées : photo du livre d’or (DOC-007-B.30.03) et photo d’anomalie (DOC-007-B.30.04), chacun depuis une nouvelle contribution ; vérifier miniature et persistance après réouverture. Puis poursuivre les validations réelles encore ouvertes (justificatifs, documents autonomes, support, contrôles de sécurité différés FINAL-SEC-001) en tenant compte des validations déjà acquises. Aucun changement de code ni nouvelle autorisation nécessaire pour ces essais.
