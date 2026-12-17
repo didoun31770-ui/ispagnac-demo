@@ -2569,3 +2569,8 @@ Prompt de reprise : Reprendre ISPAGNAC V1.10.235 / candidat Worker V0.6.23 au ja
 
 - [ ] DOC-007-B.30.03-INC-001 — P0 : correction développée et tests simulés OK ; déploiement et validation réelle à faire.
 - [ ] UX-RECETTE-PHOTO-001 — développé ; affichage réel et validation Sylvain à faire.
+
+
+### DOC-007-B.30.03-INC-001 — déploiement Worker V0.6.23 (17/12/2026)
+- Sylvain confirme dry-run puis déploiement Wrangler 4.175.0 réussis : 134.20 KiB / gzip 25.70 KiB, démarrage 2 ms, liaison OAUTH_STORE (OAuthStore) conservée. Version Cloudflare `c4b816e8-2c7e-4c33-a64c-eb6d77731241`, code `c9bcba08149934113d6386eb6d61b7aa44fa3dac`.
+- Déploiement confirmé par journal utilisateur ; publication effective du portail V1.10.235 et tests réels de transfert, aperçu et fenêtre encore à confirmer. Prochain test ciblé : photo dans une recette sans dossier ; ne pas refaire OAuth ni Firebase.
