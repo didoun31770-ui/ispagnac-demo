@@ -2589,3 +2589,8 @@ Prompt de reprise : Reprendre ISPAGNAC V1.10.237 / candidat ATC Documents V0.6.2
 ### FINAL-PERF-PAIRED-THUMB-001 — déploiement Worker V0.6.24 (17/12/2026)
 - Sylvain confirme dry-run puis déploiement Wrangler 4.175.0 réussis : 140.36 KiB, gzip 26.60 KiB, démarrage 3 ms, liaison OAUTH_STORE conservée. Version Cloudflare `44788c70-519f-45a7-ba3a-e29e069daedc`, code `a849913511efbfd1bf1d877de3a0b9c298f6636a`.
 - Déploiement confirmé par le journal utilisateur ; publication Pages V1.10.237 et gain réel de rapidité restent à valider. Vérifier affichage initial puis retour dans les trois rubriques. Aucune réimportation requise et aucun changement OAuth/Firebase.
+
+
+### FINAL-PERF-PAIRED-THUMB-001 / UX-PHOTO-ANIMATION-001 — validation performance et idée d’animation (17/12/2026)
+- Sylvain confirme « C’est parfait, ça marche très bien » après déploiement V0.6.24 / test demandé des aperçus V1.10.237. Amélioration validée globalement par utilisateur, aucun temps chronométré communiqué. Ne pas répéter ces essais de fonctionnement.
+- Nouvelle idée : animations thématiques légères pendant préparation, envoi et vérification des photos (pas à la consultation). Recettes : casserole/ustensile de cuisine ; anomalies/alertes : travaux ; souvenirs/livre d’or : livre ouvert, plume et écriture progressive. Proposition : progression par étapes effectivement confirmées et compteur de photos, animation CSS légère sans délai artificiel ni faux pourcentage, respect de la réduction de mouvement, ne pas masquer les erreurs. Éventuelle déclinaison albums : photo déposée dans album. À valider avec Sylvain avant développement ; aucun changement de code à ce stade.
