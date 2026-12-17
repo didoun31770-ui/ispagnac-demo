@@ -2584,3 +2584,8 @@ Prompt de reprise : Reprendre ISPAGNAC V1.10.236 / Worker V0.6.23. Lire les deux
 - Suite : sauvegarder Worker précédent, télécharger candidat, dry-run, déployer ; tester affichage des photos existantes une première fois (cache froid) puis réouverture (cache chaud), contrôler sur téléphone et vérifier qu'une nouvelle photo apparaît sans nouvelle lecture Drive. Ne pas répéter acquisition, OAuth, Firebase déjà validés. Poursuivre les contrôles différés et autres fonctionnalités en attente.
 
 Prompt de reprise : Reprendre ISPAGNAC V1.10.237 / candidat ATC Documents V0.6.24 au jalon FINAL-PERF-PAIRED-THUMB-001. Lire les deux registres et vérifier GitHub/Pages/Worker. Déployer si nécessaire, valider la rapidité réelle des aperçus anomalies/livre d’or/recettes, puis reprendre la feuille de route et sécurité différée sans recommencer les validations acquises.
+
+
+### FINAL-PERF-PAIRED-THUMB-001 — déploiement Worker V0.6.24 (17/12/2026)
+- Sylvain confirme dry-run puis déploiement Wrangler 4.175.0 réussis : 140.36 KiB, gzip 26.60 KiB, démarrage 3 ms, liaison OAUTH_STORE conservée. Version Cloudflare `44788c70-519f-45a7-ba3a-e29e069daedc`, code `a849913511efbfd1bf1d877de3a0b9c298f6636a`.
+- Déploiement confirmé par le journal utilisateur ; publication Pages V1.10.237 et gain réel de rapidité restent à valider. Vérifier affichage initial puis retour dans les trois rubriques. Aucune réimportation requise et aucun changement OAuth/Firebase.
