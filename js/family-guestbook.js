@@ -30,38 +30,40 @@ async function mount(){
   async function action(fn){if(busy||!current())return false;busy=true;try{await fn();return current()}finally{busy=false}}
   function dialog(title,cls=''){const d=el('dialog',undefined,'portal-message-box '+cls);activeDialog=d;d.setAttribute('aria-label',title);d.append(el('h2',title));host.append(d);d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});d.addEventListener('close',()=>{if(activeDialog===d)activeDialog=null;d.remove()},{once:true});return d}
   function picker(initial=null){
-   const box=el('div',undefined,'guestbook-photo-picker'),camera=el('input'),gallery=el('input'),selection=el('small');let file=initial;
+   const box=el('div',undefined,'guestbook-photo-picker contribution-photos'),camera=el('input'),gallery=el('input'),selection=el('div',undefined,'contribution-file-list'),heading=el('div',undefined,'contribution-photo-heading'),counter=el('small');heading.append(el('strong','Photo'),counter);let file=initial,url=null;
    for(const input of [camera,gallery]){input.type='file';input.accept='image/jpeg,image/png,image/webp';input.hidden=true}
    camera.setAttribute('capture','environment');
-   const capture=button('Prendre une photo',()=>camera.click()),choose=button('Choisir une photo',()=>gallery.click()),remove=button('Retirer la photo',()=>{file=null;selection.textContent='';remove.hidden=true});remove.hidden=!file;if(file)selection.textContent=file.name;
-   for(const input of [camera,gallery])input.onchange=()=>{const f=input.files?.[0];input.value='';if(!f)return;file=f;selection.textContent=f.name;remove.hidden=false};
+   const capture=button('Prendre une photo',()=>camera.click()),choose=button('Choisir une photo',()=>gallery.click()),remove=button('Retirer la photo',()=>{file=null;paint()});
+   function dispose(){if(url){revoke(url);url=null}}
+   function paint(){dispose();selection.replaceChildren();counter.textContent=file?'1 / 1':'0 / 1';if(file){url=makeUrl(file);const row=el('div',undefined,'contribution-file'),img=el('img'),label=el('span',file.name);img.src=url;img.alt='';img.onerror=()=>{img.hidden=true};label.title=file.name;row.append(img,label,remove);selection.append(row)}}
+   for(const input of [camera,gallery])input.onchange=()=>{const f=input.files?.[0];input.value='';if(!f)return;file=f;paint()};paint();
    const actions=el('div',undefined,'guestbook-photo-actions');actions.append(capture,choose);
-   box.append(el('small',initial?'Optimisation automatique · 25 Mo maximum.':'Photo facultative · optimisation automatique · 25 Mo maximum.'),actions,camera,gallery,selection,remove);
-   return {box,get file(){return file},lock(on){capture.disabled=choose.disabled=remove.disabled=on}};
+   box.append(heading,el('small','Facultative · optimisée automatiquement · 25 Mo maximum.','contribution-photo-help'),actions,camera,gallery,selection);
+   return {box,dispose,get file(){return file},lock(on){capture.disabled=choose.disabled=remove.disabled=on}};
   }
   function compose(){
-   if(busy||!current()||activeDialog)return;const d=dialog('Laisser un souvenir','guestbook-compose'),intro=el('p','Une anecdote, un bon moment, un petit mot pour les prochains séjours…'),label=el('label','Ton souvenir'),input=el('textarea');
-   input.maxLength=3000;input.placeholder='Raconte-nous…';label.append(input);
-   const pick=photoRows?picker():null,feedback=el('p','','guestbook-error');feedback.setAttribute('role','status');
+   if(busy||!current()||activeDialog)return;const d=dialog('Laisser un souvenir','guestbook-compose contribution-dialog'),label=el('label','Ton souvenir'),input=el('textarea'),body=el('div',undefined,'contribution-body'),footer=el('div',undefined,'contribution-footer');
+   input.maxLength=3000;input.placeholder='Une anecdote, un bon moment…';label.append(input);
+   const pick=photoRows?picker():null,feedback=el('p','','contribution-status');feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');if(pick)d.addEventListener('close',()=>pick.dispose(),{once:true});
    const actions=el('div',undefined,'portal-message-actions'),cancel=button('Annuler',closeDialog,'family-secondary');
    const publish=button('Publier mon souvenir',async()=>{
-    if(busy||!current())return;const text=input.value.trim();if(!text){feedback.textContent='Écris un petit mot avant de publier.';input.focus();return}
-    publish.disabled=cancel.disabled=input.disabled=true;pick?.lock(true);feedback.textContent='Enregistrement…';let published=false,photoAdded=false,photoProblem=false;
+    if(busy||!current())return;const text=input.value.trim();if(!text){feedback.dataset.state='error';feedback.textContent='Écris un petit mot avant de publier.';input.focus();return}
+    publish.disabled=cancel.disabled=input.disabled=true;pick?.lock(true);feedback.dataset.state='working';feedback.textContent='Enregistrement…';let published=false,photoAdded=false,photoProblem=false;
     try{if(await action(async()=>{
      const row=await addDoc(ref,{ownerUid:identity.uid,text,createdAt:serverTimestamp()});published=true;if(!current())return;
      if(pick?.file){try{feedback.textContent='Optimisation de la photo…';const pair=await prepareRecipePhoto(pick.file);if(!current())return;feedback.textContent='Envoi de la photo…';await media.upload(row.id,pair);photoAdded=true}catch{photoProblem=true}}
     })){closeDialog();await mount();if(user===identity)window.portalNotice?.(photoProblem?'Ton souvenir est publié, mais la photo n’a pas pu être confirmée. Tu peux reprendre son ajout sur la carte.':photoAdded?'Ton souvenir et sa photo ont bien été publiés.':'Ton souvenir a bien été publié dans le livre d’or.');}}
-    catch{if(current()){feedback.textContent=published?'Ton souvenir est enregistré. Ferme cette fenêtre avant de poursuivre.':'Publication non confirmée. Réessaie.';publish.disabled=published;cancel.disabled=false;input.disabled=published;pick?.lock(published)}}
-   },'portal-message-primary');actions.append(publish,cancel);d.append(intro,label);if(pick)d.append(pick.box);d.append(feedback,actions);try{d.showModal();input.focus()}catch{closeDialog()}
+    catch{if(current()){feedback.dataset.state='error';feedback.textContent=published?'Ton souvenir est enregistré. Ferme cette fenêtre avant de poursuivre.':'Publication non confirmée. Réessaie.';publish.disabled=published;cancel.disabled=false;input.disabled=published;pick?.lock(published)}}
+   },'portal-message-primary');actions.append(cancel,publish);body.append(label);if(pick)body.append(pick.box);footer.append(feedback,actions);d.append(body,footer);try{d.showModal();input.focus()}catch{closeDialog()}
   }
   function addPhoto(entry,initial){
-   if(busy||!current()||activeDialog||!initial)return;const d=dialog('Photo sélectionnée','guestbook-compose'),pick=picker(initial),status=el('p');status.setAttribute('role','status');let pair=null,lastFile=null;
+   if(busy||!current()||activeDialog||!initial)return;const d=dialog('Photo sélectionnée','guestbook-compose contribution-dialog'),pick=picker(initial),status=el('p',undefined,'contribution-status'),body=el('div',undefined,'contribution-body'),footer=el('div',undefined,'contribution-footer');status.setAttribute('role','status');status.setAttribute('aria-live','polite');d.addEventListener('close',()=>pick.dispose(),{once:true});let pair=null,lastFile=null;
    const cancel=button('Annuler',closeDialog,'family-secondary'),send=button('Envoyer',async()=>{
-    if(busy||!current())return;const file=pick.file;if(!file){status.textContent='Choisis une photo avant de l’envoyer.';return}
+    if(busy||!current())return;const file=pick.file;if(!file){status.dataset.state='error';status.textContent='Choisis une photo avant de l’envoyer.';return}
     cancel.disabled=send.disabled=true;pick.lock(true);
-    try{if(await action(async()=>{status.textContent='Optimisation…';if(file!==lastFile){pair=await prepareRecipePhoto(file);lastFile=file}if(!current())return;status.textContent='Envoi de la photo…';await media.upload(entry,pair)})){closeDialog();await mount();if(user===identity)window.portalNotice?.('Photo enregistrée.');}}
-    catch(e){if(current()){status.textContent='Photo non confirmée. '+e.message;send.disabled=cancel.disabled=false;pick.lock(false)}}},'portal-message-primary');
-   const actions=el('div',undefined,'portal-message-actions');actions.append(send,cancel);d.append(pick.box,status,actions);d.showModal()
+    try{if(await action(async()=>{status.dataset.state='working';status.textContent='Optimisation…';if(file!==lastFile){pair=await prepareRecipePhoto(file);lastFile=file}if(!current())return;status.textContent='Envoi de la photo…';await media.upload(entry,pair)})){closeDialog();await mount();if(user===identity)window.portalNotice?.('Photo enregistrée.');}}
+    catch(e){if(current()){status.dataset.state='error';status.textContent='Photo non confirmée. '+e.message;send.disabled=cancel.disabled=false;pick.lock(false)}}},'portal-message-primary');
+   const actions=el('div',undefined,'portal-message-actions');actions.append(cancel,send);body.append(pick.box);footer.append(status,actions);d.append(body,footer);d.showModal()
   }
   async function preview(row){
    if(!current()||activeDialog)return;const d=dialog('Photo souvenir','guestbook-preview'),status=el('p','Chargement…'),img=el('img');img.hidden=true;img.alt='Photo du souvenir';let url=null;

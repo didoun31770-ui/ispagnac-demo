@@ -45,31 +45,34 @@ function mount(){
  function revoke(url){if(urls.delete(url))URL.revokeObjectURL(url)}
  function dialog(title){if(s.dialog?.open)return null;const d=el('dialog',undefined,'portal-message-box issue-dialog');s.dialog=d;d.setAttribute('aria-label',title);d.append(el('h2',title));host.append(d);d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});d.addEventListener('close',()=>{s.dialog=null;d.remove();if(current())mount()},{once:true});return d}
  function picker(limit,initial=[]){
-  const box=el('div',undefined,'shared-issue-picker'),camera=el('input'),gallery=el('input'),list=el('div'),status=el('small');let files=initial.slice(0,limit);
+  const box=el('div',undefined,'shared-issue-picker contribution-photos'),camera=el('input'),gallery=el('input'),list=el('div',undefined,'contribution-file-list'),status=el('small',undefined,'contribution-picker-note'),heading=el('div',undefined,'contribution-photo-heading'),counter=el('small');
+  heading.append(el('strong','Photos'),counter);let files=initial.slice(0,limit);const previews=new Map();
+  function release(file){const url=previews.get(file);if(url){revoke(url);previews.delete(file)}}
+  function dispose(){for(const file of [...previews.keys()])release(file)}
   for(const field of [camera,gallery]){field.type='file';field.accept='image/jpeg,image/png,image/webp';field.hidden=true}
   camera.setAttribute('capture','environment');gallery.multiple=true;
   const take=btn('Prendre une photo',()=>camera.click()),choose=btn('Choisir des photos',()=>gallery.click());const actions=el('div',undefined,'shared-issue-actions');actions.append(take,choose);
-  function paint(){list.replaceChildren();for(const file of files){const row=el('div',undefined,'shared-issue-file');row.append(el('span',file.name),btn('Retirer',()=>{files=files.filter(f=>f!==file);paint()}));list.append(row)}}
-  function add(input){const selected=Array.from(input.files||[]);input.value='';const keep=selected.slice(0,Math.max(0,limit-files.length));files.push(...keep);status.textContent=keep.length<selected.length?'Limite de '+limit+' photo(s).':'';paint()}
-  camera.onchange=()=>add(camera);gallery.onchange=()=>add(gallery);box.append(el('small',initial.length?'Optimisation automatique · 25 Mo/source.':'Photos facultatives · optimisation automatique · 25 Mo/source.'),actions,camera,gallery,list,status);if(initial.length>limit)status.textContent='Limite de '+limit+' photo(s).';paint();
-  return {box,get files(){return [...files]},lock(on){take.disabled=choose.disabled=on;for(const b of list.querySelectorAll('button'))b.disabled=on}};
+  function paint(){list.replaceChildren();counter.textContent=files.length+' / '+limit;for(const file of files){const row=el('div',undefined,'shared-issue-file contribution-file'),img=el('img'),label=el('span',file.name);if(!previews.has(file))previews.set(file,objectUrl(file));img.src=previews.get(file);img.alt='';img.onerror=()=>{img.hidden=true};label.title=file.name;const remove=btn('Retirer',()=>{release(file);files=files.filter(f=>f!==file);paint()});remove.setAttribute('aria-label','Retirer '+file.name);row.append(img,label,remove);list.append(row)}}
+  function add(input){const selected=Array.from(input.files||[]);input.value='';const keep=selected.filter(f=>!files.includes(f)).slice(0,Math.max(0,limit-files.length));files.push(...keep);status.textContent=keep.length<selected.length?'Limite de '+limit+' photo(s).':'';paint()}
+  camera.onchange=()=>add(camera);gallery.onchange=()=>add(gallery);box.append(heading,el('small','Facultatives · optimisées automatiquement · 25 Mo maximum chacune.','contribution-photo-help'),actions,camera,gallery,list,status);if(initial.length>limit)status.textContent='Limite de '+limit+' photo(s).';paint();
+  return {box,dispose,get files(){return [...files]},lock(on){take.disabled=choose.disabled=on;for(const b of list.querySelectorAll('button'))b.disabled=on}};
  }
  async function upload(entry,files,status){let ok=0,fail=0;for(const [i,file] of files.entries()){if(!current())return;try{status.textContent='Préparation de la photo '+(i+1)+' / '+files.length+'…';const pair=await prepareRecipePhoto(file);if(!current())return;status.textContent='Envoi '+(i+1)+' / '+files.length+'…';await api.upload(entry,pair);ok++}catch{fail++}}return{ok,fail}}
  function compose(entry=null,remaining=3,initial=[]){
-  if(busy||!current()||(entry&&!initial.length))return;const d=dialog(entry?'Photos sélectionnées':'Signaler une anomalie');if(!d)return;
-  const location=el('input'),description=el('textarea'),locLabel=el('label','Emplacement (obligatoire)'),descLabel=el('label','Description (obligatoire)');location.maxLength=200;description.maxLength=4000;location.placeholder='Ex. Salle de bain';description.placeholder='Décris ce qui ne fonctionne pas…';locLabel.append(location);descLabel.append(description);
-  if(!entry)d.append(locLabel,descLabel);const pick=photos?picker(remaining,initial):null;if(pick)d.append(pick.box);
-  const status=el('p');status.setAttribute('role','status');let created=entry,finished=false;
+  if(busy||!current()||(entry&&!initial.length))return;const d=dialog(entry?'Photos sélectionnées':'Signaler une anomalie');if(!d)return;d.className+=' contribution-dialog';const body=el('div',undefined,'contribution-body'),footer=el('div',undefined,'contribution-footer');
+  const location=el('input'),description=el('textarea'),locLabel=el('label','Où est le problème ?'),descLabel=el('label','Que se passe-t-il ?');location.maxLength=200;description.maxLength=4000;location.placeholder='Ex. Salle de bain';description.placeholder='Décris ce qui ne fonctionne pas…';locLabel.append(location);descLabel.append(description);
+  if(!entry){body.append(locLabel,descLabel)}const pick=photos?picker(remaining,initial):null;if(pick){body.append(pick.box);d.addEventListener('close',()=>pick.dispose(),{once:true})}
+  const status=el('p',undefined,'contribution-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');let created=entry,finished=false;const feedback=(message,state)=>{status.textContent=message;status.dataset.state=state};
   const cancel=btn('Annuler',()=>d.close()),save=btn(entry?'Envoyer les photos':'Enregistrer le signalement',async()=>{
    if(busy||finished||!current())return;const loc=location.value.trim(),desc=description.value.trim(),selected=pick?.files||[];
-   if(!entry&&!loc){status.textContent='Veuillez renseigner l’emplacement.';location.focus();return}if(!entry&&!desc){status.textContent='Veuillez décrire l’anomalie.';description.focus();return}if(entry&&!selected.length){status.textContent='Choisis une photo.';return}
-   busy=true;for(const control of [location,description,cancel,save])control.disabled=true;pick?.lock(true);status.textContent='Enregistrement…';
+   if(!entry&&!loc){feedback('Indique où se trouve le problème.','error');location.focus();return}if(!entry&&!desc){feedback('Décris le problème rencontré.','error');description.focus();return}if(entry&&!selected.length){feedback('Choisis une photo.','error');return}
+   busy=true;for(const control of [location,description,cancel,save])control.disabled=true;pick?.lock(true);feedback('Enregistrement…','working');
    try{if(!created){const row=await addDoc(ref,{ownerUid:identity.uid,location:loc,description:desc,createdAt:serverTimestamp(),status:'open',updatedAt:serverTimestamp(),updatedBy:identity.uid});created=row.id}
     if(!current())return;const result=selected.length?await upload(created,selected,status):{ok:0,fail:0};if(!current())return;
-    finished=true;status.textContent=(entry?'':'Signalement enregistré. ')+(selected.length?result.ok+' photo(s) confirmée(s). '+(result.fail?result.fail+' non confirmée(s). Tu pourras reprendre depuis la fiche.':''):'');cancel.textContent='Terminer';save.hidden=true;
-   }catch{if(current())status.textContent=created?'Signalement enregistré ; transfert non confirmé. Ferme pour consulter la fiche.':'Signalement non confirmé. Vérifie ta connexion avant de réessayer.';if(created&&!entry){finished=true;save.hidden=true;cancel.textContent='Fermer'}}
+    finished=true;feedback((entry?'':'Signalement enregistré. ')+(selected.length?result.ok+' photo(s) confirmée(s). '+(result.fail?result.fail+' non confirmée(s). Tu pourras reprendre depuis la fiche.':''):''),result.fail?'error':'success');cancel.textContent='Terminer';cancel.className='portal-message-primary';save.hidden=true;
+   }catch{if(current())feedback(created?'Signalement enregistré ; transfert non confirmé. Ferme pour consulter la fiche.':'Signalement non confirmé. Vérifie ta connexion avant de réessayer.','error');if(created&&!entry){finished=true;save.hidden=true;cancel.textContent='Fermer'}}
    finally{busy=false;if(current()){cancel.disabled=false;if(!finished){location.disabled=description.disabled=save.disabled=false;pick?.lock(false)}}}
-  },'portal-message-primary');const actions=el('div',undefined,'portal-message-actions');actions.append(save,cancel);d.append(status,actions);d.showModal();if(!entry)location.focus()
+  },'portal-message-primary');const actions=el('div',undefined,'portal-message-actions');actions.append(cancel,save);footer.append(status,actions);d.append(body,footer);d.showModal();if(!entry)location.focus()
  }
  async function mutate(r,operation){
   if(busy||!current())return;const question=operation==='delete'?'Retirer définitivement ce signalement ? Les photos associées resteront dans les archives.':operation==='resolved'?'Confirmer la résolution ?':'Rouvrir cette anomalie ?';if(!await window.portalConfirm(question)||!current())return;
