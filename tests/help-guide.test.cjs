@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const source=read('js/help.js'),guide=vm.runInNewContext(source.slice(source.indexOf('const Help='))+';Help');
+const html=guide.settings(),ids=['installation','account','calendar','agenda','mobility','whatsapp','media','recipes','house','documents','games','personal','data','updates'];
+assert.equal((html.match(/<details class="context-help">/g)||[]).length,14);
+assert.equal((html.match(/<\/details>/g)||[]).length,14);
+for(const id of ids){const body=guide.context(id);assert.match(body,/^<details class="context-help">/);assert.match(body,/<p>[^<]+<\/p>/);assert.ok(html.includes(body));}
+for(const p of ['js/app.js','js/appearance.js','js/app-accueil-essai.js'])for(const m of read(p).matchAll(/Help\.context\(['"]([^'"]+)['"]\)/g))assert.ok(guide.context(m[1]),m[1]);
+assert.equal(guide.context('inconnu'),'');
+assert.doesNotMatch(html,/cette démonstration|médias sont stockés localement|événements sont saisis manuellement/i);
+assert.match(guide.context('calendar'),/séjours souhaités et confirmés/);
+assert.match(guide.context('data'),/Google Drive privé/);
+assert.match(guide.context('data'),/Effacer les données du navigateur/);
+assert.match(guide.context('recipes'),/uniquement sur cet appareil/);
+assert.match(guide.context('house'),/Supprimer ton signalement retire aussi ses photos/);
+assert.match(guide.context('house'),/cases cochées restent personnelles/);
+assert.match(guide.context('documents'),/justificatifs archivés/);
+assert.match(guide.context('updates'),/Signaler un problème avec l’application/);
+assert.match(guide.context('personal'),/jusqu’à cinq raccourcis/);
+assert.match(guide.context('personal'),/Touche un raccourci pour le remplacer/);
+assert.ok(fs.existsSync(path.join(__dirname,'../images/icones/reg-aide.svg')));
+assert.match(read('index.html'),/js\/help.js\?v=1343/);
+assert.match(read('sw.js'),/js\/help.js\?v=1343/);
+console.log('14 chapitres, aide contextuelle conservée, informations obsolètes retirées, distinctions stockage et suppression, version/cache : OK.');
