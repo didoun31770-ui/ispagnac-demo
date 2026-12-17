@@ -2,7 +2,7 @@ import {createNativePhotoPicker} from './native-photo-picker.mjs?v=1';
 import {app} from './firebase-config.js';
 import {observeIdentity} from './firebase-auth.js';
 import {checkMembership} from './firebase-members.js';
-import {createIssuePhotoApi,prepareRecipePhoto} from './recipe-photos-api.mjs?v=3';
+import {createIssuePhotoApi,prepareRecipePhoto} from './recipe-photos-api.mjs?v=4';
 import {getFirestore,collection,doc,onSnapshot,getDocsFromServer,addDoc,updateDoc,deleteDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
 const db=getFirestore(app),ref=collection(db,'familyIssues');
 const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n};

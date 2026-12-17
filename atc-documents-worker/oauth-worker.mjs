@@ -468,7 +468,7 @@ export default {
      const familyRoute=family&&url.pathname==="/family/"+route&&(FAMILY_PHOTO_ROUTES.has(route)||receiptRoute||standaloneRoute||recipePhotoRoute||guestbookPhotoRoute||issuePhotoRoute);
     if(family&&!familyRoute)return response(404,{error:"Introuvable"});
     if(!familyRoute&& !["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder","/oauth/pilot","/oauth/doc-upload","/oauth/doc-list","/oauth/doc-download","/oauth/photo-album","/oauth/photo-move","/oauth/photo-list","/oauth/photo-upload","/oauth/photo-read"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.22",mode:"oauth-lab",drive:false});
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.23",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -500,7 +500,8 @@ export default {
           const id=request.headers.get(idHeader);if(!PUBLIC_ID.test(id||""))return response(400,{error:"Identifiant invalide"},cors);
           headers[idHeader]=id;
         }
-        const result=await store.fetch("https://internal/family/"+path,{method:"POST",headers,body});
+        const staged=path===prefix+"upload"&&url.searchParams.get("staged")==="1";
+        const result=await store.fetch("https://internal/family/"+path+(staged?"?staged=1":""),{method:"POST",headers,body});
         if((path===prefix+"read"||path===prefix+"thumb")&&result.ok)return photoResponse(await boundedBytes(result,path===prefix+"thumb"?THUMB_MAX:RECIPE_PHOTO_MAX),"image/jpeg",cors);
         return response(result.status,await result.json(),cors);
       }
@@ -1147,10 +1148,21 @@ export class OAuthStore {
     if(typeof t.access_token!=="string"||(t.scope&&t.scope!==SCOPE)||t.token_type?.toLowerCase()!=="bearer")return response(403,{error:"Autorisation insuffisante"});
     const access=t.access_token;await account(e,access);
     if(!isPrivateFolder(await driveFolder(root,access))||!await recheck())return response(403,{error:"Dossier non conforme"});
-    const duplicate=!!record;
-    const folders=await (issue?issuePhotoFolders:guestbook?guestbookPhotoFolders:recipePhotoFolders)(s,root,recipe,access,recheck,upload&&!record);
+    const duplicate=record?.complete===true;
+    // Split cold folder provisioning from file writes for paired-photo clients.
+    // The existing upload contract remains usable by cached clients.
+    const staged=upload&&new URL(request.url).searchParams.get("staged")==="1";
     if(!record){
       const records=await read();if(records.length>=maxCount||records.filter(r=>r.recipe===recipe).length>=maxPer||total(records)+pair.photo.length+pair.thumb.length>maxBytes)return response(429,{error:"Quota photos atteint"});
+    }
+    const folderPrefix=(issue?"familyIssuePhotoFoldersV1:":guestbook?"familyGuestbookPhotoFoldersV1:":"familyRecipePhotoFoldersV1:")+root+":";
+    const ready=staged&&!record?(await Promise.all(["base",recipe,recipe+":thumb"].map(k=>s.get(folderPrefix+k)))).every(r=>r?.ready===true):true;
+    const folders=await (issue?issuePhotoFolders:guestbook?guestbookPhotoFolders:recipePhotoFolders)(s,root,recipe,access,recheck,upload&&!record);
+    if(!ready){
+      if(!await recheck()||!await parentInfo(recipe))return response(403,{error:"Acces familial requis"});
+      return response(202,{prepared:true});
+    }
+    if(!record){
       const reserve=async()=>{const ids=await upstream("https://www.googleapis.com/drive/v3/files/generateIds?count=1&space=drive",{headers:{Authorization:"Bearer "+access}});return ids.ids?.[0];};
       const id=await reserve(),tid=await reserve(),key=random();
       if(!FILE_ID.test(id||"")||!FILE_ID.test(tid||"")||id===tid||!await recheck()||!await parentInfo(recipe))return response(403,{error:"Reservation refusee"});

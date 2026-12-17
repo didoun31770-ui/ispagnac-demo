@@ -19,14 +19,25 @@ function createPairedPhotoApi({user,signal,current=()=>true,fetcher=fetch},prefi
  const check=()=>{if(signal.aborted||!current())throw new DOMException('Session modifiée','AbortError')};
  async function request(action,headers={},body){
   check();const token=await user.getIdToken();check();
-  const r=await fetcher(HOST+'/family/'+prefix+'-photo-'+action,{method:'POST',headers:{Authorization:'Bearer '+token,...headers},body,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:typeof AbortSignal.any==='function'&&typeof AbortSignal.timeout==='function'?AbortSignal.any([signal,AbortSignal.timeout(120000)]):signal});check();
-  if(!r.ok)throw Error(({403:'Accès refusé.',404:'Photo indisponible.',409:'Opération non confirmée.',413:'Photo trop volumineuse.',415:'Format refusé.',429:'Limite de stockage atteinte.'})[r.status]||'Stockage temporairement indisponible.');
+  const r=await fetcher(HOST+'/family/'+prefix+'-photo-'+action+(action==='upload'?'?staged=1':''),{method:'POST',headers:{Authorization:'Bearer '+token,...headers},body,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:typeof AbortSignal.any==='function'&&typeof AbortSignal.timeout==='function'?AbortSignal.any([signal,AbortSignal.timeout(120000)]):signal});check();
+  if(!r.ok)throw Object.assign(Error(({403:'Accès refusé.',404:'Photo indisponible.',409:'Opération non confirmée.',413:'Photo trop volumineuse.',415:'Format refusé.',429:'Limite de stockage atteinte.'})[r.status]||'Stockage temporairement indisponible.'),{status:r.status});
   return r;
  }
  const json=async(...args)=>{const r=await request(...args),data=await r.json();check();return data};
  return {
   async list(){const x=await json('list');if(x[issue?"issuePhotoVersion":guestbook?"guestbookPhotoVersion":"recipePhotoVersion"]!==1||!Array.isArray(x.photos)||!x.photos.every(valid))throw Error('Réponse non conforme.');return x.photos},
-  async upload(key,pair){if(!keyPattern.test(key))throw Error('Recette non conforme.');const x=await json('upload',{[keyHeader]:key,'Content-Type':'application/octet-stream'},packRecipePhoto(pair));if(!x.verified||!valid(x.photo)||x.photo[entry?"entry":"recipe"]!==key||!x.photo.complete||x.photo.deleting||!x.photo.mine)throw Error('Transfert non confirmé.');return x},
+  async upload(key,pair){
+   if(!keyPattern.test(key))throw Error('Destination non conforme.');
+   const body=packRecipePhoto(pair),headers={[keyHeader]:key,'Content-Type':'application/octet-stream'};
+   let prepared=false,retried=false;
+   for(let attempt=0;attempt<3;attempt++){
+    let r;try{r=await request('upload',headers,body)}catch(e){if(e.status===503&&!retried){retried=true;continue}throw e}
+    const x=await r.json();check();
+    if(r.status===202){if(prepared||x.prepared!==true)throw Error('Préparation non confirmée.');prepared=true;continue}
+    if(!x.verified||!valid(x.photo)||x.photo[entry?"entry":"recipe"]!==key||!x.photo.complete||x.photo.deleting||!x.photo.mine)throw Error('Transfert non confirmé.');return x;
+   }
+   throw Error('Stockage temporairement indisponible.');
+  },
   async read(r,mini=false){if(!valid(r)||!r.complete||r.deleting)throw Error('Photo indisponible.');const res=await request(mini?'thumb':'read',{[idHeader]:r.id});if(res.headers.get('Content-Type')!=='image/jpeg')throw Error('Format non conforme.');const blob=await res.blob();check();if(blob.type!=='image/jpeg'||blob.size<16||(mini?blob.size>50000:blob.size!==r.size))throw Error('Photo non conforme.');return blob},
   async remove(r){if(!valid(r)||!r.mine)throw Error('Auteur requis.');const x=await json('delete',{[idHeader]:r.id});if(!x.deleted||x.id!==r.id)throw Error('Suppression non confirmée.');return x}
  }

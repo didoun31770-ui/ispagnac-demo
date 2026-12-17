@@ -35,9 +35,10 @@ let folderCreates=0, generatedIds=0, createdFolder=null, lostCreateResponse=fals
 let photoFolders=new Map(),photoFolderCreates=0,photoFolderLost=false, photoMoveLost=false, photoMoves=0;
 let receiptExpenses=new Map(),familyRecipes=new Map(),guestbookEntries=new Map(),issueEntries=new Map();
 let memberActive=true, revoked=false, revokeOnGoogle=false, identity='owner@example.invalid', shared=false, wrongScope=false, calls=0, refreshSeen=false;
+let budgetEnd=Infinity;
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async (input,opts={})=>{
- const u=new URL(String(input));calls++;
+ const u=new URL(String(input));calls++;if(calls>budgetEnd)throw Error('simulated subrequest limit');
  assert.equal(opts.redirect,'manual');
  if(u.hostname==='identitytoolkit.googleapis.com'){
   const jwt=JSON.parse(opts.body).idToken;let uid='owner-test';try{const sub=JSON.parse(Buffer.from(jwt.split('.')[1],'base64url').toString()).sub;if(['family-test','other-test'].includes(sub))uid=sub}catch{}
@@ -1014,4 +1015,28 @@ test('large personal album deletion resumes in bounded chunks; hidden from other
   if(cached.status===200)assert.deepEqual(Buffer.from(await cached.arrayBuffer()),Buffer.alloc(4));else assert.equal(cached.status,404);
   const last=await (await call('album-delete',{album:a.id})).json();assert.deepEqual(last,{deleted:true,id:a.id});
  }finally{docMode=false;pilotMode=false;}
+});
+
+test('staged paired uploads stay within a cold 50-call budget for all three destinations',async()=>{
+ for(const [prefix,key,header,index] of [
+  ['recipe','discovery-decouverte-1','X-Recipe-Key','familyRecipePhotoIndexV1'],
+  ['recipe','family-'+'C'.repeat(20),'X-Recipe-Key','familyRecipePhotoIndexV1'],
+  ['guestbook','G'.repeat(20),'X-Guestbook-Key','familyGuestbookPhotoIndexV1'],
+  ['issue','I'.repeat(20),'X-Issue-Key','familyIssuePhotoIndexV1']
+ ]){
+  const l=await photoLab(),auth=memberAuth('family-test');
+  familyRecipes.set('C'.repeat(20),'Tarte');guestbookEntries.set('G'.repeat(20),'family-test');issueEntries.set('I'.repeat(20),'family-test');
+  const e={...env,OAUTH_STORE:{idFromName:()=>1,get:()=>({fetch:async(url,opts)=>{const start=calls;budgetEnd=start+50;try{const result=await l.store.fetch(new Request(url,opts));assert.ok(calls-start<=50);console.log(prefix,key,result.status,'external calls:',calls-start);return result}finally{budgetEnd=Infinity}}})}};
+  const length=Buffer.alloc(4);length.writeUInt32BE(jpegHeader.length);const pair=Buffer.concat([length,jpegHeader,jpegHeader]);
+  const call=(token=auth)=>worker.fetch(new Request(HOST+'/family/'+prefix+'-photo-upload?staged=1',{method:'POST',headers:{Authorization:token,Origin:ORIGIN,[header]:key,'Content-Type':'application/octet-stream'},body:pair}),e);
+  try{
+   if(prefix!=='recipe')assert.equal((await call(memberAuth('other-test'))).status,403);
+   const start=docCreates, folders=photoFolderCreates;
+   const prep=await call();assert.equal(prep.status,202);assert.deepEqual(await prep.json(),{prepared:true});assert.equal(docCreates,start);assert.equal(photoFolderCreates,folders+3);assert.equal(l.data.has(index),false);
+   revoked=true;assert.equal((await call()).status,403);revoked=false;
+   if(prefix!=='issue'){docLost=true;assert.equal((await call()).status,503);assert.equal(l.data.get(index)[0].complete,false);}
+   const result=await call();assert.equal(result.status,200);const x=await result.json();assert.equal(x.verified,true);assert.equal(x.duplicate,false);assert.equal(docCreates,start+2);
+   const repeat=await call();assert.equal(repeat.status,200);const y=await repeat.json();assert.equal(y.duplicate,true);assert.equal(y.photo.id,x.photo.id);assert.equal(docCreates,start+2);assert.equal(photoFolderCreates,folders+3);
+  }finally{budgetEnd=Infinity;docMode=false;pilotMode=false;docLost=false;revoked=false;familyRecipes.clear();guestbookEntries.clear();issueEntries.clear();}
+ }
 });

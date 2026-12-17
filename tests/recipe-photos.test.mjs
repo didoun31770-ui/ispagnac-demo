@@ -18,7 +18,7 @@ test('list/upload/read/thumbnail/delete enforce responses and authorization',asy
  const api=createRecipePhotoApi({user:{getIdToken:async()=> 'token'},signal,fetcher:async(url,opts)=>{
   calls.push([url,opts]);assert.equal(opts.headers.Authorization,'Bearer token');assert.equal(opts.credentials,'omit');assert.equal(opts.cache,'no-store');
   if(url.endsWith('-list'))return json({recipePhotoVersion:1,photos:[photo]});
-  if(url.endsWith('-upload')){assert.equal(opts.headers['X-Recipe-Key'],recipe);assert.equal(opts.body.size,40);return json({verified:true,photo})}
+  if(url.includes('-upload?staged=1')){assert.equal(opts.headers['X-Recipe-Key'],recipe);assert.equal(opts.body.size,40);return json({verified:true,photo})}
   if(url.endsWith('-delete'))return json({deleted:true,id});
   return new Response(jpg,{headers:{'Content-Type':'image/jpeg'}});
  }});
@@ -43,7 +43,7 @@ test('guestbook adapter uses its own key, route, validation and author rights',a
  const calls=[];const api=createGuestbookPhotoApi({user:{getIdToken:async()=> 'token'},signal:new AbortController().signal,fetcher:async(url,opts)=>{
   assert.match(url,/\/family\/guestbook-photo-/);calls.push(url);
   if(url.endsWith('-list'))return json({guestbookPhotoVersion:1,photos:[record]});
-  if(url.endsWith('-upload')){assert.equal(opts.headers['X-Guestbook-Key'],entry);return json({verified:true,photo:record})}
+  if(url.includes('-upload?staged=1')){assert.equal(opts.headers['X-Guestbook-Key'],entry);return json({verified:true,photo:record})}
   assert.equal(opts.headers['X-Guestbook-Photo-Id'],id);
   if(url.endsWith('-delete'))return json({deleted:true,id});
   return new Response(jpg,{headers:{'Content-Type':'image/jpeg'}});
@@ -58,11 +58,21 @@ test('issue adapter uses isolated routes and rejects other owners',async()=>{
  const calls=[];const api=createIssuePhotoApi({user:{getIdToken:async()=> 'token'},signal:new AbortController().signal,fetcher:async(url,opts)=>{
   assert.match(url,/\/family\/issue-photo-/);calls.push(url);
   if(url.endsWith('-list'))return json({issuePhotoVersion:1,photos:[record]});
-  if(url.endsWith('-upload')){assert.equal(opts.headers['X-Issue-Key'],entry);return json({verified:true,photo:record})}
+  if(url.includes('-upload?staged=1')){assert.equal(opts.headers['X-Issue-Key'],entry);return json({verified:true,photo:record})}
   assert.equal(opts.headers['X-Issue-Photo-Id'],id);
   if(url.endsWith('-delete'))return json({deleted:true,id});
   return new Response(jpg,{headers:{'Content-Type':'image/jpeg'}});
  }});
  assert.deepEqual(await api.list(),[record]);await api.upload(entry,pair);await api.read(record,true);await api.remove(record);
  await assert.rejects(api.remove({...record,mine:false}));await assert.rejects(api.upload(recipe,pair));assert.equal(calls.length,4);
+});
+
+test('preparation and transient failure resume the exact same pair, bounded, and never retry denial',async()=>{
+ const calls=[];let n=0;
+ const make=fetcher=>createRecipePhotoApi({user:{getIdToken:async()=> 'token'},signal:new AbortController().signal,fetcher});
+ const api=make(async(url,opts)=>{calls.push(opts.body);n++;return n===1?Response.json({prepared:true},{status:202}):n===2?Response.json({},{status:503}):json({verified:true,photo})});
+ assert.equal((await api.upload(recipe,pair)).verified,true);assert.equal(calls.length,3);assert.ok(calls.every(x=>x===calls[0]));
+ n=0;await assert.rejects(make(async()=>{n++;return Response.json({},{status:403})}).upload(recipe,pair));assert.equal(n,1);
+ n=0;await assert.rejects(make(async()=>{n++;return Response.json({prepared:true},{status:202})}).upload(recipe,pair));assert.equal(n,2);
+ n=0;await assert.rejects(make(async()=>{n++;return Response.json({},{status:503})}).upload(recipe,pair));assert.equal(n,2);
 });

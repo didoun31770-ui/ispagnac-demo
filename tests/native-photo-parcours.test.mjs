@@ -15,7 +15,7 @@ class Node{
 const all=n=>[n,...n.children.flatMap(all)],tick=()=>new Promise(r=>setImmediate(r));
 const helper=fs.readFileSync(new URL('../js/native-photo-picker.mjs',import.meta.url),'utf8').replace('export function','function');
 const read=p=>fs.readFileSync(new URL('../js/'+p,import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'');
-const user={uid:'one'}, file={name:'test.jpg',size:1500};
+const user={uid:'one'}, file=Object.assign(new Blob([new Uint8Array(1500)],{type:'image/jpeg'}),{name:'test.jpg'});
 async function run(module){
  const host=new Node('div'),body=new Node('body');body.append(host);let auth,snapshot,uploads=[],created=[],notices=[];
  const row={id:'entry1',ownerUid:'one',location:'Cuisine',description:'Fuite',status:'open',text:'Souvenir',createdAt:null};
@@ -32,7 +32,7 @@ async function run(module){
  assert.ok(find(add),module);
  find(add).click();assert.equal(dialog(),undefined,module+' : pas de dialogue avant le sélecteur');assert.ok(picker()?.clicked);assert.equal(picker().multiple,module!=='family-guestbook.js');
  picker().dispatch('cancel');assert.equal(picker(),undefined);assert.equal(dialog(),undefined);assert.equal(uploads.length,0);
- find('Prendre une photo').click();if(module==='family-issues.js'){snapshot(snap);assert.ok(picker(),'Le rafraîchissement ne détruit pas le sélecteur actif')}assert.equal(dialog(),undefined);assert.equal(picker().capture,'environment');assert.equal(picker().multiple,false);picker().files=[file];picker().onchange();assert.ok(dialog());assert.equal(uploads.length,0);
+ find('Prendre une photo').click();if(module==='family-issues.js'){snapshot(snap);assert.ok(picker(),'Le rafraîchissement ne détruit pas le sélecteur actif')}assert.equal(dialog(),undefined);assert.equal(picker().capture,'environment');assert.equal(picker().multiple,false);picker().files=[file];picker().onchange();assert.ok(dialog());assert.equal(uploads.length,0);if(module==='recipe-photos.js')assert.ok(all(dialog()).some(n=>n.tag==='img'&&String(n.src).startsWith('blob:')));
  find('Annuler').click();await tick();assert.equal(dialog(),undefined);assert.equal(uploads.length,0);
  find(add).click();const input=picker();input.files=[file];input.onchange();assert.ok(dialog());assert.equal(uploads.length,0);
  const send=module==='family-issues.js'?'Envoyer les photos':'Envoyer';find(send).click();await tick();assert.equal(uploads.length,1);assert.equal(uploads[0][0],row.id);assert.equal(created.length,0);

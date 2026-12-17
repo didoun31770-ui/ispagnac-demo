@@ -17,3 +17,20 @@
 .recipe-photo-selection button{width:auto}
 .recipe-photo-dialog p[role=status]{overflow-wrap:anywhere}
 @media(min-width:650px){.recipe-photo-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* File confirmation: clear sources, local previews, visible progress and result. */
+.recipe-photo-upload .recipe-upload-intro{margin:0 0 12px;line-height:1.45}
+.recipe-upload-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.recipe-upload-sources[hidden],.recipe-upload-footer [hidden]{display:none}
+.recipe-upload-sources button{width:100%;margin:0;min-height:54px;padding:8px;white-space:normal}
+.recipe-upload-capacity{display:block;color:inherit;opacity:.8;margin-bottom:8px;text-align:left;font-size:.83rem;line-height:1.4}
+.recipe-photo-upload .recipe-photo-selection{max-height:30dvh}
+.recipe-photo-upload .recipe-photo-selection>div{background:var(--surface,#fff);border:1px solid var(--border,#ddd);border-radius:12px;padding:7px;min-height:64px;text-align:left}
+.recipe-photo-upload .recipe-photo-selection img{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:none}
+.recipe-photo-upload .recipe-photo-selection span{font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recipe-photo-upload .recipe-photo-selection button{font-size:.85rem;min-height:44px;padding:6px 9px;margin:0}
+.recipe-photo-upload [role=status]:empty{display:none}
+.recipe-photo-upload [role=status]{padding:10px 12px;border-radius:10px;background:#edf1f3;text-align:left;font-size:.95rem;line-height:1.5}
+.recipe-photo-upload [role=status][data-state=error]{background:#f8eae6;color:#783527}
+.recipe-photo-upload [role=status][data-state=success]{background:#e8f1e8;color:#284f31}
+.recipe-photo-upload .recipe-upload-footer{position:sticky;bottom:0;background:var(--surface,#fff);padding:8px 0 0}

@@ -3,7 +3,7 @@ import {app} from './firebase-config.js';
 import {observeIdentity} from './firebase-auth.js';
 import {checkMembership} from './firebase-members.js';
 import {palette} from './firebase-family-profiles.js';
-import {createGuestbookPhotoApi,prepareRecipePhoto} from './recipe-photos-api.mjs?v=2';
+import {createGuestbookPhotoApi,prepareRecipePhoto} from './recipe-photos-api.mjs?v=4';
 import {getFirestore,collection,doc,getDocsFromServer,addDoc,deleteDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
 const db=getFirestore(app),ref=collection(db,'familyGuestbook');
 let user=null,ready=false,epoch=0,activeDialog=null,mediaCleanup=null;
