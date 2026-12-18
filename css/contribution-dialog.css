@@ -26,3 +26,8 @@
 .contribution-dialog .contribution-footer button{flex:1;min-width:0;width:auto;margin:0;padding:9px 10px;min-height:44px;font-size:.93rem;line-height:1.3;white-space:normal}
 .contribution-dialog .contribution-footer button[hidden]{display:none!important}
 @media(max-width:360px){.contribution-body{padding:12px;gap:10px}.contribution-footer{padding:9px 12px 12px}.contribution-dialog>h2{padding:13px 15px}.contribution-dialog .contribution-photos{padding:9px}}
+
+/* Dépôt depuis l'explorateur Windows, sans modifier la sélection mobile. */
+.family-album-drop{padding:18px 12px;border:2px dashed var(--border,#b5c5ce);border-radius:12px;background:var(--soft,#edf1f3);color:var(--ink);text-align:center;cursor:pointer}
+.family-album-drop.dragging,.family-album-drop:focus-visible{border-color:var(--main,#37566a);outline:2px solid var(--main,#37566a);outline-offset:2px}
+@media(hover:none){.family-album-drop{font-size:.85rem;padding:10px;border-style:solid}}
