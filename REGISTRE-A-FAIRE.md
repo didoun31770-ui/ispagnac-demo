@@ -2689,3 +2689,6 @@ Prompt de reprise : Reprendre ISPAGNAC V1.10.238 et ATC Documents V0.6.24 au jal
 
 
 - **ALBUM-PC-001** — Statut : développé, tests manuels à faire ; priorité moyenne. Import albums familiaux : sélecteur natif PC déjà présent ; ajout glisser-déposer de fichiers dans la fenêtre « Photos sélectionnées » (JS `family-albums.js`, CSS `contribution-dialog.css`, cache v1340). Vérifier sur Chrome/Edge Windows, Android, refus de dossier, limite de 10 et transfert réel Drive avec compte autorisé. Aucun nouveau droit de stockage.
+
+
+- **IMPORT-PC-002** — Priorité haute ; statut : composant déployé dans le code, tests manuels à faire. `js/photo-drop.js` + `css/photo-drop.css` ajoutent glisser-déposer aux champs `input[type=file]` hors caméra et hors albums déjà équipés, y compris modules chargés dynamiquement : recettes, anomalies (deux parcours), livre d'or, documents, justificatifs et ancien module local. Réutilisation des gestionnaires onchange natifs, filtre accept, sélection simple/multiple, refus dossiers, zone masquée sur smartphone. Contrôles réels PC Windows/Android, PWA cache et non-régression requis. |
