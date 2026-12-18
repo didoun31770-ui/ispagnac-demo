@@ -2682,3 +2682,7 @@ Prompt de reprise : Reprendre ISPAGNAC V1.10.243 / Worker V0.6.24. Lire les deux
 - [ ] Jalon de décision : après clôture P0 et absence de régression bloquante, figer une version de référence et envoyer d'abord une invitation pilote individuelle avant diffusion au groupe familial ; préparer message de bienvenue simple, lien officiel et aide. Aucune nouvelle fonction avant recette sauf anomalie bloquante. Améliorations non critiques reportées ; archives de recettes/livre d'or/justificatifs inchangées en attente d'éventuel arbitrage.
 
 Prompt de reprise : Reprendre ISPAGNAC V1.10.243 / Worker V0.6.24 / R195. Lire les deux registres, vérifier HEAD et version officielle ; mener FINAL-RECETTE-001 en commençant par la sécurité réelle, sans répéter les validations réellement acquises ni distribuer les liens avant clôture P0.
+
+
+## 18/12/2026 — ALBUM-PC-001 import albums PC
+Vérification code `js/family-albums.js` : `pickPhotos` utilisait déjà un `input type=file` multiple JPEG/PNG/WebP sans attribut `capture` hors caméra, donc sélection depuis l'explorateur PC native. Aucun gestionnaire `dragover`/`drop` existant. Ajout zone `.family-album-drop` dans `confirmUpload` : glisser-déposer depuis PC, refus des dossiers, réutilisation de la validation/limite 10 et du transfert Drive existants ; bouton de sélection mobile inchangé. CSS dans `css/contribution-dialog.css`, index cache v1340. Contrôle statique effectué ; tests réels Windows/Android non effectués. À reprendre : tests E2E autorisés, cache PWA éventuel, contrôle de non-régression.
