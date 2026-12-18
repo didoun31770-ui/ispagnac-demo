@@ -2692,3 +2692,13 @@ Prompt de reprise : Reprendre ISPAGNAC V1.10.238 et ATC Documents V0.6.24 au jal
 
 
 - **IMPORT-PC-002** — Priorité haute ; statut : composant déployé dans le code, tests manuels à faire. `js/photo-drop.js` + `css/photo-drop.css` ajoutent glisser-déposer aux champs `input[type=file]` hors caméra et hors albums déjà équipés, y compris modules chargés dynamiquement : recettes, anomalies (deux parcours), livre d'or, documents, justificatifs et ancien module local. Réutilisation des gestionnaires onchange natifs, filtre accept, sélection simple/multiple, refus dossiers, zone masquée sur smartphone. Contrôles réels PC Windows/Android, PWA cache et non-régression requis. |
+
+
+### FINAL-OAUTH-DURABILITE-001 — Risque expiration sept jours avant livraison
+- **Priorité : critique ; statut : risque confirmé, durée exacte du jeton non vérifiable depuis le dépôt.**
+- [x] Audit code : refresh automatique des access tokens ; refresh token chiffré dans OAUTH_STORE.
+- [x] Registre : consentement initial Ispagnac le 15/12/2026, avant passage ATC Services en production le 18/12/2026.
+- [ ] Vérifier correspondance client OAuth Ispagnac / projet ATC Services et statut production.
+- [ ] Si jeton émis en mode Test, renouveler consentement via flux propriétaire existant (ne pas modifier manuellement stockage chiffré).
+- [ ] Valider sonde OAuth, accès Drive et une lecture réelle après réautorisation.
+- [ ] Ne pas modifier le Worker ni les données sans nécessité ; livraison familiale seulement après contrôle ciblé.
