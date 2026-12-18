@@ -258,8 +258,22 @@ function mount(){
   const choose=button("Modifier la sélection",()=>pickPhotos(m.content,next=>{if(view.message===m&&m.dialog.open){files=next;updateSelection();}}),"family-secondary");
   const upload=button("Envoyer les photos",()=>{if(!files.length||files.length>BATCH_MAX)return;const quality=original.checked?"original":"optimized";void run(()=>transferPhotos(a,files,quality));},"portal-message-primary");
   function updateSelection(){selection.textContent=files.length+" photo(s) sélectionnée(s)"+(files.length>BATCH_MAX?" — sélectionne dix photos maximum à la fois.":"");upload.hidden=!files.length||files.length>BATCH_MAX;}
+  // PC : dépôt de fichiers dans la fenêtre de confirmation ; mobile : sélecteur natif inchangé.
+  const drop=el("div","Sur PC : glisse ici tes photos depuis l’explorateur de fichiers.","family-album-drop");
+  drop.tabIndex=0;drop.setAttribute("role","group");drop.setAttribute("aria-label","Zone de dépôt de photos");
+  for(const name of ["dragenter","dragover"])drop.addEventListener(name,e=>{e.preventDefault();e.stopPropagation();if(e.dataTransfer)e.dataTransfer.dropEffect="copy";drop.classList.add("dragging")});
+  for(const name of ["dragleave","drop"])drop.addEventListener(name,e=>{e.preventDefault();e.stopPropagation();drop.classList.remove("dragging")});
+  drop.addEventListener("drop",e=>{
+   if(!current()||busy||view.message!==m||!m.dialog.open)return;
+   const items=[...(e.dataTransfer?.items||[])];
+   if(items.some(item=>item.kind!=="file"||(typeof item.webkitGetAsEntry==="function"&&item.webkitGetAsEntry()?.isDirectory))){selection.textContent="Dépose uniquement des fichiers photos, pas de dossier.";return;}
+   const next=[...(e.dataTransfer?.files||[])];
+   if(!next.length)return;
+   files=next;updateSelection();
+  });
+  drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose.click()}});
   updateSelection();
-  m.content.append(selection,choose,advanced);
+  m.content.append(selection,choose,drop,advanced);
   m.actions.replaceChildren(upload);dialogAction(m,"Annuler",closeMessage,"family-secondary");
  }
  async function transferPhotos(a,files,quality){
