@@ -1,0 +1,4 @@
+/* Dépôt PC mutualisé : discret sur mobile, accessible au clavier. */
+.atc-photo-drop{display:block;box-sizing:border-box;padding:12px;margin:10px 0;border:2px dashed var(--border,#b5c5ce);border-radius:12px;background:var(--soft,#edf1f3);color:var(--ink,#222);text-align:center;cursor:pointer;font-size:.88rem;line-height:1.45}
+.atc-photo-drop.dragging,.atc-photo-drop:focus-visible{outline:2px solid var(--main,#37566a);outline-offset:2px;border-color:var(--main,#37566a)}
+@media(hover:none) and (pointer:coarse){.atc-photo-drop{display:none}}
