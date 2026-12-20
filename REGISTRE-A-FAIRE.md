@@ -2702,3 +2702,7 @@ Prompt de reprise : Reprendre ISPAGNAC V1.10.238 et ATC Documents V0.6.24 au jal
 - [ ] Si jeton émis en mode Test, renouveler consentement via flux propriétaire existant (ne pas modifier manuellement stockage chiffré).
 - [ ] Valider sonde OAuth, accès Drive et une lecture réelle après réautorisation.
 - [ ] Ne pas modifier le Worker ni les données sans nécessité ; livraison familiale seulement après contrôle ciblé.
+
+
+### 2026-12-20 — ISP-AUTH-SMTP-001 — Fiabilisation des courriels d'authentification
+- **Priorité haute ; à étudier avant livraison, non appliqué.** Test de réinitialisation natif Ispagnac du 20/12 vers contact Atelier signalé non reçu ; historique d'anciens messages Ispagnac reçus. Dans le projet distinct ATC Portails, activation SMTP OVH (ssl0.ovh.net, 465, SSL) a permis à Sylvain de recevoir réinitialisation et confirmation après des échecs du service intégré. Proposition utilisateur : mutualiser l'expéditeur SMTP, en conservant Firebase Authentication et tous les droits. Avant changement Ispagnac, accord explicite et confirmation du périmètre (tous les messages Auth du projet ispagnac-famille), noter configuration actuelle, conserver possibilité de désactivation et valider sur comptes de test existants. Aucun code, données, règles, sessions ni configuration Ispagnac modifiés. Ne pas enregistrer d'identifiants secrets dans les registres.
