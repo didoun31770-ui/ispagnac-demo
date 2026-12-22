@@ -59,6 +59,21 @@ export function createFamilyAlbumApi({user,signal,current=()=>true,fetcher=fetch
    return items;
   },
   async readThumbnail(p){if(!validPhoto(p)||!p.complete||p.thumbnailReady!==true)throw Error("Miniature non disponible.");const res=await request("thumb-read",{"X-Photo-Id":p.id});if(res.headers.get("Content-Type")!=="image/jpeg")throw Error("Format miniature non conforme.");const blob=await res.blob();check();if(blob.size<16||blob.size>50000||blob.type!=="image/jpeg")throw Error("Taille ou format miniature non conforme.");return blob},
+  async readBatch(photos){
+   if(!Array.isArray(photos)||photos.length<2||photos.length>3||!photos.every(p=>validPhoto(p)&&p.complete&&!p.deleting&&p.album===photos[0].album)||new Set(photos.map(p=>p.id)).size!==photos.length||photos.reduce((n,p)=>n+p.size,0)>10_000_000)throw Error("Lot de photos non conforme.");
+   const res=await request("read-batch",{"X-Photo-Ids":photos.map(p=>p.id).join(",")});
+   if(res.headers.get("Content-Type")!=="application/octet-stream")throw Error("Format de lot non conforme.");
+   const bytes=await res.arrayBuffer();check();
+   if(bytes.byteLength!==photos.reduce((n,p)=>n+p.size+4,0))throw Error("Taille du lot non conforme.");
+   const view=new DataView(bytes),items=[];let offset=0;
+   for(const p of photos){
+    const size=view.getUint32(offset);offset+=4;
+    if(size!==p.size||offset+size>bytes.byteLength)throw Error("Photo non conforme.");
+    items.push(new Blob([bytes.slice(offset,offset+size)],{type:p.mime}));offset+=size;
+   }
+   if(offset!==bytes.byteLength)throw Error("Lot non conforme.");
+   return items;
+  },
   async read(p){if(!validPhoto(p)||!p.complete)throw Error("Photo non disponible.");const res=await request("read",{"X-Photo-Id":p.id});if(res.headers.get("Content-Type")!==p.mime)throw Error("Format de réponse non conforme.");const blob=await res.blob();check();if(blob.size!==p.size||blob.type!==p.mime)throw Error("Taille ou format non conforme.");return blob}
  }
 }

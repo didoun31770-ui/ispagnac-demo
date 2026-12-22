@@ -43,7 +43,15 @@ await assert.rejects(api.deletePhoto({...photo,mine:false}),/non supprimable/);
 next=()=>Response.json({deleted:true,id});assert.equal((await api.deleteAlbum({...album,canDelete:true})).deleted,true);assert.match(requests.at(-1)[0],/photo-album-delete$/);
 await assert.rejects(api.deleteAlbum({...album,canDelete:false}),/non supprimable/);
 let steps=[{deleted:false,pending:true,remaining:3,id},{deleted:false,pending:true,remaining:1,id},{deleted:true,id}],progress=[];next=()=>Response.json(steps.shift());await api.deleteAlbum({...album,canDelete:true},n=>progress.push(n));assert.deepEqual(progress,[3,1]);next=()=>Response.json({deleted:false,pending:true,remaining:1,id});await assert.rejects(api.deleteAlbum({...album,canDelete:true}),/non confirmée/);
+const hd=new Uint8Array(40),hdView=new DataView(hd.buffer);hdView.setUint32(0,16);hdView.setUint32(20,16);hd.fill(7,4,20);hd.fill(9,24,40);
+next=()=>new Response(hd,{headers:{"Content-Type":"application/octet-stream"}});
+const hds=await api.readBatch([photo,p2]);assert.equal(hds.length,2);assert.equal(hds[0].type,photo.mime);assert.deepEqual(new Uint8Array(await hds[1].arrayBuffer()),new Uint8Array(16).fill(9));
+assert.match(requests.at(-1)[0],/photo-read-batch$/);assert.equal(requests.at(-1)[1].cache,"no-store");
+next=()=>new Response(hd.slice(0,39),{headers:{"Content-Type":"application/octet-stream"}});
+await assert.rejects(api.readBatch([photo,p2]),/Taille/);await assert.rejects(api.readBatch([photo,photo]),/non conforme/);
+await assert.rejects(api.readBatch([photo,{...p2,album:"d".repeat(64)}]),/non conforme/);
 current=false;const n=requests.length;await assert.rejects(api.list(),e=>e.name==="AbortError");assert.equal(requests.length,n);
 current=true;controller.abort();await assert.rejects(api.list(),e=>e.name==="AbortError");
 console.log("Albums familiaux : dates souples, routes dédiées, jeton par appel, transferts vérifiés, refus et annulation de session OK.");
+
 

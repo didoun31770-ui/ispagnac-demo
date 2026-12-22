@@ -391,7 +391,7 @@ async function photoLab(){
   if(action==='album-delete')headers['X-Album-Id']=album??'invalid';
   if(['read','thumb-read','thumb-upload','delete'].includes(action))headers['X-Photo-Id']=id??'invalid';
   if(action==='thumb-upload')headers['Content-Type']=mime;
-  if(action==='thumb-batch')headers['X-Photo-Ids']=ids;
+  if(action==='thumb-batch'||action==='read-batch')headers['X-Photo-Ids']=ids;
   return worker.fetch(new Request(HOST+(family?'/family/photo-':'/oauth/photo-')+action,{method:'POST',headers,body:bytes}),e);
  };
  return {...l,photo:req};
@@ -1171,4 +1171,35 @@ test('family HD denies unauthorized, revoked during media, corrupted bytes and c
   mediaGate=null;const i=l.data.get('familyPhotoIndexV1');delete i.photos[0].deleting;
   mediaGate=async()=>{i.albums[0].deleting=true;};assert.equal((await call('read',{id})).status,404);
  }finally{mediaGate=null;docMode=false;pilotMode=false;memberActive=true;revoked=false;pilotCorrupt=false;pilotShared=false;}
+});
+
+test('family HD batch: 16 calls for three, 14 for two; exact bytes, scope, revocation, deletion and integrity',async()=>{
+ const l=await photoLab(),auth=memberAuth('family-test');
+ const call=(action,opts={})=>l.photo(action,{family:true,auth,...opts});
+ try{
+  const a=(await (await call('album',{name:'HD lot'})).json()).album;
+  const ps=[],blobs=[pngHeader(71),pngHeader(72),pngHeader(73)];
+  for(const bytes of blobs)ps.push((await (await call('upload',{album:a.id,bytes})).json()).photo);
+  const ids=ps.map(p=>p.id).join(',');
+  assert.equal((await (await call('list')).json()).photoBatchVersion,1);
+  let n=calls;const r=await call('read-batch',{ids});assert.equal(r.status,200);assert.equal(calls-n,16);
+  assert.equal(r.headers.get('Cache-Control'),'no-store');assert.match(r.headers.get('Server-Timing'),/total;dur=/);
+  const packed=Buffer.from(await r.arrayBuffer());let off=0;
+  for(const b of blobs){assert.equal(packed.readUInt32BE(off),b.length);off+=4;assert.deepEqual(packed.subarray(off,off+b.length),b);off+=b.length;}
+  assert.equal(off,packed.length);
+  n=calls;assert.equal((await call('read-batch',{ids:ps.slice(0,2).map(p=>p.id).join(',')})).status,200);assert.equal(calls-n,14);
+  console.log('HD batch: 16 calls for 3; 14 for 2, original bytes verified');
+  assert.equal((await call('read-batch',{ids:ps[0].id+','+ps[0].id})).status,400);
+  assert.equal((await call('read-batch',{ids,auth:'bad'})).status,403);
+  memberActive=false;assert.equal((await call('read-batch',{ids})).status,403);memberActive=true;
+  const b=(await (await call('album',{name:'Autre album HD'})).json()).album;
+  const p=(await (await call('upload',{album:b.id,bytes:pngHeader(74)})).json()).photo;
+  assert.equal((await call('read-batch',{ids:ps[0].id+','+p.id})).status,404);
+  pilotCorrupt=true;assert.equal((await call('read-batch',{ids})).status,409);pilotCorrupt=false;
+  pilotShared=true;assert.equal((await call('read-batch',{ids})).status,409);pilotShared=false;
+  mediaGate=async()=>{revoked=true;};assert.equal((await call('read-batch',{ids})).status,403);revoked=false;mediaGate=null;
+  mediaGate=async()=>{l.data.get('familyPhotoIndexV1').photos.find(x=>x.key===ps[0].id).deleting=true;};assert.equal((await call('read-batch',{ids})).status,404);
+  mediaGate=null;delete l.data.get('familyPhotoIndexV1').photos.find(x=>x.key===ps[0].id).deleting;
+  assert.equal((await call('delete',{id:ps[0].id})).status,200);assert.equal((await call('read-batch',{ids})).status,404);
+ }finally{docMode=false;pilotMode=false;pilotCorrupt=false;pilotShared=false;revoked=false;memberActive=true;mediaGate=null;}
 });

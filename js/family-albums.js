@@ -1,9 +1,9 @@
 import {observeIdentity} from "./firebase-auth.js";
 import {readFamilyNames} from "./firebase-family-profiles.js";
 import {photoMime,photoIssue,optimizePhoto,BATCH_MAX} from "./atc-photo-optimize.mjs?v=2";
-import {createFamilyAlbumApi,groupFamilyAlbums,periodText,albumHeaders,FamilyAlbumError} from "./family-albums-api.mjs?v=7";
+import {createFamilyAlbumApi,groupFamilyAlbums,periodText,albumHeaders,FamilyAlbumError} from "./family-albums-api.mjs?v=8";
 
-import {createPhotoWindow,albumCover} from "./family-photo-window.mjs?v=3";
+import {createPhotoWindow,albumCover} from "./family-photo-window.mjs?v=4";
 import {makePhotoThumbnail} from "./atc-media-photo.mjs?v=1";
 
 let identity=null,ready=false,active=null;
@@ -341,14 +341,14 @@ function mount(){
   let index=start,seq=0,url=null,playing=false,timer=null,statusTimer=null,slowTimer=null,reading=false,touchX=null,touchY=null;
   const viewerController=new AbortController();
   const viewerApi=createFamilyAlbumApi({user,signal:viewerController.signal,current:()=>alive()});
-  const photoWindow=createPhotoWindow(p=>viewerApi.read(p),{onError:e=>{if(alive()&&(e?.status===401||e?.status===403))fail(e,true);}});
+  const photoWindow=createPhotoWindow(p=>viewerApi.read(p),{readBatch:data.photoBatchVersion===1?ps=>viewerApi.readBatch(ps):null,onError:e=>{if(alive()&&(e?.status===401||e?.status===403))fail(e,true);}});
   const album=data.albums.find(a=>a.id===photos[start].album);
   const saveData=()=>globalThis.navigator?.connection?.saveData||/^(slow-)?2g$/.test(globalThis.navigator?.connection?.effectiveType||"");
   function nearby(){
    const n=photos.length,indices=[index,(index+n-1)%n];if(!saveData())indices.push((index+1)%n,(index+2)%n);
    return [...new Set(indices)].map(i=>photos[i]);
   }
-  function prefetch(){if(!alive()||saveData())return;const n=photos.length;for(const i of new Set([(index+1)%n,(index+2)%n]))if(i!==index)void photoWindow.get(photos[i],1).catch(()=>{});}
+  function prefetch(){if(!alive()||saveData())return;const n=photos.length;const next=photos[(index+1)%n];if(data.photoBatchVersion===1&&photoWindow.status(next)!=="missing")return;for(const i of new Set([(index+1)%n,(index+2)%n]))if(i!==index)void photoWindow.get(photos[i],1).catch(()=>{});}
   const shutdown=()=>{clearStatusTimers();photoWindow.close();viewerController.abort();};view.closeViewer=shutdown;
   const controls=el("div",undefined,"family-viewer-controls");
   const prev=button("‹",()=>move(-1)),next=button("›",()=>move(1)),play=button("Diaporama",()=>{playing=!playing;play.textContent=playing?"Pause":"Diaporama";schedule();}),details=button("Infos",()=>{info.hidden=!info.hidden;}),zoom=button("Zoom",()=>{const enlarged=stage.className.includes("family-viewer-zoom");stage.className=enlarged?"family-viewer-stage":"family-viewer-stage family-viewer-zoom";zoom.textContent=enlarged?"Zoom":"Réduire";if(!enlarged){playing=false;play.textContent="Diaporama";stop();}}),download=button("Télécharger",()=>{if(!url||reading)return;const link=el("a");link.href=url;link.download=photos[index].name;link.hidden=true;host.append(link);link.click();link.remove();});

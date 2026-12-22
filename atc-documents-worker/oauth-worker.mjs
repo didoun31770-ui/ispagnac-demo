@@ -28,7 +28,7 @@ const RECEIPT_ROUTES=new Set(["receipt-list","receipt-upload","receipt-read","re
 const RECEIPT_INDEX="familyReceiptIndexV1", RECEIPT_MAX_COUNT=100, RECEIPT_MAX_BYTES=250_000_000, RECEIPT_PER_EXPENSE=10;
 const EXPENSE_ID=/^[A-Za-z0-9_-]{1,128}$/;
 const PHOTO_ROUTES=new Set(["photo-album","photo-move","photo-list","photo-upload","photo-read"]);
-const FAMILY_PHOTO_ROUTES=new Set(["photo-album","photo-list","photo-upload","photo-read","photo-thumb-read","photo-thumb-upload","photo-thumb-batch","photo-delete","photo-album-delete","photo-cover"]);
+const FAMILY_PHOTO_ROUTES=new Set(["photo-album","photo-list","photo-upload","photo-read","photo-thumb-read","photo-thumb-upload","photo-thumb-batch","photo-read-batch","photo-delete","photo-album-delete","photo-cover"]);
 const THUMB_MAX=50000,THUMB_BATCH=4,THUMB_BATCH_MAX=THUMB_BATCH*(THUMB_MAX+4);
 const THUMB_CACHE_PREFIX="familyThumbCacheV1:",THUMB_CACHE_TTL=86400000;
 const cacheKey=source=>THUMB_CACHE_PREFIX+source.key;
@@ -91,6 +91,7 @@ async function storePairedThumbCache(storage,index,source,bytes,ownerEmail){
     });
   }catch{/* cache failure does not invalidate Drive */}
 }
+const HD_BATCH_MAX=10_000_000,hdIds=raw=>{const ids=(raw||"").split(",");return ids.length>=2&&ids.length<=3&&ids.every(id=>PUBLIC_ID.test(id))&&new Set(ids).size===ids.length?ids:null;};
 const thumbIds=raw=>{const ids=(raw||"").split(",");return ids.length<=THUMB_BATCH&&ids.every(id=>PUBLIC_ID.test(id))&&new Set(ids).size===ids.length?ids:null;};
 function thumbBatchResponse(bytes,cors=false){const headers=new Headers(pdfResponse(null,cors).headers);headers.set("Content-Type","application/octet-stream");return new Response(bytes,{headers});}
 function packThumbnails(items){const bytes=new Uint8Array(items.reduce((n,b)=>n+4+(b?.length||0),0)),view=new DataView(bytes.buffer);let offset=0;for(const b of items){view.setUint32(offset,b?.length||0);offset+=4;if(b){bytes.set(b,offset);offset+=b.length;}}return bytes;}
@@ -492,7 +493,7 @@ export default {
      const familyRoute=family&&url.pathname==="/family/"+route&&(FAMILY_PHOTO_ROUTES.has(route)||receiptRoute||standaloneRoute||recipePhotoRoute||guestbookPhotoRoute||issuePhotoRoute);
     if(family&&!familyRoute)return response(404,{error:"Introuvable"});
     if(!familyRoute&& !["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder","/oauth/pilot","/oauth/doc-upload","/oauth/doc-list","/oauth/doc-download","/oauth/photo-album","/oauth/photo-move","/oauth/photo-list","/oauth/photo-upload","/oauth/photo-read"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.26",mode:"oauth-lab",drive:false});
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.27",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -504,7 +505,7 @@ export default {
       if(request.method!==(callback?"GET":"POST")) return response(405,{error:"Methode refusee"},cors);
       if(!configured(env)) return response(503,{error:"Configuration OAuth incomplete"},cors);
       // Family HD reads, like batches, authenticate in the Durable Object before any Drive access.
-      if(!callback&&!(familyRoute&&(route==="photo-read"||route.endsWith("photo-thumb-batch")))) {
+      if(!callback&&!(familyRoute&&(route==="photo-read"||route==="photo-read-batch"||route.endsWith("photo-thumb-batch")))) {
         let authorized=false;
         try { authorized=(receiptRoute||standaloneRoute||recipePhotoRoute||guestbookPhotoRoute||issuePhotoRoute)?!!await receiptMember(request,env):familyRoute?!!await familyMember(request,env):await owner(request,env); } catch { /* fail closed */ }
         if(!authorized) return response(403,{error:familyRoute?"Acces familial requis":"Proprietaire requis"},cors);
@@ -585,8 +586,8 @@ export default {
           try{body=await boundedBytes(request);}catch{return response(413,{error:"Photo trop volumineuse ou illisible"},cors);}
           if(!photoDimensions(body,mime))return response(415,{error:"Format ou dimensions refuses"},cors);
           Object.assign(headers,{"Content-Type":mime,"X-Photo-Name":name,"X-Album-Id":album});
-        }else if(path==="photo-thumb-batch"){
-          const ids=thumbIds(request.headers.get("X-Photo-Ids"));if(!ids)return response(400,{error:"Identifiants invalides"},cors);
+        }else if(path==="photo-thumb-batch"||path==="photo-read-batch"){
+          const ids=(path==="photo-read-batch"?hdIds:thumbIds)(request.headers.get("X-Photo-Ids"));if(!ids)return response(400,{error:"Identifiants invalides"},cors);
           headers["X-Photo-Ids"]=ids.join(",");
         }else if(path==="photo-read"||path==="photo-thumb-read"||path==="photo-thumb-upload"||path==="photo-delete"){
           const id=request.headers.get("X-Photo-Id");if(!PUBLIC_ID.test(id||""))return response(400,{error:"Identifiant invalide"},cors);
@@ -599,6 +600,14 @@ export default {
           }
         }
         const result=await store.fetch("https://internal/"+(familyRoute?"family/":"")+path,{method:"POST",headers,body});
+        if(path==="photo-read-batch"&&result.ok){
+          if(result.headers.get("Content-Type")!=="application/octet-stream")return response(503,{error:"Photos indisponibles"},cors);
+          const final=thumbBatchResponse(await boundedBytes(result,HD_BATCH_MAX+12),cors);
+          const timing=result.headers.get("Server-Timing");
+          if(timing)final.headers.set("Server-Timing",timing);
+          final.headers.set("Timing-Allow-Origin",ORIGIN);final.headers.set("Access-Control-Expose-Headers","Server-Timing");
+          return final;
+        }
         if(path==="photo-thumb-batch"&&result.ok){
           if(result.headers.get("Content-Type")!=="application/octet-stream")return response(503,{error:"Miniatures indisponibles"},cors);
           return thumbBatchResponse(await boundedBytes(result,THUMB_BATCH_MAX),cors);
@@ -664,7 +673,7 @@ export class OAuthStore {
   // Two HD readers may overlap. Every queued mutation waits for both readers;
   // readers admitted after a mutation wait for that mutation. No persistent HD cache.
   async queuedPhotos(request,path){
-    const hd=path==="/family/photo-read";
+    const hd=path==="/family/photo-read"||path==="/family/photo-read-batch";
     const started=performance.now(),timings={};
     const slot=hd?this.photoReadSlot++%2:0;
     const previous=hd?Promise.all([this.photoQueue,this.photoReadQueues[slot]]):
@@ -729,7 +738,7 @@ export class OAuthStore {
     const read=async()=>(await s.get(indexKey))??empty();
     if(path==="/photo-list"){
       const idx=await read(),visibleAlbums=new Set(idx.albums.filter(a=>a.folder===folder&&(!family||!a.deleting||a.creatorUid===uid)).map(a=>a.key));
-      return response(200,{albums:idx.albums.filter(a=>a.folder===folder&&(!family||!a.deleting||a.creatorUid===uid)).map(a=>family?{...albumView(a),deleting:a.deleting===true,coverPhotoId:idx.photos.some(p=>p.key===a.coverPhotoId&&p.album===a.key&&p.folder===folder&&p.complete===true&&!p.deleting)?a.coverPhotoId:null,canSetCover:a.creatorUid===uid&&a.folderReady===true&&!a.deleting,canDelete:a.creatorUid===uid&&idx.photos.filter(p=>p.album===a.key&&p.folder===folder).every(p=>p.contributorUid===uid)}:albumView(a)),albumYearVersion:2,...(family?{thumbnailVersion:2,deletionVersion:1,coverVersion:1}:{}),photos:idx.photos.filter(p=>p.folder===folder&&visibleAlbums.has(p.album)&&(!family||(!p.deleting&&p.complete===true)||p.contributorUid===uid)).map(photoView),quota:{albums:idx.albums.length,maxAlbums,count:idx.photos.length,maxCount:maxPhotos,bytes:idx.photos.reduce((n,r)=>n+photoBytes(r),0),maxBytes}});
+      return response(200,{albums:idx.albums.filter(a=>a.folder===folder&&(!family||!a.deleting||a.creatorUid===uid)).map(a=>family?{...albumView(a),deleting:a.deleting===true,coverPhotoId:idx.photos.some(p=>p.key===a.coverPhotoId&&p.album===a.key&&p.folder===folder&&p.complete===true&&!p.deleting)?a.coverPhotoId:null,canSetCover:a.creatorUid===uid&&a.folderReady===true&&!a.deleting,canDelete:a.creatorUid===uid&&idx.photos.filter(p=>p.album===a.key&&p.folder===folder).every(p=>p.contributorUid===uid)}:albumView(a)),albumYearVersion:2,...(family?{thumbnailVersion:2,deletionVersion:1,coverVersion:1,photoBatchVersion:1}:{}),photos:idx.photos.filter(p=>p.folder===folder&&visibleAlbums.has(p.album)&&(!family||(!p.deleting&&p.complete===true)||p.contributorUid===uid)).map(photoView),quota:{albums:idx.albums.length,maxAlbums,count:idx.photos.length,maxCount:maxPhotos,bytes:idx.photos.reduce((n,r)=>n+photoBytes(r),0),maxBytes}});
     }
     if(path==="/photo-cover"){
       if(!family)return response(404,{error:"Introuvable"});
@@ -905,6 +914,42 @@ export class OAuthStore {
         return updated;
       });
       return response(200,{album:publicAlbum(moved)});
+    }
+    if(path==="/photo-read-batch"){
+      if(!family)return response(404,{error:"Introuvable"});
+      const ids=hdIds(request.headers.get("X-Photo-Ids"));if(!ids)return response(400,{error:"Identifiants invalides"});
+      const index=await read(),records=ids.map(id=>index.photos.find(p=>p.key===id));
+      const first=records[0],album=first&&index.albums.find(a=>a.key===first.album&&a.folder===folder);
+      if(!album||album.deleting||album.moveTo!==undefined||records.some(p=>!p||p.album!==album.key||p.folder!==folder||p.complete!==true||p.deleting))return response(404,{error:"Photos indisponibles"});
+      if(records.some(p=>!FILE_ID.test(p.id)||!PUBLIC_ID.test(p.hash)||!PHOTO_MIMES.has(p.mime)||!Number.isSafeInteger(p.size)||p.size<16||p.size>PILOT_MAX))return response(409,{error:"Photo non conforme"});
+      if(records.reduce((n,p)=>n+p.size,0)>HD_BATCH_MAX)return response(413,{error:"Lot trop volumineux"});
+      const driveStart=performance.now(),credential=await s.get("credential");if(!credential)return response(409,{error:"OAuth non configure"});
+      const t=await token(e,{grant_type:"refresh_token",refresh_token:await decrypt(e,credential)});
+      if(typeof t.access_token!=="string"||(t.scope&&t.scope!==SCOPE)||t.token_type?.toLowerCase()!=="bearer")return response(403,{error:"Autorisation insuffisante"});
+      const access=t.access_token,[,root]=await Promise.all([account(e,access),driveFolder(folder,access)]);
+      if(!isPrivateFolder(root))return response(403,{error:"Dossier non conforme"});
+      let parent=folder;
+      if(records.some(p=>p.parent!==undefined)){
+        if(album.year==null||album.folderReady!==true)return response(409,{error:"Album non conforme"});
+        parent=await albumParent(s,folder,album,access,recheck,false,true);
+        if(records.some(p=>p.parent!==undefined&&p.parent!==parent))return response(409,{error:"Dossier album non conforme"});
+      }
+      const metas=await Promise.all(records.map(p=>pilotMetadata(p.id,access)));
+      if(metas.some((m,i)=>!validPilot(m,{...records[i],folder:records[i].parent??folder})))return response(409,{error:"Photo non conforme"});
+      if(timings)timings.drive=performance.now()-driveStart;
+      const mediaStart=performance.now();
+      const items=await Promise.all(records.map(p=>verifiedBytes(p,access)));
+      if(items.some((b,i)=>!b||!photoDimensions(b,records[i].mime)))return response(409,{error:"Integrite non verifiee"});
+      if(timings)timings.media=performance.now()-mediaStart;
+      const finalStart=performance.now();
+      if(!await recheck())return response(403,{error:"Acces familial requis"});
+      const latest=await read(),a=latest.albums.find(x=>x.key===album.key&&x.folder===folder);
+      if(await s.get("managedFolderId")!==folder||!a||a.deleting||a.moveTo!==undefined||records.some(old=>{
+        const p=latest.photos.find(x=>x.key===old.key);
+        return !p||p.deleting||p.complete!==true||["id","folder","parent","album","hash","mime","size","name"].some(k=>p[k]!==old[k]);
+      }))return response(404,{error:"Photos indisponibles"});
+      if(timings)timings.final=performance.now()-finalStart;
+      return thumbBatchResponse(packThumbnails(items));
     }
     if(path==="/photo-thumb-batch"){
       if(!family)return response(404,{error:"Introuvable"});
