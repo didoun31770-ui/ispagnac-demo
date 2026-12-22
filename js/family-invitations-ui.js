@@ -11,9 +11,30 @@ export function initInvitationUI({refresh,checkMember,registerEmail,verifyEmail,
  el("inviteClose").onclick=()=>{if(!busy)closeDialog()};
  dialog.addEventListener("cancel",e=>{e.preventDefault();if(!busy)closeDialog()});
  const message=text=>{el("invitationMessage").textContent=text};
+ let mode="choice";
+ const guide=document.createElement("dialog");guide.setAttribute("aria-label","Inscription familiale");
+ document.body.append(guide);
+ const button=(label,action)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=action;return b};
+ function renderGuide(){
+  if(!token||allowed){if(guide.open)guide.close();return}
+  if(user?.emailVerified){if(guide.open)guide.close();return}
+  guide.replaceChildren();
+  const h=document.createElement("h2"),p=document.createElement("p");
+  h.textContent=user?"Vérifie ta boîte mail !":"Bienvenue à Ispagnac !";
+  p.textContent=user?"Clique sur le lien reçu, y compris dans les courriers indésirables. Reviens ensuite ici : ton invitation est conservée.":"Choisis comment rejoindre notre espace familial.";
+  guide.append(h,p);
+  if(user){guide.append(button("J’ai validé mon adresse",()=>{guide.close();el("verified").click()}),button("Renvoyer le lien",()=>{guide.close();el("verify").click()}))}
+  else{guide.append(button("Continuer avec Google",()=>{guide.close();el("google").click()}),button("Créer mon compte avec mon e-mail",()=>{mode="register";guide.close();joinState();el("email").focus()}),button("J’ai déjà créé mon compte",()=>{mode="login";guide.close();joinState();el("email").focus()}))}
+  guide.append(button("Reprendre plus tard",()=>guide.close()));
+  if(!guide.open)guide.showModal();
+ }
  function joinState(){
   el("invitationJoin").hidden=!token;
-  el("register").hidden=!token||!!user;
+  el("register").hidden=!token||!!user||mode!=="register";
+  el("emailButton").hidden=!!token&&mode==="register";
+  el("resetGuest").hidden=!!token&&mode==="register";
+  el("password").autocomplete=token&&mode==="register"?"new-password":"current-password";
+  el("account").hidden=!!token&&!allowed||!user;
   el("register").disabled=busy||!token||!!user;
   el("acceptInvitation").hidden=!token||!user?.emailVerified||allowed;
   el("acceptInvitation").disabled=busy;
@@ -95,7 +116,8 @@ export function initInvitationUI({refresh,checkMember,registerEmail,verifyEmail,
  return {
   async identity(identity,isMember=false){
    const rev=++revision;user=identity;allowed=isMember;el("invitationManage").hidden=true;closeDialog();joinState();
-   if(!allowed)return;
+   if(!allowed){if(token&&!busy)renderGuide();return;}
+   if(guide.open)guide.close();
    if(await invitations.available(identity)&&rev===revision){el("invitationManage").hidden=false;controls()}
   },
   async register(email,password){
@@ -105,6 +127,8 @@ export function initInvitationUI({refresh,checkMember,registerEmail,verifyEmail,
    try{await verifyEmail();mailDialog("E-mail de vérification envoyé","Clique sur le lien reçu puis reviens sur cette page et sélectionne « J’ai vérifié mon adresse ».")}
    catch{mailDialog("Compte créé","Envoie le lien de vérification avec le bouton prévu à cet effet.")}
   },
-  controls
+  controls,
+  pending:()=>!!token,
+  guide:renderGuide
  };
 }
