@@ -43,7 +43,7 @@ jobs:
           for f in ['js/family-albums.js?v=1344','css/souvenirs.css?v=11']:
               assert f in index and './'+f in sw
           for f in ['js/family-albums-api.mjs?v=7','js/family-photo-window.mjs?v=1']:
-              assert f in pathlib.Path('js/family-albums.js').read_text() and './'+f in sw
+              assert f.removeprefix('js/') in pathlib.Path('js/family-albums.js').read_text() and './'+f in sw
           for f in re.findall(r"'\./([^']+)'",sw):
               assert pathlib.Path(f.split('?')[0]).exists(),f
           assert 'V1.10.244' in index and 'ispagnac-v1344' in sw
