@@ -28,7 +28,7 @@ const RECEIPT_ROUTES=new Set(["receipt-list","receipt-upload","receipt-read","re
 const RECEIPT_INDEX="familyReceiptIndexV1", RECEIPT_MAX_COUNT=100, RECEIPT_MAX_BYTES=250_000_000, RECEIPT_PER_EXPENSE=10;
 const EXPENSE_ID=/^[A-Za-z0-9_-]{1,128}$/;
 const PHOTO_ROUTES=new Set(["photo-album","photo-move","photo-list","photo-upload","photo-read"]);
-const FAMILY_PHOTO_ROUTES=new Set(["photo-album","photo-list","photo-upload","photo-read","photo-thumb-read","photo-thumb-upload","photo-thumb-batch","photo-delete","photo-album-delete"]);
+const FAMILY_PHOTO_ROUTES=new Set(["photo-album","photo-list","photo-upload","photo-read","photo-thumb-read","photo-thumb-upload","photo-thumb-batch","photo-delete","photo-album-delete","photo-cover"]);
 const THUMB_MAX=50000,THUMB_BATCH=4,THUMB_BATCH_MAX=THUMB_BATCH*(THUMB_MAX+4);
 const THUMB_CACHE_PREFIX="familyThumbCacheV1:",THUMB_CACHE_TTL=86400000;
 const cacheKey=source=>THUMB_CACHE_PREFIX+source.key;
@@ -492,7 +492,7 @@ export default {
      const familyRoute=family&&url.pathname==="/family/"+route&&(FAMILY_PHOTO_ROUTES.has(route)||receiptRoute||standaloneRoute||recipePhotoRoute||guestbookPhotoRoute||issuePhotoRoute);
     if(family&&!familyRoute)return response(404,{error:"Introuvable"});
     if(!familyRoute&& !["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder","/oauth/pilot","/oauth/doc-upload","/oauth/doc-list","/oauth/doc-download","/oauth/photo-album","/oauth/photo-move","/oauth/photo-list","/oauth/photo-upload","/oauth/photo-read"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.24",mode:"oauth-lab",drive:false});
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.25",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -568,7 +568,10 @@ export default {
             const dates=familyDates(request,albumYear(rawYear)??0);if(!dates)return response(400,{error:"Dates album invalides"});
             Object.assign(headers,{"X-Album-Year":yearCode(dates.year),"X-Album-Start":dates.start,"X-Album-End":dates.end});
           }else if(rawYear!==null)headers["X-Album-Year"]=rawYear;
-        }else if(path==="photo-album-delete"){
+        }else if(path==="photo-cover"){
+           const album=request.headers.get("X-Album-Id"),photo=request.headers.get("X-Photo-Id");if(!PUBLIC_ID.test(album||"")||!PUBLIC_ID.test(photo||""))return response(400,{error:"Identifiant invalide"},cors);
+           Object.assign(headers,{"X-Album-Id":album,"X-Photo-Id":photo});
+         }else if(path==="photo-album-delete"){
           const id=request.headers.get("X-Album-Id");if(!PUBLIC_ID.test(id||""))return response(400,{error:"Identifiant invalide"},cors);headers["X-Album-Id"]=id;
         }else if(path==="photo-move"){
           const id=request.headers.get("X-Album-Id"),rawYear=request.headers.get("X-Album-Year");
@@ -703,7 +706,22 @@ export class OAuthStore {
     const read=async()=>(await s.get(indexKey))??empty();
     if(path==="/photo-list"){
       const idx=await read(),visibleAlbums=new Set(idx.albums.filter(a=>a.folder===folder&&(!family||!a.deleting||a.creatorUid===uid)).map(a=>a.key));
-      return response(200,{albums:idx.albums.filter(a=>a.folder===folder&&(!family||!a.deleting||a.creatorUid===uid)).map(a=>family?{...albumView(a),deleting:a.deleting===true,canDelete:a.creatorUid===uid&&idx.photos.filter(p=>p.album===a.key&&p.folder===folder).every(p=>p.contributorUid===uid)}:albumView(a)),albumYearVersion:2,...(family?{thumbnailVersion:2,deletionVersion:1}:{}),photos:idx.photos.filter(p=>p.folder===folder&&visibleAlbums.has(p.album)&&(!family||(!p.deleting&&p.complete===true)||p.contributorUid===uid)).map(photoView),quota:{albums:idx.albums.length,maxAlbums,count:idx.photos.length,maxCount:maxPhotos,bytes:idx.photos.reduce((n,r)=>n+photoBytes(r),0),maxBytes}});
+      return response(200,{albums:idx.albums.filter(a=>a.folder===folder&&(!family||!a.deleting||a.creatorUid===uid)).map(a=>family?{...albumView(a),deleting:a.deleting===true,coverPhotoId:idx.photos.some(p=>p.key===a.coverPhotoId&&p.album===a.key&&p.folder===folder&&p.complete===true&&!p.deleting)?a.coverPhotoId:null,canSetCover:a.creatorUid===uid&&a.folderReady===true&&!a.deleting,canDelete:a.creatorUid===uid&&idx.photos.filter(p=>p.album===a.key&&p.folder===folder).every(p=>p.contributorUid===uid)}:albumView(a)),albumYearVersion:2,...(family?{thumbnailVersion:2,deletionVersion:1,coverVersion:1}:{}),photos:idx.photos.filter(p=>p.folder===folder&&visibleAlbums.has(p.album)&&(!family||(!p.deleting&&p.complete===true)||p.contributorUid===uid)).map(photoView),quota:{albums:idx.albums.length,maxAlbums,count:idx.photos.length,maxCount:maxPhotos,bytes:idx.photos.reduce((n,r)=>n+photoBytes(r),0),maxBytes}});
+    }
+    if(path==="/photo-cover"){
+      if(!family)return response(404,{error:"Introuvable"});
+      const albumId=request.headers.get("X-Album-Id"),photoId=request.headers.get("X-Photo-Id");
+      if(!PUBLIC_ID.test(albumId||"")||!PUBLIC_ID.test(photoId||""))return response(400,{error:"Identifiant invalide"});
+      if(!await recheck())return response(403,{error:"Acces familial requis"});
+      const state=await s.transaction(async tx=>{
+        const i=(await tx.get(indexKey))??empty(),a=i.albums.find(a=>a.key===albumId&&a.folder===folder);
+        if(!a||a.deleting||!a.folderReady)return 404;
+        if(a.creatorUid!==uid)return 403;
+        if(!i.photos.some(p=>p.key===photoId&&p.album===albumId&&p.folder===folder&&p.complete===true&&!p.deleting))return 404;
+        await tx.put(indexKey,{...i,albums:i.albums.map(x=>x===a?{...x,coverPhotoId:photoId}:x)});
+        return 200;
+      });
+      return state===200?response(200,{albumId,coverPhotoId:photoId}):response(state,{error:"Couverture non autorisee ou indisponible"});
     }
     if(path==="/photo-delete"||path==="/photo-album-delete"){
       if(!family)return response(404,{error:"Introuvable"});
@@ -771,7 +789,7 @@ export class OAuthStore {
         const i=await tx.get(indexKey),a=i.albums.find(a=>a.key===album.key&&a.folder===folder);
         if(!a||albumDelete&&!a.deleting||photos.some(p=>!i.photos.some(q=>q.key===p.key&&q.deleting===true)))throw Error("delete-state");
         const rest=i.photos.filter(p=>!keys.has(p.key)),remaining=albumDelete?rest.filter(p=>p.album===album.key&&p.folder===folder).length:0;
-        await tx.put(indexKey,{...i,albums:albumDelete&&!remaining?i.albums.filter(a=>a.key!==album.key):i.albums,photos:rest});
+        await tx.put(indexKey,{...i,albums:albumDelete&&!remaining?i.albums.filter(a=>a.key!==album.key):i.albums.map(a=>a.key===album.key&&keys.has(a.coverPhotoId)?{...a,coverPhotoId:null}:a),photos:rest});
         for(const p of photos)await tx.delete(cacheKey(p));
         return remaining;
       });

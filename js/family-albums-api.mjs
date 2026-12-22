@@ -31,6 +31,7 @@ export function createFamilyAlbumApi({user,signal,current=()=>true,fetcher=fetch
  async function json(action,headers,body){const res=await request(action,headers,body),value=await res.json();check();return value}
  return {
   async list(){const x=await json("list");if(!Array.isArray(x.albums)||!Array.isArray(x.photos)||!x.albums.every(validAlbum)||!x.photos.every(validPhoto))throw Error("Liste familiale non conforme.");return x},
+  async setCover(a,p){if(!validAlbum(a)||a.canSetCover!==true||!validPhoto(p)||p.album!==a.id||!p.complete||p.deleting)throw Error("Couverture non valide.");const x=await json("cover",{"X-Album-Id":a.id,"X-Photo-Id":p.id});if(x.coverPhotoId!==p.id||x.albumId!==a.id)throw Error("Couverture non confirmée.");return x},
   async deleteAlbum(a,onProgress=()=>{}){if(!validAlbum(a)||a.canDelete!==true)throw Error("Album non supprimable.");let remaining=Infinity;
    for(let i=0;i<501;i++){const x=await json("album-delete",{"X-Album-Id":a.id});if(x.id!==a.id)throw Error("Suppression non confirmée.");if(x.deleted===true)return x;
     if(x.deleted!==false||x.pending!==true||!Number.isSafeInteger(x.remaining)||x.remaining<1||x.remaining>=remaining||x.remaining>1000)throw Error("Suppression non confirmée.");remaining=x.remaining;onProgress(remaining);}
