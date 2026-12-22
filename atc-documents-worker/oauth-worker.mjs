@@ -492,7 +492,7 @@ export default {
      const familyRoute=family&&url.pathname==="/family/"+route&&(FAMILY_PHOTO_ROUTES.has(route)||receiptRoute||standaloneRoute||recipePhotoRoute||guestbookPhotoRoute||issuePhotoRoute);
     if(family&&!familyRoute)return response(404,{error:"Introuvable"});
     if(!familyRoute&& !["/oauth/start","/oauth/callback","/oauth/probe","/oauth/folder","/oauth/pilot","/oauth/doc-upload","/oauth/doc-list","/oauth/doc-download","/oauth/photo-album","/oauth/photo-move","/oauth/photo-list","/oauth/photo-upload","/oauth/photo-read"].includes(url.pathname)) {
-      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.25",mode:"oauth-lab",drive:false});
+      if(url.pathname==="/" && request.method==="GET") return response(200,{service:"ATC Documents",version:"0.6.26",mode:"oauth-lab",drive:false});
       return legacy.fetch(request,env);
     }
     const callback=url.pathname==="/oauth/callback";
@@ -503,7 +503,8 @@ export default {
       if(!callback && request.method==="OPTIONS") return response(204,null,true);
       if(request.method!==(callback?"GET":"POST")) return response(405,{error:"Methode refusee"},cors);
       if(!configured(env)) return response(503,{error:"Configuration OAuth incomplete"},cors);
-      if(!callback&&!(familyRoute&&route.endsWith("photo-thumb-batch"))) {
+      // Family HD reads, like batches, authenticate in the Durable Object before any Drive access.
+      if(!callback&&!(familyRoute&&(route==="photo-read"||route.endsWith("photo-thumb-batch")))) {
         let authorized=false;
         try { authorized=(receiptRoute||standaloneRoute||recipePhotoRoute||guestbookPhotoRoute||issuePhotoRoute)?!!await receiptMember(request,env):familyRoute?!!await familyMember(request,env):await owner(request,env); } catch { /* fail closed */ }
         if(!authorized) return response(403,{error:familyRoute?"Acces familial requis":"Proprietaire requis"},cors);
@@ -605,7 +606,14 @@ export default {
         if((path==="photo-read"||path==="photo-thumb-read")&&result.ok){
           const mime=result.headers.get("Content-Type");
           if(!PHOTO_MIMES.has(mime))return response(503,{error:"Photo indisponible"},cors);
-          return photoResponse(await boundedBytes(result,path==="photo-thumb-read"?THUMB_MAX:PILOT_MAX),mime,cors);
+          const final=photoResponse(await boundedBytes(result,path==="photo-thumb-read"?THUMB_MAX:PILOT_MAX),mime,cors);
+          if(familyRoute&&path==="photo-read"){
+            const timing=result.headers.get("Server-Timing");
+            if(timing)final.headers.set("Server-Timing",timing);
+            final.headers.set("Timing-Allow-Origin",ORIGIN);
+            final.headers.set("Access-Control-Expose-Headers","Server-Timing");
+          }
+          return final;
         }
         return response(result.status,await result.json(),cors);
       }
@@ -652,13 +660,27 @@ export default {
   }
 };
 export class OAuthStore {
-  constructor(ctx,env){this.storage=ctx.storage;this.env=env;this.photoQueue=Promise.resolve();this.receiptQueue=Promise.resolve();this.recipePhotoQueue=Promise.resolve();}
-  // Serialize photo mutations/read verification in this single owner Durable Object.
+  constructor(ctx,env){this.storage=ctx.storage;this.env=env;this.photoQueue=Promise.resolve();this.photoReadQueues=[Promise.resolve(),Promise.resolve()];this.photoReadSlot=0;this.receiptQueue=Promise.resolve();this.recipePhotoQueue=Promise.resolve();}
+  // Two HD readers may overlap. Every queued mutation waits for both readers;
+  // readers admitted after a mutation wait for that mutation. No persistent HD cache.
   async queuedPhotos(request,path){
-    const previous=this.photoQueue;
-    let release;this.photoQueue=new Promise(resolve=>{release=resolve;});
+    const hd=path==="/family/photo-read";
+    const started=performance.now(),timings={};
+    const slot=hd?this.photoReadSlot++%2:0;
+    const previous=hd?Promise.all([this.photoQueue,this.photoReadQueues[slot]]):
+      Promise.all([this.photoQueue,...this.photoReadQueues]);
+    let release;const done=new Promise(resolve=>{release=resolve;});
+    if(hd)this.photoReadQueues[slot]=done;else this.photoQueue=done;
     await previous;
-    try{return await this.photos(request,path);}finally{release();}
+    timings.queue=performance.now()-started;
+    try{
+      const result=await this.photos(request,path,hd?timings:null);
+      if(hd&&result.ok){
+        timings.total=performance.now()-started;
+        result.headers.set("Server-Timing",Object.entries(timings).map(([k,v])=>k+";dur="+v.toFixed(1)).join(", "));
+      }
+      return result;
+    }finally{release();}
   }
   async alarm() {
     await this.storage.transaction(async tx=>{
@@ -689,14 +711,15 @@ export class OAuthStore {
     }
     if(Number.isFinite(next))await scheduleEarlier(this.storage,Math.max(Date.now()+1000,next));
   }
-  async photos(request,path){
+  async photos(request,path,timings=null){
     const e=this.env,s=this.storage,family=path.startsWith("/family/");
     if(family){path=path.slice("/family".length);if(!FAMILY_PHOTO_ROUTES.has(path.slice(1)))return response(404,{error:"Introuvable"});}
     const indexKey=family?FAMILY_PHOTO_INDEX:PHOTO_INDEX;
     const maxAlbums=family?FAMILY_ALBUMS:PHOTO_ALBUMS,maxPhotos=family?FAMILY_PHOTOS:PHOTO_COUNT,maxBytes=family?FAMILY_PHOTO_BYTES:PHOTO_BYTES;
     let uid=null;
     const identity=async()=>{try{return family?await familyMember(request,e):await owner(request,e);}catch{return false;}};
-    const initial=await identity();if(!initial)return response(403,{error:family?"Acces familial requis":"Proprietaire requis"});
+    const authStart=performance.now();
+    const initial=await identity();if(timings)timings.auth=performance.now()-authStart;if(!initial)return response(403,{error:family?"Acces familial requis":"Proprietaire requis"});
     if(family)uid=initial;
     const recheck=async()=>{const current=await identity();return family?current===uid:current===true;};
     const albumView=a=>family?familyAlbum(a,uid):publicAlbum(a),photoView=p=>family?familyPhoto(p,uid):publicPhoto(p);
@@ -1008,11 +1031,18 @@ export class OAuthStore {
       if(family&&record?.deleting)return response(409,{error:"Suppression en cours"});
       if(family&&record&&!record.complete&&record.contributorUid!==uid)return response(409,{error:"Transfert reserve par un autre membre"});
     }
+    const driveStart=performance.now();
     const credential=await s.get("credential");if(!credential)return response(409,{error:"OAuth non configure"});
     const t=await token(e,{grant_type:"refresh_token",refresh_token:await decrypt(e,credential)});
     if(typeof t.access_token!=="string"||(t.scope&&t.scope!==SCOPE)||t.token_type?.toLowerCase()!=="bearer")return response(403,{error:"Autorisation insuffisante"});
-    const access=t.access_token;await account(e,access);
-    if(!isPrivateFolder(await driveFolder(folder,access)))return response(403,{error:"Dossier non conforme"});
+    const access=t.access_token;
+    if(timings){
+      const [,root]=await Promise.all([account(e,access),driveFolder(folder,access)]);
+      if(!isPrivateFolder(root))return response(403,{error:"Dossier non conforme"});
+    }else{
+      await account(e,access);
+      if(!isPrivateFolder(await driveFolder(folder,access)))return response(403,{error:"Dossier non conforme"});
+    }
     let duplicate=!!record;
     if(!record){
       const target=idx.albums.find(a=>a.key===album&&a.folder===folder);
@@ -1056,9 +1086,23 @@ export class OAuthStore {
       meta=await pilotMetadata(record.id,access);
     }
     if(!validPilot(meta,driveRecord))return response(409,{error:"Photo non conforme"});
+    if(timings)timings.drive=performance.now()-driveStart;
+    const mediaStart=performance.now();
     const reread=await verifiedBytes(record,access);
     if(!reread||!photoDimensions(reread,record.mime))return response(409,{error:"Integrite non verifiee"});
+    if(timings)timings.media=performance.now()-mediaStart;
+    const finalStart=performance.now();
     if(!await recheck())return response(403,{error:"Proprietaire requis"});
+    if(timings){
+      // Check the current authoritative index again before returning any bytes.
+      // Queued writes cannot race this read; fail closed if state was otherwise changed.
+      const latest=await read(),p=latest.photos.find(x=>x.key===record.key),
+        a=latest.albums.find(x=>x.key===record.album&&x.folder===folder);
+      if(await s.get("managedFolderId")!==folder||!p||!a||a.deleting||a.moveTo!==undefined||
+        p.deleting||p.complete!==true||["id","folder","parent","album","hash","mime","size","name"].some(k=>p[k]!==record[k]))
+        return response(404,{error:"Photo indisponible"});
+      timings.final=performance.now()-finalStart;
+    }
     if(path==="/photo-read")return photoResponse(reread,record.mime);
     if(!record.complete)await s.transaction(async tx=>{
       const index=(await tx.get(indexKey))??empty();

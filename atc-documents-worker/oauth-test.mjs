@@ -35,10 +35,11 @@ let folderCreates=0, generatedIds=0, createdFolder=null, lostCreateResponse=fals
 let photoFolders=new Map(),photoFolderCreates=0,photoFolderLost=false, photoMoveLost=false, photoMoves=0;
 let receiptExpenses=new Map(),familyRecipes=new Map(),guestbookEntries=new Map(),issueEntries=new Map();
 let memberActive=true, revoked=false, revokeOnGoogle=false, identity='owner@example.invalid', shared=false, wrongScope=false, calls=0, refreshSeen=false;
-let budgetEnd=Infinity;
+let budgetEnd=Infinity, mediaGate=null;
+const callKinds=[];
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async (input,opts={})=>{
- const u=new URL(String(input));calls++;if(calls>budgetEnd)throw Error('simulated subrequest limit');
+ const u=new URL(String(input));calls++;callKinds.push(u.hostname==='identitytoolkit.googleapis.com'?'identity':u.hostname==='firestore.googleapis.com'?'firestore':u.hostname==='oauth2.googleapis.com'?'oauth':u.searchParams.get('alt')==='media'?'media':u.pathname.endsWith('/about')?'account':u.searchParams.get('fields')==='mimeType,trashed,ownedByMe,shared'?'root':u.searchParams.get('fields')?.includes('capabilities(canDownload)')?'file':'folder');if(calls>budgetEnd)throw Error('simulated subrequest limit');
  assert.equal(opts.redirect,'manual');
  if(u.hostname==='identitytoolkit.googleapis.com'){
   const jwt=JSON.parse(opts.body).idToken;let uid='owner-test';try{const sub=JSON.parse(Buffer.from(jwt.split('.')[1],'base64url').toString()).sub;if(['family-test','other-test'].includes(sub))uid=sub}catch{}
@@ -117,7 +118,7 @@ globalThis.fetch=async (input,opts={})=>{
   const id=u.pathname.split('/').pop();
   const file=docMode&&docFiles.has(id)?docFiles.get(id):pilotFile?.meta.id===id?pilotFile:null;
   if(!file)return Response.json({}, {status:404});
-  if(u.searchParams.get('alt')==='media'){mediaReads.push(id);return new Response(pilotCorrupt?Buffer.from('%PDF-9.9 damaged'):file.bytes);}
+  if(u.searchParams.get('alt')==='media'){mediaReads.push(id);if(mediaGate)await mediaGate(id);return new Response(pilotCorrupt?Buffer.from('%PDF-9.9 damaged'):file.bytes);}
   if(opts.method==='PATCH'){assert.deepEqual(JSON.parse(opts.body),{trashed:true});file.trashed=true;trashWrites++;if(trashLost){trashLost=false;throw Error('response lost');}}
   const {meta,bytes}=file;
   return Response.json({...meta,trashed:file.trashed===true,ownedByMe:true,shared:pilotShared,size:String(bytes.length),capabilities:{canDownload:true}});
@@ -684,7 +685,7 @@ test('batch thumbnails: one request, shared parent, no full-byte reads, invalid 
   const thumbIds=l.data.get('familyPhotoIndexV1').photos.map(p=>p.thumbnail.id);
   assert.deepEqual(mediaReads.slice(prior).sort(),thumbIds.sort());
   const before=calls;for(const p of photos)assert.equal((await call('thumb-read',{id:p.id})).status,200);
-  assert.ok(batchCalls<calls-before);console.log('Batch upstream calls: '+batchCalls+' versus '+(calls-before)+' separate');
+  assert.equal(batchCalls,22);assert.equal(calls-before,54);console.log('Batch upstream calls: '+batchCalls+' versus '+(calls-before)+' separate');
   assert.equal((await call('thumb-batch',{ids:photos[0].id+','+photos[0].id})).status,400);
   assert.equal((await call('thumb-batch',{ids,auth:'invalid'})).status,403);
   const missing=await call('thumb-batch',{ids:photos[0].id+','+'f'.repeat(64)});assert.equal(missing.status,200);
@@ -1069,7 +1070,7 @@ test('paired thumbnails: seeded private cache, cold batches, expiry, member deni
    assert.ok(cache.every(k=>l.data.has(k)));
    const before=calls,prior=mediaReads.length;
    let r=await batch(ids);assert.equal(r.status,200);assert.equal(calls-before,2);assert.equal(mediaReads.length,prior);assert.equal((await r.arrayBuffer()).byteLength,4*(4+jpegHeader.length));assert.equal(r.headers.get('Cache-Control'),'no-store');
-   let old=0;for(const p of records){const n=calls;assert.equal((await call('thumb',{id:p.id,token:reader})).status,200);old+=calls-n}console.log(kind,'four strict individual reads:',old,'calls; cached batch: 2 calls');
+   let old=0;for(const p of records){const n=calls;assert.equal((await call('thumb',{id:p.id,token:reader})).status,200);old+=calls-n}assert.equal(old,68);console.log(kind,'four strict individual reads:',old,'calls; cached batch: 2 calls');
    assert.equal((await call('thumb-batch',{ids,origin:'https://invalid.example'})).status,403);
    assert.equal((await call('thumb-batch',{ids,token:'bad'})).status,403);
    revoked=true;assert.equal((await batch(ids)).status,403);revoked=false;
@@ -1082,7 +1083,7 @@ test('paired thumbnails: seeded private cache, cold batches, expiry, member deni
    cache.forEach(k=>l.data.delete(k));const start=calls,reads=mediaReads.length;
    r=await batch(ids);assert.equal(r.status,200);assert.equal((await r.arrayBuffer()).byteLength,4*(4+jpegHeader.length));assert.equal(mediaReads.length,reads+4);
    const photoIds=l.data.get(index).map(x=>x.photo.id);assert.ok(mediaReads.slice(reads).every(id=>!photoIds.includes(id)));
-   console.log(kind,'four cold:',calls-start,'calls');assert.ok(cache.every(k=>l.data.has(k)));
+   assert.equal(calls-start,33);console.log(kind,'four cold:',calls-start,'calls');assert.ok(cache.every(k=>l.data.has(k)));
    const corrupt=l.data.get(cache[0]);corrupt.bytes=new Uint8Array(jpegHeader.length).buffer;l.data.set(cache[0],corrupt);
    const n=mediaReads.length;r=await batch(records[0].id);assert.equal((await r.arrayBuffer()).byteLength,4+jpegHeader.length);assert.equal(mediaReads.length,n+1);
    const expired=l.data.get(cache[0]);expired.expires=Date.now()-1;l.data.set(cache[0],expired);pilotShared=true;r=await batch(records[0].id);assert.equal(r.status,200);assert.deepEqual(Buffer.from(await r.arrayBuffer()),Buffer.alloc(4));pilotShared=false;
@@ -1094,4 +1095,80 @@ test('paired thumbnails: seeded private cache, cold batches, expiry, member deni
    const current=l.data.get(index);current[0].complete=false;l.data.set(index,current);assert.equal((await batch(current[0].key)).status,404);
   }finally{budgetEnd=Infinity;docMode=false;pilotMode=false;pilotShared=false;trashLost=false;revoked=false;memberActive=true;guestbookEntries.clear();issueEntries.clear();}
  }
+});
+
+test('family HD read: exact external calls, including both Firebase boundaries',async()=>{
+ const l=await photoLab(),auth=memberAuth('family-test');
+ const call=(action,opts={})=>l.photo(action,{family:true,auth,...opts});
+ try{
+  const a=(await (await call('album',{name:'HD count'})).json()).album;
+  const bytes=pngHeader(47);
+  const p=(await (await call('upload',{album:a.id,bytes})).json()).photo;
+  const n=calls,prior=mediaReads.length;
+  const r=await call('read',{id:p.id});assert.equal(r.status,200);
+  assert.deepEqual(Buffer.from(await r.arrayBuffer()),bytes);
+  assert.equal(mediaReads.length-prior,1);
+  console.log('HD read external calls:',calls-n);
+  assert.equal(calls-n,12);
+  assert.deepEqual(callKinds.slice(n).sort(),['identity','identity','firestore','firestore','oauth','account','root','folder','folder','folder','file','media'].sort());
+  assert.equal(r.headers.get('Cache-Control'),'no-store');
+  assert.equal(r.headers.get('Timing-Allow-Origin'),ORIGIN);
+  assert.equal(r.headers.get('Access-Control-Expose-Headers'),'Server-Timing');
+  assert.match(r.headers.get('Server-Timing'),/^queue;dur=[\d.]+, auth;dur=[\d.]+, drive;dur=[\d.]+, media;dur=[\d.]+, final;dur=[\d.]+, total;dur=[\d.]+$/);
+ }finally{docMode=false;pilotMode=false;}
+});
+
+test('family HD parallel reads bounded to two; queued deletion and subsequent read cannot overtake',async()=>{
+ const l=await photoLab(),auth=memberAuth('family-test');
+ const call=(action,opts={})=>l.photo(action,{family:true,auth,...opts});
+ let release;const barrier=new Promise(r=>release=r);
+ const waitUntil=async pred=>{for(let i=0;i<200;i++){if(pred())return;await new Promise(r=>setTimeout(r,5));}throw Error('timed out waiting for overlap');};
+ try{
+  const a=(await (await call('album',{name:'HD parallel'})).json()).album;
+  const ps=[];for(const w of [31,32,33])ps.push((await (await call('upload',{album:a.id,bytes:pngHeader(w)})).json()).photo);
+  let entered=0;mediaGate=async()=>{entered++;await barrier;};
+  const r1=call('read',{id:ps[0].id}),r2=call('read',{id:ps[1].id});
+  await waitUntil(()=>entered===2);
+  const oldQueue=l.store.photoQueue;const deleting=call('delete',{id:ps[2].id});
+  await waitUntil(()=>l.store.photoQueue!==oldQueue);
+  const r3=call('read',{id:ps[2].id});
+  await new Promise(r=>setTimeout(r,20));
+  assert.equal(entered,2);assert.equal(l.data.get('familyPhotoIndexV1').photos.find(p=>p.key===ps[2].id).deleting,undefined);
+  release();assert.equal((await r1).status,200);assert.equal((await r2).status,200);
+  assert.equal((await deleting).status,200);assert.equal((await r3).status,404);assert.equal(entered,2);
+ }finally{release();mediaGate=null;docMode=false;pilotMode=false;}
+});
+test('family HD third reader waits for free slot; revocation blocks both active readers',async()=>{
+ const l=await photoLab(),auth=memberAuth('family-test');
+ const call=(action,opts={})=>l.photo(action,{family:true,auth,...opts});
+ let release;const barrier=new Promise(r=>release=r);
+ try{
+  const a=(await (await call('album',{name:'HD slots'})).json()).album;
+  const ps=[];for(const w of [51,52,53])ps.push((await (await call('upload',{album:a.id,bytes:pngHeader(w)})).json()).photo);
+  let entered=0;mediaGate=async()=>{entered++;await barrier;};
+  const requests=ps.map(p=>call('read',{id:p.id}));
+  for(let i=0;i<200&&entered<2;i++)await new Promise(r=>setTimeout(r,5));
+  assert.equal(entered,2);await new Promise(r=>setTimeout(r,20));assert.equal(entered,2);
+  revoked=true;release();
+  for(const r of await Promise.all(requests))assert.equal(r.status,403);
+  assert.equal(entered,2);
+ }finally{release();mediaGate=null;docMode=false;pilotMode=false;revoked=false;}
+});
+test('family HD denies unauthorized, revoked during media, corrupted bytes and changed index',async()=>{
+ const l=await photoLab(),auth=memberAuth('family-test');
+ const call=(action,opts={})=>l.photo(action,{family:true,auth,...opts});
+ try{
+  const a=(await (await call('album',{name:'HD deny'})).json()).album;
+  const p=(await (await call('upload',{album:a.id,bytes:pngHeader(44)})).json()).photo;
+  const id=p.id,prior=mediaReads.length;
+  assert.equal((await call('read',{id,auth:'bad'})).status,403);
+  memberActive=false;assert.equal((await call('read',{id})).status,403);memberActive=true;
+  assert.equal(mediaReads.length,prior);
+  mediaGate=async()=>{revoked=true;};assert.equal((await call('read',{id})).status,403);revoked=false;mediaGate=null;
+  pilotCorrupt=true;assert.equal((await call('read',{id})).status,409);pilotCorrupt=false;
+  pilotShared=true;assert.equal((await call('read',{id})).status,409);pilotShared=false;
+  mediaGate=async()=>{const i=l.data.get('familyPhotoIndexV1');i.photos[0].deleting=true;};assert.equal((await call('read',{id})).status,404);
+  mediaGate=null;const i=l.data.get('familyPhotoIndexV1');delete i.photos[0].deleting;
+  mediaGate=async()=>{i.albums[0].deleting=true;};assert.equal((await call('read',{id})).status,404);
+ }finally{mediaGate=null;docMode=false;pilotMode=false;memberActive=true;revoked=false;pilotCorrupt=false;pilotShared=false;}
 });

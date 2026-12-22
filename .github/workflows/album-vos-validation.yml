@@ -1,7 +1,7 @@
-name: Validation albums V246
+name: Validation albums V246 et Worker 0.6.26
 on:
   push:
-    branches: [albums-v1.10.246]
+    branches: [albums-v1.10.246, worker-v0.6.26-audit]
   pull_request:
     branches: [main]
 permissions:
@@ -24,6 +24,9 @@ jobs:
           node tests/family-albums-ui.test.mjs
           node tests/family-photo-window.test.mjs
           node tests/family-album-cover.test.mjs
+      - name: Tests Worker complets
+        run: |
+          node --test atc-documents-worker/oauth-test.mjs atc-documents-worker/owner-test.mjs atc-documents-worker/photo-optimize-test.mjs atc-documents-worker/photo-preview-test.mjs
       - name: Intégrité et absence de ressources Data URI
         run: |
           python - <<'PY'
@@ -57,3 +60,4 @@ jobs:
             node "$f" || failed=1
           done
           exit "$failed"
+
