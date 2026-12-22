@@ -132,3 +132,10 @@
 
 /* Le statut ne doit jamais recouvrir une photo décodée. */
 .family-gallery-viewer .family-viewer-feedback[hidden]{display:none!important}
+
+/* Retour visible même si le style des boutons du dialogue masque l'outline. */
+.family-cover-grid .family-photo-tile{position:relative;isolation:isolate}
+.family-cover-grid .family-photo-tile[aria-pressed="true"]::after{content:"";position:absolute;inset:0;border:4px solid #fff;box-shadow:inset 0 0 0 3px #34495e;z-index:2;border-radius:inherit;pointer-events:none}
+.family-cover-grid .family-cover-check{position:absolute;z-index:3;top:7px;right:7px;max-width:calc(100% - 14px);padding:4px 6px;border-radius:5px;background:#34495e;color:#fff;font-size:.73rem;font-weight:700;line-height:1.2;pointer-events:none;box-shadow:0 1px 5px #0005}
+.family-cover-grid .family-cover-check[hidden]{display:none!important}
+.family-cover-selection{font-weight:600;margin:0 0 8px}

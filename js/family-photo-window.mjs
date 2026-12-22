@@ -22,6 +22,7 @@ export function createPhotoWindow(read,{limit=2,onError=()=>{}}={}){
  }
  function close(){closed=true;window([]);}
  function forget(photo){const e=entries.get(photo.id);if(e?.done)entries.delete(photo.id);}
- return {get,window,close,forget};
+ function status(photo){const e=entries.get(photo.id);return !e||e.failed?"missing":e.done?"ready":"pending";}
+ return {get,window,close,forget,status};
 }
 export function albumCover(album,photos){return photos.find(p=>p.id===album.coverPhotoId)||photos[0];}

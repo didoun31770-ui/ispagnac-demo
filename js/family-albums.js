@@ -3,7 +3,7 @@ import {readFamilyNames} from "./firebase-family-profiles.js";
 import {photoMime,photoIssue,optimizePhoto,BATCH_MAX} from "./atc-photo-optimize.mjs?v=2";
 import {createFamilyAlbumApi,groupFamilyAlbums,periodText,albumHeaders,FamilyAlbumError} from "./family-albums-api.mjs?v=7";
 
-import {createPhotoWindow,albumCover} from "./family-photo-window.mjs?v=2";
+import {createPhotoWindow,albumCover} from "./family-photo-window.mjs?v=3";
 import {makePhotoThumbnail} from "./atc-media-photo.mjs?v=1";
 
 let identity=null,ready=false,active=null;
@@ -230,12 +230,13 @@ function mount(){
   const m=messageBox("Choisir la couverture","Sélectionne la photo qui représentera cet album.");if(!m)return;
   let choice=albumCover(a,photos)?.id;
   const grid=el("div",undefined,"family-photo-grid family-cover-grid"),tiles=[];
+  const selection=el("p","","family-cover-selection");selection.setAttribute("role","status");selection.setAttribute("aria-live","polite");
   for(const [i,p] of photos.entries()){
    const tile=button("",()=>{choice=p.id;update();},"family-photo-tile");
-   tile.setAttribute("aria-label","Photo "+(i+1));tile.append(thumbnail(p,"family-photo-thumbnail"));tiles.push([p,tile]);grid.append(tile);
+   tile.setAttribute("aria-label","Photo "+(i+1));const mark=el("span","✓ Sélectionnée","family-cover-check");mark.setAttribute("aria-hidden","true");tile.append(thumbnail(p,"family-photo-thumbnail"),mark);tiles.push([p,tile,mark]);grid.append(tile);
   }
-  function update(){for(const [p,tile] of tiles)tile.setAttribute("aria-pressed",String(p.id===choice));}
-  update();m.content.append(grid);m.actions.replaceChildren();
+  function update(){for(const [p,tile,mark] of tiles){const selected=p.id===choice;tile.setAttribute("aria-pressed",String(selected));mark.hidden=!selected;}const n=photos.findIndex(p=>p.id===choice)+1;selection.textContent=n?"Photo "+n+" sur "+photos.length+" sélectionnée":"Choisis une photo.";}
+  update();m.content.append(selection,grid);m.actions.replaceChildren();
   dialogAction(m,"Valider",()=>{const p=photos.find(p=>p.id===choice);if(p)void saveCover(a,p);});
   dialogAction(m,"Annuler",closeMessage,"family-secondary");
  }
@@ -363,7 +364,8 @@ function mount(){
   function move(delta,loop=false){if(!alive())return;const n=loop?(index+delta+photos.length)%photos.length:index+delta;if(n>=0&&n<photos.length){index=n;void load();}}
   async function load(){
    stop();stage.className="family-viewer-stage";zoom.textContent="Zoom";zoom.disabled=true;const p=photos[index],id=++seq;reading=true;count.textContent=(index+1)+" / "+photos.length;prev.disabled=index===0;next.disabled=index===photos.length-1;download.disabled=true;remove.hidden=data.deletionVersion!==1||!p.mine;remove.disabled=true;
-   info.textContent=p.name+" · Ajoutée par "+who(p.contributorUid,p.mine)+" · "+(p.size/1000).toFixed(1)+" Ko";
+   const description=p.name+" · Ajoutée par "+who(p.contributorUid,p.mine)+" · "+(p.size/1000).toFixed(1)+" Ko";info.textContent=description;
+   const clock=()=>globalThis.performance?.now()??Date.now(),started=clock();
    clearStatusTimers();retryPhoto.hidden=true;img.onerror=null;img.hidden=true;img.removeAttribute("src");previewImg.hidden=true;previewImg.removeAttribute("src");
    if(url){release(url);url=null;}const preview=thumbCache.get(p.id);if(preview){previewImg.src=preview;previewImg.hidden=false;}
    feedback.hidden=!!preview;feedback.textContent="Chargement de la photo…";
@@ -371,15 +373,18 @@ function mount(){
    statusTimer=setTimeout(()=>{if(relevant()){feedback.hidden=false;feedback.textContent=preview?"Aperçu provisoire · chargement de la photo…":"Chargement de la photo…";}},650);
    slowTimer=setTimeout(()=>{if(relevant()){feedback.hidden=false;feedback.textContent=preview?"Connexion lente · miniature affichée en attendant la photo.":"Connexion lente · la photo est toujours en cours de chargement."; }},12000);
    photoWindow.window(nearby());
+   const source=photoWindow.status(p);const sourceLabel=source==="ready"?"cache mémoire":source==="pending"?"préchargement en cours":"lecture réseau";
    try{
     const blob=await photoWindow.get(p);if(!relevant())return;
-    url=URL.createObjectURL(blob);view.urls.add(url);img.src=url;prefetch();
+    const received=clock();url=URL.createObjectURL(blob);view.urls.add(url);img.src=url;prefetch();
     // Keep the miniature visible until the full image has actually decoded.
     if(typeof img.decode==="function")await img.decode();
     if(!relevant())return;
+    info.textContent=description+" · "+sourceLabel+" · Attente "+((received-started)/1000).toFixed(2)+" s · Décodage "+((clock()-received)/1000).toFixed(2)+" s";
     clearStatusTimers();img.hidden=false;previewImg.hidden=true;previewImg.removeAttribute("src");feedback.hidden=true;feedback.textContent="";download.disabled=false;zoom.disabled=false;
    }
    catch(e){if(!relevant())return;if(e?.status===401||e?.status===403){fail(e,true);return;}
+    info.textContent=description+" · "+sourceLabel+" · Échec après "+((clock()-started)/1000).toFixed(2)+" s";
     clearStatusTimers();photoWindow.forget(p);img.hidden=true;feedback.hidden=false;feedback.textContent=preview?"Photo de qualité indisponible · miniature affichée.":"Photo indisponible. Réessaie ou passe à la suivante.";retryPhoto.hidden=false;playing=false;play.textContent="Diaporama";
    }
    finally{if(alive()&&id===seq){reading=false;remove.disabled=false;prev.disabled=index===0;next.disabled=index===photos.length-1;schedule();}}

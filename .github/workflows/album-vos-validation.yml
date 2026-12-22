@@ -1,7 +1,7 @@
-name: Validation albums V245
+name: Validation albums V246
 on:
   push:
-    branches: [albums-v1.10.245]
+    branches: [albums-v1.10.246]
   pull_request:
     branches: [main]
 permissions:
@@ -40,13 +40,13 @@ jobs:
           print(f'{count} fichiers applicatifs sans Data URI image')
           index=pathlib.Path('index.html').read_text()
           sw=pathlib.Path('sw.js').read_text()
-          for f in ['js/family-albums.js?v=1345','css/souvenirs.css?v=12']:
+          for f in ['js/family-albums.js?v=1346','css/souvenirs.css?v=13']:
               assert f in index and './'+f in sw
-          for f in ['js/family-albums-api.mjs?v=7','js/family-photo-window.mjs?v=2']:
+          for f in ['js/family-albums-api.mjs?v=7','js/family-photo-window.mjs?v=3']:
               assert f.removeprefix('js/') in pathlib.Path('js/family-albums.js').read_text() and './'+f in sw
           for f in re.findall(r"'\./([^']+)'",sw):
               assert pathlib.Path(f.split('?')[0]).exists(),f
-          assert 'V1.10.245' in index and 'ispagnac-v1345' in sw
+          assert 'V1.10.246' in index and 'ispagnac-v1346' in sw
           PY
       - name: Suite de non-régression Node
         run: |
