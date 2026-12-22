@@ -2,7 +2,7 @@ import {invitationUrl,pendingInvitation,forgetInvitation} from "./family-invitat
 import {invitations} from "./firebase-invitations.js?v=1";
 const el=id=>document.getElementById(id);
 export function initInvitationUI({refresh,checkMember,registerEmail,verifyEmail,mailDialog}){
- let storage;try{storage=window.sessionStorage}catch{}
+ let storage;try{storage=window.localStorage;const old=window.sessionStorage.getItem("ispagnac.pending-invitation");if(old&&!storage.getItem("ispagnac.pending-invitation"))storage.setItem("ispagnac.pending-invitation",old);window.sessionStorage.removeItem("ispagnac.pending-invitation")}catch{try{storage=window.sessionStorage}catch{}}
  let token=pendingInvitation(location,history,storage),user=null,allowed=false,revision=0,busy=false,kind=null;
  const dialog=el("invitationDialog");
  const active=item=>!item.revoked&&(item.kind==="group"||item.uses===0);
