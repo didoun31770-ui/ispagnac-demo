@@ -129,3 +129,6 @@
 .family-cover-grid .family-photo-tile[aria-pressed="true"]{outline:3px solid #5685a0;outline-offset:-3px}
 .family-viewer-stage{position:relative}
 .family-viewer-stage .family-viewer-feedback{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#11191edb;padding:6px 12px;border-radius:6px;max-width:90%;margin:0}
+
+/* Le statut ne doit jamais recouvrir une photo décodée. */
+.family-gallery-viewer .family-viewer-feedback[hidden]{display:none!important}
