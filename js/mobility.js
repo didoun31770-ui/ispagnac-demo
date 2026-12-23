@@ -1,6 +1,6 @@
 // Routage automobile OSRM : distance du trajet le plus rapide, sans trafic live.
 let mobilityRouteQueue=Promise.resolve(), mobilityRouteLast=0;
-function mobilityRouteRequest(url,fetcher=fetch){const task=mobilityRouteQueue.then(async()=>{await new Promise(r=>setTimeout(r,Math.max(0,1100-(Date.now()-mobilityRouteLast))));mobilityRouteLast=Date.now();const response=await fetcher(url,{signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('HTTP '+response.status);return response.json()});mobilityRouteQueue=task.catch(()=>{});return task}
+function mobilityRouteRequest(url,fetcher=fetch){const task=mobilityRouteQueue.then(async()=>{await new Promise(r=>setTimeout(r,Math.max(0,1100-(Date.now()-mobilityRouteLast))));mobilityRouteLast=Date.now();const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),20000);try{const response=await fetcher(url,{signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);return await response.json()}finally{clearTimeout(timer)}});mobilityRouteQueue=task.catch(()=>{});return task}
 async function mobilityRoadRows(origin,candidates,radius,request=mobilityRouteRequest,alive=()=>true,progress=()=>{}){
 const points=new Map();for(const x of candidates){const key=x.lon+','+x.lat;if(!points.has(key))points.set(key,[]);points.get(key).push(x)}
 const keys=[...points.keys()],result=[];let unknown=0,failed=0;
