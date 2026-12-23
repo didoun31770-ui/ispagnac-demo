@@ -305,7 +305,7 @@ function render(){
  $("more").hidden=list.length<=limit; $("resultScroll").hidden=view==="map"; paintActiveFilters();
 }
 let bandCache=new Map(),manifest=null,requestId=0,localRoot=null;
-async function getJSON(url){const response=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error("HTTP "+response.status);return response.json()}
+async function getJSON(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),12000);try{const response=await fetch(url,{cache:"no-cache",signal:controller.signal});if(!response.ok)throw Error("HTTP "+response.status);return await response.json()}finally{clearTimeout(timer)}}
 // Savignac: recalcul géodésique à partir du château (51 rue de l'Église).
 // Les bandes sources ont été construites depuis une ancienne origine : charger
 // l'ensemble des bandes avant de filtrer pour ne pas perdre les lieux proches.
