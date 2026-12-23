@@ -2789,3 +2789,7 @@ Maggy : accès confirmé par Sylvain après réouverture de l’invitation origi
 
 ## IOS-001 — V1.10.250 (23/12/2026)
 P0 — Capture iPhone Bruno V249 : AbortSignal.timeout(12000) indisponible dans Sorties. Correctif main : prototype-tourisme-v92/app.js getJSON et js/mobility.js mobilityRouteRequest utilisent AbortController + setTimeout avec nettoyage finally, délais 12/20 s conservés. Versions iframe/script 1031, app/mobility 1350, cache 1350. Commits 4fdc5fc1, 0c224d33, e1569227. Contrôle anti-Base64 ciblé avant écriture réussi. Audit exhaustif autres scripts, CI, Pages et tests iPhone/iPad/Android restent à faire. Aucun changement données/Firebase. Reprise : lire registres, vérifier Actions et version publiée, tester Sorties/Explorer/itinéraires carburant sur iPhone Bruno puis Android, rechercher autres API Safari incompatibles. Repli V249 avant 4fdc5fc1.
+
+
+### IOS-001 — V1.10.251
+Retour Bruno V250 : erreur identique. Cause identifiée dans js/app.js : iframe Agenda conservait v=1030 alors que Explorer était passé à 1031. V251 : URL explicite index.html et v=1032 pour les deux iframes, script tourisme 1032, app/cache 1351. Commits e65ade39, 875348f2, 60c558df. Scan anti-Base64 ciblé réussi. Cause cache plausible mais non démontrée sur appareil ; CI/Pages et validation iPhone/Android en attente. Reprise : vérifier les URL réellement servies et tester Sorties puis Explorer ; ne pas effacer les données utilisateur.
